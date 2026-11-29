@@ -1,5 +1,5 @@
 import '../../../core/models/tag.dart';
-import '../../../features/topics/data/topic_type.dart';
+import '../../topics/data/topic_type.dart';
 
 /// Leftover classification tag names from before `topic_types`.
 ///

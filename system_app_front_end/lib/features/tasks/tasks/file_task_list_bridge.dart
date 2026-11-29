@@ -1,5 +1,5 @@
 import '../../../core/app_state.dart';
-import '../../../areas/objects/data/object_embed.dart';
+import '../../embedded_items/data/object_embed.dart';
 import '../data/task.dart';
 import 'task_list_bridge.dart';
 

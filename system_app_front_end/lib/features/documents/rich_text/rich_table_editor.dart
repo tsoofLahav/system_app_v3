@@ -8,7 +8,7 @@ import '../editor/document_editor_controller.dart';
 import '../editor/document_text_flow.dart';
 import '../editor/editor_key_handoff.dart';
 import '../editor/embed_caret_bridge.dart';
-import '../editor/embeds/object_look.dart';
+import '../../embedded_items/widgets/object_look.dart';
 import '../model/document_model.dart';
 import '../../../areas/ux/widgets/app_context_menu.dart';
 import 'block_text_actions.dart';

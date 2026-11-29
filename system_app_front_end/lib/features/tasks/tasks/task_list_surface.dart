@@ -24,7 +24,7 @@ import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_typography.dart';
 import '../../../areas/ui/glass_surface.dart';
 import '../../../areas/ux/widgets/app_context_menu.dart';
-import '../../../areas/objects/data/object_embed.dart';
+import '../../embedded_items/data/object_embed.dart';
 import '../data/task.dart';
 import '../../automations/automation.dart';
 import '../../automations/input/automation_input_dialog.dart';

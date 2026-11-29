@@ -8,7 +8,7 @@ import 'package:system_app_front_end/features/documents/editor/document_sync.dar
 import 'package:system_app_front_end/features/documents/editor/super_document_editor.dart';
 import 'package:system_app_front_end/features/documents/model/object_embed_node.dart';
 import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';
-import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 
 const body = '%%system_app_document v4\n\n[INFO id="1"]\n\nDestination';
 const file = AppFile(id: 77, topicId: 1, name: 'Test', documentJson: body);

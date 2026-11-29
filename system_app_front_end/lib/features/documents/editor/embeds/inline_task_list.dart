@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/app_state.dart';
-import '../../../../areas/objects/data/object_embed.dart';
+import '../../../embedded_items/data/object_embed.dart';
 import '../../../tasks/tasks/file_task_list_bridge.dart';
 import '../../../tasks/tasks/task_list_surface.dart';
 import '../document_text_flow.dart';

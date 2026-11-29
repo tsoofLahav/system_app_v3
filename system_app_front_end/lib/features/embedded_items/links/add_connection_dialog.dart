@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/dialog_field_style.dart';
-import '../../ui/dialog_metrics.dart';
-import '../../ux/dialogs/dialog_choice_list.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/dialog_field_style.dart';
+import '../../../areas/ui/dialog_metrics.dart';
+import '../../../areas/ux/dialogs/dialog_choice_list.dart';
 import '../data/object_embed.dart';
 import '../data/object_service.dart';
-import './info_pick_rank.dart';
+import 'info_pick_rank.dart';
 
 /// Result of ⌘L / Connect info: an info, or **Without** (clear that span).
 class InfoConnectionPick {

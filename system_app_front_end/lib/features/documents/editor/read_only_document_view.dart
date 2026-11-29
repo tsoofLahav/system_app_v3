@@ -6,7 +6,7 @@ import '../../../areas/ui/app_icons.dart';
 import '../../../areas/ui/app_typography.dart';
 import '../model/agent_text_blocks.dart';
 import '../model/text_direction_marker.dart';
-import 'embeds/table_chart.dart';
+import '../../embedded_items/widgets/table_chart.dart';
 
 /// How one element of the document should be dressed.
 ///

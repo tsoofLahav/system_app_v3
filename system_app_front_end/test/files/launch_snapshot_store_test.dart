@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/data/app_file.dart';
 import 'package:system_app_front_end/areas/files/data/launch_snapshot_store.dart';
 import 'package:system_app_front_end/features/topics/data/topic.dart';
-import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 
 void main() {
   late Directory tempDir;

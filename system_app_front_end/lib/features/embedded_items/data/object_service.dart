@@ -1,4 +1,4 @@
-import './object_embed.dart';
+import 'object_embed.dart';
 import '../../../core/models/tag.dart';
 import '../../../core/services/api_service.dart';
 

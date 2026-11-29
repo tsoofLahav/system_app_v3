@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:system_app_front_end/features/documents/editor/embeds/object_embed_widgets.dart';
+import 'package:system_app_front_end/features/embedded_items/widgets/object_embed_widgets.dart';
 import 'package:system_app_front_end/features/documents/model/document_model.dart'
     show DocumentTableCell;
 import 'package:flutter_test/flutter_test.dart';

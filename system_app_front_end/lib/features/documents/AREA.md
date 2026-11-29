@@ -87,7 +87,7 @@ Each file pane scrolls its document in a local `CustomScrollView` with `SuperEdi
 | Paragraph / heading | `ParagraphNode` (+ heading metadata) | SE text components |
 | Bullet / ordered list fence | N× `ListItemNode` | SE list components |
 | Object pointer | `ObjectEmbedNode` ([`BlockNode`](model/object_embed_node.dart)) | [`editor/embeds/`](editor/embeds/) via [`object_embed_component.dart`](editor/object_embed_component.dart) |
-| Table object (`[TABLE id]`) | `ObjectEmbedNode` type `table` | `RichTableEditor` via [`embeds/table_embed.dart`](editor/embeds/table_embed.dart) |
+| Table object (`[TABLE id]`) | `ObjectEmbedNode` type `table` | `RichTableEditor` via [`embeds/table_embed.dart`](../embedded_items/widgets/table_embed.dart) |
 
 Legacy `[TABLE]…[/TABLE]` fences are migrated to table objects on open.
 
@@ -280,16 +280,16 @@ Inline bold, italic, underline, strikethrough, size, and color are **spans** —
 
 ## How objects fit in (presentation)
 
-An embedded object is a top-level block with an `object_id`. **This area** owns where it sits, how it joins the caret/mark, menus, frames, and Move Mode. **[Objects](../../areas/objects/AREA.md)** owns the backing data and special qualities (task **views**, info **links**, payloads).
+An embedded object is a top-level block with an `object_id`. **This area** owns where it sits, how it joins the caret/mark, menus, frames, and Move Mode. **[Objects](../embedded_items/AREA.md)** owns the backing data and special qualities (task **views**, info **links**, payloads).
 
 Embed widgets live here and call into objects through a **thin overlay** (models/services + controls for object fields, e.g. the task mark). Task status (`active` / `done` / `inactive` / `pending`) is **`tasks.status` in objects**, not a files-only UI detail. Embeds must not grow into the home of views logic or the link graph.
 
 | Embed | Widget | Flow role |
 |-------|--------|-----------|
 | Task list | [`embeds/inline_task_list.dart`](editor/embeds/inline_task_list.dart) | Thin host: document segments + Move Mode; rows via objects [`TaskListSurface`](../tasks/tasks/task_list_surface.dart) |
-| Info | [`embeds/object_embed_widgets.dart`](editor/embeds/object_embed_widgets.dart) | One text field (first line = title); body lines `☐` / `☑` are inner tasks (round checklist mark, not the square task mark; Enter continues the list; **Add checklist** / ⌘T inserts one or converts a multi-line mark); **Add list** inserts ordinary `•` bullets or converts marked body lines; Enter continues/splits bullets and exits empty ones; tag chips; **field** right-click → formatting + **Connect info…** / **Remove connection** / **Add checklist**; **chrome** (block caret) → **Design…** / Add tag / Add connection (related) |
+| Info | [`embeds/object_embed_widgets.dart`](../embedded_items/widgets/object_embed_widgets.dart) | One text field (first line = title); body lines `☐` / `☑` are inner tasks (round checklist mark, not the square task mark; Enter continues the list; **Add checklist** / ⌘T inserts one or converts a multi-line mark); **Add list** inserts ordinary `•` bullets or converts marked body lines; Enter continues/splits bullets and exits empty ones; tag chips; **field** right-click → formatting + **Connect info…** / **Remove connection** / **Add checklist**; **chrome** (block caret) → **Design…** / Add tag / Add connection (related) |
 | Image | same | Atomic unit; caption field; chrome **Design…** + size |
-| Table (+ chart) | [`embeds/table_embed.dart`](editor/embeds/table_embed.dart) | `RichTableEditor` + optional chart; behaviour in **[Tables & charts](#tables--charts)** |
+| Table (+ chart) | [`embeds/table_embed.dart`](../embedded_items/widgets/table_embed.dart) | `RichTableEditor` + optional chart; behaviour in **[Tables & charts](#tables--charts)** |
 | Host | [`embed_block_host.dart`](editor/embed_block_host.dart) | Move Mode; optional atomic `#embed` segment |
 | Drag chrome | [`drag_mode_frame.dart`](editor/drag_mode_frame.dart) | Shared gentle glass frame for Move / Reorder modes |
 
@@ -334,7 +334,7 @@ Objects are atomic SE blocks. ↑/↓ move onto the block; **Shift+Enter** (or c
 
 ### Tables & charts
 
-One object type `table` (`payload.rows` + optional `payload.chart`). UI: [`table_embed.dart`](editor/embeds/table_embed.dart) + [`RichTableEditor`](rich_text/rich_table_editor.dart); reorder chrome in [`table_reorder_surface.dart`](rich_text/table_reorder_surface.dart). `[GRAPH id]` is sugar for chart-on. Insert starts with empty cells — no placeholder labels.
+One object type `table` (`payload.rows` + optional `payload.chart`). UI: [`table_embed.dart`](../embedded_items/widgets/table_embed.dart) + [`RichTableEditor`](rich_text/rich_table_editor.dart); reorder chrome in [`table_reorder_surface.dart`](rich_text/table_reorder_surface.dart). `[GRAPH id]` is sugar for chart-on. Insert starts with empty cells — no placeholder labels.
 
 | | Plain table | Chart table |
 |--|-------------|-------------|
@@ -352,7 +352,7 @@ One object type `table` (`payload.rows` + optional `payload.chart`). UI: [`table
 | Exit reorder | Tap outside / Escape / Done | Same |
 | Right-click | Text + Connect info + add/reorder + **Design…**; block caret is add/reorder + **Design…** | Chart chrome **or** cell → **Design…** (look samples, chart type, colour-set samples); columns reorder; cells still get Connect info. Taps persist payload and `setState` only while the embed is mounted — a save can remount the table under the still-open dialog |
 
-Type logic beyond presentation (views, links, cascades) → [objects](../../areas/objects/AREA.md).
+Type logic beyond presentation (views, links, cascades) → [objects](../embedded_items/AREA.md).
 
 ## Editor text vs agent text
 

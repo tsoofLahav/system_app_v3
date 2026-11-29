@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/l10n/app_strings.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/adaptive_dialog.dart';
-import './info_description_bubble.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import 'info_description_bubble.dart';
 
 /// Phone: the description hover bubble as a dismissible dialog (outside tap or ×).
 Future<void> showInfoDescriptionModal({

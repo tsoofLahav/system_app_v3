@@ -1,7 +1,7 @@
-import 'package:system_app_front_end/areas/objects/data/object_service.dart';
-import 'package:system_app_front_end/areas/objects/links/add_connection_dialog.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_service.dart';
+import 'package:system_app_front_end/features/embedded_items/links/add_connection_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/links/info_pick_rank.dart';
+import 'package:system_app_front_end/features/embedded_items/links/info_pick_rank.dart';
 
 void main() {
   test('archive metadata survives parsing and excludes connection choices', () {

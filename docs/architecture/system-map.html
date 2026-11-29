@@ -44,7 +44,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <div class="lanes">
 <div class="lane"><h3>Flutter</h3>
 <a class="node" href="../../system_app_front_end/lib/features/documents/">features · מסמכים</a>
-<a class="node" href="../../system_app_front_end/lib/areas/objects/">objects · תוכן ומשימות</a>
+<a class="node" href="../../system_app_front_end/lib/features/embedded_items/">features · פריטים מוטמעים</a>
 <a class="node" href="../../system_app_front_end/lib/features/automations/">features · אוטומציות</a>
 <a class="node" href="../../system_app_front_end/lib/features/automations/input/">input · קלט לאוטומציה</a>
 <a class="node" href="../../system_app_front_end/lib/areas/production_agent/">production_agent · AI וסקירה</a>
@@ -74,7 +74,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <p>פעולת AI שמורה מגדירה אם היא צריכה קלט ומה לשאול. גם שלב AI שמוגדר ישירות באוטומציה יכול לדרוש קלט. יחידת האוטומציות בשרת משלבת את ההגדרות האלה, מחליטה אילו תשובות נדרשות להרצה, ופותחת משימת ליווי. Flutter מציג ואוסף את התשובות כחלק מתהליך האוטומציה. יחידות המשימות מטפלות במשימה עצמה ובאופן שבו פותחים ממנה את הפעולה.</p>
 <p>מנגנון אישור היציאה שייך לתשתית UI. טופס הקלט קובע אם התשובות השתנו ומה פירוש אישור היציאה. תשתית UI מטפלת בבקשת הסגירה ובחלון האישור. חלון אישור משותף כבר קיים; ריכוז מנגנון הגנת היציאה הוא שינוי עתידי.</p>
 <p><a href="units/automation_input/AREA.md">תיעוד הפיילוט כפי שמומש</a> · <a href="#fl_automations">הבעלות המוצעת ב־Flutter</a> · <a href="#be_automations">הבעלות המוצעת ב־Flask</a></p></div>
-<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות, משימות ומסמכים הועברו בשני הצדדים. AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
+<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות, משימות, מסמכים ופריטים מוטמעים הועברו בשני הצדדים. AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
 <div id="unit-list"></div>
 <details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
 </section>
@@ -112,9 +112,9 @@ const fe = path => FE + path;
 const be = path => BE + path;
 const unit = (id, name, kind, role, entry, acceptance, paths) => ({id,name,kind,role,entry,acceptance,paths});
 const flutter = [
-unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('features/topics/'),fe('features/topics/AREA.md'),fe('areas/objects/tags/'),fe('features/topics/data/topic_service.dart')]),
+unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('features/topics/'),fe('features/topics/AREA.md'),fe('features/topics/tags/'),fe('features/topics/data/topic_service.dart')]),
 unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('features/documents/AREA.md'),fe('features/documents/editor/'),fe('features/documents/rich_text/'),fe('features/documents/model/'),fe('features/documents/data/file_service.dart')]),
-unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('features/documents/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
+unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('features/embedded_items/AREA.md'),fe('features/embedded_items/widgets/'),fe('features/embedded_items/diagram/'),fe('features/embedded_items/links/'),fe('features/embedded_items/data/object_service.dart')]),
 unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('features/tasks/'),fe('features/tasks/AREA.md'),fe('features/tasks/data/task_service.dart')]),
 unit('fl_home','מסך הבית','product','בחירה, סידור והסרה של מסמכים שמוצגים בבית ללא העברת בעלות.','קורא ומעדכן את סדר הבית בשרת, ופותח תוכן לקריאה דרך יכולת המסמכים.','סדר הבית משוחזר, והמיקום של המסמך בנושא המקורי נשמר.',[fe('features/home_workspace/'),fe('features/home_workspace/AREA.md'),fe('areas/ux/layout/')]),
 unit('fl_archive','ארכיון','product','חיפוש, עיון ושחזור דרך ממשק הארכיון.','משתמש בפעולות קטלוג בשרת ובתצוגת מסמך לקריאה.','שחזור מסמך מחזיר אותו לנושא ומעדכן את תוצאות הארכיון.',[fe('features/archive/'),fe('features/archive/AREA.md')]),
@@ -161,10 +161,11 @@ const inventory = [
 ['features/documents/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
 ['features/documents/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
 ['features/documents/rich_text/','עריכה וטקסט עשיר, כולל rtl → מסמכים. זרימת קישור מידע → תוכן מוטמע.'],
-['areas/objects/data/','מודלים ושירותים של פריטים → תוכן מוטמע. מודלי משימות ותצוגות עברו לניהול משימות.'],
-['areas/objects/diagram/','ייצוג ועריכת תרשימים → תוכן מוטמע.'],
-['areas/objects/links/','קשרים בין פריטי מידע → תוכן מוטמע.'],
-['areas/objects/tags/','תיוג → ארגון סביבת העבודה.'],
+['features/embedded_items/data/','מודלים ושירותים של פריטים → תוכן מוטמע. מודלי משימות ותצוגות עברו לניהול משימות.'],
+['features/embedded_items/diagram/','ייצוג ועריכת תרשימים → תוכן מוטמע.'],
+['features/embedded_items/links/','קשרים בין פריטי מידע → תוכן מוטמע.'],
+['features/topics/tags/','יצירת תגית משותפת לנושאים ולפריטים.'],
+['features/embedded_items/tags/','סינון ושיוך תגיות לפריטים מוטמעים.'],
 ['features/tasks/tasks/','רשימות, משימות ונקודת פתיחת משימת אוטומציה → ניהול משימות.'],
 ['features/tasks/views/','תצוגות, שיבוץ ומקטעים → ניהול משימות.'],
 ['areas/production_agent/','הרצה, פעולות שמורות וכלים → פעולות AI. השוואה, הצעות ובקרי סקירה → סקירת שינויים.'],
@@ -232,7 +233,7 @@ const flows = [
 ['העתקת פריט מוטמע במסמך',[
 ['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','fl_editor → fl_platform',fe('features/documents/editor/object_clipboard.dart'),'copyObjectPointer'],
 ['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','fl_editor',fe('features/documents/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
-['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','fl_embeds',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('areas/objects/data/object_service.dart'),'ObjectService · cloneObject'],
+['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','fl_embeds',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('features/embedded_items/data/object_service.dart'),'ObjectService · cloneObject'],
 ['השרת בודק Workspace וגרסת מסמך. השירות יוצר פריט ורשומות חדשות לפי סוג הפריט, והנתיב שומר את העדכון בטרנזקציה.','be_embeds → be_documents',be('features/embedded_items/routes.py'),'POST /files/:id/objects/clone',be('features/embedded_items/clone_embed.py'),'clone_embed_in_file'],
 ]],
 ];

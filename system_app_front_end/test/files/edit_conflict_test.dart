@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/editor/edit_conflict.dart';
-import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 
 void main() {
   tearDown(() {

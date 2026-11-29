@@ -7,7 +7,7 @@ import 'package:system_app_front_end/features/documents/editor/document_insert_b
 import 'package:system_app_front_end/features/documents/editor/document_sync.dart';
 import 'package:system_app_front_end/features/documents/editor/super_document_editor.dart';
 import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_dispatcher.dart';
 import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_catalog.dart';
 

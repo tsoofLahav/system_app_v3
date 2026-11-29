@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/inner_lists.dart';
-import 'package:system_app_front_end/areas/objects/data/inner_tasks.dart';
+import 'package:system_app_front_end/features/embedded_items/data/inner_lists.dart';
+import 'package:system_app_front_end/features/embedded_items/data/inner_tasks.dart';
 
 void main() {
   test('dash starts bullets, star starts tasks, only at a body line start', () {

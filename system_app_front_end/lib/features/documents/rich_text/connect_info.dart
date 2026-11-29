@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/objects/data/object_embed.dart';
-import '../../../areas/objects/links/add_connection_dialog.dart';
+import '../../embedded_items/data/object_embed.dart';
+import '../../embedded_items/links/add_connection_dialog.dart';
 import '../editor/description_anchor.dart';
 import '../editor/document_text_flow.dart';
 import 'block_text_focus.dart';

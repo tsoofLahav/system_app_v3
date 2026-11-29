@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/app_strings.dart';
-import '../../../areas/objects/data/object_embed.dart';
-import '../../../areas/objects/data/table_payload.dart';
+import '../../embedded_items/data/object_embed.dart';
+import '../../embedded_items/data/table_payload.dart';
 import '../../../areas/ui/adaptive_dialog.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_typography.dart';

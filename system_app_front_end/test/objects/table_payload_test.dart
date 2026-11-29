@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/table_payload.dart';
+import 'package:system_app_front_end/features/embedded_items/data/table_payload.dart';
 
 void main() {
   group('TableObjectPayload', () {

@@ -5,7 +5,7 @@ import '../../ui/app_colors.dart';
 import '../../ui/glass_surface.dart';
 import '../../../features/archive/archive_topic_view.dart';
 import '../sidebar/app_sidebar.dart';
-import '../../objects/diagram/object_diagram_pane.dart';
+import '../../../features/embedded_items/diagram/object_diagram_pane.dart';
 import '../../../features/tasks/views/task_view_pane.dart';
 import '../../../features/topics/topic/topic_appearance.dart';
 import '../../../features/topics/topic/topic_view.dart';

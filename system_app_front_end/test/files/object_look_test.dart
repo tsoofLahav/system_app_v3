@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/features/documents/editor/embeds/object_look.dart';
+import 'package:system_app_front_end/features/embedded_items/widgets/object_look.dart';
 
 void main() {
   group('ObjectLook', () {

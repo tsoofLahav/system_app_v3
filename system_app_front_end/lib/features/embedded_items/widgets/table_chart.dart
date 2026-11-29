@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_colors.dart';
 
 /// Chart chrome for a table object with chart quality enabled.
 class TableChartView extends StatelessWidget {

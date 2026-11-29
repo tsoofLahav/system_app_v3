@@ -26,7 +26,7 @@ import '../../areas/ui/time_picker_dialog.dart';
 import '../../areas/ux/dialogs/dialog_choice_list.dart';
 import '../../areas/ux/widgets/topic_emoji.dart';
 import 'automation.dart';
-import '../../areas/objects/links/info_pick_rank.dart';
+import '../embedded_items/links/info_pick_rank.dart';
 import 'file_name_pick.dart';
 import 'fill_file_snippet_dialog.dart';
 import 'schedule_format.dart';

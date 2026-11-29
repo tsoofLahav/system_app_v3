@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-import '../../objects/data/object_embed.dart';
+import '../../../features/embedded_items/data/object_embed.dart';
 import '../../../features/tasks/data/task.dart';
 import '../../../core/models/tag.dart';
 import '../../../features/documents/data/app_file.dart';

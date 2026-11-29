@@ -13,7 +13,7 @@ Both projects use `areas/<area>/`, and each area has an `AREA.md` that is the so
 | File structure & functionality | [`areas/files/`](system_app_back_end/features/documents/AREA.md) | [`areas/files/`](system_app_front_end/lib/features/documents/AREA.md) |
 | Production agent | [`areas/production_agent/`](system_app_back_end/areas/production_agent/AREA.md) | [`areas/production_agent/`](system_app_front_end/lib/areas/production_agent/AREA.md) |
 | Automations | [`areas/automations/`](system_app_back_end/areas/automations/AREA.md) | [`areas/automations/`](system_app_front_end/lib/areas/automations/AREA.md) |
-| Objects (incl. tasks) | [`areas/objects/`](system_app_back_end/areas/objects/AREA.md) | [`areas/objects/`](system_app_front_end/lib/areas/objects/AREA.md) |
+| Objects (incl. tasks) | [`areas/objects/`](system_app_back_end/areas/objects/AREA.md) | [`areas/objects/`](system_app_front_end/lib/features/embedded_items/AREA.md) |
 | UI — visual style | — | [`areas/ui/`](system_app_front_end/lib/areas/ui/AREA.md) |
 | UX — flow and experience | — | [`areas/ux/`](system_app_front_end/lib/areas/ux/AREA.md) |
 

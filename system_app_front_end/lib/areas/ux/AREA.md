@@ -144,7 +144,7 @@ to 45 seconds without treating that timeout as cancellation. Implementation:
 |---------|-------|-----------|
 | Topic | Sidebar topic | [`topic/topic_view.dart`](../../features/topics/topic/topic_view.dart) — files laid out |
 | Task view | Sidebar view | [`../objects/views/task_view_pane.dart`](../../features/tasks/views/task_view_pane.dart) — grid of list frames |
-| Objects map | Sidebar **Objects map** (below topics) | [`../objects/diagram/object_diagram_pane.dart`](../objects/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
+| Objects map | Sidebar **Objects map** (below topics) | [`../objects/diagram/object_diagram_pane.dart`](../../features/embedded_items/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
 | Archive | Sidebar archive | [Archive feature](../../features/archive/AREA.md) — paginated grid, search, read-only preview |
 
 ### Archive

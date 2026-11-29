@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/objects/data/object_embed.dart';
+import '../../embedded_items/data/object_embed.dart';
 import '../data/app_file.dart';
 import 'super_document_editor.dart';
 

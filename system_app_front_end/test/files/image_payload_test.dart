@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/image_payload.dart';
+import 'package:system_app_front_end/features/embedded_items/data/image_payload.dart';
 
 void main() {
   group('ImageObjectPayload', () {

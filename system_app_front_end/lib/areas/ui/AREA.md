@@ -187,7 +187,7 @@ The preferences dialog is the **reference** glass dialog. Every other dialog use
 | Confirm | `showAppConfirmDialog` | Same shell; destructive answers use amber-brown text |
 | Full-screen overlay | `OverlayDialogShell` + `OverlayDialogStyle` | Scrim black 18% (arrange 30%), cards radius 14 |
 | Context menu (right-click **and** file `⋯`) | `../ux/widgets/app_context_menu.dart` | Bubble radius 12, rows 28 high, 11.5px labels, `menuTint` frost, highlight in `primary`; compact width 128 + downward caret for anchored create menus |
-| Hover bubble | `../ux/widgets/details_hover_bubble.dart` · info: [`../objects/links/info_description_bubble.dart`](../objects/links/info_description_bubble.dart) | Radius 10, blur 18, white 82%, max 320×240. Phone **Info** shows the same bubble as a dialog with × |
+| Hover bubble | `../ux/widgets/details_hover_bubble.dart` · info: [`../objects/links/info_description_bubble.dart`](../../features/embedded_items/links/info_description_bubble.dart) | Radius 10, blur 18, white 82%, max 320×240. Phone **Info** shows the same bubble as a dialog with × |
 | Native popup menu | Avoid — use `AppContextMenu` | — |
 
 Route every dialog through [`adaptive_dialog.dart`](adaptive_dialog.dart). List pickers are keyboard-walked (↑/↓, Enter, Escape) by UX [`dialog_choice_list.dart`](../ux/dialogs/dialog_choice_list.dart). Form fields autofocus and submit on Enter; picker rows are in the tab order; confirmations accept Enter for the confirm answer. Fields inside dialogs use the helpers in [`dialog_field_style.dart`](dialog_field_style.dart):

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/inner_tasks.dart';
+import 'package:system_app_front_end/features/embedded_items/data/inner_tasks.dart';
 import 'package:system_app_front_end/features/documents/rich_text/text_formatting.dart';
 
 /// A connected span living after a legacy `- [ ] ` checkbox line must not

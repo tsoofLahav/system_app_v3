@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../objects/tags/create_tag_dialog.dart';
+import '../../../features/topics/tags/create_tag_dialog.dart';
 import '../../../features/tasks/views/create_view_dialog.dart';
 import '../../ui/adaptive_dialog.dart';
 import '../../../features/topics/create_topic/create_topic_dialog.dart';

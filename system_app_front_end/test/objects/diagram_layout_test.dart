@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/object_service.dart';
-import 'package:system_app_front_end/areas/objects/diagram/diagram_layout.dart';
+import 'package:system_app_front_end/features/embedded_items/data/object_service.dart';
+import 'package:system_app_front_end/features/embedded_items/diagram/diagram_layout.dart';
 
 ObjectGraphNode node(int id, {double? x, double? y}) {
   return ObjectGraphNode(

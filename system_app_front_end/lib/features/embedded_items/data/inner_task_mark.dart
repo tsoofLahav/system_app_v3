@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
 
 /// Circular checklist mark for info inner tasks — not [TaskMark].
 ///

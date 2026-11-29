@@ -4,7 +4,7 @@ import '../../../core/app_state.dart';
 import '../../../features/documents/data/app_file.dart';
 import '../../../features/documents/editor/document_editor_controller.dart';
 import '../../../features/documents/editor/editor_key_handoff.dart';
-import '../../../features/documents/editor/embeds/object_embed_widgets.dart';
+import '../../../features/embedded_items/widgets/object_embed_widgets.dart';
 import '../../../features/documents/rich_text/block_text_actions.dart';
 import '../../../features/documents/rich_text/block_text_focus.dart';
 import '../../../features/documents/rich_text/text_emoji_picker.dart';

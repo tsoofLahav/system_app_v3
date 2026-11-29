@@ -1,5 +1,5 @@
 import '../../../core/models/tag.dart';
-import '../../../features/tasks/data/task.dart';
+import '../../tasks/data/task.dart';
 
 class ObjectEmbed {
   const ObjectEmbed({

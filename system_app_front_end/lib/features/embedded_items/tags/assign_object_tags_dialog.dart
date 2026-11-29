@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/models/tag.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_typography.dart';
-import '../../ux/dialogs/dialog_choice_list.dart';
-import '../../../features/topics/topic/topic_appearance.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ux/dialogs/dialog_choice_list.dart';
+import '../../topics/topic/topic_appearance.dart';
 import '../data/object_embed.dart';
 
 Future<void> showAssignObjectTagsDialog({

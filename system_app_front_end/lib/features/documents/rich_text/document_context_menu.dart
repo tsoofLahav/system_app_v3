@@ -7,7 +7,7 @@ import '../../../areas/ui/color_dialog.dart';
 import '../../../areas/ux/widgets/app_context_menu.dart';
 import '../editor/document_secondary_tap.dart';
 import '../editor/editor_key_handoff.dart';
-import '../editor/embeds/image_display_size.dart';
+import '../../embedded_items/widgets/image_display_size.dart';
 import 'block_text_focus.dart';
 import 'span_text_editing_controller.dart';
 

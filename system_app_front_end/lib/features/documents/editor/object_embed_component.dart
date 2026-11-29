@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/objects/data/object_embed.dart';
+import '../../embedded_items/data/object_embed.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_typography.dart';
 import '../model/marker_super_editor_bridge.dart';
@@ -13,8 +13,8 @@ import '../model/object_embed_node.dart';
 import 'drag_mode_frame.dart';
 import 'embed_caret_bridge.dart';
 import 'embeds/inline_task_list.dart';
-import 'embeds/object_embed_widgets.dart';
-import 'embeds/table_embed.dart';
+import '../../embedded_items/widgets/object_embed_widgets.dart';
+import '../../embedded_items/widgets/table_embed.dart';
 
 typedef ObjectEmbedLookup = ObjectEmbed? Function(int objectId);
 typedef ObjectEmbedAction = void Function(int objectId);

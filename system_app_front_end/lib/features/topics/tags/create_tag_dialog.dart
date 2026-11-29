@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/dialog_field_style.dart';
-import '../../../features/topics/create_topic/topic_color_dialog.dart';
-import '../../../features/topics/create_topic/topic_emoji_dialog.dart';
-import '../../../features/topics/topic/topic_appearance.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/dialog_field_style.dart';
+import '../create_topic/topic_color_dialog.dart';
+import '../create_topic/topic_emoji_dialog.dart';
+import '../topic/topic_appearance.dart';
 
 class CreateTagResult {
   const CreateTagResult({

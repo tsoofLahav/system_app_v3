@@ -1,4 +1,4 @@
-import '../../ui/app_color_palettes.dart';
+import '../../../areas/ui/app_color_palettes.dart';
 
 /// Canonical table object payload: [rows] grid + optional [chart] quality.
 ///

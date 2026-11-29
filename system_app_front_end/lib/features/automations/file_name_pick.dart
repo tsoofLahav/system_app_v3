@@ -1,5 +1,5 @@
 import '../documents/data/app_file.dart';
-import '../../areas/objects/links/info_pick_rank.dart';
+import '../embedded_items/links/info_pick_rank.dart';
 
 /// Distinct display names from live files, first spelling kept.
 List<String> uniqueFileNames(Iterable<AppFile> files) {
