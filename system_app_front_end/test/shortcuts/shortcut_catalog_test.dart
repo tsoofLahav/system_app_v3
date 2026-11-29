@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_catalog.dart';
+import 'package:system_app_front_end/app/shortcuts/shortcut_catalog.dart';
 
 void main() {
   test('catalog default bindings are unique', () {

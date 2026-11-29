@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../areas/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_colors.dart';
 import '../model/document_codec.dart';
 import 'document_text_flow.dart';
 import 'drag_mode_frame.dart';

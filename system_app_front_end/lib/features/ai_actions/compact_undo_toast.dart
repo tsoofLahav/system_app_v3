@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../core/l10n/app_strings.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/glass_surface.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/localization/app_strings.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/glass_surface.dart';
 
 const compactUndoAutoClose = Duration(seconds: 8);
 

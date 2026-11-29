@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 
 /// Character range for the current selection or caret line (until newline).
 class LineRange {

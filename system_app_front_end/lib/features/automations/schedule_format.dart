@@ -1,4 +1,4 @@
-import '../../core/l10n/app_strings.dart';
+import '../../infrastructure/localization/app_strings.dart';
 
 /// One monthly fire: the first / second / third / last weekday of the month.
 class ScheduleMonthSlot {

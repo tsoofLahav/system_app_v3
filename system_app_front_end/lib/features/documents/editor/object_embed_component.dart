@@ -4,10 +4,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../embedded_items/data/object_embed.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../model/marker_super_editor_bridge.dart';
 import '../model/object_embed_node.dart';
 import 'drag_mode_frame.dart';

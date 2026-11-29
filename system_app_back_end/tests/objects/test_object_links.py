@@ -94,7 +94,7 @@ def test_file_description_links_use_host_file():
 
 
 def test_task_payload_includes_description_links():
-    from models import Task
+    from infrastructure.persistence.models import Task
 
     dumped = inspect.getsource(Task.to_dict)
     assert "description_links" in dumped

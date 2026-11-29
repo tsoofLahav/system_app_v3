@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_app_front_end/core/app_state.dart';
-import 'package:system_app_front_end/core/services/api_service.dart';
+import 'package:system_app_front_end/app/app_state.dart';
+import 'package:system_app_front_end/infrastructure/http/api_service.dart';
 import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 import 'package:system_app_front_end/features/tasks/data/task.dart';
 

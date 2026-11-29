@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import '../data/task.dart';
 import '../tasks/task_list_surface.dart';
 import 'assign_task_view_dialog.dart';

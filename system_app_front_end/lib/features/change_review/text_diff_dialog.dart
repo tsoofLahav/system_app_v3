@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../areas/ui/app_colors.dart';
+import '../../infrastructure/ui/app_colors.dart';
 import 'change_review_dialog.dart';
 
 class TextDiffDialog extends StatelessWidget {

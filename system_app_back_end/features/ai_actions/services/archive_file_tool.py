@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import File, db
+from infrastructure.persistence.models import File, db
 from features.documents.services import file_ops
 from features.ai_actions.services.browse_tools import file_allowed
 

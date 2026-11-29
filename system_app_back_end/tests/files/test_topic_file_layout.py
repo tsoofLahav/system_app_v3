@@ -11,7 +11,7 @@ source rather than calling the routes.
 import inspect
 
 from features.catalog import topics_routes as topics_routes
-from models import File, Topic
+from infrastructure.persistence.models import File, Topic
 
 LAYOUT_IDS = {
     "auto",

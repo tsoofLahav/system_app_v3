@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../data/inner_task_mark.dart';
 import '../data/inner_tasks.dart';
 

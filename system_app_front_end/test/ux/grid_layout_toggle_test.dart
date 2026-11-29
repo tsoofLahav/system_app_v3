@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/layout/file_layouts.dart';
-import 'package:system_app_front_end/areas/ux/layout/grid_layout_toggle.dart';
+import 'package:system_app_front_end/app/layout/file_layouts.dart';
+import 'package:system_app_front_end/app/layout/grid_layout_toggle.dart';
 
 void main() {
   test('from any other layout goes to grid and remembers the stored id', () {

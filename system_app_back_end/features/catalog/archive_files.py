@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from models import File, Topic, db
+from infrastructure.persistence.models import File, Topic, db
 
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)$")
 _DEFAULT_PAGE = 24

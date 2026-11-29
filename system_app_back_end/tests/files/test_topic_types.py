@@ -12,8 +12,8 @@ from features.documents.services.document_marker_text import (
     wrap_editor_text,
 )
 from features.catalog.template_slots import slot_key_from_name
-from models import AiAction, Topic, TopicType
-from shared import bootstrap
+from infrastructure.persistence.models import AiAction, Topic, TopicType
+from application import bootstrap
 
 
 def test_topic_type_table_shape():
@@ -105,7 +105,7 @@ def test_pointers_are_walked_in_document_order():
 
 
 def test_topic_types_blueprint_is_registered():
-    from areas import register_blueprints
+    from application.registration import register_blueprints
 
     tree = ast.parse(textwrap.dedent(inspect.getsource(register_blueprints)))
     names = []

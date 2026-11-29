@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from models import File, Topic, db
+from infrastructure.persistence.models import File, Topic, db
 from features.documents.services.document_v3 import empty_document_json
 
 

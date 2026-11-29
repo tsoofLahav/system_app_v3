@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
 import 'info_description_bubble.dart';
 
 /// Phone: the description hover bubble as a dismissible dialog (outside tap or ×).

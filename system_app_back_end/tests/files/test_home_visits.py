@@ -3,7 +3,7 @@
 from flask import Flask
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
-from models import File, Topic, Workspace, db
+from infrastructure.persistence.models import File, Topic, Workspace, db
 from features.home_workspace import home_visits
 from features.catalog.topics_routes import topics_bp
 

@@ -6,7 +6,7 @@ one-time section archives write there.
 
 from __future__ import annotations
 
-from models import File, Topic, db
+from infrastructure.persistence.models import File, Topic, db
 
 SYSTEM_REPORTS_TOPIC_NAME = "Reports"
 SYSTEM_REPORTS_ICON = "📋"

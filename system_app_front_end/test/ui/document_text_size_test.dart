@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ui/app_typography.dart';
-import 'package:system_app_front_end/areas/ux/shell/app_bottom_bar.dart';
-import 'package:system_app_front_end/core/document_text_size.dart';
-import 'package:system_app_front_end/core/l10n/app_language.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_typography.dart';
+import 'package:system_app_front_end/app/shell/app_bottom_bar.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_size.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_language.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

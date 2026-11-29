@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
+import '../../app/app_state.dart';
 import '../documents/editor/document_editor_controller.dart';
 import 'ai_action.dart';
 import 'agent_message_snackbar.dart';

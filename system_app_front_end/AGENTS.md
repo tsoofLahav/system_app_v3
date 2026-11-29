@@ -2,20 +2,9 @@
 
 Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status and the area map, then [`../AGENTS.md`](../AGENTS.md) for monorepo orientation.
 
-## Code is organized by area
+## Code map
 
-| Area | Doc |
-|------|-----|
-| File structure & functionality | [`lib/areas/files/AREA.md`](lib/features/documents/AREA.md) |
-| Production agent | [`lib/areas/production_agent/AREA.md`](lib/features/ai_actions/AREA.md) |
-| Automations | [`lib/areas/automations/AREA.md`](lib/areas/automations/AREA.md) |
-| Objects (incl. tasks) | [`lib/areas/objects/AREA.md`](lib/features/embedded_items/AREA.md) |
-| UI — visual style | [`lib/areas/ui/AREA.md`](lib/areas/ui/AREA.md) |
-| UX — flow and experience | [`lib/areas/ux/AREA.md`](lib/areas/ux/AREA.md) |
-
-Area map: [`lib/areas/README.md`](lib/areas/README.md) · Folder overview: [`lib/README.md`](lib/README.md)
-
-**UI is what it looks like. UX is what happens and where things live.** Neither means "the whole frontend".
+Use the [Flutter code map](lib/README.md) to find the owning unit. Product behavior lives in `lib/features/`, reusable technical mechanisms in `lib/infrastructure/`, and application composition in `lib/app/`.
 
 ## Operating model
 
@@ -30,7 +19,7 @@ Keep exactly one source of truth per behavior. Replace stale lines rather than a
 | Topic | Doc |
 |-------|-----|
 | Rich text span invariants | [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) |
-| Bilingual / RTL | [`lib/core/l10n/BILINGUAL.md`](lib/core/l10n/BILINGUAL.md) |
+| Bilingual / RTL | [`lib/core/l10n/BILINGUAL.md`](lib/infrastructure/localization/BILINGUAL.md) |
 | Backend API | [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) |
 | Product principles (read-only) | [`../CONSTITUTION.md`](../CONSTITUTION.md) |
 

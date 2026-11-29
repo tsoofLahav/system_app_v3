@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/glass_surface.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 
 /// What a Move Mode keystroke should do. [null] still means consume the event
 /// when [embedMoveModeConsumes] is true (Enter/Esc repeats must not type).

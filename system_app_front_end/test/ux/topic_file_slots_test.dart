@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/data/app_file.dart';
-import 'package:system_app_front_end/areas/ux/layout/file_layouts.dart';
-import 'package:system_app_front_end/areas/ux/layout/topic_file_slots.dart';
+import 'package:system_app_front_end/app/layout/file_layouts.dart';
+import 'package:system_app_front_end/app/layout/topic_file_slots.dart';
 
 AppFile _file(int id, {int? order}) =>
     AppFile(id: id, topicId: 1, name: 'f$id', orderIndex: order ?? id);

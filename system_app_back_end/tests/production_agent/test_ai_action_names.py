@@ -4,7 +4,7 @@ import inspect
 
 from features.automations.routes import automations as automation_routes
 from features.ai_actions.routes import ai_actions as action_routes
-from models import AiAction, Automation
+from infrastructure.persistence.models import AiAction, Automation
 
 
 def test_ai_action_has_hebrew_name_and_topic_scope():

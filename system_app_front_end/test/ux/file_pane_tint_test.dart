@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ui/app_colors.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_colors.dart';
 
 void main() {
   test('a file keeps its shade forever', () {

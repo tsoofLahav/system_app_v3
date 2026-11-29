@@ -1,4 +1,4 @@
-import '../../core/services/api_service.dart';
+import '../../infrastructure/http/api_service.dart';
 
 class PendingReviewHunk {
   const PendingReviewHunk({

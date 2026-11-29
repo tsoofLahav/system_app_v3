@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../editor/drag_mode_frame.dart';
 
 /// Which axis [TableReorderSurface] is permuting.

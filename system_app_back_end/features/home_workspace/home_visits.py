@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm.attributes import flag_modified
 
-from models import File, Topic, Workspace, db
+from infrastructure.persistence.models import File, Topic, Workspace, db
 
 
 def is_home_topic(topic: Topic | None) -> bool:

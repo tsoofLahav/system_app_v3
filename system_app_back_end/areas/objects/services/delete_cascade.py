@@ -1,4 +1,4 @@
-from models import (
+from infrastructure.persistence.models import (
     Automation,
     AutomationRun,
     EntityTag,
@@ -91,7 +91,7 @@ def delete_topic_cascade(topic_id: int) -> None:
 
 
 def delete_view_cascade(view_id: int) -> None:
-    from models import Automation, Task
+    from infrastructure.persistence.models import Automation, Task
     from features.tasks.services.task_ops import sync_status_with_memberships
 
     for automation in Automation.query.filter_by(view_id=view_id).all():
@@ -115,7 +115,7 @@ def delete_view_cascade(view_id: int) -> None:
 
 
 def delete_automation_cascade(automation_id: int) -> None:
-    from models import Task
+    from infrastructure.persistence.models import Task
 
     for task in Task.query.filter_by(source_automation_id=automation_id).all():
         delete_task_cascade(task.id)
@@ -141,7 +141,7 @@ def delete_workspace_cascade(workspace_id: int) -> None:
         delete_view_cascade(view.id)
     for automation in Automation.query.filter_by(workspace_id=workspace_id).all():
         delete_automation_cascade(automation.id)
-    from models import Workspace
+    from infrastructure.persistence.models import Workspace
 
     Link.query.filter_by(workspace_id=workspace_id).delete(synchronize_session=False)
     Tag.query.filter_by(workspace_id=workspace_id).delete(synchronize_session=False)

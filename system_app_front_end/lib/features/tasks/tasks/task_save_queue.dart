@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import '../../../core/services/api_service.dart';
+import '../../../infrastructure/http/api_service.dart';
 import '../data/task.dart';
 
 bool sameTaskValue(Object? a, Object? b) => jsonEncode(a) == jsonEncode(b);

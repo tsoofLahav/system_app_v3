@@ -8,13 +8,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/l10n/app_strings.dart';
-import '../../../core/platform/app_form_factor.dart';
-import '../../../shared/utils/platform_text.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import '../../embedded_items/links/info_description_bubble.dart';
 import '../../embedded_items/links/info_description_modal.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../editor/document_secondary_tap.dart';
 import '../editor/document_text_flow.dart';
 import '../editor/phone_mark_toolbar.dart';

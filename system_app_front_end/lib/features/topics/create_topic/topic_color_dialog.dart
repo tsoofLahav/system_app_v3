@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/color_dialog.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/color_dialog.dart';
 import '../topic/topic_appearance.dart';
 
 /// Topic theme colour — full spectrum via [showAppColorDialog], with the

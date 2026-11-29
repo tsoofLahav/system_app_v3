@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../areas/ui/glass_surface.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 
 /// Gentle glass frame used by object Move Mode and task Reorder Mode.
 ///

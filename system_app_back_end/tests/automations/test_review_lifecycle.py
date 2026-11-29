@@ -4,7 +4,7 @@ import pytest
 from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
-from models import db, Workspace, Topic, File, View, Task, ViewTaskMembership, Automation, AutomationRun, AgentPendingReview
+from infrastructure.persistence.models import db, Workspace, Topic, File, View, Task, ViewTaskMembership, Automation, AutomationRun, AgentPendingReview
 from features.automations.services import section_windows as windows
 from features.ai_actions.services import runner
 from features.automations.services.actions.ai import ai

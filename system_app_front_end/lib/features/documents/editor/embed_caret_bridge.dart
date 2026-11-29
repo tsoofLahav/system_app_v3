@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '../../../areas/ux/shell/dismiss_focus_on_outside_tap.dart';
+import '../../../app/shell/dismiss_focus_on_outside_tap.dart';
 import '../model/object_embed_node.dart';
 import '../rich_text/formatted_text_field.dart';
 import 'document_caret_session.dart';

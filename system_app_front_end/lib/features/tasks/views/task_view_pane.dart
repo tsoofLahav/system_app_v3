@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/platform/app_form_factor.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
 import '../../automations/section_window_editor.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../app/shell/app_bottom_bar.dart';
 import '../../topics/topic/topic_appearance.dart';
 import '../data/task.dart';
 import '../data/view_layout.dart';

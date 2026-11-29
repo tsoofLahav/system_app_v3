@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 
-from models import (
+from infrastructure.persistence.models import (
     EntityTag,
     File,
     InformationPiece,
@@ -10,8 +10,8 @@ from models import (
     Topic,
     db,
 )
-from shared.helpers import get_or_404
-from shared.bootstrap import default_workspace_id
+from infrastructure.http.helpers import get_or_404
+from application.bootstrap import default_workspace_id
 from features.embedded_items.create_embed import (
     OBJECT_TYPES,
     create_embed_in_file,

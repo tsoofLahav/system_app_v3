@@ -1,4 +1,4 @@
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import '../editor/document_editor_controller.dart';
 import 'block_text_focus.dart';
 

@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n/app_strings.dart';
+import '../../../infrastructure/localization/app_strings.dart';
 import '../../embedded_items/data/object_embed.dart';
 import '../../embedded_items/data/table_payload.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/dialog_metrics.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
 
 /// What to do with an inbound (agent / reload) edit vs live local state.
 enum RemoteEditDecision {

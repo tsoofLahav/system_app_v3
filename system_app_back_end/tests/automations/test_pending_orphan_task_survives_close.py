@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from tests.automations.test_review_lifecycle import database
-from models import db, Automation, Task, View, ViewTaskMembership
+from infrastructure.persistence.models import db, Automation, Task, View, ViewTaskMembership
 from features.automations.services import section_windows as windows
 
 

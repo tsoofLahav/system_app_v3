@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../core/l10n/app_strings.dart';
-import '../../areas/ux/dialogs/dialog_choice_list.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/localization/app_strings.dart';
+import '../../infrastructure/ui/dialog_choice_list.dart';
 import 'ai_action_bar.dart';
 
 enum AiActionScopeKind { all, type, topic }

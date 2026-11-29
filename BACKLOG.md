@@ -58,7 +58,7 @@ Code: [`areas/files/`](system_app_front_end/lib/features/documents/)
 | ~~E7~~ | — | ~~Two kinds of marking: actions hit only the right-clicked part.~~ **Done.** `DocumentMark` is the single target for every action — the marking when there is one, else the caret's line. |
 | E8 | **P3** | Deleting across parts does not merge the first and last part into one. Both survive with their remaining text, where a word processor would join them. |
 | E9 | **P3** | Cmd+arrow and Home/End still use the platform's logical direction, so in Hebrew they move against the arrow. Plain and Alt+arrow are fixed via intent overrides; line-break motion is shared with Home/End, so flipping it would break those. |
-| E10 | **P3** | Text direction comes from the UI language, not from the text. A Hebrew paragraph in an English-UI file gets LTR caret behavior. Matches the app-wide rule in [`BILINGUAL.md`](system_app_front_end/lib/core/l10n/BILINGUAL.md); revisit if files become genuinely mixed. |
+| E10 | **P3** | Text direction comes from the UI language, not from the text. A Hebrew paragraph in an English-UI file gets LTR caret behavior. Matches the app-wide rule in [`BILINGUAL.md`](system_app_front_end/lib/infrastructure/localization/BILINGUAL.md); revisit if files become genuinely mixed. |
 | ~~E11~~ | — | ~~`BlockDocumentEditor.build` notifies from inside build.~~ **Done / obsolete.** `BlockDocumentEditor` was removed (Super Editor). |
 | E2 | **P3** | `RichListEditor._localStateMatchesNode` compares text only, not spans, so an external span-only change (undo, remote sync) does not resync controllers. |
 | E3 | **P3** | `RichTableEditor._focusNodes` grows via `_focusAt` and is never pruned when rows or columns shrink. Minor leak until the block is disposed. |
@@ -104,7 +104,7 @@ Code: [`areas/production_agent/`](system_app_back_end/features/ai_actions/)
 
 ## UI — style debt
 
-Code: [`areas/ui/`](system_app_front_end/lib/areas/ui/) · Spec: [`areas/ui/AREA.md`](system_app_front_end/lib/areas/ui/AREA.md)
+Code: [`areas/ui/`](system_app_front_end/lib/infrastructure/ui/) · Spec: [`areas/ui/AREA.md`](system_app_front_end/lib/infrastructure/ui/AREA.md)
 
 The spec says every visual constant lives in `areas/ui/`. These are the places that is not yet true.
 
@@ -137,13 +137,13 @@ Do **not** start these as drive-by refactors. Pick one when that area is the tas
 
 | Shape | Where | Why leave it |
 |-------|--------|----------------|
-| God-object `AppState` | [`app_state.dart`](system_app_front_end/lib/core/app_state.dart) (~3500 lines) | Central coordination; splitting it remounts the editor if notify paths go wrong |
+| God-object `AppState` | [`app_state.dart`](system_app_front_end/lib/app/app_state.dart) (~3500 lines) | Central coordination; splitting it remounts the editor if notify paths go wrong |
 | Dual writing stacks | Super Editor body vs `FormattedTextField` in objects | Product design, not a leftover. Glue: `document_text_flow.dart`, `block_text_focus.dart`, embed caret files |
 | Caret / keyboard modules | `document_caret_session`, `embed_caret_bridge`, `editor_key_handoff`, `hardware_keyboard_guard` (in `shared/` though it is editor-domain) | Many files, one job. NOTES § Editor keyboard safety is the checklist |
 | v4 disk vs v3 in-memory | `document_json` marker text vs `RichDocument` / [`document_v3.py`](system_app_back_end/features/documents/services/document_v3.py) | Session SoT vs persist SoT; unifying is a project |
 | Two shortcut paths | Catalog in `ux/shortcuts/` plus local `Shortcuts` widgets in menus, pickers, embeds | Catalog owns app actions; local widgets own in-widget arrows |
 | Domain in `lib/core/` | `tag.dart`, archive pages, leftover `block.dart` | Belongs in objects / files / ux; move with the feature that next touches them |
-| One SQLAlchemy file | [`models.py`](system_app_back_end/models.py) | Areas own routes/services; schema stays shared until a real split |
+| One SQLAlchemy file | [`models.py`](system_app_back_end/infrastructure/persistence/models.py) | Areas own routes/services; schema stays shared until a real split |
 | Huge widgets | `formatted_text_field.dart`, `super_document_editor.dart`, `task_list_surface.dart`, `automation_builder_dialog.dart` | Split when that file is the change, not as hygiene |
 | Tests still at `test/` root | `widget_test.dart`, `platform_text_test.dart`, `hardware_keyboard_guard_test.dart`, `frame_safe_notifier_test.dart` | Shared / app-level on purpose. Area tests now live under `test/files/`, `test/objects/`, `test/ux/` |
 

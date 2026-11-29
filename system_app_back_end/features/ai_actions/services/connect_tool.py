@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import File, InformationPiece, Link, ObjectEmbed, Task, TaskList, db
+from infrastructure.persistence.models import File, InformationPiece, Link, ObjectEmbed, Task, TaskList, db
 from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
     ensure_related_info_link,

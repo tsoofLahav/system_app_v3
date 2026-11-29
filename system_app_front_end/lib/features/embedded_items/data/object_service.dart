@@ -1,6 +1,6 @@
 import 'object_embed.dart';
-import '../../../core/models/tag.dart';
-import '../../../core/services/api_service.dart';
+import '../../topics/tags/tag.dart';
+import '../../../infrastructure/http/api_service.dart';
 
 enum DiagramColorMode { byTopic, byTag }
 

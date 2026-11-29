@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/glass_surface.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 
 /// Per-object chrome. Omitted [payload.look] means the type's default.
 ///

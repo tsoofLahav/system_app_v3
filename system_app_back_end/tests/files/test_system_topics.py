@@ -5,7 +5,7 @@ import inspect
 from features.documents.routes import files as files_routes
 from features.catalog import topics_routes as topics_routes
 from features.catalog import system_topics
-from models import Topic
+from infrastructure.persistence.models import Topic
 
 
 def test_topic_has_is_system():

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/arrange/arrange_file_chip_grid.dart';
+import 'package:system_app_front_end/app/arrange/arrange_file_chip_grid.dart';
 
 void main() {
   test('dropping onto a later gap accounts for the removed index', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../documents/editor/read_only_document_view.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_icons.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_icons.dart';
 import 'pending_review_service.dart';
 
 /// What the reviewer decided about one change.

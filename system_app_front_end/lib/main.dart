@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import './app.dart';
-import './shared/utils/hardware_keyboard_guard.dart';
+import 'app/app.dart';
+import 'infrastructure/platform/hardware_keyboard_guard.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

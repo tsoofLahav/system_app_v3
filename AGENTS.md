@@ -4,20 +4,13 @@ System App is a **document-centric** productivity app: **Topic → File → cont
 
 **Start here:** [`DEVELOPMENT.md`](DEVELOPMENT.md) — how we work, v3 status, deploy loop, area map, and an index of every other doc. Situational rules live in [`NOTES.md`](NOTES.md).
 
-## Code is organized by area
+## Code is organized by unit
 
-Both projects use `areas/<area>/`, and each area has an `AREA.md` that is the source of truth for its rules.
+Flutter and Flask define their units separately. Each unit has an `AREA.md` and an architecture diagram alongside its code.
 
-| Area | Backend | Frontend |
-|------|---------|----------|
-| File structure & functionality | [`areas/files/`](system_app_back_end/features/documents/AREA.md) | [`areas/files/`](system_app_front_end/lib/features/documents/AREA.md) |
-| Production agent | [`areas/production_agent/`](system_app_back_end/features/ai_actions/AREA.md) | [`areas/production_agent/`](system_app_front_end/lib/features/ai_actions/AREA.md) |
-| Automations | [`areas/automations/`](system_app_back_end/areas/automations/AREA.md) | [`areas/automations/`](system_app_front_end/lib/areas/automations/AREA.md) |
-| Objects (incl. tasks) | [`areas/objects/`](system_app_back_end/areas/objects/AREA.md) | [`areas/objects/`](system_app_front_end/lib/features/embedded_items/AREA.md) |
-| UI — visual style | — | [`areas/ui/`](system_app_front_end/lib/areas/ui/AREA.md) |
-| UX — flow and experience | — | [`areas/ux/`](system_app_front_end/lib/areas/ux/AREA.md) |
-
-Read the relevant `AREA.md` before changing that area, and update it in the same commit.
+- [Architecture map](docs/architecture/system-map.html) shows product units, infrastructure, application composition and the contracts between Flutter and Flask.
+- [Flutter map](system_app_front_end/lib/README.md) and [Flask map](system_app_back_end/areas/README.md) link to the unit documentation.
+- Read the relevant `AREA.md` before changing a unit, and update it in the same commit when its rules change.
 
 ## Domain
 

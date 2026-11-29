@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
+import '../../app/app_state.dart';
 import '../documents/data/app_file.dart';
 import '../topics/data/topic.dart';
 import '../documents/editor/document_insert_bar.dart';
 import '../documents/editor/document_pane.dart';
-import '../../areas/ui/adaptive_dialog.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/dialog_metrics.dart';
-import '../../areas/ui/glass_surface.dart';
-import '../../areas/ux/shell/dismiss_focus_on_outside_tap.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/dialog_metrics.dart';
+import '../../infrastructure/ui/glass_surface.dart';
+import '../../app/shell/dismiss_focus_on_outside_tap.dart';
 import '../topics/topic/topic_appearance.dart';
 
 /// Host the real file editor so an automation step can save a snippet.

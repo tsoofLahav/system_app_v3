@@ -12,7 +12,7 @@ if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from app import app  # noqa: E402
-from models import Workspace, db  # noqa: E402
+from infrastructure.persistence.models import Workspace, db  # noqa: E402
 from features.ai_actions.services.prompt import sync_prompt_from_file  # noqa: E402
 
 

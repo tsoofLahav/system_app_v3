@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../documents/data/app_file.dart';
 import '../data/topic.dart';
 import '../../documents/editor/document_pane.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
-import '../../../areas/ux/shell/phone_visible_file.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../app/shell/app_bottom_bar.dart';
+import '../../../app/shell/phone_visible_file.dart';
 import 'topic_appearance.dart';
 
 /// One file at a time. Swipe toward the end of the row — right in English,

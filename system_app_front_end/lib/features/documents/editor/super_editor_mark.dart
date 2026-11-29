@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import '../model/line_range.dart';
 import '../model/object_embed_node.dart';
 

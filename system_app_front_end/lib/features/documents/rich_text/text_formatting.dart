@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../areas/ui/app_colors.dart';
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import 'format_range.dart';
 import 'text_links.dart';
 

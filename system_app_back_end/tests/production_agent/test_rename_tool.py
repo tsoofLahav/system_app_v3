@@ -4,7 +4,7 @@ import pytest
 from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
-from models import db, Workspace, Topic, File, TopicType, View, Automation
+from infrastructure.persistence.models import db, Workspace, Topic, File, TopicType, View, Automation
 from features.ai_actions.services.rename_tool import rename_tool
 from features.ai_actions.services import runner
 

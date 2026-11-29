@@ -8,8 +8,8 @@ from features.automations.services.input_queue import (
     find_input_submission,
 )
 from features.automations.services.section_windows import mark_input_received
-from models import Automation, db
-from shared.helpers import get_or_404
+from infrastructure.persistence.models import Automation, db
+from infrastructure.http.helpers import get_or_404
 
 from .answers import input_steps, input_steps_version, input_topics, store_user_input
 

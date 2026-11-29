@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
-import '../../../core/app_state.dart';
-import '../../../core/platform/app_form_factor.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
 import '../data/app_file.dart';
 import '../../topics/data/topic.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ui/note_widgets.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../infrastructure/ui/note_widgets.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import 'document_editor_controller.dart';
 import 'document_editor.dart';
 

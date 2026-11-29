@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/editor/phone_mark_toolbar.dart';
 import 'package:system_app_front_end/features/documents/rich_text/connect_info.dart';
 import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/ux/widgets/app_context_menu.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
-import 'package:system_app_front_end/core/platform/app_form_factor.dart';
+import 'package:system_app_front_end/app/widgets/app_context_menu.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/platform/app_form_factor.dart';
 
 void main() {
   test('mark toolbar always includes More, and Info when asked', () {

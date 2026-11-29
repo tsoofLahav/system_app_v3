@@ -5,10 +5,10 @@ import pytest
 from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
-from models import db, Workspace, PushDevice
-from areas.automations.services import push_notifications as push
-from areas.automations.routes.push_devices import push_devices_bp
-from shared.workspace_scope import register_workspace_scope
+from infrastructure.persistence.models import db, Workspace, PushDevice
+from infrastructure.notifications import push_notifications as push
+from infrastructure.notifications.push_devices import push_devices_bp
+from application.workspace_scope import register_workspace_scope
 
 @compiles(JSONB, 'sqlite')
 def jsonb_sqlite(type_, compiler, **kw):
@@ -112,7 +112,7 @@ def test_registration_permission_rotation_and_feature_gate(app, monkeypatch):
 
 
 def test_live_snapshot_uses_current_tasks_and_workspace(app):
-    from models import View, Task, ViewTaskMembership, Automation
+    from infrastructure.persistence.models import View, Task, ViewTaskMembership, Automation
     now = datetime.utcnow()
     db.session.add_all([
         View(id=1, workspace_id=1, name='Daily', layout_config={'sections':[{'key':'evening','name':'Evening'}]}),

@@ -5,8 +5,8 @@ import inspect
 import textwrap
 
 from app import app
-from models import File
-from shared import bootstrap
+from infrastructure.persistence.models import File
+from application import bootstrap
 
 
 def _file_kwargs_in_bootstrap() -> set[str]:

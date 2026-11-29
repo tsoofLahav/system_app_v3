@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from models import File, ObjectEmbed, Topic, db
+from infrastructure.persistence.models import File, ObjectEmbed, Topic, db
 from features.documents.services.document_marker_text import (
     empty_editor_text,
     iter_embed_pointers,

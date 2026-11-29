@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import text
 
-from models import Automation, AutomationRun, db
+from infrastructure.persistence.models import Automation, AutomationRun, db
 from .run_automation import execute_run, new_run
 from .section_windows import finish_input_run
 

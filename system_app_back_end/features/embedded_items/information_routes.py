@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from models import InformationPiece, db
-from shared.helpers import apply_updates, get_or_404
+from infrastructure.persistence.models import InformationPiece, db
+from infrastructure.http.helpers import apply_updates, get_or_404
 
 information_bp = Blueprint("information", __name__)
 

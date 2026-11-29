@@ -1,6 +1,6 @@
 """Store skips and settle the task atomically; never create report files."""
 from datetime import datetime
-from models import db, File, Topic, TaskList, View, SkippedTask
+from infrastructure.persistence.models import db, File, Topic, TaskList, View, SkippedTask
 from features.embedded_items.object_graph import file_id_for_task
 from features.automations.services.review_tracking import dismiss_task_reviews
 
@@ -16,7 +16,7 @@ def record_skip(task, window, section_name):
         file = db.session.get(File, file_id) if file_id else None
         topic = db.session.get(Topic, file.topic_id) if file else None
         if topic is None:
-            from models import ViewTaskMembership
+            from infrastructure.persistence.models import ViewTaskMembership
             membership = ViewTaskMembership.query.filter_by(view_id=view.id, task_id=task.id).first()
             key = str(membership.topic_key or "") if membership else ""
             if key.startswith("topic_") and key[6:].isdigit():

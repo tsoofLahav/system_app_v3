@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from features.documents.services.document_v3 import empty_document_json
 from features.documents.services.file_ops import bump_content_revision, check_base_revision
-from models import File
+from infrastructure.persistence.models import File
 
 
 def test_check_base_revision_ok():

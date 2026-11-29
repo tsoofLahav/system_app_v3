@@ -71,6 +71,8 @@ Section reminders and an app-icon badge surface tasks that need attention. With 
 
 ## Architecture
 
+The [interactive code map](docs/architecture/system-map.html) shows the Flutter and Flask units, their responsibilities, and their API contracts.
+
 Two views explain how the system fits together: its main parts and content structure, followed by the AI and automation execution flow.
 
 ### 1 · System structure

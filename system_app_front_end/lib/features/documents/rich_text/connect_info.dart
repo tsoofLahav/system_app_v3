@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../embedded_items/data/object_embed.dart';
 import '../../embedded_items/links/add_connection_dialog.dart';
 import '../editor/description_anchor.dart';

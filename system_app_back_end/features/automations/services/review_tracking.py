@@ -1,5 +1,5 @@
 """Review ownership and acknowledgements, stored on the existing run JSON."""
-from models import db, Automation, AutomationRun, AgentPendingReview, File, Topic, Task
+from infrastructure.persistence.models import db, Automation, AutomationRun, AgentPendingReview, File, Topic, Task
 
 
 def pending_for_run(run):

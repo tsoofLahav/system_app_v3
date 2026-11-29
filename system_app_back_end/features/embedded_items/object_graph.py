@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy import and_, or_
 
-from models import (
+from infrastructure.persistence.models import (
     EntityTag,
     File,
     InformationPiece,
@@ -213,7 +213,7 @@ def object_title(embed: ObjectEmbed) -> str:
         if info is not None:
             return (info.title or "").strip()
     if embed.type == "task_list" and embed.task_list_id:
-        from models import TaskList
+        from infrastructure.persistence.models import TaskList
 
         tl = db.session.get(TaskList, embed.task_list_id)
         if tl is not None:

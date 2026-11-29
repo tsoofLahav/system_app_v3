@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';
-import 'package:system_app_front_end/shared/utils/frame_safe_notifier.dart';
+import 'package:system_app_front_end/app/frame_safe_notifier.dart';
 
 /// Stands in for a document editor: it claims the registry while it lives and
 /// gives it up from `dispose`, which is the moment that used to crash.

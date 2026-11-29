@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../config/api_config.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/http/api_config.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../model/agent_text_blocks.dart';
 import '../model/text_direction_marker.dart';
 import '../../embedded_items/widgets/table_chart.dart';

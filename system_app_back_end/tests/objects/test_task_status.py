@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 
-from models import Task
+from infrastructure.persistence.models import Task
 from features.tasks.services.task_ops import (
     ACTIVE,
     DONE,

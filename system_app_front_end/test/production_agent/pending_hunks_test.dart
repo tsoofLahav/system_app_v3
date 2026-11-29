@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 import 'package:system_app_front_end/features/change_review/lookalike_review_dialog.dart';
 import 'package:system_app_front_end/features/change_review/pending_review_service.dart';
 import 'package:system_app_front_end/features/change_review/review_marks.dart';

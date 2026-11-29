@@ -9,7 +9,7 @@ from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 
-from models import db, Workspace, Topic, File, AgentPendingReview
+from infrastructure.persistence.models import db, Workspace, Topic, File, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
 from features.ai_actions.services import runner
 from features.change_review.pending_reviews import (

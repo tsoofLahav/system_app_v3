@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import File, ObjectEmbed, Topic, TopicType, db
+from infrastructure.persistence.models import File, ObjectEmbed, Topic, TopicType, db
 from features.documents.services.document_agent_text import (
     document_to_agent_text,
     load_objects_by_id,

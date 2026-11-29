@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_app_front_end/areas/ui/color_dialog.dart';
+import 'package:system_app_front_end/infrastructure/ui/color_dialog.dart';
 import 'package:system_app_front_end/features/topics/create_topic/icon_category_picker.dart';
 import 'package:system_app_front_end/features/topics/topic/topic_appearance.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 
 void main() {
   setUp(() {

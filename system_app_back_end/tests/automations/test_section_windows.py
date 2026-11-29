@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from models import Automation, Task, AiAction
+from infrastructure.persistence.models import Automation, Task, AiAction
 from features.automations.input import answers
 from features.automations.routes import automations as automations_routes
 from features.automations.services import section_windows as windows

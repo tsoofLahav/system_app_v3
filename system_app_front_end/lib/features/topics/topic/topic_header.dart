@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../data/topic.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/glass_surface.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
-import '../../../areas/ux/widgets/topic_emoji.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
+import '../../../app/shell/app_bottom_bar.dart';
+import '../../../app/widgets/topic_emoji.dart';
 import '../../home_workspace/bring_file_picker_dialog.dart';
 
 /// The strip at the top of a topic: which topic this is, and the one button

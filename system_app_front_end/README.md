@@ -6,17 +6,17 @@ Flutter client for `system_app` (macOS desktop + iOS).
 
 1. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) — v3 status, deploy loop, area map
 2. [`AGENTS.md`](AGENTS.md) — frontend workflow and guardrails
-3. The relevant [`lib/areas/<area>/AREA.md`](lib/areas/README.md) — rules for the area you are touching
+3. The relevant `AREA.md`, linked from the [Flutter code map](lib/README.md)
 4. [`../CONSTITUTION.md`](../CONSTITUTION.md) — product direction, before large changes
 
 ## Documentation index
 
 | Doc | Purpose |
 |-----|---------|
-| [`lib/areas/README.md`](lib/areas/README.md) | Area map and the UI/UX split |
+| [`lib/README.md`](lib/README.md) | Product, infrastructure, and application units |
 | [`lib/README.md`](lib/README.md) | Folder layout and placement rules |
-| [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) | Span invariants |
-| [`lib/core/l10n/BILINGUAL.md`](lib/core/l10n/BILINGUAL.md) | English/Hebrew and RTL |
+| [`RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) | Span invariants |
+| [`BILINGUAL.md`](lib/infrastructure/localization/BILINGUAL.md) | English/Hebrew and RTL |
 | [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) | REST endpoints |
 
 Each area's `AREA.md` is the source of truth for that area's behavior.

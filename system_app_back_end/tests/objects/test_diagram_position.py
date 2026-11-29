@@ -4,7 +4,7 @@ import inspect
 
 from features.embedded_items import routes as object_routes
 from features.embedded_items import object_graph
-from models import ObjectEmbed
+from infrastructure.persistence.models import ObjectEmbed
 
 
 def test_object_has_diagram_columns():

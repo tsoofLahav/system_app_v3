@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../areas/ui/adaptive_dialog.dart';
-import '../../areas/ui/app_typography.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_typography.dart';
 import 'automation.dart';
 
 /// Blocking leftover confirm after a section window ends with unfinished tasks.

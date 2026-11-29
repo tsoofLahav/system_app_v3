@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from models import Link, db
+from infrastructure.persistence.models import Link, db
 from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
     patch_description_anchor,

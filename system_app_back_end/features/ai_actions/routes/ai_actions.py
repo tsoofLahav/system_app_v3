@@ -7,10 +7,10 @@ like a typed prompt.
 
 from flask import Blueprint, jsonify, request
 
-from models import AiAction, Topic, TopicType, db
-from shared.bootstrap import default_workspace_id
-from shared.helpers import apply_updates, get_or_404
-from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
+from infrastructure.persistence.models import AiAction, Topic, TopicType, db
+from application.bootstrap import default_workspace_id
+from infrastructure.http.helpers import apply_updates, get_or_404
+from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 from features.ai_actions.services.action_bar import (
     AI_TOPIC_ACTIONS_PER_TOPIC,
     first_free_topic_extra,

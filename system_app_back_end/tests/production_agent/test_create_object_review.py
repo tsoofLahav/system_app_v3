@@ -8,7 +8,7 @@ from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 
-from models import db, Workspace, Topic, File, ObjectEmbed, InformationPiece, AgentPendingReview
+from infrastructure.persistence.models import db, Workspace, Topic, File, ObjectEmbed, InformationPiece, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
 from features.ai_actions.services import runner
 from features.ai_actions.services.create_object_tool import create_object

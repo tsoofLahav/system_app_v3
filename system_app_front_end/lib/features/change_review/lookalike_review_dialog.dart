@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/l10n/app_strings.dart';
-import '../../core/platform/app_form_factor.dart';
+import '../../infrastructure/localization/app_strings.dart';
+import '../../infrastructure/platform/app_form_factor.dart';
 import '../documents/editor/file_preview.dart';
 import '../documents/editor/editor_key_handoff.dart';
 import '../documents/editor/read_only_document_view.dart';
 import '../documents/model/agent_text_blocks.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_icons.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/dialog_metrics.dart';
-import '../../areas/ui/glass_surface.dart';
-import '../../areas/ui/note_widgets.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_icons.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/dialog_metrics.dart';
+import '../../infrastructure/ui/glass_surface.dart';
+import '../../infrastructure/ui/note_widgets.dart';
 import '../ai_actions/agent_message_snackbar.dart';
 import 'pending_review_service.dart';
 import 'review_marks.dart';

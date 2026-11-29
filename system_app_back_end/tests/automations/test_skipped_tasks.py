@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 import pytest
 from tests.automations.test_review_lifecycle import database
-from models import db, Automation, Task, View, ViewTaskMembership, SkippedTask, File
+from infrastructure.persistence.models import db, Automation, Task, View, ViewTaskMembership, SkippedTask, File
 from features.automations.services import section_windows as windows
 from features.tasks.services.skipped_tasks import record_skip
 from features.tasks.services.task_ops import set_task_status
@@ -119,7 +119,7 @@ def test_skip_endpoint_requires_open_correct_section(database):
 
 
 def test_skip_preserves_home_list_and_topic_snapshot(database):
-    from models import TaskList, ObjectEmbed
+    from infrastructure.persistence.models import TaskList, ObjectEmbed
     window, _ = setup_window()
     db.session.add(TaskList(id=1, title="Daily journal"))
     db.session.add(ObjectEmbed(id=1, type="task_list", file_id=10, task_list_id=1))

@@ -1,5 +1,5 @@
 import '../documents/data/app_file.dart';
-import '../../core/models/block.dart';
+import '../documents/model/block.dart';
 import '../tasks/data/task.dart';
 import '../topics/data/topic.dart';
 

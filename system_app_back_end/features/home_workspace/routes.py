@@ -2,7 +2,7 @@
 
 from flask import Blueprint, jsonify, request
 
-from models import db
+from infrastructure.persistence.models import db
 from .home_visits import canvas_ids_of, live_visit_ids, set_canvas_ids, set_visit_ids
 
 
@@ -13,8 +13,8 @@ def register_home_routes(blueprint: Blueprint) -> None:
 
 
 def _workspace_for_visits():
-    from shared.bootstrap import default_workspace_id
-    from models import Workspace
+    from application.bootstrap import default_workspace_id
+    from infrastructure.persistence.models import Workspace
 
     data = request.get_json(silent=True) or {}
     workspace_id = (

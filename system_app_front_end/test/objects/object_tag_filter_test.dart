@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/topics/data/topic_type.dart';
 import 'package:system_app_front_end/features/embedded_items/tags/object_tag_filter.dart';
-import 'package:system_app_front_end/core/models/tag.dart';
+import 'package:system_app_front_end/features/topics/tags/tag.dart';
 
 void main() {
   AppTag tag(int id, String name) => AppTag(

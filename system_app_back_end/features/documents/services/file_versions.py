@@ -1,4 +1,4 @@
-from models import File, FileVersion, db
+from infrastructure.persistence.models import File, FileVersion, db
 
 
 def save_file_version(file: File, *, source: str) -> FileVersion:

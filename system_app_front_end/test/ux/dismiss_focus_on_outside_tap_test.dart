@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ui/app_colors.dart';
-import 'package:system_app_front_end/areas/ux/shell/app_bottom_bar.dart';
-import 'package:system_app_front_end/areas/ux/shell/dismiss_focus_on_outside_tap.dart';
-import 'package:system_app_front_end/areas/ux/shell/phone_visible_file.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_colors.dart';
+import 'package:system_app_front_end/app/shell/app_bottom_bar.dart';
+import 'package:system_app_front_end/app/shell/dismiss_focus_on_outside_tap.dart';
+import 'package:system_app_front_end/app/shell/phone_visible_file.dart';
 
 void main() {
   test('phone edge ombre is grey on Home and views; topic-tinted otherwise', () {

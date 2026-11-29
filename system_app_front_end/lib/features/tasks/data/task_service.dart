@@ -1,5 +1,5 @@
 import 'task.dart';
-import '../../../core/services/api_service.dart';
+import '../../../infrastructure/http/api_service.dart';
 
 class TaskService {
   TaskService(this._api);

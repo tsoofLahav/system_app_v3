@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../../areas/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_colors.dart';
 import 'format_range.dart';
 import 'text_formatting.dart';
 

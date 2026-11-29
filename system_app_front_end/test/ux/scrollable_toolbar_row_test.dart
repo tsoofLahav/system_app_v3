@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/shell/scrollable_toolbar_row.dart';
+import 'package:system_app_front_end/app/shell/scrollable_toolbar_row.dart';
 
 void main() {
   for (final direction in TextDirection.values) {

@@ -4,9 +4,9 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from config import DATABASE_URL, UPLOAD_FOLDER, resolve_upload_folder
-from models import db
-from areas import register_blueprints
-from shared.helpers import register_error_handlers
+from infrastructure.persistence.models import db
+from application.registration import register_blueprints
+from infrastructure.http.helpers import register_error_handlers
 
 
 def _ensure_upload_folder(app: Flask) -> None:
@@ -50,7 +50,7 @@ def create_app():
             return
         _sync_agent_prompt(app)
 
-    from shared.workspace_scope import register_workspace_scope
+    from application.workspace_scope import register_workspace_scope
     register_workspace_scope(app)
 
     return app

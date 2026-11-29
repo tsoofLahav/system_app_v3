@@ -11,7 +11,7 @@ Canonical checklists that this file consolidates:
 | Remount / notify / IME desync | [`NOTES.md` § Editor keyboard safety](NOTES.md#editor-keyboard-safety) |
 | Fluent body + objects | [`FLUENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/FLUENT_TEXT.md) |
 | Files area (mark, multi-file caret, objects) | [files `AREA.md`](system_app_front_end/lib/features/documents/AREA.md) |
-| Who rebuilds chrome vs the open document | [UX `AREA.md` § Who rebuilds](system_app_front_end/lib/areas/ux/AREA.md#who-rebuilds) |
+| Who rebuilds chrome vs the open document | [UX `AREA.md` § Who rebuilds](system_app_front_end/lib/app/AREA.md#who-rebuilds) |
 | Hebrew caret / arrows | [`RTL.md`](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md) |
 | Keystroke timing helpers | [`editor_key_handoff.dart`](system_app_front_end/lib/features/documents/editor/editor_key_handoff.dart) |
 
@@ -195,7 +195,7 @@ Symptom: looping `KeyDownEvent is dispatched, but the state shows that the physi
 3. Patch cache **before** `await` so a remount cannot re-seed empty content mid-flight.
 4. Rebuild Super Editor only for **structural** embed changes (id / type / order). If a structural rebuild is required, `runWhenKeyboardIdle`.
 5. Stable embed identities (`embed:<objectId>`, `GlobalKey` where State must survive parent rebuilds).
-6. Registries bump through [`FrameSafeNotifier`](system_app_front_end/lib/shared/utils/frame_safe_notifier.dart): notify now when the tree is free; wait for end of frame when it is locked. Waiting always is wrong — post-frame callbacks do not schedule a frame, so an idle bump would never arrive.
+6. Registries bump through [`FrameSafeNotifier`](system_app_front_end/lib/app/frame_safe_notifier.dart): notify now when the tree is free; wait for end of frame when it is locked. Waiting always is wrong — post-frame callbacks do not schedule a frame, so an idle bump would never arrive.
 7. `wrapVisualCaretMotion` always keeps an `Actions` parent (same tree shape so an IME language switch does not remount the field). `TableEmbed` must not `setState` on text-only emits.
 8. After arrange / reorder / Move Mode, restore writing focus with `runWhenKeyboardIdle`.
 9. On launch / hot restart, drop engine-seeded pressed keys while the loading pane is showing (`hardware_keyboard_guard.dart`). Never `HardwareKeyboard.clearState` (it wipes handlers).

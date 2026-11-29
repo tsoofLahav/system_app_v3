@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/services/api_service.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/http/api_service.dart';
 import '../../documents/data/app_file.dart';
 import '../data/topic_type.dart';
 import '../../automations/automation.dart';
 import '../../automations/automation_builder_dialog.dart';
 import '../../ai_actions/ai_action_edit_dialog.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ui/dialog_field_style.dart';
-import '../../../areas/ui/dialog_metrics.dart';
-import '../../../areas/ux/dialogs/dialog_choice_list.dart';
-import '../../../areas/ux/shell/chrome_anchors.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
+import '../../../infrastructure/ui/dialog_choice_list.dart';
+import '../../../app/shell/chrome_anchors.dart';
+import '../../../app/widgets/app_context_menu.dart';
 
 Future<void> showTopicTypesListDialog({
   required BuildContext context,

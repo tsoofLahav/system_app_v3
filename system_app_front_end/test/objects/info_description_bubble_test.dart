@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
-import 'package:system_app_front_end/core/app_state.dart';
+import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/embedded_items/data/inner_task_mark.dart';

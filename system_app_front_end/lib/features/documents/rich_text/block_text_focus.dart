@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'format_range.dart';
 import 'span_text_editing_controller.dart';
-import '../../../shared/utils/platform_text.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/platform/platform_text.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import '../editor/document_mark.dart';
 import '../editor/document_text_flow.dart';
 import 'text_formatting.dart';

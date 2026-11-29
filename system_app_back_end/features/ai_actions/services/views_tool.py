@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import ObjectEmbed, Task, View, ViewTaskMembership, db
-from shared.helpers import active_query
+from infrastructure.persistence.models import ObjectEmbed, Task, View, ViewTaskMembership, db
+from infrastructure.http.helpers import active_query
 from features.embedded_items.object_graph import workspace_id_for_task
 from features.ai_actions.services.write_tools import WriteMode
 

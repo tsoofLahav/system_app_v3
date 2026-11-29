@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../documents/rich_text/formatted_text_field.dart';
 import '../../documents/rich_text/span_text_editing_controller.dart';
 import '../data/task.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import 'task_mark.dart';
 
 class TaskRow extends StatefulWidget {

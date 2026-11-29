@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/core/app_state.dart';
+import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/documents/rich_text/dialog_formatted_field.dart';
 import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 

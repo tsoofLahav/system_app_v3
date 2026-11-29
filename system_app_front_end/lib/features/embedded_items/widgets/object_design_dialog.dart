@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_color_palettes.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/bilingual_layout.dart';
-import '../../../areas/ui/dialog_field_style.dart';
-import '../../../areas/ui/dialog_metrics.dart';
-import '../../../areas/ui/object_look_preview.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_color_palettes.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/bilingual_layout.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
+import '../../../infrastructure/ui/object_look_preview.dart';
 import 'object_look.dart';
 import 'table_chart.dart';
 

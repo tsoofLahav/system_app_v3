@@ -18,7 +18,7 @@ or
 
 `KeyUpEvent is dispatched, but the state shows that the physical key is not pressed`
 
-**Structure (do this):** the typing surface stays mounted. Chrome may rebuild; the open document is not thrown away and created again for unrelated `notifyListeners`. Incoming file-body / embed updates apply **into** the open editor ([`SuperDocumentEditor`](system_app_front_end/lib/features/documents/editor/super_document_editor.dart) listens itself). Who listens where: UX [`AREA.md`](system_app_front_end/lib/areas/ux/AREA.md) § Who rebuilds.
+**Structure (do this):** the typing surface stays mounted. Chrome may rebuild; the open document is not thrown away and created again for unrelated `notifyListeners`. Incoming file-body / embed updates apply **into** the open editor ([`SuperDocumentEditor`](system_app_front_end/lib/features/documents/editor/super_document_editor.dart) listens itself). Who listens where: UX [`AREA.md`](system_app_front_end/lib/app/AREA.md) § Who rebuilds.
 
 Do not rebuild `MaterialApp` / the topic canvas on every `AppState` notify, and do not wrap `DocumentEditor` in `ListenableBuilder(listenable: appState)`. That was the old tree-wide rebuild; do not bring it back.
 
@@ -43,8 +43,8 @@ This class of bug also comes back after embed/save/focus changes inside a file (
 4. On `AppState` embed-list changes, rebuild Super Editor only for **structural** changes (id / type / order). Payload-only list replacements must not `setState` the editor. If a structural rebuild is required and keys are down, use `runWhenKeyboardIdle` ([`editor_key_handoff.dart`](system_app_front_end/lib/features/documents/editor/editor_key_handoff.dart)).
 5. **Any** remount, unfocus, `requestFocus`, dispose, or notify that can change the focused editor must go through `runWhenKeyboardIdle`. That includes Shift+Enter enter and Escape leave. Layout-only IME wiring after keys are already idle may still use `runNextFrame`. Cycle-files chrome is the exception (runs immediately — Cmd stays down with no IME).
 6. Keep stable embed identities (`embed:<objectId>`, `GlobalKey` where State must survive parent rebuilds).
-7. Registries bump through [`FrameSafeNotifier`](system_app_front_end/lib/shared/utils/frame_safe_notifier.dart), which notifies immediately when the tree is free and waits for the end of the frame when it is not. Waiting always is not an option: post-frame callbacks do not schedule a frame, so a bump made while idle would never arrive.
-8. **Launch / hot restart:** Flutter seeds `HardwareKeyboard` from the engine (`syncKeyboardState`) and the next KeyDown for those keys loops the assertion. While [`MainPaneLoader`](system_app_front_end/lib/areas/ux/widgets/main_pane_loader.dart) is on screen, drop tracked keys (`releaseTrackedHardwareKeys`). [`settleHardwareKeyboardForLaunch`](system_app_front_end/lib/shared/utils/hardware_keyboard_guard.dart) runs before `appReady`. [`installHardwareKeyboardGuard`](system_app_front_end/lib/shared/utils/hardware_keyboard_guard.dart) in `main` catches a leftover assertion so it cannot loop. Never call `HardwareKeyboard.clearState` — it wipes key handlers.
+7. Registries bump through [`FrameSafeNotifier`](system_app_front_end/lib/app/frame_safe_notifier.dart), which notifies immediately when the tree is free and waits for the end of the frame when it is not. Waiting always is not an option: post-frame callbacks do not schedule a frame, so a bump made while idle would never arrive.
+8. **Launch / hot restart:** Flutter seeds `HardwareKeyboard` from the engine (`syncKeyboardState`) and the next KeyDown for those keys loops the assertion. While [`MainPaneLoader`](system_app_front_end/lib/app/widgets/main_pane_loader.dart) is on screen, drop tracked keys (`releaseTrackedHardwareKeys`). [`settleHardwareKeyboardForLaunch`](system_app_front_end/lib/infrastructure/platform/hardware_keyboard_guard.dart) runs before `appReady`. [`installHardwareKeyboardGuard`](system_app_front_end/lib/infrastructure/platform/hardware_keyboard_guard.dart) in `main` catches a leftover assertion so it cannot loop. Never call `HardwareKeyboard.clearState` — it wipes key handlers.
 
 ### After you change editor code — smoke-check
 
@@ -95,12 +95,12 @@ Gathered in one place: [`CARET_AND_WRITING_FOCUS.md`](CARET_AND_WRITING_FOCUS.md
 
 ## Layout and visibility
 
-- **2026-07-27** — **The layout decides which files are on screen.** A topic stores `file_layout`, a file stores `order_index`, and that is all: the layout's slots reach a certain way down the order and everything past them is off screen, reachable only by arranging. There is no flag on a file saying it matters — that would be a second source of truth for the same question. Rules in the UX [`AREA.md`](system_app_front_end/lib/areas/ux/AREA.md).
+- **2026-07-27** — **The layout decides which files are on screen.** A topic stores `file_layout`, a file stores `order_index`, and that is all: the layout's slots reach a certain way down the order and everything past them is off screen, reachable only by arranging. There is no flag on a file saying it matters — that would be a second source of truth for the same question. Rules in the UX [`AREA.md`](system_app_front_end/lib/app/AREA.md).
 - **2026-08-23** — Default layout is `auto` (1 → single, 2 → split, 3+ → three-file hero) until the user picks something. Cycle-files (⌘[ ⌘]) rotates every live file in the topic, not only the on-screen band, and does not need a file focused. New file name starts empty.
 - **2026-08-26** — Four layouts: grid, one file, two files (half/half), three files with the large pane on the start edge (left in LTR, right in RTL). Layout picker is a glass strip above the bottom bar with no scrim; arrange overlay reorders files only. Legacy `hero_left` / `hero_right` / `row` still load.
 - **2026-07-27** — A new file is added **first** in its topic, so it is always visible.
 - **2026-07-27** — The topic colour wash is painted **full-window** by `AppShellCanvas`, behind the glass sidebar and the bottom bar. Chrome always floats above the room.
-- **2026-07-27** — **Files wear their topic's colour**, at a strength fixed per file id (`AppColors.fileTintStrength`) so a pane keeps its shade through reordering, restarts, and other devices. Never derive the shade from position or content. The full cross-app style spec is the UI [`AREA.md`](system_app_front_end/lib/areas/ui/AREA.md) — colours, type, spacing, glass, controls, dialogs — and no `Color(0x…)` or font size belongs outside `areas/ui/`.
+- **2026-07-27** — **Files wear their topic's colour**, at a strength fixed per file id (`AppColors.fileTintStrength`) so a pane keeps its shade through reordering, restarts, and other devices. Never derive the shade from position or content. The full cross-app style spec is the UI [`AREA.md`](system_app_front_end/lib/infrastructure/ui/AREA.md) — colours, type, spacing, glass, controls, dialogs — and no `Color(0x…)` or font size belongs outside `areas/ui/`.
 
 ---
 
@@ -112,7 +112,7 @@ Gathered in one place: [`CARET_AND_WRITING_FOCUS.md`](CARET_AND_WRITING_FOCUS.md
 
 ## Agent and automations
 
-- **2026-08-07** — Agent/automation **run defaults** (`apply_mode`, etc.) live in [`shared/run_config.py`](system_app_back_end/shared/run_config.py). Call sites import them; do not re-hardcode fallbacks in routes, runner, or FE services. Consult sends `apply_mode` from the FE toggle; if omitted, backend `DEFAULT_MANUAL_APPLY_MODE` wins. FE automation create keeps a twin in `agent_run_defaults.dart`.
+- **2026-08-07** — Agent/automation **run defaults** (`apply_mode`, etc.) live in [`shared/run_config.py`](system_app_back_end/application/run_config.py). Call sites import them; do not re-hardcode fallbacks in routes, runner, or FE services. Consult sends `apply_mode` from the FE toggle; if omitted, backend `DEFAULT_MANUAL_APPLY_MODE` wins. FE automation create keeps a twin in `agent_run_defaults.dart`.
 - **2026-08-16** — Pending agent reviews: the lookalike review opens on file mount; Finish archives a deep-copied old file then applies the merged agent text.
 - **2026-08-07** — Production-agent **writing/editing guidance** must be written as short, structured **instructions** (numbered steps, MUST / MUST NOT), not tip-style prose. The model already gets a lot of context; soft advice gets ignored. Scenario-specific jobs (e.g. “notes → update plan”) belong in topic/automation prompts, not in generic tool descriptions.
 - **2026-07-31** — Agent interaction (Responses API + per-flow conversation; scope + hints; `patch_file` / `rewrite_file`; pending reviews; archive files read-only) is settled in the production-agent [`AREA.md`](system_app_front_end/lib/features/ai_actions/AREA.md) files. Remaining prompt polish is BACKLOG P3.

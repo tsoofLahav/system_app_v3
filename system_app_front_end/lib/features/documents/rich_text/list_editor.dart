@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../editor/document_text_flow.dart';
 import '../editor/editor_key_handoff.dart';
 import '../model/document_codec.dart';

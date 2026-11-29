@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../topics/data/topic.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ui/dialog_field_style.dart';
-import '../../../areas/ui/dialog_metrics.dart';
-import '../../../areas/ux/dialogs/dialog_choice_list.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
+import '../../../infrastructure/ui/dialog_choice_list.dart';
 import '../data/task.dart';
 
 var _placeTaskTopicListDialogOpen = false;

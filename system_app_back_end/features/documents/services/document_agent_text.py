@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from models import InformationPiece, ObjectEmbed, Task, TaskList, db
+from infrastructure.persistence.models import InformationPiece, ObjectEmbed, Task, TaskList, db
 from features.documents.services import document_marker_text as marker_text
 from features.documents.services.document_v3 import new_id, parse_document, serialize_document
 from areas.objects.services.delete_cascade import delete_task_cascade

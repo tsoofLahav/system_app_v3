@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ui/dialog_field_style.dart';
-import 'package:system_app_front_end/areas/ux/dialogs/dialog_choice_list.dart';
+import 'package:system_app_front_end/infrastructure/ui/dialog_field_style.dart';
+import 'package:system_app_front_end/infrastructure/ui/dialog_choice_list.dart';
 
 void main() {
   testWidgets('arrows move and enter activates the highlighted row', (

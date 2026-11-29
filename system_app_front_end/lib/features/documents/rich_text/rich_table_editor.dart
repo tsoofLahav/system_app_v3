@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/app_color_palettes.dart';
-import '../../../areas/ui/app_typography.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/app_color_palettes.dart';
+import '../../../infrastructure/ui/app_typography.dart';
 import '../editor/document_editor_controller.dart';
 import '../editor/document_text_flow.dart';
 import '../editor/editor_key_handoff.dart';
 import '../editor/embed_caret_bridge.dart';
 import '../../embedded_items/widgets/object_look.dart';
 import '../model/document_model.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import 'block_text_actions.dart';
 import 'connect_info.dart';
 import 'document_context_menu.dart';

@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from app import app
-from models import PushDevice
-from areas.automations.services import push_notifications as pn
+from infrastructure.persistence.models import PushDevice
+from infrastructure.notifications import push_notifications as pn
 
 with app.app_context():
     key_path = os.environ.get("APNS_KEY_FILE", "")

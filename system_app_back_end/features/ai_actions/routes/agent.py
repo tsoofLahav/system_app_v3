@@ -1,14 +1,14 @@
 from flask import Blueprint, jsonify, request
 
-from models import File, db
-from shared.helpers import get_or_404
+from infrastructure.persistence.models import File, db
+from infrastructure.http.helpers import get_or_404
 from features.ai_actions.services.runner import run_agent
 from features.ai_actions.services.write_tools import (
     _object_updates_from_json,
     commit_agent_file_apply,
 )
 from features.change_review.routes import register_review_routes
-from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
+from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 
 agent_bp = Blueprint("agent", __name__)
 

@@ -1,20 +1,20 @@
 import '../../change_review/topic_review_queue.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/platform/app_form_factor.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
 import '../../documents/data/app_file.dart';
 import '../data/topic.dart';
 import 'topic_appearance.dart';
 import 'topic_header.dart';
 import 'phone_topic_view.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ux/layout/file_layout_board.dart';
-import '../../../areas/ux/layout/file_layouts.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
-import '../../../areas/ux/widgets/main_pane_loader.dart';
-import '../../../areas/ux/create_topic/add_file_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../app/layout/file_layout_board.dart';
+import '../../../app/layout/file_layouts.dart';
+import '../../../app/shell/app_bottom_bar.dart';
+import '../../../app/widgets/main_pane_loader.dart';
+import '../../documents/add_file_dialog.dart';
 
 /// The topic canvas. Desktop draws the files the layout has room for.
 /// Phone draws every file in order, one at a time ([PhoneTopicView]).

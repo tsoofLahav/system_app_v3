@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/core/app_state.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/app/app_state.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 import 'package:system_app_front_end/features/automations/automation.dart';
 import 'package:system_app_front_end/features/automations/leftover_clear_dialog.dart';
 import 'package:system_app_front_end/features/tasks/data/task.dart';

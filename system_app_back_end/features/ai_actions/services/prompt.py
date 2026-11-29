@@ -7,7 +7,7 @@ import os
 import re
 from pathlib import Path
 
-from models import AgentConfig, Workspace, db
+from infrastructure.persistence.models import AgentConfig, Workspace, db
 
 DEFAULT_CONFIG_NAME = "default"
 # `agent_configs.model` once defaulted to a mini model, so rows carry a value

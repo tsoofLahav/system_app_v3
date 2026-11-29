@@ -2,13 +2,13 @@ import pytest
 from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
-from models import db, Workspace, Topic, File, ObjectEmbed, TaskList, Task
-from shared.workspace_scope import register_workspace_scope
-from shared.routes.workspaces import workspaces_bp
-from shared.routes.bootstrap import bootstrap_bp
+from infrastructure.persistence.models import db, Workspace, Topic, File, ObjectEmbed, TaskList, Task
+from application.workspace_scope import register_workspace_scope
+from application.workspace_routes import workspaces_bp
+from application.bootstrap_routes import bootstrap_bp
 from features.tasks.routes.tasks import tasks_bp
 from features.documents.routes.files import files_bp
-from shared.helpers import register_error_handlers
+from infrastructure.http.helpers import register_error_handlers
 
 
 @compiles(JSONB, 'sqlite')

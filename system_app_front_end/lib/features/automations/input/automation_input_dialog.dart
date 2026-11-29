@@ -8,12 +8,12 @@ import '../automation.dart';
 import '../../topics/data/topic.dart';
 import '../../documents/editor/editor_key_handoff.dart';
 import '../../documents/rich_text/dialog_formatted_field.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/confirm_dialog.dart';
-import '../../../areas/ui/dialog_field_style.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/confirm_dialog.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
 import '../../topics/topic/topic_appearance.dart';
-import '../../../core/l10n/app_strings.dart';
+import '../../../infrastructure/localization/app_strings.dart';
 import 'automation_input_service.dart';
 
 /// Keep in sync with `COMPLIMENTARY_INPUT_MAX_CHARS` in the automation_input backend.

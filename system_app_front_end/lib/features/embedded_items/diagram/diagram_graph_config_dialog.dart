@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_segmented_toggle.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/dialog_field_style.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_segmented_toggle.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
 import '../data/object_service.dart';
 
 Future<void> showDiagramGraphConfigDialog({

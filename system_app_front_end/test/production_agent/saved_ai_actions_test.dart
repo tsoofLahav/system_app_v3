@@ -2,12 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/automations/automation.dart';
 import 'package:system_app_front_end/features/automations/schedule_format.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 import 'package:system_app_front_end/features/ai_actions/agent_run_defaults.dart';
 import 'package:system_app_front_end/features/ai_actions/ai_action.dart';
 import 'package:system_app_front_end/features/ai_actions/ai_action_bar.dart';
-import 'package:system_app_front_end/areas/ui/action_icons.dart';
-import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_catalog.dart';
+import 'package:system_app_front_end/infrastructure/ui/action_icons.dart';
+import 'package:system_app_front_end/app/shortcuts/shortcut_catalog.dart';
 
 void main() {
   group('a saved action carries its face and its seat', () {

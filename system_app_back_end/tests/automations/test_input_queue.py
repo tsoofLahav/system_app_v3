@@ -3,10 +3,10 @@ from unittest.mock import patch
 
 from flask import current_app
 
-from areas import register_blueprints
+from application.registration import register_blueprints
 from features.automations.input import answers
 from features.automations.services import input_queue, run_automation, section_windows
-from models import Automation, AutomationRun, Task, db
+from infrastructure.persistence.models import Automation, AutomationRun, Task, db
 from tests.automations.test_review_lifecycle import database
 
 

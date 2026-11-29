@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from models import File, FileVersion, db
-from shared.helpers import get_or_404
+from infrastructure.persistence.models import File, FileVersion, db
+from infrastructure.http.helpers import get_or_404
 from features.ai_actions.services.runner import compute_diff
 
 file_versions_bp = Blueprint("file_versions", __name__)

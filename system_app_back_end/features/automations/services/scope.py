@@ -19,7 +19,7 @@ name if `topic_type_id` is missing.
 
 from __future__ import annotations
 
-from models import EntityTag, Tag, Topic, db
+from infrastructure.persistence.models import EntityTag, Tag, Topic, db
 
 ALL = "all"
 TOPIC = "topic"

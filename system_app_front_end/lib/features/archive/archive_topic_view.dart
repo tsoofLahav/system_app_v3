@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
+import '../../app/app_state.dart';
 import '../documents/data/app_file.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_icons.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/confirm_dialog.dart';
-import '../../areas/ux/widgets/app_context_menu.dart';
-import '../../areas/ux/widgets/main_pane_loader.dart';
-import '../../areas/ux/widgets/topic_emoji.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_icons.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/confirm_dialog.dart';
+import '../../app/widgets/app_context_menu.dart';
+import '../../app/widgets/main_pane_loader.dart';
+import '../../app/widgets/topic_emoji.dart';
 import 'archive_file_grid.dart';
 import 'archive_file_preview.dart';
 

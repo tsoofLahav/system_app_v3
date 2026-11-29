@@ -1,8 +1,8 @@
 from flask import Blueprint, jsonify, request
 
-from models import EntityTag, Tag, db
-from shared.helpers import get_or_404, apply_updates
-from shared.bootstrap import default_workspace_id
+from infrastructure.persistence.models import EntityTag, Tag, db
+from infrastructure.http.helpers import get_or_404, apply_updates
+from application.bootstrap import default_workspace_id
 from areas.objects.services.delete_cascade import delete_tag_cascade
 
 tags_bp = Blueprint("tags", __name__)

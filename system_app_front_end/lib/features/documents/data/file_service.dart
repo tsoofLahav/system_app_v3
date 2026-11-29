@@ -1,5 +1,5 @@
 import 'app_file.dart';
-import '../../../core/services/api_service.dart';
+import '../../../infrastructure/http/api_service.dart';
 
 /// Server rejected a document PATCH because [baseRevision] was stale.
 class FileRevisionConflict implements Exception {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import File, ObjectEmbed, db
+from infrastructure.persistence.models import File, ObjectEmbed, db
 from features.documents.services.document_agent_text import load_objects_by_id
 from features.embedded_items.create_embed import (
     create_embed_in_file,
@@ -20,7 +20,7 @@ from features.ai_actions.services.write_tools import (
     compute_diff,
     resolve_write_mode,
 )
-from shared.routes.upload import store_image_bytes
+from infrastructure.media.upload import store_image_bytes
 
 
 def _empty_image_embed(file_id: int) -> ObjectEmbed | None:

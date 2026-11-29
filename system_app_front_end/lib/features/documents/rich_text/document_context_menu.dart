@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../core/platform/app_form_factor.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/color_dialog.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/color_dialog.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import '../editor/document_secondary_tap.dart';
 import '../editor/editor_key_handoff.dart';
 import '../../embedded_items/widgets/image_display_size.dart';

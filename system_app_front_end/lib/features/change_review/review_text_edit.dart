@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/l10n/app_strings.dart';
+import '../../infrastructure/localization/app_strings.dart';
 import '../documents/editor/editor_key_handoff.dart';
 import '../documents/model/agent_text_blocks.dart';
 import 'pending_review_service.dart';

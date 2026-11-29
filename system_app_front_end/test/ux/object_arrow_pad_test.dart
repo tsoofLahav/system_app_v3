@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ui/app_icons.dart';
-import 'package:system_app_front_end/areas/ux/shell/app_bottom_bar.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_icons.dart';
+import 'package:system_app_front_end/app/shell/app_bottom_bar.dart';
 
 void main() {
   testWidgets('object pad stays LTR under a Hebrew UI', (tester) async {

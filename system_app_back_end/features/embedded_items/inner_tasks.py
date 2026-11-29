@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from models import InformationPiece, Link, ObjectEmbed, Task, db
+from infrastructure.persistence.models import InformationPiece, Link, ObjectEmbed, Task, db
 from features.embedded_items.object_graph import TASK_LINK_TYPE
 from features.tasks.services.task_ops import ACTIVE, DONE, unmarked_status_for
 

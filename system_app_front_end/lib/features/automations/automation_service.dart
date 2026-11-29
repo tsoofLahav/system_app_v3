@@ -1,4 +1,4 @@
-import '../../core/services/api_service.dart';
+import '../../infrastructure/http/api_service.dart';
 import 'automation.dart';
 import 'schedule_format.dart';
 

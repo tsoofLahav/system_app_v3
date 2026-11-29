@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/l10n/app_strings.dart';
-import '../../areas/ui/app_icons.dart';
-import '../../areas/ui/app_segmented_toggle.dart';
-import '../../areas/ui/dialog_field_style.dart';
+import '../../infrastructure/localization/app_strings.dart';
+import '../../infrastructure/ui/app_icons.dart';
+import '../../infrastructure/ui/app_segmented_toggle.dart';
+import '../../infrastructure/ui/dialog_field_style.dart';
 import 'schedule_format.dart';
 
 /// Day / week / month — the same chips on the builder and the section-window

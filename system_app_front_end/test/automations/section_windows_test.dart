@@ -5,8 +5,8 @@ import 'package:system_app_front_end/features/automations/section_attention_noti
 import 'package:system_app_front_end/features/tasks/data/task.dart';
 import 'package:system_app_front_end/features/tasks/data/view_layout.dart';
 import 'package:system_app_front_end/features/tasks/tasks/task_list_surface.dart';
-import 'package:system_app_front_end/areas/ui/app_colors.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_colors.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 
 void main() {
   test('section defs persist key and cadence', () {

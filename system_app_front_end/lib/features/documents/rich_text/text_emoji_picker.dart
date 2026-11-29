@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../core/platform/app_form_factor.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/dialog_metrics.dart';
-import '../../../areas/ui/glass_surface.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 import '../../topics/create_topic/icon_category_picker.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
-import '../../../areas/ux/shell/dismiss_focus_on_outside_tap.dart';
+import '../../../app/shell/app_bottom_bar.dart';
+import '../../../app/shell/dismiss_focus_on_outside_tap.dart';
 import '../editor/document_editor_controller.dart';
 import 'block_text_focus.dart';
 import 'text_emoji_insert.dart';

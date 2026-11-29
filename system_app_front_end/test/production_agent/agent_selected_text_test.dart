@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

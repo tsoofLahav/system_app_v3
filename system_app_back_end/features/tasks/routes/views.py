@@ -1,8 +1,8 @@
 from flask import Blueprint, jsonify, request
 
-from models import File, ObjectEmbed, Task, TaskList, Topic, View, ViewTaskMembership, db
-from shared.helpers import active_query, apply_updates, get_or_404
-from shared.bootstrap import default_workspace_id
+from infrastructure.persistence.models import File, ObjectEmbed, Task, TaskList, Topic, View, ViewTaskMembership, db
+from infrastructure.http.helpers import active_query, apply_updates, get_or_404
+from application.bootstrap import default_workspace_id
 from areas.objects.services.delete_cascade import delete_view_cascade
 from features.tasks.services.task_list_order import next_list_order_index
 

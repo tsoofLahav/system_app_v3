@@ -1,5 +1,5 @@
 from tests.automations.test_review_lifecycle import database
-from models import db, Automation, AutomationRun, AgentPendingReview, Topic, Task, File
+from infrastructure.persistence.models import db, Automation, AutomationRun, AgentPendingReview, Topic, Task, File
 from features.automations.services.review_tracking import dismiss_task_reviews, acknowledge_topic, pending_for_run, topic_review_state
 from features.automations.services.section_windows import review_status
 

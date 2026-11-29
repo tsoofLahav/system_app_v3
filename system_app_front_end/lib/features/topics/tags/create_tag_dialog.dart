@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/dialog_field_style.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
 import '../create_topic/topic_color_dialog.dart';
 import '../create_topic/topic_emoji_dialog.dart';
 import '../topic/topic_appearance.dart';

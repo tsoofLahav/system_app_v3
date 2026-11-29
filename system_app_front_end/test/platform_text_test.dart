@@ -1,7 +1,7 @@
 import 'package:characters/characters.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/shared/utils/platform_text.dart';
+import 'package:system_app_front_end/infrastructure/platform/platform_text.dart';
 
 void main() {
   group('sanitizePlatformText', () {

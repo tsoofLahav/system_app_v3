@@ -17,8 +17,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../shared/utils/frame_safe_notifier.dart';
-import '../../../shared/utils/platform_text.dart';
+import '../../../app/frame_safe_notifier.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 
 String paragraphSegmentId(String blockId) => blockId;
 

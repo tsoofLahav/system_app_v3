@@ -1,41 +1,16 @@
-# Backend areas
+# Flask code map
 
-Each area owns its routes, services, and an `AREA.md` describing its rules and logic.
+`app.py` is the deployment entry point. [Application composition](../application/AREA.md) owns blueprint registration, workspace scoping and bootstrap.
 
-| Area | Folder | Doc |
-|------|--------|-----|
-| File structure & functionality | [`files/`](../features/documents/) | [`files/AREA.md`](../features/documents/AREA.md) |
-| Production agent | [`production_agent/`](../features/ai_actions/) | [`production_agent/AREA.md`](../features/ai_actions/AREA.md) |
-| Automations | [`automations/`](automations/) | [`automations/AREA.md`](../features/automations/AREA.md) |
-| Tasks and cross-area cascades | [`objects/`](objects/) | [`objects/AREA.md`](objects/AREA.md) |
+## Product units
 
-The [Embedded Items feature](../features/embedded_items/AREA.md) owns object and information routes and embedded content services.
+- [Documents](../features/documents/AREA.md), [embedded items](../features/embedded_items/AREA.md), and [tasks](../features/tasks/AREA.md)
+- [Catalog](../features/catalog/AREA.md) and [Home workspace](../features/home_workspace/AREA.md)
+- [Automations](../features/automations/AREA.md), [AI actions](../features/ai_actions/AREA.md), and [change review](../features/change_review/AREA.md)
 
-**UI** and **UX** are frontend-only areas — see [`system_app_front_end/lib/areas/`](../../system_app_front_end/lib/areas/).
+## Infrastructure
 
-## Layout
+- [Persistence](../infrastructure/persistence/AREA.md), [HTTP](../infrastructure/http/AREA.md), and [media](../infrastructure/media/AREA.md)
+- [AI provider](../infrastructure/ai_provider/AREA.md) and [notifications](../infrastructure/notifications/AREA.md)
 
-```
-areas/<area>/
-├── AREA.md      rules and logic for this area
-├── routes/      Flask blueprints
-└── services/    business logic
-```
-
-`__init__.py` at `areas/` registers every blueprint.
-
-## Outside the areas
-
-| Path | Why it is shared |
-|------|------------------|
-| `models.py` | One SQLAlchemy schema for all areas |
-| `config.py`, `app.py` | App factory and config |
-| `shared/helpers.py` | `get_or_404`, `apply_updates`, error handlers |
-| `shared/bootstrap.py` | Default workspace creation |
-| `shared/routes/` | Workspaces, tags, upload, bootstrap endpoints |
-
-## Rules
-
-- An area may import `models`, `shared`, and **other areas' services** — but not another area's routes.
-- Cross-area logic belongs in the area that owns the data, not in the caller.
-- Change behavior → update that area's `AREA.md` in the same commit.
+Call a unit's services for its business operations. The remaining [cross-area cascade coordinator](objects/AREA.md) coordinates deletion across product units. The [architecture map](../../docs/architecture/system-map.html) shows how Flask units connect to Flutter.

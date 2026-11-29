@@ -1,3 +1,3 @@
 # Automation notification adapters
 
-The [Automations feature](../../features/automations/AREA.md) owns automation behavior. This directory retains push delivery adapters pending the notifications infrastructure move.
+The adapters now live in [Notifications](../../infrastructure/notifications/AREA.md). Automation rules live in the [Automations feature](../../features/automations/AREA.md).

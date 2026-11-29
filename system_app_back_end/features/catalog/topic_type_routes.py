@@ -2,9 +2,9 @@
 
 from flask import Blueprint, jsonify, request
 
-from models import Automation, Topic, TopicType, db
-from shared.bootstrap import default_workspace_id
-from shared.helpers import apply_updates, get_or_404
+from infrastructure.persistence.models import Automation, Topic, TopicType, db
+from application.bootstrap import default_workspace_id
+from infrastructure.http.helpers import apply_updates, get_or_404
 from features.catalog.template_slots import stamp_template_slots
 from features.catalog.type_templates import (
     detach_live_templates,

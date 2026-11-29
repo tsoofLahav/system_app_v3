@@ -1,4 +1,4 @@
-import '../../../core/models/tag.dart';
+import '../../topics/tags/tag.dart';
 import '../../tasks/data/task.dart';
 
 class ObjectEmbed {

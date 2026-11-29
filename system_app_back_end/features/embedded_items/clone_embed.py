@@ -1,7 +1,7 @@
 """Create independent embedded items for clipboard and document copies."""
 from copy import deepcopy
 
-from models import EntityTag, InformationPiece, ObjectEmbed, Task, TaskList, ViewTaskMembership, db
+from infrastructure.persistence.models import EntityTag, InformationPiece, ObjectEmbed, Task, TaskList, ViewTaskMembership, db
 from features.embedded_items.create_embed import create_embed_in_file
 
 

@@ -79,7 +79,7 @@ Results: each AI step goes through `presentAgentRunResult`; other steps snackbar
 | [`leftover_clear_dialog.dart`](leftover_clear_dialog.dart) | Blocking leftover choices |
 | [`fill_file_snippet_dialog.dart`](fill_file_snippet_dialog.dart) | Real file editor + insert bar for a `fill_file` snippet (text and objects) |
 | [`section_attention_notices.dart`](section_attention_notices.dart) | Which open sections become iOS notifications |
-| [`section_attention_notifications.dart`](../../areas/automations/section_attention_notifications.dart) | iOS local fallback / APNs badge reconciliation (no-op elsewhere) |
+| [`section_attention_notifications.dart`](../../infrastructure/notifications/section_attention_notifications.dart) | iOS local fallback / APNs badge reconciliation (no-op elsewhere) |
 | [`schedule_format.dart`](schedule_format.dart) | DSL parse / format (`daily` / `weekly` / `weekly DAY,DAY` / `monthly` / `monthly N … from YYYY-MM`) |
 | [`schedule_kind_field.dart`](schedule_kind_field.dart) | Day / week / month chips; month can unlock every N months |
 | [`automation_service.dart`](automation_service.dart) | Automations API |

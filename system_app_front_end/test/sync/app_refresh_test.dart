@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:system_app_front_end/core/app_state.dart';
-import 'package:system_app_front_end/core/services/api_service.dart';
+import 'package:system_app_front_end/app/app_state.dart';
+import 'package:system_app_front_end/infrastructure/http/api_service.dart';
 
 class MemoryApi extends ApiService {
   final requests = <String>[];

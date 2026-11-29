@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_typography.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_typography.dart';
 
 /// Spinner next to (desktop) or on (phone) the AI bar while a run is in flight.
 ///

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_state.dart';
-import '../../areas/ui/adaptive_dialog.dart';
-import '../../areas/ui/compact_calendar.dart';
-import '../../areas/ui/dialog_field_style.dart';
-import '../../areas/ui/dialog_metrics.dart';
-import '../../areas/ui/time_picker_dialog.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/compact_calendar.dart';
+import '../../infrastructure/ui/dialog_field_style.dart';
+import '../../infrastructure/ui/dialog_metrics.dart';
+import '../../infrastructure/ui/time_picker_dialog.dart';
 import 'automation.dart';
 import 'schedule_format.dart';
 import 'schedule_kind_field.dart';

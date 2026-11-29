@@ -7,7 +7,7 @@ from datetime import datetime
 from difflib import SequenceMatcher
 from typing import Any
 
-from models import (
+from infrastructure.persistence.models import (
     AgentPendingReview,
     File,
     ObjectEmbed,

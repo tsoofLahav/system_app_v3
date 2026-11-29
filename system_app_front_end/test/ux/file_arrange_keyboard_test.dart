@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/arrange/file_arrange_keyboard.dart';
+import 'package:system_app_front_end/app/arrange/file_arrange_keyboard.dart';
 
 void main() {
   test('stepLayoutFocusIndex wraps around enabled layouts', () {

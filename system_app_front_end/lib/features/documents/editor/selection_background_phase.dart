@@ -9,7 +9,7 @@ library;
 import 'package:flutter/painting.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 
 /// Appends a post-selection style phase that fills the selected span.
 class VisibleSelectionPlugin extends SuperEditorPlugin {

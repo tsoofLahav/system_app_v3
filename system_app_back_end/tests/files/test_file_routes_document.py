@@ -14,7 +14,7 @@ import inspect
 import textwrap
 
 from features.documents.routes import files as files_routes
-from models import File
+from infrastructure.persistence.models import File
 
 
 def _include_document_arg(func) -> ast.expr | None:

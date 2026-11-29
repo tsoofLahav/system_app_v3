@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from models import File, ObjectEmbed, db
+from infrastructure.persistence.models import File, ObjectEmbed, db
 from features.documents.services.document_marker_text import migrate_v3_json_to_editor_text
 from features.documents.services.document_v3 import (
     apply_object_to_legacy_block,

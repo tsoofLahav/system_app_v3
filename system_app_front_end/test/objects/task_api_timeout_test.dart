@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:system_app_front_end/core/services/api_service.dart';
+import 'package:system_app_front_end/infrastructure/http/api_service.dart';
 
 void main() {
   test('task saves time out without replaying the HTTP request', () async {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/dialog_field_style.dart';
-import '../../areas/ui/glass_surface.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/dialog_field_style.dart';
+import '../../infrastructure/ui/glass_surface.dart';
 import '../topics/topic/topic_appearance.dart';
-import '../../areas/ux/widgets/phone_tinted_name_tile.dart';
+import '../../app/widgets/phone_tinted_name_tile.dart';
 import 'bring_file_catalog.dart';
 
 Future<BrowseFileEntry?> showPhoneBringFileSheet({

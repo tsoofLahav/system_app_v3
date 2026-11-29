@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:super_editor/super_editor.dart';
 
-import '../../../areas/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_colors.dart';
 import '../rich_text/rtl/ios_visual_handles.dart';
 
 /// iOS handles whose expanded stems keep Super Editor identity and sit on

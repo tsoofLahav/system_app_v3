@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/l10n/app_strings.dart';
+import '../../infrastructure/localization/app_strings.dart';
 import '../documents/editor/document_editor_controller.dart';
 
 /// How long an agent summary / error stays up. Longer than a default

@@ -2,7 +2,7 @@
 
 from features.documents.services.document_marker_text import embed_ids_in_text
 from features.documents.services.document_v3 import remove_object_embeds
-from models import EntityTag, File, InformationPiece, Link, ObjectEmbed, db
+from infrastructure.persistence.models import EntityTag, File, InformationPiece, Link, ObjectEmbed, db
 from .object_graph import delete_links_for_object
 
 

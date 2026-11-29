@@ -1,42 +1,16 @@
-# `lib/` overview
+# Flutter code map
 
-```
-lib/
-├── main.dart, app.dart    bootstrap and provider wiring
-├── areas/                 the six system areas — see areas/README.md
-├── core/                  app-wide state, API client, l10n, platform
-├── shared/utils/          clipboard, image picking, platform text
-└── config/                API base URL
-```
+`main.dart` is the launcher. [Application composition](app/AREA.md) owns the shell, navigation, AppState and session coordination.
 
-**Start with [`areas/README.md`](areas/README.md).** Each area has an `AREA.md` that owns its rules.
+## Product units
 
-## What stays outside the areas
+- [Documents](features/documents/AREA.md), [embedded items](features/embedded_items/AREA.md), and [tasks](features/tasks/AREA.md)
+- [Topics](features/topics/AREA.md), [Home workspace](features/home_workspace/AREA.md), and [archive](features/archive/AREA.md)
+- [Automations](features/automations/AREA.md), [AI actions](features/ai_actions/AREA.md), and [change review](features/change_review/AREA.md)
 
-| Path | Why |
-|------|-----|
-| `core/app_state.dart` | Single app-wide state object; delegates to area services |
-| `core/services/api_service.dart` | HTTP client used by every area |
-| `core/services/bootstrap_service.dart`, `image_service.dart`, `tag_service.dart` | Cross-area services |
-| `core/l10n/` | English/Hebrew strings and RTL rules — see [`BILINGUAL.md`](core/l10n/BILINGUAL.md) |
-| `core/platform/` | Desktop vs phone form factor |
-| `shared/utils/` | Platform helpers with no domain knowledge |
+## Infrastructure
 
-## Dependency direction
+- [UI](infrastructure/ui/AREA.md), [HTTP](infrastructure/http/AREA.md), and [localization](infrastructure/localization/AREA.md)
+- [Device support](infrastructure/platform/AREA.md), [media](infrastructure/media/AREA.md), and [notifications](infrastructure/notifications/AREA.md)
 
-```
-areas/*  →  core, shared, areas/ui
-core     →  models and services only, never area widgets
-areas/ui →  nothing app-specific (presentational only)
-```
-
-## Placement rules
-
-- Domain workflow that spans areas → `core/app_state.dart`
-- Area-specific API calls → that area's `data/` folder
-- Anything visual (color, font, radius, glass) → `areas/ui/`
-- Anything about where things appear or how the user moves around → `areas/ux/`
-
-## Legacy
-
-`core/models/block.dart` and `core/models/part.dart` are v1 shapes that no live code depends on. Do not build on them.
+Keep product decisions in their owning unit. Composition opens features and coordinates shared state. The [architecture map](../../docs/architecture/system-map.html) shows how the Flutter units connect to Flask.

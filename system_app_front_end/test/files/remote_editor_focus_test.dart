@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/core/app_state.dart';
+import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/documents/data/app_file.dart';
 import 'package:system_app_front_end/features/documents/editor/document_sync.dart';
 import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';

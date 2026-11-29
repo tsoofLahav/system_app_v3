@@ -6,11 +6,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/l10n/app_strings.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/localization/app_strings.dart';
 import '../data/object_embed.dart';
 import '../data/table_payload.dart';
-import '../../../areas/ui/app_color_palettes.dart';
+import '../../../infrastructure/ui/app_color_palettes.dart';
 import '../../topics/topic/topic_appearance.dart';
 import '../../documents/model/document_model.dart';
 import '../../documents/rich_text/connect_info.dart';

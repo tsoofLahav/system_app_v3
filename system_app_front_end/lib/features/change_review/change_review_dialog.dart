@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/dialog_metrics.dart';
-import '../../areas/ui/glass_surface.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/dialog_metrics.dart';
+import '../../infrastructure/ui/glass_surface.dart';
 
 class ChangeReviewDialogShell extends StatelessWidget {
   const ChangeReviewDialogShell({

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/tasks/data/task.dart';
 import 'package:system_app_front_end/features/tasks/tasks/task_save_queue.dart';
-import 'package:system_app_front_end/core/services/api_service.dart';
+import 'package:system_app_front_end/infrastructure/http/api_service.dart';
 
 const original = Task(id: 1, title: 'old', status: 'active', revision: 1);
 void main() {

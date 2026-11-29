@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
-import '../../core/platform/app_form_factor.dart';
+import '../../app/app_state.dart';
+import '../../infrastructure/platform/app_form_factor.dart';
 import '../automations/ai_actions_dialog.dart';
-import '../../areas/ux/shortcuts/app_shortcuts.dart';
-import '../../areas/ux/shortcuts/shortcut_catalog.dart';
-import '../../areas/ui/action_icons.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/app_icons.dart';
+import '../../app/shortcuts/app_shortcuts.dart';
+import '../../app/shortcuts/shortcut_catalog.dart';
+import '../../infrastructure/ui/action_icons.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_icons.dart';
 import 'agent_prompt_dialog.dart';
 import 'agent_result_ui.dart';
 

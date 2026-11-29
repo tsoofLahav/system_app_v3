@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/l10n/app_strings.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/dialog_field_style.dart';
+import '../../../infrastructure/localization/app_strings.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/dialog_field_style.dart';
 import 'block_text_actions.dart';
 import 'document_context_menu.dart';
 import 'formatted_text_field.dart';

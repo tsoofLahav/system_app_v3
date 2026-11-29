@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
 
 /// Small outline mark for task completion — gentler than Material checkbox.
 /// Always a square (equal width/height); corners stay tight so it reads as a

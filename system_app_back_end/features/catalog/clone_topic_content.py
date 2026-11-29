@@ -6,7 +6,7 @@ import copy
 
 from sqlalchemy import or_
 
-from models import (
+from infrastructure.persistence.models import (
     EntityTag,
     File,
     Link,

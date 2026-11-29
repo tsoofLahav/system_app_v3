@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/models/tag.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/glass_surface.dart';
+import '../../../app/app_state.dart';
+import '../../topics/tags/tag.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 import '../../topics/topic/topic_appearance.dart';
 
 /// Horizontal tag chips for filtering the objects diagram — sits beside the bottom bar.

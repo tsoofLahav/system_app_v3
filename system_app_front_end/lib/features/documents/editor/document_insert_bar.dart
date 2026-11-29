@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/platform/app_form_factor.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/glass_surface.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/platform/app_form_factor.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
 import '../rich_text/text_emoji_picker.dart';
 import 'document_editor_controller.dart';
-import '../../../areas/ux/shell/app_bottom_bar.dart';
-import '../../../areas/ux/shortcuts/app_shortcuts.dart';
-import '../../../areas/ux/shortcuts/shortcut_catalog.dart';
+import '../../../app/shell/app_bottom_bar.dart';
+import '../../../app/shortcuts/app_shortcuts.dart';
+import '../../../app/shortcuts/shortcut_catalog.dart';
 
 /// Phone pills: slightly glass + more transparent than desktop floating.
 class DocumentInsertBar extends StatelessWidget {

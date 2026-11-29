@@ -1,6 +1,6 @@
 """Defaults must stay imported — not re-hardcoded at call sites."""
 
-from shared.run_config import (
+from application.run_config import (
     DEFAULT_AUTOMATION_APPLY_MODE,
     DEFAULT_MANUAL_APPLY_MODE,
 )

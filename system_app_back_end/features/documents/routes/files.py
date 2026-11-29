@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from models import File, Topic, db
-from shared.helpers import active_query, apply_updates, get_or_404
+from infrastructure.persistence.models import File, Topic, db
+from infrastructure.http.helpers import active_query, apply_updates, get_or_404
 from features.embedded_items.delete_embed import purge_unreferenced_embeds_for_file
 from features.home_workspace.routes import register_home_routes
 from areas.objects.services.delete_cascade import (

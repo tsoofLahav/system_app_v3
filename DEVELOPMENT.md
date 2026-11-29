@@ -36,20 +36,11 @@ git checkout main                            # back to current work
 
 ---
 
-## System areas
+## Architecture
 
-The code is physically split by area. Each area owns its folder and an `AREA.md` with its rules and logic. Matching areas exist on both sides where relevant, and their docs mirror each other. **UI is what it looks like; UX is what happens and where things live.**
+Product units live in `features/` on each side. Technical mechanisms live in `infrastructure/`. Flutter composes them in `lib/app/`; Flask composes them in `application/`, with `app.py` as the deployment entry point. The HTTP contracts connect the two sides. A unit owns decisions and rules that are developed and tested together.
 
-| Area | Backend | Frontend |
-|------|---------|----------|
-| **File structure & functionality** | [`areas/files/AREA.md`](system_app_back_end/features/documents/AREA.md) | [`areas/files/AREA.md`](system_app_front_end/lib/features/documents/AREA.md) |
-| **Production agent** | [`areas/production_agent/AREA.md`](system_app_back_end/features/ai_actions/AREA.md) | [`areas/production_agent/AREA.md`](system_app_front_end/lib/features/ai_actions/AREA.md) |
-| **Automations** | [`areas/automations/AREA.md`](system_app_back_end/features/automations/AREA.md) | [`areas/automations/AREA.md`](system_app_front_end/lib/features/automations/AREA.md) |
-| **Objects** (incl. **tasks**) | [`areas/objects/AREA.md`](system_app_back_end/areas/objects/AREA.md) | [`areas/objects/AREA.md`](system_app_front_end/lib/features/embedded_items/AREA.md) |
-| **UI** — visual style only | — | [`areas/ui/AREA.md`](system_app_front_end/lib/areas/ui/AREA.md) |
-| **UX** — flow and experience | — | [`areas/ux/AREA.md`](system_app_front_end/lib/areas/ux/AREA.md) |
-
-Area maps: [backend](system_app_back_end/areas/README.md) · [frontend](system_app_front_end/lib/areas/README.md)
+Start with the [architecture map](docs/architecture/system-map.html), then the [Flutter index](system_app_front_end/lib/README.md) or [Flask index](system_app_back_end/areas/README.md). Each unit links its own architecture diagram from `AREA.md`.
 
 ### Where the production agent's own prompt lives
 
@@ -96,8 +87,8 @@ Area maps: [backend](system_app_back_end/areas/README.md) · [frontend](system_a
 | [`FLUENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/FLUENT_TEXT.md) | One continuous text with embedded objects — caret, move, delete |
 | [`RICH_TEXT.md`](system_app_front_end/lib/features/documents/rich_text/RICH_TEXT.md) | Inline formatting (bold, italic, underline, size) |
 | [`RTL.md`](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md) | Caret and direction policy for Hebrew text |
-| [`BILINGUAL.md`](system_app_front_end/lib/core/l10n/BILINGUAL.md) | Building UI that works in both English and Hebrew |
-| [`l10n/README.md`](system_app_front_end/lib/core/l10n/README.md) | Where user-facing strings live |
+| [`BILINGUAL.md`](system_app_front_end/lib/infrastructure/localization/BILINGUAL.md) | Building UI that works in both English and Hebrew |
+| [`l10n/README.md`](system_app_front_end/lib/infrastructure/localization/README.md) | Where user-facing strings live |
 
 ### Content and tooling
 

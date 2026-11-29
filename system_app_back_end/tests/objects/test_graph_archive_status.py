@@ -1,7 +1,7 @@
 from datetime import datetime
 import pytest
 from tests.objects.test_clone_embed import client
-from models import db, File, Topic, InformationPiece
+from infrastructure.persistence.models import db, File, Topic, InformationPiece
 from features.embedded_items.create_embed import create_embed_in_file
 from features.embedded_items.object_graph import build_workspace_graph
 

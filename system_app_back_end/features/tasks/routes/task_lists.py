@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
-from models import Task, TaskList, db
-from shared.helpers import get_or_404
+from infrastructure.persistence.models import Task, TaskList, db
+from infrastructure.http.helpers import get_or_404
 from features.tasks.services.task_list_order import (
     move_task_to_list,
     next_list_order_index,

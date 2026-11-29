@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:follow_the_leader/follow_the_leader.dart';
 
-import '../../../core/l10n/app_strings.dart';
+import '../../../infrastructure/localization/app_strings.dart';
 
 /// Cut / Copy / Paste plus phone-only **More** and optional **Info**.
 List<ContextMenuButtonItem> phoneMarkButtonItems({

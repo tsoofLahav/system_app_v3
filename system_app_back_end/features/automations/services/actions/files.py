@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from models import File, Topic, TopicType, db
+from infrastructure.persistence.models import File, Topic, TopicType, db
 from features.automations.services.name_match import pick_closest_named
 from features.automations.services.scope import live_topic_ids, target_topic_id
 from features.automations.services.steps import expand_name_tokens
@@ -184,7 +184,7 @@ def fill_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: dat
 
 def bring_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
     """Project one live file from scope onto Home. Same file, still owned by its topic."""
-    from models import Workspace
+    from infrastructure.persistence.models import Workspace
     from features.home_workspace.home_visits import add_home_visit, is_home_topic
 
     files = files_in_scope(resolved_scope)

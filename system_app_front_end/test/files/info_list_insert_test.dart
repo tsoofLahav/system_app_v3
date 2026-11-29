@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/core/app_state.dart';
+import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/documents/data/app_file.dart';
 import 'package:system_app_front_end/features/documents/editor/document_insert_bar.dart';
 import 'package:system_app_front_end/features/documents/editor/document_sync.dart';
 import 'package:system_app_front_end/features/documents/editor/super_document_editor.dart';
 import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
-import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_dispatcher.dart';
-import 'package:system_app_front_end/areas/ux/shortcuts/shortcut_catalog.dart';
+import 'package:system_app_front_end/app/shortcuts/shortcut_dispatcher.dart';
+import 'package:system_app_front_end/app/shortcuts/shortcut_catalog.dart';
 
 const body = '%%system_app_document v4\n\n[INFO id="1"]';
 const file = AppFile(id: 77, topicId: 1, name: 'Test', documentJson: body);

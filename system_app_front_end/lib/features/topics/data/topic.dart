@@ -1,4 +1,4 @@
-import '../../../core/models/tag.dart';
+import '../tags/tag.dart';
 
 class Topic {
   const Topic({

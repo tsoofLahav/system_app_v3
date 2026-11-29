@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from models import Automation, AutomationRun, db
+from infrastructure.persistence.models import Automation, AutomationRun, db
 from features.automations.services.actions import ACTIONS
 from features.automations.services.automation_schedule import wall_clock
 from features.automations.services.scope import resolve_scope

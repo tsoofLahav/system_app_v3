@@ -12,7 +12,7 @@ Owns task list and view surfaces, task editing and save queues, ordering, status
 
 **Active / Done zones.** Both the in-file list and the view pane split into Active then Done ([`tasks/task_zones.dart`](tasks/task_zones.dart)). Inactive and pending sit in the Active zone (not done). Status is canonical on the task row; never a per-view done flag. Checking done in a view updates the same row in the file, and vice versa. Inactive and pending cannot be toggled from the mark.
 
-**Shared task surface.** [`tasks/task_list_surface.dart`](tasks/task_list_surface.dart) owns the local-row model (controllers / focus / ids / done + optimistic order). Rows keep a stable widget key when a new task gets its id so Enter does not remount the field. Segments are `task:<id>`. It mutates UI **before** the API. File and view both read [`AppState.tasksById`](../../core/app_state.dart) so a title, done flag, delete, or description link is the same task everywhere. Persistence goes through [`tasks/task_list_bridge.dart`](tasks/task_list_bridge.dart):
+**Shared task surface.** [`tasks/task_list_surface.dart`](tasks/task_list_surface.dart) owns the local-row model (controllers / focus / ids / done + optimistic order). Rows keep a stable widget key when a new task gets its id so Enter does not remount the field. Segments are `task:<id>`. It mutates UI **before** the API. File and view both read [`AppState.tasksById`](../../app/app_state.dart) so a title, done flag, delete, or description link is the same task everywhere. Persistence goes through [`tasks/task_list_bridge.dart`](tasks/task_list_bridge.dart):
 
 | Host | Bridge |
 |------|--------|

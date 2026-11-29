@@ -3,9 +3,9 @@ import pytest
 from flask import Flask
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
-from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
+from infrastructure.persistence.models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
-from areas import register_blueprints
+from application.registration import register_blueprints
 from features.catalog.clone_topic_content import clone_topic_content
 from features.documents.services.document_marker_text import embed_ids_in_text
 from features.change_review.pending_reviews import archive_copy_of_document

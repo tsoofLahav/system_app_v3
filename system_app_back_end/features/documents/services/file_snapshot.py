@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 from datetime import datetime
 
-from models import File, InformationPiece, ObjectEmbed, Task, TaskList, db
+from infrastructure.persistence.models import File, InformationPiece, ObjectEmbed, Task, TaskList, db
 from features.documents.services.document_marker_text import (
     editor_text_body,
     rewrite_pointer_ids,

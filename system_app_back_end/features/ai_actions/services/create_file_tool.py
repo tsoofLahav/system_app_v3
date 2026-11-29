@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from models import Topic, db
+from infrastructure.persistence.models import Topic, db
 from features.documents.services import file_ops
 from features.ai_actions.services.write_tools import WriteMode
 

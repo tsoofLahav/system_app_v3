@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../documents/data/app_file.dart';
-import '../../areas/ux/layout/topic_file_slots.dart';
+import '../../app/layout/topic_file_slots.dart';
 
 /// Local persist for files visiting Home, plus the mixed Home canvas order.
 ///

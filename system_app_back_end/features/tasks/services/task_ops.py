@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
-from models import Task, ViewTaskMembership, db
+from infrastructure.persistence.models import Task, ViewTaskMembership, db
 
 ACTIVE = "active"
 DONE = "done"

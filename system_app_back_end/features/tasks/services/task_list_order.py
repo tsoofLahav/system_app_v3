@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from models import Task, TaskList, db
+from infrastructure.persistence.models import Task, TaskList, db
 
 
 def _active_tasks_query():

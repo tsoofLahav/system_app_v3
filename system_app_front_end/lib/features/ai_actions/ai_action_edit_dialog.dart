@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../core/app_state.dart';
+import '../../app/app_state.dart';
 import '../documents/rich_text/dialog_formatted_field.dart';
-import '../../areas/ui/action_icon_picker.dart';
-import '../../areas/ui/action_icons.dart';
-import '../../areas/ui/adaptive_dialog.dart';
-import '../../areas/ui/app_icons.dart';
-import '../../areas/ui/app_segmented_toggle.dart';
-import '../../areas/ui/app_typography.dart';
-import '../../areas/ui/app_colors.dart';
-import '../../areas/ui/dialog_field_style.dart';
+import '../../infrastructure/ui/action_icon_picker.dart';
+import '../../infrastructure/ui/action_icons.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_icons.dart';
+import '../../infrastructure/ui/app_segmented_toggle.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/dialog_field_style.dart';
 import 'agent_run_defaults.dart';
 import 'ai_action.dart';
 import 'ai_action_scope.dart';

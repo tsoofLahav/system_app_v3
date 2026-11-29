@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../documents/editor/document_editor_controller.dart';
 import '../../documents/editor/editor_save_registry.dart';
 import '../../documents/editor/document_mark.dart';
@@ -20,10 +20,10 @@ import '../../documents/rich_text/document_context_menu.dart';
 import '../../documents/rich_text/formatted_text_field.dart';
 import '../../documents/rich_text/list_text_parse.dart';
 import '../../documents/rich_text/span_text_editing_controller.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/glass_surface.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/glass_surface.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import '../../embedded_items/data/object_embed.dart';
 import '../data/task.dart';
 import '../../automations/automation.dart';

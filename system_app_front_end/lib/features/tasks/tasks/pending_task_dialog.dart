@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../../areas/ui/adaptive_dialog.dart';
-import '../../../areas/ui/compact_calendar.dart';
-import '../../../areas/ui/dialog_metrics.dart';
+import '../../../app/app_state.dart';
+import '../../../infrastructure/ui/adaptive_dialog.dart';
+import '../../../infrastructure/ui/compact_calendar.dart';
+import '../../../infrastructure/ui/dialog_metrics.dart';
 
 /// Pick the day a pending task should become active.
 Future<DateTime?> showPendingActivateDateDialog({

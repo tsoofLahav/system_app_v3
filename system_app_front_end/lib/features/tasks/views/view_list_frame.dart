@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../../documents/editor/drag_mode_frame.dart';
-import '../../../areas/ui/app_colors.dart';
-import '../../../areas/ui/app_icons.dart';
-import '../../../areas/ui/app_typography.dart';
-import '../../../areas/ui/note_widgets.dart';
-import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../infrastructure/ui/app_colors.dart';
+import '../../../infrastructure/ui/app_icons.dart';
+import '../../../infrastructure/ui/app_typography.dart';
+import '../../../infrastructure/ui/note_widgets.dart';
+import '../../../app/widgets/app_context_menu.dart';
 import '../data/task.dart';
 import '../tasks/task_drag_data.dart';
 import '../tasks/task_list_surface.dart';

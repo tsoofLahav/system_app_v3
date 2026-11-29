@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/core/app_state.dart';
+import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 import 'package:system_app_front_end/features/embedded_items/widgets/table_embed.dart';
 

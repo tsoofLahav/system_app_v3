@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../core/app_state.dart';
+import '../../app/app_state.dart';
 import '../change_review/pending_review_ui.dart';
 import '../ai_actions/agent_message_snackbar.dart';
-import '../../areas/ui/adaptive_dialog.dart';
-import '../../areas/ui/app_colors.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_colors.dart';
 import '../topics/topic/topic_appearance.dart';
 
 /// Owns the whole walkthrough, including gaps between individual file dialogs.

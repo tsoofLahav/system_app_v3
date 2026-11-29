@@ -1,4 +1,4 @@
-import '../../../core/app_state.dart';
+import '../../../app/app_state.dart';
 import '../data/task.dart';
 import '../tasks/task_list_bridge.dart';
 import '../tasks/task_zones.dart';

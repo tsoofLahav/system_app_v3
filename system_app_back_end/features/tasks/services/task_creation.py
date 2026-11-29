@@ -1,6 +1,6 @@
 """Idempotent task allocation; retries return the original task."""
 from sqlalchemy.exc import IntegrityError
-from models import Task, db
+from infrastructure.persistence.models import Task, db
 
 
 def allocate_task(task, data, scope):

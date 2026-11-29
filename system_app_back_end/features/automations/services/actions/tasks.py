@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from models import File, ObjectEmbed, Topic, db
+from infrastructure.persistence.models import File, ObjectEmbed, Topic, db
 from features.tasks.services.task_ops import unmark_tasks_in_lists
 
 

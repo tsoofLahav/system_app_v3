@@ -16,7 +16,7 @@ from datetime import datetime, timezone as dt_timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from app import app
-from models import Automation, db
+from infrastructure.persistence.models import Automation, db
 from features.automations.services.automation_schedule import (
     normalize_stored_timezone,
     plan_tick,

@@ -4,12 +4,12 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
-from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
+from infrastructure.persistence.models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
 from features.tasks.routes.tasks import tasks_bp
 from features.tasks.routes.task_lists import task_lists_bp
 from features.tasks.routes.views import views_bp
-from shared.helpers import register_error_handlers
+from infrastructure.http.helpers import register_error_handlers
 
 
 @compiles(JSONB, 'sqlite')

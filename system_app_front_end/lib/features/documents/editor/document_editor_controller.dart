@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-import '../../../shared/utils/frame_safe_notifier.dart';
+import '../../../app/frame_safe_notifier.dart';
 import 'editor_key_handoff.dart';
 import 'editor_save_registry.dart';
 import '../rich_text/block_text_focus.dart';

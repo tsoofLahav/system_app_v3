@@ -1,7 +1,7 @@
 from datetime import datetime
 from unittest.mock import patch
 from tests.automations.test_review_lifecycle import database
-from models import db, Topic, File, TopicType
+from infrastructure.persistence.models import db, Topic, File, TopicType
 from features.automations.services.actions.files import archive_files, fill_file, bring_file, files_in_scope
 from features.automations.services.run_automation import run_steps
 from features.automations.services.scope import resolve_scope

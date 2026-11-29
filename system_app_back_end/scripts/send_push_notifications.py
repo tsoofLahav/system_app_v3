@@ -4,7 +4,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from app import app
-from areas.automations.services.push_notifications import dispatch
+from infrastructure.notifications.push_notifications import dispatch
 
 if __name__ == "__main__":
     with app.app_context():

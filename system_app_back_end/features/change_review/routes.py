@@ -2,8 +2,8 @@
 
 from flask import Blueprint, jsonify, request
 
-from models import File, Topic, db
-from shared.helpers import get_or_404
+from infrastructure.persistence.models import File, Topic, db
+from infrastructure.http.helpers import get_or_404
 
 from .pending_reviews import (
     discard_pending,

@@ -12,7 +12,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any
 
-from models import File, db
+from infrastructure.persistence.models import File, db
 from features.ai_actions.services.prompt import (
     ensure_agent_config,
     load_reference_section,
@@ -48,7 +48,7 @@ from features.ai_actions.services.write_tools import (
     resolve_write_mode,
 )
 from config import OPENAI_MODEL
-from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
+from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 
 logger = logging.getLogger(__name__)
 

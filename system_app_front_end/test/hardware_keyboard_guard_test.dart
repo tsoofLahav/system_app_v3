@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/widgets/main_pane_loader.dart';
-import 'package:system_app_front_end/shared/utils/hardware_keyboard_guard.dart';
+import 'package:system_app_front_end/app/widgets/main_pane_loader.dart';
+import 'package:system_app_front_end/infrastructure/platform/hardware_keyboard_guard.dart';
 
 void main() {
   test('detects the already-pressed KeyDown assertion', () {

@@ -12,7 +12,7 @@ from __future__ import annotations
 import difflib
 from typing import Any, Literal
 
-from models import File, ObjectEmbed, Topic, db
+from infrastructure.persistence.models import File, ObjectEmbed, Topic, db
 from features.documents.services.document_agent_text import (
     apply_agent_text_to_file,
     apply_object_updates,
@@ -24,7 +24,7 @@ from features.documents.services.document_promote import promote_legacy_embeds
 from features.documents.services.file_versions import save_file_version
 from features.embedded_items.delete_embed import purge_unreferenced_embeds_for_file
 from features.ai_actions.services.browse_tools import file_allowed
-from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
+from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 
 WriteMode = Literal["review", "direct_apply", "notify_only"]
 

@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from models import (
+from infrastructure.persistence.models import (
     AgentPendingReview,
     AiAction,
     Automation,

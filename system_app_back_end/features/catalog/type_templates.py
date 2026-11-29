@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from models import Topic, TopicType, db
+from infrastructure.persistence.models import Topic, TopicType, db
 from features.catalog.clone_topic_content import clone_topic_content
 from features.catalog.template_slots import stamp_template_slots
 

@@ -6,9 +6,9 @@ ever shared this table because both stored a prompt.
 
 from flask import Blueprint, jsonify, request
 
-from models import Automation, db
-from shared.bootstrap import default_workspace_id
-from shared.helpers import apply_updates, get_or_404
+from infrastructure.persistence.models import Automation, db
+from application.bootstrap import default_workspace_id
+from infrastructure.http.helpers import apply_updates, get_or_404
 from areas.objects.services.delete_cascade import delete_automation_cascade
 from features.automations.services.automation_schedule import (
     DEFAULT_AUTOMATION_TIMEZONE,

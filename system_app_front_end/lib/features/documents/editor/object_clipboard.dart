@@ -1,4 +1,4 @@
-import '../../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import '../model/document_text_codec.dart';
 import 'editor_save_registry.dart';
 

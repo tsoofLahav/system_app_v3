@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 
 from features.automations.services.scope import resolve_scope
-from models import AiAction, Automation, Topic, db
+from infrastructure.persistence.models import AiAction, Automation, Topic, db
 
 
 def _steps_requiring_input(automation: Automation):

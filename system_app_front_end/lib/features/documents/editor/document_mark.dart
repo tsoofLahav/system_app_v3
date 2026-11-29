@@ -18,7 +18,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/utils/platform_text.dart';
+import '../../../infrastructure/platform/platform_text.dart';
 import '../model/line_range.dart';
 import '../rich_text/format_range.dart';
 import '../rich_text/span_text_editing_controller.dart';

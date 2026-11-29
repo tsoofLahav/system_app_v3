@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from models import AiAction, db
-from shared.run_config import DEFAULT_AUTOMATION_APPLY_MODE
+from infrastructure.persistence.models import AiAction, db
+from application.run_config import DEFAULT_AUTOMATION_APPLY_MODE
 from features.ai_actions.services.runner import run_agent
 
 

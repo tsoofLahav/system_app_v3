@@ -6,7 +6,7 @@ import re
 
 from sqlalchemy.orm.attributes import flag_modified
 
-from models import File
+from infrastructure.persistence.models import File
 
 
 _SLUG = re.compile(r"[^a-z0-9]+")

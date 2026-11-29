@@ -1,8 +1,8 @@
 from flask import Blueprint, jsonify, request
 
-from models import Link, ObjectEmbed, Task, ViewTaskMembership, db
-from shared.bootstrap import default_workspace_id
-from shared.helpers import active_query, apply_updates, get_or_404
+from infrastructure.persistence.models import Link, ObjectEmbed, Task, ViewTaskMembership, db
+from application.bootstrap import default_workspace_id
+from infrastructure.http.helpers import active_query, apply_updates, get_or_404
 from features.tasks.services import task_ops
 from areas.objects.services.delete_cascade import delete_task_cascade
 from features.embedded_items.object_graph import (
@@ -204,11 +204,11 @@ def delete_task_description_link(task_id, link_id):
 
 @tasks_bp.route("/tasks/<int:task_id>/skip", methods=["POST"])
 def skip_task(task_id):
-    from models import Automation
+    from infrastructure.persistence.models import Automation
     from features.automations.services.section_windows import (
         window_is_open, section_name_for_key, close_expired_section_windows)
     from features.tasks.services.skipped_tasks import record_skip
-    from models import View
+    from infrastructure.persistence.models import View
     data = request.get_json(silent=True) or {}
     window = Automation.query.filter_by(id=data.get("automation_id"),
         workspace_id=default_workspace_id(), kind="section_window").with_for_update().populate_existing().first_or_404()

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/ai_actions/agent_result_ui.dart';
 import 'package:system_app_front_end/features/ai_actions/compact_undo_toast.dart';
 import 'package:system_app_front_end/features/change_review/pending_review_ui.dart';
-import 'package:system_app_front_end/core/l10n/app_strings.dart';
+import 'package:system_app_front_end/infrastructure/localization/app_strings.dart';
 
 
 void main() {
