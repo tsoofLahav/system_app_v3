@@ -14,12 +14,15 @@ class HomeVisitOp {
 
 /// Drop ops the server already reflects.
 List<HomeVisitOp> ackHomeVisitOps(List<int> serverIds, List<HomeVisitOp> ops) {
+  final latest = <int, HomeVisitOp>{};
+  for (final op in ops) {
+    latest.remove(op.fileId);
+    latest[op.fileId] = op;
+  }
+  final present = serverIds.toSet();
   return [
-    for (final op in ops)
-      if (op.kind == HomeVisitOpKind.add
-          ? !serverIds.contains(op.fileId)
-          : serverIds.contains(op.fileId))
-        op,
+    for (final op in latest.values)
+      if ((op.kind == HomeVisitOpKind.add) != present.contains(op.fileId)) op,
   ];
 }
 

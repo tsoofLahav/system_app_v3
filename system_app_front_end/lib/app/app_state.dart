@@ -42,6 +42,7 @@ import '../features/ai_actions/ai_action_service.dart';
 import '../features/ai_actions/agent_time_hints.dart';
 import '../features/change_review/pending_review_service.dart';
 import '../infrastructure/http/api_service.dart';
+import '../infrastructure/http/versioned_write_queue.dart';
 import 'bootstrap_service.dart';
 import '../infrastructure/media/image_service.dart';
 import '../infrastructure/platform/hardware_keyboard_guard.dart';
@@ -455,6 +456,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// cannot wipe a visit the user just added, and last-session prefs cannot
   /// PUT themselves back over an empty server.
   final List<HomeVisitOp> _homeVisitSessionOps = [];
+  final _homeVisitWriters = <int, VersionedWriteQueue<HomeVisitEdit>>{};
+  Object? _homeReorderToken;
+  int _homeVisitGeneration = 0;
 
   /// ⌘P peek: previous stored layout for this topic page only. Not persisted.
   final GridLayoutPeek _gridLayoutPeek = GridLayoutPeek();
@@ -2380,7 +2384,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         payload.canvasOrder.isEmpty &&
         homeCanvasOrderIds.isNotEmpty &&
         _broughtFileIds.isNotEmpty;
-    if (changed || seedCanvas) await _persistBroughtFileLayout();
+    if (changed || seedCanvas) {
+      await _persistBroughtFileLayout(send: seedCanvas, reorder: seedCanvas);
+    }
     return changed;
   }
 
@@ -2482,7 +2488,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (topic.isMain && broughtFiles.isNotEmpty) {
       final canvas = orderedFilesFor(topic, existing);
       homeCanvasOrderIds = [file.id, for (final placed in canvas) placed.id];
-      await _persistBroughtFileLayout();
+      await _persistBroughtFileLayout(send: true, reorder: true);
     }
     await _refreshTopicFiles(topic);
     pendingFocusFileId = file.id;
@@ -2876,7 +2882,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Re-read visiting files so Home shows the same bodies as their topics.
   Future<void> _refreshVisitFiles({bool notify = false}) async {
+    final generation = _homeVisitGeneration;
     final payload = await _fetchHomeVisits();
+    if (generation != _homeVisitGeneration) return;
     final serverIds = payload?.fileIds;
     if (payload != null) {
       _applyServerVisitIds(payload.fileIds, serverCanvas: payload.canvasOrder);
@@ -2900,12 +2908,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         }
         _rememberFile(_mergeInboundFile(file));
         broughtTopics[file.id] = topic;
-        nextIds.add(file.id);
         await _loadEmbedsForFileMergingDirty(file.id);
+        nextIds.add(file.id);
       } catch (_) {
-        broughtTopics.remove(fileId);
+        nextIds.add(fileId);
       }
     }
+    if (generation != _homeVisitGeneration) return;
     if (nextIds.length != _broughtFileIds.length ||
         !_sameIds(nextIds, _broughtFileIds)) {
       _broughtFileIds = nextIds;
@@ -4203,7 +4212,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       _applyHomeVisitLayout(
         _currentHomeVisitLayout.reorder(ordered.map((file) => file.id)),
       );
-      await _persistBroughtFileLayout();
+      await _persistBroughtFileLayout(send: true, reorder: true);
     }
     await _refreshTopicFiles(topic);
     return null;
@@ -4241,9 +4250,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     broughtTopics
       ..removeWhere((id, _) => id == live.id)
       ..[live.id] = topic;
+    final saving = _persistBroughtFileLayout(send: true);
     await loadEmbedsForFile(live.id, notify: false);
-    await _persistBroughtFileLayout();
-    notifyListeners();
+    await whenKeyboardIdle();
+    if (!_retired) notifyListeners();
+    await saving;
   }
 
   Future<void> dismissBroughtFile(int fileId) async {
@@ -4259,8 +4270,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       _currentHomeVisitLayout.removeVisit(fileId, canvas.map((file) => file.id)),
     );
     broughtTopics.remove(fileId);
-    await _persistBroughtFileLayout();
-    notifyListeners();
+    final saving = _persistBroughtFileLayout(send: true);
+    await whenKeyboardIdle();
+    if (!_retired) notifyListeners();
+    await saving;
   }
 
   BroughtFileLayout get _currentHomeVisitLayout => BroughtFileLayout(
@@ -4273,42 +4286,78 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     homeCanvasOrderIds = layout.order;
   }
 
-  Future<void> _persistBroughtFileLayout() async {
+  Future<void> _persistBroughtFileLayout({
+    bool send = false,
+    bool reorder = false,
+  }) async {
     final id = workspaceId;
     if (id == null) return;
-    await broughtFileStore.save(
-      id,
-      BroughtFileLayout(
-        visitIds: List<int>.from(_broughtFileIds),
-        order: homeCanvasOrderIds,
-      ),
+    if (send) _homeVisitGeneration++;
+    if (reorder) _homeReorderToken = Object();
+    final layout = BroughtFileLayout(
+      visitIds: List<int>.from(_broughtFileIds),
+      order: List<int>.from(homeCanvasOrderIds),
     );
-    await _pushHomeVisitIds();
+    final write = send
+        ? _submitHomeLayout(
+            id,
+            HomeVisitEdit(
+              fileIds: layout.visitIds,
+              canvasOrder: layout.order,
+              ops: _homeVisitSessionOps,
+              reorder: _homeReorderToken != null,
+              reorderToken: _homeReorderToken,
+            ),
+          )
+        : null;
+    await broughtFileStore.save(id, layout);
+    await write;
     _scheduleLaunchSnapshotWrite();
+  }
+
+  VersionedWriteQueue<HomeVisitEdit> _homeVisitWriter(int id) =>
+      _homeVisitWriters.putIfAbsent(
+        id,
+        () => _homeVisits.writerFor(
+          id,
+          (sent) {
+            if (_retired || workspaceId != id) return;
+            _homeVisitSessionOps.removeWhere(sent.ops.contains);
+            if (identical(_homeReorderToken, sent.reorderToken)) {
+              _homeReorderToken = null;
+            }
+          },
+          isPending: _homeVisitSessionOps.contains,
+          isReorderPending: (token) => identical(_homeReorderToken, token),
+        ),
+      );
+
+  Future<void> _submitHomeLayout(int id, HomeVisitEdit edit) async {
+    try {
+      await _homeVisitWriter(id).submit(edit);
+    } catch (_) {
+      // The queue retains uncertain writes for the next Home refresh.
+    }
   }
 
   Future<HomeVisitsPayload?> _fetchHomeVisits() async {
     final id = workspaceId;
     if (id == null) return null;
+    final writer = _homeVisitWriter(id);
+    final generation = _homeVisitGeneration;
     try {
-      return await _homeVisits.listHomeVisits(workspaceId: id);
+      await writer.flush();
+      final payload = await _homeVisits.listHomeVisits(workspaceId: id);
+      if (_retired || workspaceId != id || writer.hasPending ||
+          generation != _homeVisitGeneration ||
+          payload.revision < (writer.revision ?? 0)) {
+        return null;
+      }
+      writer.observeRevision(payload.revision);
+      return payload;
     } catch (_) {
       return null;
     }
-  }
-
-  Future<void> _pushHomeVisitIds() async {
-    final id = workspaceId;
-    if (id == null) return;
-    try {
-      final sent = List<int>.from(_broughtFileIds);
-      await _homeVisits.saveHomeVisits(
-        fileIds: sent,
-        canvasOrder: homeCanvasOrderIds,
-        workspaceId: id,
-      );
-      _ackHomeVisitOps(sent);
-    } catch (_) {}
   }
 
   void _ackHomeVisitOps(List<int> serverIds) {
@@ -4421,7 +4470,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     homeCanvasOrderIds = _broughtFileIds.isEmpty
         ? const []
         : [for (final file in canvas) file.id];
-    if (serverIds != null) await _persistBroughtFileLayout();
+    if (serverIds != null) {
+      final seed = payload!.canvasOrder.isEmpty && homeCanvasOrderIds.isNotEmpty;
+      await _persistBroughtFileLayout(send: seed, reorder: seed);
+    }
   }
 
   static bool _sameIds(List<int> a, List<int> b) {

@@ -79,8 +79,8 @@ Successful DELETE returns `204` with empty body.
 | POST | `/files/<id>/apply-snippet` | `{ document_json, objects, append? }` — clone snippet objects and write (replace, or append when `append` is true) |
 | PATCH | `/files/<id>` | Update (name, body, order_index, meta, archived_at) |
 | DELETE | `/files/<id>` | Delete cascade |
-| GET | `/home-visits` | Visiting file ids + shared Home `canvas_order` |
-| PUT | `/home-visits` | Replace `{ "file_ids", "canvas_order?", "workspace_id?" }` |
+| GET | `/home-visits` | Visiting file IDs, shared `canvas_order`, and workspace `revision` |
+| PUT | `/home-visits` | Replace `file_ids` and optional `canvas_order`. Versioned clients send `base_revision` and `operation_id` together. Success echoes the ID and returns the new revision. A stale write returns 409 with the `current` state. A repeated ID with the same input returns the original result. |
 
 **POST body:** `{ "topic_id", "name", "body?", "order_index?", "meta?" }`
 

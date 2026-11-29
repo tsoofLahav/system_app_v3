@@ -20,6 +20,9 @@ class Workspace(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     home_visit_file_ids = db.Column(JSONB, nullable=False, default=list)
     home_canvas_file_ids = db.Column(JSONB, nullable=False, default=list)
+    revision = db.Column(db.Integer, nullable=False, default=1)
+    __mapper_args__ = {"version_id_col": revision}
+
 
     def to_dict(self):
         return {
@@ -29,6 +32,18 @@ class Workspace(db.Model):
             "home_visit_file_ids": list(self.home_visit_file_ids or []),
             "home_canvas_file_ids": list(self.home_canvas_file_ids or []),
         }
+
+
+class WriteReceipt(db.Model):
+    __tablename__ = "write_receipts"
+
+    workspace_id = db.Column(
+        db.Integer, db.ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True
+    )
+    resource = db.Column(db.Text, primary_key=True)
+    operation_id = db.Column(db.String(32), primary_key=True)
+    request_hash = db.Column(db.String(64), nullable=False)
+    response = db.Column(JSONB, nullable=False)
 
 
 class Topic(db.Model):

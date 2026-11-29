@@ -15,3 +15,7 @@ Home can **project** one or more files that still belong to other topics. That v
 ## Verification
 
 Run `flutter test test/bring_file` from the frontend project.
+
+## Versioned updates
+
+Home persists a local layout immediately and sends its snapshot through the shared HTTP write queue. Only an acknowledged snapshot clears the local operations it captured. A late response leaves newer edits pending. On a revision conflict, the adapter replays pending visit changes on current server membership and preserves an explicit local reorder where possible.

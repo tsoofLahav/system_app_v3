@@ -82,3 +82,49 @@ def test_set_canvas_ids_dedupes_and_keeps_order():
     workspace = Workspace(name="Default")
     assert home_visits.set_canvas_ids(workspace, [99, 1, 99, 2]) == [99, 1, 2]
     assert home_visits.canvas_ids_of(workspace) == [99, 1, 2]
+
+
+def test_versioned_home_write_replays_receipt_without_overwriting_newer_state():
+    from features.documents.routes.files import files_bp
+    from infrastructure.persistence.models import WriteReceipt
+
+    app = Flask(__name__)
+    app.config.update(SQLALCHEMY_DATABASE_URI="sqlite://", TESTING=True)
+    db.init_app(app)
+    app.register_blueprint(files_bp)
+    with app.app_context():
+        db.create_all()
+        db.session.add(Workspace(id=1, name="Personal"))
+        db.session.add(Topic(id=1, workspace_id=1, name="Home"))
+        db.session.add(Topic(id=2, workspace_id=1, name="Other"))
+        db.session.add(File(id=42, topic_id=2, name="Visit"))
+        db.session.commit()
+        client = app.test_client()
+        assert client.get("/home-visits?workspace_id=1").json["revision"] == 1
+
+        add = {
+            "workspace_id": 1, "base_revision": 1, "operation_id": "a" * 32,
+            "file_ids": [42], "canvas_order": [42],
+        }
+        first = client.put("/home-visits", json=add)
+        assert first.status_code == 200
+        assert first.json["revision"] == 2
+        assert first.json["operation_id"] == add["operation_id"]
+
+        stale = client.put("/home-visits", json={**add, "operation_id": "b" * 32, "file_ids": []})
+        assert stale.status_code == 409
+        assert stale.json["current"]["file_ids"] == [42]
+        assert stale.json["current"]["revision"] == 2
+        remove = {
+            **add, "base_revision": 2, "operation_id": "b" * 32,
+            "file_ids": [], "canvas_order": [],
+        }
+        assert client.put("/home-visits", json=remove).json["revision"] == 3
+        assert client.put("/home-visits", json=add).json == first.json
+        assert client.put("/home-visits", json={**add, "file_ids": []}).status_code == 400
+        assert client.get("/home-visits?workspace_id=1").json == {
+            "file_ids": [], "canvas_order": [], "revision": 3,
+        }
+        assert WriteReceipt.query.count() == 2
+        db.session.remove()
+        db.drop_all()

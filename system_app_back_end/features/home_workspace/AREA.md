@@ -9,3 +9,9 @@ Owns the built-in Home identity, files shown temporarily on Home, and the mixed 
 - Home is a working topic separate from Reports. The bootstrapped Daily marker identifies it. Older workspaces fall back to the first house-icon topic, then the literal Home name. Bootstrap and topic listing restore the expected name, neutral color, and lack of a topic type. Topic and agent mutations protect this identity.
 
 Run `python -m pytest -q tests/files/test_home_visits.py tests/automations/test_file_targets.py` from the backend.
+
+## Write contract
+
+GET `/home-visits` includes the workspace revision. A versioned PUT supplies `base_revision` and `operation_id`. It returns the new revision and the echoed operation ID, or HTTP 409 with the current Home state. The receipt is committed with the update. Existing callers can continue to omit both fields during rollout.
+
+Apply [migration 029](../../migrations/029_versioned_writes.sql), then deploy Flask before using the versioned Flutter client.

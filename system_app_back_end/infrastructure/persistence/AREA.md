@@ -3,3 +3,9 @@
 Owns the shared SQLAlchemy [models](models.py), relationships and version columns. Deployment applies the SQL [migrations](../../migrations/) from their existing directory. Business units own their write and transaction policies.
 
 ![Persistence (Flask) architecture](architecture.svg)
+
+## Versioned write receipts
+
+[Receipt helpers](versioned_writes.py) validate write identity and persist the response by workspace, resource and operation ID. A feature locks its resource row before checking receipts and revisions, then commits the mutation and receipt in one transaction. A replay returns the saved result. Reusing a receipt ID for different input is rejected.
+
+Apply [migration 029](../../migrations/029_versioned_writes.sql) before deploying the backend that uses this protocol.

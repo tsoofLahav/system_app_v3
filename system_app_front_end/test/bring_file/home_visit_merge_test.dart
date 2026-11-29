@@ -2,6 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/home_workspace/home_visit_merge.dart';
 
 void main() {
+  test('a pending dismissal supersedes an earlier add', () {
+    expect(
+      mergeHomeVisitIds(
+        serverIds: const [],
+        pendingOps: const [HomeVisitOp.add(42), HomeVisitOp.remove(42)],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('a pending add supersedes an earlier dismissal', () {
+    expect(
+      mergeHomeVisitIds(
+        serverIds: const [42],
+        pendingOps: const [HomeVisitOp.remove(42), HomeVisitOp.add(42)],
+      ),
+      [42],
+    );
+  });
+
   test('empty server and last-session prefs stay empty', () {
     expect(
       mergeHomeVisitIds(
