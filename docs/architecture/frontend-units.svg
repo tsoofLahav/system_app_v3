@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="670" viewBox="0 0 1200 670" role="img" aria-labelledby="title desc">
+<title id="title">Unit diagram · Flutter</title><desc id="desc">Solid arrows show calls or handoffs. Dashed lines group shared infrastructure. The diagram shows the main product connections.</desc>
+<style>
+svg{font-family:Arial,sans-serif;background:#f5f5f0;fill:#172d32}
+.heading{font-size:16px;font-weight:700}.title{font-size:28px;font-weight:700}.section{font-size:15px;font-weight:700;fill:#42605b}
+.path{font:12px ui-monospace,monospace;fill:#47615f}.note{font-size:12px;fill:#3c514f}
+.product{fill:#fff;stroke:#93b5ad;stroke-width:1.4}.rack{fill:#e8efea;stroke:#a6bbb3;stroke-width:1.2}
+.assembly{fill:#faeedc;stroke:#b5a484;stroke-width:1.4}.region{fill:#edf3ee;stroke:#c0cec5}
+.edge,.guide{fill:none;stroke:#356b61;stroke-width:1.65;stroke-linejoin:round}.guide{stroke-dasharray:5 5;stroke:#5b7e75}
+.label{font-size:10.5px;fill:#294b45;paint-order:stroke;stroke:#edf3ee;stroke-width:4px;stroke-linejoin:round}
+</style>
+<defs>
+<marker id="tip" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#356b61"/></marker>
+<marker id="tip-start" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7.2" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#356b61"/></marker>
+</defs>
+<text x="1155" y="43" class="title" text-anchor="end" direction="ltr">Unit diagram · Flutter</text>
+<g class="unit"><rect x="482.0" y="74.0" width="236" height="52" rx="8" class="assembly"/><text x="600" y="98" class="heading" text-anchor="middle" direction="ltr">Composition · Flutter</text><text x="600" y="116" class="path" text-anchor="middle">app</text></g>
+<rect x="33" y="153" width="1134" height="319" rx="11" class="region"/>
+<text x="1149" y="176" class="section" text-anchor="end" direction="ltr">Product Units</text>
+<path d="M600,126 L600,151" class="edge" marker-end="url(#tip)"/>
+<text x="620" y="143" class="note" text-anchor="start" direction="ltr">Wires feature units</text>
+<path d="M393,212 L482,212" class="edge" marker-end="url(#tip)"/>
+<text x="438" y="202" class="label" text-anchor="middle" direction="ltr">Pick file</text>
+<path d="M600,239 L600,292" class="edge" marker-end="url(#tip)"/>
+<text x="618" y="269" class="label" text-anchor="start" direction="ltr">Open document</text>
+<path d="M925,239 L600,292" class="edge" marker-end="url(#tip)"/>
+<text x="809" y="265" class="label" text-anchor="middle" direction="ltr">Preview document</text>
+<path d="M482,319 L393,319" class="edge" marker-end="url(#tip)" marker-start="url(#tip-start)"/>
+<text x="437" y="307" class="label" text-anchor="middle" direction="ltr">Edit item</text>
+<path d="M718,319 L807,319" class="edge" marker-end="url(#tip)" marker-start="url(#tip-start)"/>
+<text x="763" y="307" class="label" text-anchor="middle" direction="ltr">Display tasks</text>
+<path d="M925,346 L925,399" class="edge" marker-end="url(#tip)"/>
+<text x="945" y="376" class="label" text-anchor="start" direction="ltr">Open run input</text>
+<path d="M807,426 L718,426" class="edge" marker-end="url(#tip)"/>
+<text x="764" y="414" class="label" text-anchor="middle" direction="ltr">Choose action</text>
+<path d="M482,426 L393,426" class="edge" marker-end="url(#tip)"/>
+<text x="437" y="414" class="label" text-anchor="middle" direction="ltr">Propose change</text>
+<path d="M275,399 L600,346" class="edge" marker-end="url(#tip)"/>
+<text x="460" y="369" class="label" text-anchor="middle" direction="ltr">Preview changes</text>
+<g class="unit"><rect x="157.0" y="185.0" width="236" height="54" rx="8" class="product"/><text x="275" y="210" class="heading" text-anchor="middle" direction="ltr">Home Workspace</text><text x="275" y="228" class="path" text-anchor="middle">home_workspace</text></g>
+<g class="unit"><rect x="482.0" y="185.0" width="236" height="54" rx="8" class="product"/><text x="600" y="210" class="heading" text-anchor="middle" direction="ltr">Topics</text><text x="600" y="228" class="path" text-anchor="middle">topics</text></g>
+<g class="unit"><rect x="807.0" y="185.0" width="236" height="54" rx="8" class="product"/><text x="925" y="210" class="heading" text-anchor="middle" direction="ltr">Archive</text><text x="925" y="228" class="path" text-anchor="middle">archive</text></g>
+<g class="unit"><rect x="157.0" y="292.0" width="236" height="54" rx="8" class="product"/><text x="275" y="317" class="heading" text-anchor="middle" direction="ltr">Embedded Items</text><text x="275" y="335" class="path" text-anchor="middle">embedded_items</text></g>
+<g class="unit"><rect x="482.0" y="292.0" width="236" height="54" rx="8" class="product"/><text x="600" y="317" class="heading" text-anchor="middle" direction="ltr">Document Editing</text><text x="600" y="335" class="path" text-anchor="middle">documents</text></g>
+<g class="unit"><rect x="807.0" y="292.0" width="236" height="54" rx="8" class="product"/><text x="925" y="317" class="heading" text-anchor="middle" direction="ltr">Tasks</text><text x="925" y="335" class="path" text-anchor="middle">tasks</text></g>
+<g class="unit"><rect x="157.0" y="399.0" width="236" height="54" rx="8" class="product"/><text x="275" y="424" class="heading" text-anchor="middle" direction="ltr">Change Review</text><text x="275" y="442" class="path" text-anchor="middle">change_review</text></g>
+<g class="unit"><rect x="482.0" y="399.0" width="236" height="54" rx="8" class="product"/><text x="600" y="424" class="heading" text-anchor="middle" direction="ltr">AI Actions</text><text x="600" y="442" class="path" text-anchor="middle">ai_actions</text></g>
+<g class="unit"><rect x="807.0" y="399.0" width="236" height="54" rx="8" class="product"/><text x="925" y="424" class="heading" text-anchor="middle" direction="ltr">Automations</text><text x="925" y="442" class="path" text-anchor="middle">automations</text></g>
+<text x="1155" y="518" class="section" text-anchor="end" direction="ltr">Shared Infrastructure</text>
+<path d="M600,472 L600,493" class="guide" marker-end="url(#tip)"/>
+<text x="618" y="488" class="note" text-anchor="start" direction="ltr">Features use shared services as needed</text>
+<path d="M200 525H1000 M600 493V525" class="guide"/>
+<path d="M1000,525 L1000,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="924.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="1000" y="572" class="heading" text-anchor="middle" direction="ltr">UI Infrastructure</text><text x="1000" y="590" class="path" text-anchor="middle">ui</text></g>
+<path d="M840,525 L840,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="764.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="840" y="572" class="heading" text-anchor="middle" direction="ltr">HTTP Client</text><text x="840" y="590" class="path" text-anchor="middle">http</text></g>
+<path d="M680,525 L680,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="604.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="680" y="572" class="heading" text-anchor="middle" direction="ltr">Localization</text><text x="680" y="590" class="path" text-anchor="middle">localization</text></g>
+<path d="M520,525 L520,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="444.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="520" y="572" class="heading" text-anchor="middle" direction="ltr">Device Support</text><text x="520" y="590" class="path" text-anchor="middle">platform</text></g>
+<path d="M360,525 L360,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="284.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="360" y="572" class="heading" text-anchor="middle" direction="ltr">Media Access</text><text x="360" y="590" class="path" text-anchor="middle">media</text></g>
+<path d="M200,525 L200,545" class="guide" marker-end="url(#tip)"/>
+<g class="unit"><rect x="124.5" y="545.5" width="151" height="57" rx="8" class="rack"/><text x="200" y="572" class="heading" text-anchor="middle" direction="ltr">Notifications</text><text x="200" y="590" class="path" text-anchor="middle">notifications</text></g>
+<text x="1155" y="637" class="note" text-anchor="end" direction="ltr">Solid arrow: direction of call or handoff. Dashed line: shared infrastructure.</text>
+<text x="1155" y="655" class="note" text-anchor="end" direction="ltr">Main connections between units.</text>
+</svg>

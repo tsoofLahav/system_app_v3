@@ -2,6 +2,8 @@
 
 `app.py` is the deployment entry point. [Application composition](../application/AREA.md) owns blueprint registration, workspace scoping and bootstrap.
 
+[View the Flask unit diagram](../../docs/architecture/backend-units.svg).
+
 ## Product units
 
 - [Documents](../features/documents/AREA.md), [embedded items](../features/embedded_items/AREA.md), and [tasks](../features/tasks/AREA.md)

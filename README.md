@@ -71,7 +71,10 @@ Section reminders and an app-icon badge surface tasks that need attention. With 
 
 ## Architecture
 
-The [interactive code map](docs/architecture/system-map.html) shows the Flutter and Flask units, their responsibilities, and their API contracts.
+The [interactive code map](docs/architecture/system-map.html) shows how the Flutter and Flask units communicate through API contracts. Each diagram gives every unit its own box and shows the main calls between units.
+
+- [Flutter unit diagram](docs/architecture/frontend-units.svg) and [source index](system_app_front_end/lib/README.md)
+- [Flask unit diagram](docs/architecture/backend-units.svg) and [source index](system_app_back_end/areas/README.md)
 
 Two views explain how the system fits together: its main parts and content structure, followed by the AI and automation execution flow.
 
@@ -180,7 +183,7 @@ The agent reads expanded document content and writes through a shared validation
 - [`content/`](content/) — versioned production-agent instructions synchronized into the database.
 - [`DEVELOPMENT.md`](DEVELOPMENT.md) — development workflow, area map, and documentation index.
 
-Both applications organize code by **files**, **objects**, **production_agent**, and **automations**, with separate **ui** and **ux** areas in the client. Each area has an `AREA.md` documenting its behavior and boundaries.
+Each application defines its own product units under `features/` and shares technical services through `infrastructure/`. Flutter wires its units together in `lib/app/`. Flask does the same in `application/`, with `app.py` as the deployment entry point. Each unit has an `AREA.md` and an architecture diagram alongside its code.
 
 ## Development
 

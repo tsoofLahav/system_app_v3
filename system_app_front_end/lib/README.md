@@ -2,6 +2,8 @@
 
 `main.dart` is the launcher. [Application composition](app/AREA.md) owns the shell, navigation, AppState and session coordination.
 
+[View the Flutter unit diagram](../../docs/architecture/frontend-units.svg).
+
 ## Product units
 
 - [Documents](features/documents/AREA.md), [embedded items](features/embedded_items/AREA.md), and [tasks](features/tasks/AREA.md)

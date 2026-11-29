@@ -40,7 +40,7 @@ git checkout main                            # back to current work
 
 Product units live in `features/` on each side. Technical mechanisms live in `infrastructure/`. Flutter composes them in `lib/app/`; Flask composes them in `application/`, with `app.py` as the deployment entry point. The HTTP contracts connect the two sides. A unit owns decisions and rules that are developed and tested together.
 
-Start with the [architecture map](docs/architecture/system-map.html), then the [Flutter index](system_app_front_end/lib/README.md) or [Flask index](system_app_back_end/areas/README.md). Each unit links its own architecture diagram from `AREA.md`.
+Start with the [architecture map](docs/architecture/system-map.html) for workflows and API contracts. The [Flutter diagram](docs/architecture/frontend-units.svg) and [Flask diagram](docs/architecture/backend-units.svg) show the dependencies within each side. The [Flutter index](system_app_front_end/lib/README.md) and [Flask index](system_app_back_end/areas/README.md) link to each unit's `AREA.md` and diagram.
 
 ### Where the production agent's own prompt lives
 
