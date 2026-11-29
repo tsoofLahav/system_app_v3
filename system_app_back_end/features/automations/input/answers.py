@@ -4,7 +4,7 @@ import hashlib
 import json
 from datetime import datetime
 
-from areas.automations.services.scope import resolve_scope
+from features.automations.services.scope import resolve_scope
 from models import AiAction, Automation, Topic, db
 
 

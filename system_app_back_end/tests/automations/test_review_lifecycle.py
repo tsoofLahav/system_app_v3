@@ -5,9 +5,9 @@ from flask import Flask
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 from models import db, Workspace, Topic, File, View, Task, ViewTaskMembership, Automation, AutomationRun, AgentPendingReview
-from areas.automations.services import section_windows as windows
+from features.automations.services import section_windows as windows
 from areas.production_agent.services import runner
-from areas.automations.services.actions.ai import ai
+from features.automations.services.actions.ai import ai
 
 @compiles(JSONB, 'sqlite')
 def jsonb_sqlite(type_, compiler, **kw):
@@ -112,7 +112,7 @@ def test_rollback_preserves_window_run_and_attention(database, failure, mode):
 
 
 def test_each_topic_and_aggregated_reviews():
-    with patch('areas.automations.services.actions.ai.run_agent', side_effect=[
+    with patch('features.automations.services.actions.ai.run_agent', side_effect=[
         {'status': 'ok', 'pending_review_ids': [101]},
         {'status': 'ok', 'pending_review_ids': [102, 103]},
         {'status': 'ok', 'pending_review_ids': []},
@@ -126,7 +126,7 @@ def test_each_topic_and_aggregated_reviews():
 
 
 def test_partial_failure_preserves_review_ids():
-    with patch('areas.automations.services.actions.ai.run_agent', side_effect=[
+    with patch('features.automations.services.actions.ai.run_agent', side_effect=[
         {'status': 'ok', 'pending_review_ids': [101]},
         {'status': 'error', 'error': 'unavailable'},
     ]) as agent:
@@ -138,7 +138,7 @@ def test_partial_failure_preserves_review_ids():
 
 
 def test_type_scope_activates_per_topic_execution():
-    from areas.automations.services import run_automation
+    from features.automations.services import run_automation
     with (patch.object(run_automation, 'resolve_scope', return_value={'topic_ids': [1, 2]}),
           patch.dict(run_automation.ACTIONS, {'ai': lambda **kw: {'per_topic': kw['params'].get('per_topic')}})):
         result = run_automation.run_steps(workspace_id=1, scope={'kind': 'topic_type'},
@@ -170,7 +170,7 @@ def test_finished_review_is_removed_from_deferred_leftovers(database):
 
 
 def test_run_publishes_running_before_ai_and_requires_user_acknowledgement(database):
-    from areas.automations.services import run_automation
+    from features.automations.services import run_automation
     automation = db.session.get(Automation, 1)
     def steps(**kwargs):
         assert windows.enrich_automation(automation)['running'] is True

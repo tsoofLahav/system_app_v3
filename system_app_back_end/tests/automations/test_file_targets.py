@@ -2,9 +2,9 @@ from datetime import datetime
 from unittest.mock import patch
 from tests.automations.test_review_lifecycle import database
 from models import db, Topic, File, TopicType
-from areas.automations.services.actions.files import archive_files, fill_file, bring_file, files_in_scope
-from areas.automations.services.run_automation import run_steps
-from areas.automations.services.scope import resolve_scope
+from features.automations.services.actions.files import archive_files, fill_file, bring_file, files_in_scope
+from features.automations.services.run_automation import run_steps
+from features.automations.services.scope import resolve_scope
 
 
 def setup_topics():
@@ -63,7 +63,7 @@ def test_empty_type_never_expands_to_workspace(database):
     resolved = resolve_scope({'kind':'topic_type','topic_type_id':2}, workspace_id=1)
     assert resolved['topic_ids'] == []
     assert files_in_scope(resolved) == []
-    with patch('areas.automations.services.run_automation.ACTIONS', {'archive_files': lambda **kw: (_ for _ in ()).throw(AssertionError('must not run'))}):
+    with patch('features.automations.services.run_automation.ACTIONS', {'archive_files': lambda **kw: (_ for _ in ()).throw(AssertionError('must not run'))}):
         result = run_steps(workspace_id=1, scope={'kind':'topic_type','topic_type_id':2}, steps=[{'kind':'archive_files'}])
     assert result['steps'] == []
     assert db.session.get(File,10).archived_at is None

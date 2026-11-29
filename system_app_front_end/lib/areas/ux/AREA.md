@@ -193,7 +193,7 @@ The sidebar is navigation only. It never edits content.
 | View task menu | Right-click a task in a view frame | Reorder tasks, **Choose view…**, **Topic and list…**, Connect info, Delete |
 | View chrome | Floating capsule on the view page | Sections/topics, add section, reorder frames |
 | AI actions | Bottom bar | Pinned actions, the actions menu, and the agent prompt. On phone a run keeps spinner + Cancel **on** the AI pill (icons go pale) so they are not missed beside it — see [production agent](../production_agent/AREA.md) |
-| Automations | Bottom bar | Manage rules — see [automations](../automations/AREA.md) |
+| Automations | Bottom bar | Manage rules — see [automations](../../features/automations/AREA.md) |
 | Preferences | Bottom bar | App settings, shortcut bindings, topic types, sidebar reorder |
 
 Context menus are built on [`widgets/app_context_menu.dart`](widgets/app_context_menu.dart) so they behave and look consistent.

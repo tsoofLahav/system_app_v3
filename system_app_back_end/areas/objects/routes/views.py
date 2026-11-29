@@ -64,7 +64,7 @@ def update_view(view_id):
         datetime_fields={"archived_at"},
     )
     if "layout_config" in data or "name" in data:
-        from areas.automations.services.section_windows import ensure_section_windows
+        from features.automations.services.section_windows import ensure_section_windows
 
         ensure_section_windows(view.workspace_id)
     db.session.commit()

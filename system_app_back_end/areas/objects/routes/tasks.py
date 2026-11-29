@@ -57,7 +57,7 @@ def update_task(task_id):
         raise ValueError("pending tasks need a view")
     if "status" in data:
         if data["status"] == task_ops.DONE:
-            from areas.automations.services.review_tracking import dismiss_task_reviews
+            from features.automations.services.review_tracking import dismiss_task_reviews
             dismiss_task_reviews(task)
         task_ops.sync_status_with_memberships(task)
         from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
@@ -205,7 +205,7 @@ def delete_task_description_link(task_id, link_id):
 @tasks_bp.route("/tasks/<int:task_id>/skip", methods=["POST"])
 def skip_task(task_id):
     from models import Automation
-    from areas.automations.services.section_windows import (
+    from features.automations.services.section_windows import (
         window_is_open, section_name_for_key, close_expired_section_windows)
     from areas.objects.services.skipped_tasks import record_skip
     from models import View

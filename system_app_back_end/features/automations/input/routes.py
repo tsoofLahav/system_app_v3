@@ -2,12 +2,12 @@
 
 from flask import Blueprint, jsonify, request
 
-from areas.automations.services.input_queue import (
+from features.automations.services.input_queue import (
     active_input_run,
     enqueue_input_run,
     find_input_submission,
 )
-from areas.automations.services.section_windows import mark_input_received
+from features.automations.services.section_windows import mark_input_received
 from models import Automation, db
 from shared.helpers import get_or_404
 

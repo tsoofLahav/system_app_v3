@@ -4,8 +4,8 @@ from flask import current_app
 
 from tests.automations.test_review_lifecycle import database
 from models import Automation, Task, View, ViewTaskMembership, db
-from areas.automations.routes.automations import automations_bp
-from areas.automations.services import section_windows as windows
+from features.automations.routes.automations import automations_bp
+from features.automations.services import section_windows as windows
 
 
 def setup_placement():

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/app_strings.dart';
-import '../ui/app_icons.dart';
-import '../ui/app_segmented_toggle.dart';
-import '../ui/dialog_field_style.dart';
-import './schedule_format.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_segmented_toggle.dart';
+import '../../areas/ui/dialog_field_style.dart';
+import 'schedule_format.dart';
 
 /// Day / week / month — the same chips on the builder and the section-window
 /// clock. Week and month calendars toggle days. Month can unlock an every-N

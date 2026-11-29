@@ -4,8 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from areas.automations.services.actions import ACTIONS
-from areas.automations.services.steps import (
+from features.automations.services.actions import ACTIONS
+from features.automations.services.steps import (
     STEP_SPECS,
     StepError,
     expand_name_tokens,

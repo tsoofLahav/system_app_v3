@@ -6,10 +6,10 @@ from datetime import datetime, timezone
 import pytest
 
 from models import Automation, Task, AiAction
-from features.automation_input import answers
-from areas.automations.routes import automations as automations_routes
-from areas.automations.services import section_windows as windows
-from areas.automations.services.steps import validate_steps
+from features.automations.input import answers
+from features.automations.routes import automations as automations_routes
+from features.automations.services import section_windows as windows
+from features.automations.services.steps import validate_steps
 from areas.objects.services import task_ops
 from scripts import run_automations as cron
 

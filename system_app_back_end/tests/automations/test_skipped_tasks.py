@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pytest
 from tests.automations.test_review_lifecycle import database
 from models import db, Automation, Task, View, ViewTaskMembership, SkippedTask, File
-from areas.automations.services import section_windows as windows
+from features.automations.services import section_windows as windows
 from areas.objects.services.skipped_tasks import record_skip
 from areas.objects.services.task_ops import set_task_status
 

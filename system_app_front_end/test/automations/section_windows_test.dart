@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/automations/automation.dart';
-import 'package:system_app_front_end/areas/automations/section_attention_notices.dart';
+import 'package:system_app_front_end/features/automations/automation.dart';
+import 'package:system_app_front_end/features/automations/section_attention_notices.dart';
 import 'package:system_app_front_end/areas/objects/data/task.dart';
 import 'package:system_app_front_end/areas/objects/data/view_layout.dart';
 import 'package:system_app_front_end/areas/objects/tasks/task_list_surface.dart';

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../production_agent/agent_result_ui.dart';
-import '../ui/adaptive_dialog.dart';
-import '../ui/app_icons.dart';
-import '../ui/app_switch.dart';
-import '../ui/app_typography.dart';
-import '../ui/app_segmented_toggle.dart';
-import '../ui/confirm_dialog.dart';
-import '../ui/dialog_field_style.dart';
-import '../ui/dialog_metrics.dart';
-import './automation.dart';
-import './automation_builder_dialog.dart';
-import './section_window_editor.dart';
+import '../../areas/production_agent/agent_result_ui.dart';
+import '../../areas/ui/adaptive_dialog.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_switch.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ui/app_segmented_toggle.dart';
+import '../../areas/ui/confirm_dialog.dart';
+import '../../areas/ui/dialog_field_style.dart';
+import '../../areas/ui/dialog_metrics.dart';
+import 'automation.dart';
+import 'automation_builder_dialog.dart';
+import 'section_window_editor.dart';
 
 enum _AutomationPage { regular, sectionWindows }
 

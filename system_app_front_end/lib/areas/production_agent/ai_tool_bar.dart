@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/platform/app_form_factor.dart';
-import '../automations/ai_actions_dialog.dart';
+import '../../features/automations/ai_actions_dialog.dart';
 import '../ux/shortcuts/app_shortcuts.dart';
 import '../ux/shortcuts/shortcut_catalog.dart';
 import '../ui/action_icons.dart';

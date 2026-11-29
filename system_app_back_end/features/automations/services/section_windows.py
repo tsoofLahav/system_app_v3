@@ -23,8 +23,8 @@ from models import (
     ViewTaskMembership,
     db,
 )
-from areas.automations.services.automation_schedule import as_utc_naive
-from features.automation_input.answers import automation_requires_user_input, input_topics
+from features.automations.services.automation_schedule import as_utc_naive
+from features.automations.input.answers import automation_requires_user_input, input_topics
 from areas.objects.services.task_ops import ACTIVE, DONE, PENDING, set_task_status
 
 KIND_STANDARD = "standard"
@@ -471,7 +471,7 @@ def _mark_complimentary(automation: Automation, role: str, *, done: bool) -> Non
 
 
 def _fire_linked_at_start(window: Automation) -> None:
-    from areas.automations.services.run_automation import run_automation
+    from features.automations.services.run_automation import run_automation
 
     if not window.view_id or not window.section_key:
         return

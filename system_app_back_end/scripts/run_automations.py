@@ -17,13 +17,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from app import app
 from models import Automation, db
-from areas.automations.services.automation_schedule import (
+from features.automations.services.automation_schedule import (
     normalize_stored_timezone,
     plan_tick,
 )
-from areas.automations.services.run_automation import run_automation
-from areas.automations.services.input_queue import drain_input_queue
-from areas.automations.services.section_windows import (
+from features.automations.services.run_automation import run_automation
+from features.automations.services.input_queue import drain_input_queue
+from features.automations.services.section_windows import (
     KIND_SECTION_WINDOW,
     KIND_STANDARD,
     tick_section_window,

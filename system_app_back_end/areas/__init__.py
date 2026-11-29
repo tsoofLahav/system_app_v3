@@ -6,8 +6,8 @@ leaf module (e.g. a service) does not pull in every route in every area.
 
 
 def register_blueprints(app):
-    from features.automation_input.routes import automation_input_bp
-    from areas.automations.routes.automations import automations_bp
+    from features.automations.input.routes import automation_input_bp
+    from features.automations.routes.automations import automations_bp
     from areas.automations.routes.push_devices import push_devices_bp
     from areas.files.routes.file_versions import file_versions_bp
     from areas.files.routes.files import files_bp

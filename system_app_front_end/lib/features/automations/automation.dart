@@ -1,4 +1,4 @@
-import './schedule_format.dart';
+import 'schedule_format.dart';
 
 /// A scope, a trigger, and an ordered series of steps.
 ///

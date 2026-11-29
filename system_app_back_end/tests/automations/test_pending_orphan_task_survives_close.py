@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from tests.automations.test_review_lifecycle import database
 from models import db, Automation, Task, View, ViewTaskMembership
-from areas.automations.services import section_windows as windows
+from features.automations.services import section_windows as windows
 
 
 def setup_one_time_window():

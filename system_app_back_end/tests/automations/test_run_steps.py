@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from areas.automations.services import run_automation as runner
+from features.automations.services import run_automation as runner
 
 
 def _run(steps, actions):
@@ -79,7 +79,7 @@ def test_an_unknown_kind_stops_the_series():
 
 
 def test_step_input_routes_by_position_even_for_repeated_actions():
-    from features.automation_input.answers import input_steps_version
+    from features.automations.input.answers import input_steps_version
 
     steps = [
         {"kind": "ai", "action_id": 1, "requires_user_input": True},

@@ -7,14 +7,14 @@ the whole series so a half-finished automation leaves nothing behind.
 A new action is one function here and one entry in `STEP_SPECS`.
 """
 
-from areas.automations.services.actions.ai import ai
-from areas.automations.services.actions.files import (
+from features.automations.services.actions.ai import ai
+from features.automations.services.actions.files import (
     archive_files,
     bring_file,
     create_file,
     fill_file,
 )
-from areas.automations.services.actions.tasks import unmark_tasks
+from features.automations.services.actions.tasks import unmark_tasks
 
 ACTIONS = {
     "ai": ai,

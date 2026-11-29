@@ -126,7 +126,7 @@ def _rename_view(
     view.name = clean_name
     # Section-window automation labels embed the view name (see
     # ensure_section_windows) — resync so they don't show the old one.
-    from areas.automations.services.section_windows import ensure_section_windows
+    from features.automations.services.section_windows import ensure_section_windows
 
     ensure_section_windows(view.workspace_id)
     db.session.flush()

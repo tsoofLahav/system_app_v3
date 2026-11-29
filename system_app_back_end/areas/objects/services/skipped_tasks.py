@@ -2,7 +2,7 @@
 from datetime import datetime
 from models import db, File, Topic, TaskList, View, SkippedTask
 from features.embedded_items.object_graph import file_id_for_task
-from areas.automations.services.review_tracking import dismiss_task_reviews
+from features.automations.services.review_tracking import dismiss_task_reviews
 
 
 def record_skip(task, window, section_name):

@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from areas.automations.services.name_match import (
+from features.automations.services.name_match import (
     is_similar_name,
     named_file_error,
     pick_closest_named,

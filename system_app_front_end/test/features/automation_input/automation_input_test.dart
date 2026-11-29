@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/automations/automation.dart';
+import 'package:system_app_front_end/features/automations/automation.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 import 'package:system_app_front_end/core/services/api_service.dart';
-import 'package:system_app_front_end/features/automation_input/automation_input_dialog.dart';
+import 'package:system_app_front_end/features/automations/input/automation_input_dialog.dart';
 
 class _InputApi extends ApiService {
   final submissions = <Map<String, dynamic>>[];

@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 from models import Automation, PushDevice, db
-from .section_windows import attention_for_window
+from features.automations.services.section_windows import attention_for_window
 
 logger = logging.getLogger(__name__)
 

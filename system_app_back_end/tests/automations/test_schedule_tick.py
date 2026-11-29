@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 from types import SimpleNamespace
 
-from areas.automations.services.automation_schedule import (
+from features.automations.services.automation_schedule import (
     DEFAULT_AUTOMATION_TIMEZONE,
     in_current_slot,
     next_run_after,

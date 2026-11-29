@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/automations/section_attention_notices.dart';
+import 'package:system_app_front_end/features/automations/section_attention_notices.dart';
 import 'package:system_app_front_end/areas/automations/section_attention_notifications.dart';
 
 void main() {

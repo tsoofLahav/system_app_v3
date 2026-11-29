@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../production_agent/agent_result_ui.dart';
-import '../production_agent/ai_action.dart';
-import '../production_agent/ai_action_bar.dart';
-import '../production_agent/ai_action_edit_dialog.dart';
-import '../ui/action_icons.dart';
-import '../ui/adaptive_dialog.dart';
-import '../ui/app_colors.dart';
-import '../ui/app_icons.dart';
-import '../ui/app_typography.dart';
-import '../ui/confirm_dialog.dart';
-import '../ui/dialog_metrics.dart';
+import '../../areas/production_agent/agent_result_ui.dart';
+import '../../areas/production_agent/ai_action.dart';
+import '../../areas/production_agent/ai_action_bar.dart';
+import '../../areas/production_agent/ai_action_edit_dialog.dart';
+import '../../areas/ui/action_icons.dart';
+import '../../areas/ui/adaptive_dialog.dart';
+import '../../areas/ui/app_colors.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ui/confirm_dialog.dart';
+import '../../areas/ui/dialog_metrics.dart';
 
 /// The saved AI actions, and nothing else.
 ///

@@ -1,7 +1,7 @@
 from tests.automations.test_review_lifecycle import database
 from models import db, Automation, AutomationRun, AgentPendingReview, Topic, Task, File
-from areas.automations.services.review_tracking import dismiss_task_reviews, acknowledge_topic, pending_for_run, topic_review_state
-from areas.automations.services.section_windows import review_status
+from features.automations.services.review_tracking import dismiss_task_reviews, acknowledge_topic, pending_for_run, topic_review_state
+from features.automations.services.section_windows import review_status
 
 
 def seed():
@@ -67,7 +67,7 @@ def test_topic_lists_pending_files_without_visibility_filter(database):
 
 def test_dismissal_during_generation_drops_late_result(database):
     from unittest.mock import patch
-    from areas.automations.services import run_automation
+    from features.automations.services import run_automation
     task = Task(title='Review', status='active', source_automation_id=1, complimentary_role='review')
     db.session.add(task)
     db.session.commit()

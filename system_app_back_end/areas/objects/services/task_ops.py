@@ -64,7 +64,7 @@ def unmarked_status_for(task: Task, *, has_view: bool | None = None) -> str:
 
 def set_task_status(task: Task, *, done: bool, discard_reviews: bool = True) -> Task:
     if done:
-        from areas.automations.services.review_tracking import dismiss_task_reviews
+        from features.automations.services.review_tracking import dismiss_task_reviews
         if discard_reviews:
             dismiss_task_reviews(task)
         task.status = DONE

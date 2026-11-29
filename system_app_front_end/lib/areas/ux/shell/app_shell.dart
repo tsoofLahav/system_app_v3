@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
-import '../../automations/leftover_clear_dialog.dart';
+import '../../../features/automations/leftover_clear_dialog.dart';
 import '../shortcuts/app_shortcuts.dart';
 import './desktop_app_shell.dart';
 import './dismiss_focus_on_outside_tap.dart';

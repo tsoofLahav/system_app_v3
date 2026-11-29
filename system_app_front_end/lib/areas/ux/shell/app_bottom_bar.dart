@@ -15,7 +15,7 @@ import '../shortcuts/shortcut_catalog.dart';
 import '../arrange/phone_file_reorder_sheet.dart';
 import '../../production_agent/ai_running_status.dart';
 import '../../production_agent/ai_tool_bar.dart';
-import '../../automations/automation_dialog.dart';
+import '../../../features/automations/automation_dialog.dart';
 import '../../files/editor/document_editor_controller.dart';
 import '../../files/editor/document_insert_bar.dart';
 import '../../objects/diagram/diagram_graph_config_dialog.dart';

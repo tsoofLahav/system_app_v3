@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/automations/automation.dart';
-import 'package:system_app_front_end/areas/automations/schedule_format.dart';
+import 'package:system_app_front_end/features/automations/automation.dart';
+import 'package:system_app_front_end/features/automations/schedule_format.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 import 'package:system_app_front_end/areas/production_agent/agent_run_defaults.dart';
 import 'package:system_app_front_end/areas/production_agent/ai_action.dart';

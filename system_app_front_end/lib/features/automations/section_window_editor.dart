@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_state.dart';
-import '../ui/adaptive_dialog.dart';
-import '../ui/compact_calendar.dart';
-import '../ui/dialog_field_style.dart';
-import '../ui/dialog_metrics.dart';
-import '../ui/time_picker_dialog.dart';
-import './automation.dart';
-import './schedule_format.dart';
-import './schedule_kind_field.dart';
+import '../../areas/ui/adaptive_dialog.dart';
+import '../../areas/ui/compact_calendar.dart';
+import '../../areas/ui/dialog_field_style.dart';
+import '../../areas/ui/dialog_metrics.dart';
+import '../../areas/ui/time_picker_dialog.dart';
+import 'automation.dart';
+import 'schedule_format.dart';
+import 'schedule_kind_field.dart';
 
 Future<bool> showSectionWindowEditor({
   required BuildContext context,

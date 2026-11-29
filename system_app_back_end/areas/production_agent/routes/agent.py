@@ -97,13 +97,13 @@ def finish_pending_review(file_id):
 
 @agent_bp.route("/topics/<int:topic_id>/pending-reviews", methods=["GET"])
 def topic_pending_reviews(topic_id):
-    from areas.automations.services.review_tracking import topic_review_state
+    from features.automations.services.review_tracking import topic_review_state
     return jsonify(topic_review_state(get_or_404(Topic, topic_id)))
 
 
 @agent_bp.route("/topics/<int:topic_id>/review-complete", methods=["POST"])
 def topic_review_complete(topic_id):
-    from areas.automations.services.review_tracking import acknowledge_topic
+    from features.automations.services.review_tracking import acknowledge_topic
     topic = get_or_404(Topic, topic_id)
     data = request.get_json(silent=True) or {}
     acknowledge_topic(topic, data.get("run_ids") or [])

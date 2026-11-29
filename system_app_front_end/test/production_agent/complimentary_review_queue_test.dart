@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
-import 'package:system_app_front_end/areas/automations/complimentary_review_queue.dart';
+import 'package:system_app_front_end/features/automations/complimentary_review_queue.dart';
 import 'package:system_app_front_end/areas/production_agent/pending_review_service.dart';
 
 class ReviewState extends AppState {

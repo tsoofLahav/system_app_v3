@@ -11,9 +11,9 @@ from __future__ import annotations
 from datetime import datetime
 
 from models import Automation, AutomationRun, db
-from areas.automations.services.actions import ACTIONS
-from areas.automations.services.automation_schedule import wall_clock
-from areas.automations.services.scope import resolve_scope
+from features.automations.services.actions import ACTIONS
+from features.automations.services.automation_schedule import wall_clock
+from features.automations.services.scope import resolve_scope
 
 
 def run_steps(
@@ -34,7 +34,7 @@ def run_steps(
 
     by_step = user_input.get("by_step") if isinstance(user_input, dict) else None
     if by_step is not None:
-        from features.automation_input.answers import input_steps_version
+        from features.automations.input.answers import input_steps_version
 
         if (
             not isinstance(by_step, dict)
@@ -97,7 +97,7 @@ def run_automation(
 
 
 def new_run(automation, trigger_source, user_input=None, *, status):
-    from features.automation_input.answers import input_topics
+    from features.automations.input.answers import input_topics
 
     run = AutomationRun(
         automation_id=automation.id,

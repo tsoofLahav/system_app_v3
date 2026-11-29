@@ -1,6 +1,6 @@
 import 'task_save_feedback.dart';
 import 'dart:math';
-import '../../automations/complimentary_review_queue.dart';
+import '../../../features/automations/complimentary_review_queue.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -26,8 +26,8 @@ import '../../ui/glass_surface.dart';
 import '../../ux/widgets/app_context_menu.dart';
 import '../data/object_embed.dart';
 import '../data/task.dart';
-import '../../automations/automation.dart';
-import '../../../features/automation_input/automation_input_dialog.dart';
+import '../../../features/automations/automation.dart';
+import '../../../features/automations/input/automation_input_dialog.dart';
 import '../views/assign_task_view_dialog.dart';
 import './pending_task_dialog.dart';
 import './task_drag_data.dart';

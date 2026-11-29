@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import inspect
 
-from areas.automations.services import scope as scope_mod
-from areas.automations.services.scope import describe, resolve_scope, target_topic_id
+from features.automations.services import scope as scope_mod
+from features.automations.services.scope import describe, resolve_scope, target_topic_id
 
 
 def test_one_topic_resolves_to_that_topic():
@@ -19,7 +19,7 @@ def test_one_topic_resolves_to_that_topic():
 
 def test_a_topic_type_resolves_through_the_type_id():
     with patch(
-        "areas.automations.services.scope.topic_ids_for_type", return_value=[4, 9]
+        "features.automations.services.scope.topic_ids_for_type", return_value=[4, 9]
     ):
         resolved = resolve_scope(
             {"kind": "topic_type", "topic_type_id": 2}, workspace_id=1
@@ -29,7 +29,7 @@ def test_a_topic_type_resolves_through_the_type_id():
 
 def test_a_topic_type_still_reads_the_old_tag_name():
     with patch(
-        "areas.automations.services.scope.topic_ids_for_tag", return_value=[4, 9]
+        "features.automations.services.scope.topic_ids_for_tag", return_value=[4, 9]
     ):
         resolved = resolve_scope(
             {"kind": "topic_type", "tag": "process"}, workspace_id=1

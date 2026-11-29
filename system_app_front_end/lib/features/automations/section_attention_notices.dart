@@ -1,4 +1,4 @@
-import './automation.dart';
+import 'automation.dart';
 
 /// One iOS notification for one section that currently has attention.
 class SectionAttentionNotice {

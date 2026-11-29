@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import './section_attention_notices.dart';
+import '../../features/automations/section_attention_notices.dart';
 import './push_registration.dart';
 
 /// iOS local notifications for open section-window attention.

@@ -2,7 +2,7 @@
 
 import inspect
 
-from areas.automations.routes import automations as automation_routes
+from features.automations.routes import automations as automation_routes
 from areas.production_agent.routes import ai_actions as action_routes
 from models import AiAction, Automation
 

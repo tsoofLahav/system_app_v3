@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
-import '../../automations/section_window_editor.dart';
+import '../../../features/automations/section_window_editor.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/confirm_dialog.dart';

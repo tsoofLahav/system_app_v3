@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../ui/adaptive_dialog.dart';
-import '../ui/app_typography.dart';
-import './automation.dart';
+import '../../areas/ui/adaptive_dialog.dart';
+import '../../areas/ui/app_typography.dart';
+import 'automation.dart';
 
 /// Blocking leftover confirm after a section window ends with unfinished tasks.
 Future<void> showLeftoverClearDialogs(BuildContext context, AppState state) async {

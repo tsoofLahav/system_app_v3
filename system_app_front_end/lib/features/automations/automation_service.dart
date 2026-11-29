@@ -1,6 +1,6 @@
 import '../../core/services/api_service.dart';
-import './automation.dart';
-import './schedule_format.dart';
+import 'automation.dart';
+import 'schedule_format.dart';
 
 class AutomationService {
   AutomationService(this._api);
