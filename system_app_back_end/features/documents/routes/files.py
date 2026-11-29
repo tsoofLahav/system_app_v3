@@ -176,4 +176,50 @@ def delete_file(file_id):
     return "", 204
 
 
+@files_bp.route("/topics/<int:topic_id>/file-order", methods=["GET", "PUT"])
+def topic_file_order(topic_id):
+    from features.home_workspace.home_visits import is_home_topic
+    from infrastructure.persistence.versioned_writes import (
+        apply_snapshot_write,
+        lock_workspace_for_write,
+    )
+
+    topic = get_or_404(Topic, topic_id)
+    workspace = lock_workspace_for_write(topic.workspace_id)
+    if workspace is None:
+        return jsonify({"error": "workspace not found"}), 404
+
+    def snapshot():
+        rows = File.query.filter_by(topic_id=topic_id, archived_at=None).order_by(
+            File.order_index, File.id
+        ).all()
+        return {"file_ids": [file.id for file in rows], "revision": workspace.revision}
+
+    if request.method == "GET":
+        return jsonify(snapshot())
+    if is_home_topic(topic):
+        return jsonify({"error": "Use the Home visits endpoint to reorder Home"}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "a JSON object is required"}), 400
+    if data.get("base_revision") is None or data.get("operation_id") is None:
+        return jsonify({"error": "base_revision and operation_id are required"}), 400
+    ids = data.get("file_ids")
+    if not isinstance(ids, list) or any(type(file_id) is not int for file_id in ids):
+        return jsonify({"error": "file_ids must be a list of integers"}), 400
+
+    def update():
+        if file_ops.reorder_live_files(topic_id, ids):
+            workspace.revision += 1
+
+    try:
+        response, status = apply_snapshot_write(
+            workspace, f"topic-file-order:{topic_id}", data, snapshot, update
+        )
+        return jsonify(response), status
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 400
+
+
 register_home_routes(files_bp)

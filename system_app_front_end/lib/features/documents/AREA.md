@@ -541,3 +541,7 @@ error without inserting a dangling pointer. See objects `AREA.md` for copied
 fields and relationships.
 
 Bounded `DialogFormattedField` editors enable internal scrolling in `FormattedTextField`, so long prompts follow the caret beyond `maxLines`. Document object fields retain pane-owned scrolling and the pinned internal offset.
+
+## File order persistence
+
+[FileService](data/file_service.dart) sends one complete versioned order per topic through the shared write queue. The server validates the current live file membership before applying positions. Home arrangements use the [Home workspace adapter](../home_workspace/AREA.md).

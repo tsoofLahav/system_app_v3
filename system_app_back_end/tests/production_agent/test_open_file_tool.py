@@ -68,6 +68,10 @@ def test_build_open_file_payload_shape():
             "features.ai_actions.services.open_file_tool._topic_name",
             return_value="vision",
         ),
+        patch(
+            "features.ai_actions.services.open_file_tool._topic_type_name",
+            return_value="project",
+        ),
     ):
         payload = build_open_file_payload(file)
 
@@ -75,6 +79,7 @@ def test_build_open_file_payload_shape():
     assert payload["archived"] is False
     # The agent must see which topic it opened, not just a topic_id.
     assert payload["topic"] == "vision"
+    assert payload["topic_type"] == "project"
     assert "document_plain" in payload
     assert '[INFO id="17"]' in payload["document_plain"]
     assert payload["document_lines"] == [
@@ -114,6 +119,10 @@ def test_build_open_file_marks_archived():
         patch(
             "features.ai_actions.services.open_file_tool._topic_name",
             return_value="vision",
+        ),
+        patch(
+            "features.ai_actions.services.open_file_tool._topic_type_name",
+            return_value="project",
         ),
     ):
         payload = build_open_file_payload(file)

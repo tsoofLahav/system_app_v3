@@ -67,3 +67,25 @@ def test_empty_type_never_expands_to_workspace(database):
         result = run_steps(workspace_id=1, scope={'kind':'topic_type','topic_type_id':2}, steps=[{'kind':'archive_files'}])
     assert result['steps'] == []
     assert db.session.get(File,10).archived_at is None
+
+
+def test_projection_flush_failure_can_still_finalize_run(database):
+    from features.automations.services.run_automation import execute_run, new_run
+    from infrastructure.persistence.models import Automation, Workspace
+
+    automation = db.session.get(Automation, 1)
+    automation.scope = {"kind": "topic", "topic_id": 1}
+    automation.steps = [{"kind": "bring_file", "file_id": 10}]
+    run = new_run(automation, "manual", status="running")
+
+    def fail_projection(workspace, file):
+        workspace.home_visit_file_ids = [file.id]
+        db.session.add(Workspace(id=2, name=None))
+
+    with patch("features.home_workspace.home_visits.add_home_visit", side_effect=fail_projection) as add:
+        execute_run(automation, run)
+    add.assert_called_once()
+    db.session.commit()
+    assert run.status == "failed"
+    assert "NOT NULL" in run.error
+    assert db.session.get(Workspace, 1).home_visit_file_ids == []

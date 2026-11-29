@@ -174,3 +174,7 @@ The editor flushes pending source edits, uses the atomic object-clone endpoint,
 and reloads/focuses the new object after keyboard idle. Failed paste shows an
 error without inserting a dangling pointer. See objects `AREA.md` for copied
 fields and relationships.
+
+## Atomic file ordering
+
+`GET /topics/<id>/file-order` returns the live file IDs and workspace revision. A versioned PUT to the same path supplies each live file ID exactly once and saves all positions with one receipt. Home uses the [combined Home write](../home_workspace/AREA.md) so owned file positions and the mixed canvas agree.

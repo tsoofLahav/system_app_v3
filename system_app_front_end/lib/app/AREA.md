@@ -304,3 +304,5 @@ AppState exposes a separate `refreshing` listenable for phone sidebar loading, k
 **⌘⇧L** opens Connect info for the focused info text, task title, or table cell. **⌘L** inserts a list (an inner bullet list when inside info). These are separate configurable shortcut actions.
 
 Desktop bottom toolbars share a transparent horizontal scroll viewport. They keep their own pill surfaces and never overlap when the window narrows. Preferences stay at the start and tools center in the remaining space when they fit; mouse drag and trackpad scrolling reveal overflow.
+
+File arrangement submits a complete topic order and refreshes after acknowledgment. On Home, AppState delegates the combined order and visit snapshot to the Home workspace adapter.

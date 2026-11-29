@@ -1,5 +1,6 @@
 import 'app_file.dart';
 import '../../../infrastructure/http/api_service.dart';
+import '../../../infrastructure/http/versioned_write_queue.dart';
 
 /// Server rejected a document PATCH because [baseRevision] was stale.
 class FileRevisionConflict implements Exception {
@@ -17,6 +18,49 @@ class FileService {
   FileService(this._api);
 
   final ApiService _api;
+
+  VersionedWriteQueue<List<int>> topicOrderWriter(int topicId) {
+    final path = '/topics/$topicId/file-order';
+    const timeout = Duration(seconds: 20);
+    return VersionedWriteQueue(
+      readRevision: () async {
+        final data =
+            await _api.get(path).timeout(timeout) as Map<String, dynamic>;
+        return data['revision'] as int;
+      },
+      send: (write) async {
+        try {
+          final data =
+              await _api
+                      .put(path, {
+                        'file_ids': write.value,
+                        'base_revision': write.baseRevision,
+                        'operation_id': write.operationId,
+                      })
+                      .timeout(timeout)
+                  as Map<String, dynamic>;
+          if (data['operation_id'] != write.operationId ||
+              data['revision'] is! int) {
+            throw StateError('Invalid acknowledgment for topic file order');
+          }
+          return data['revision'] as int;
+        } on ApiException catch (error) {
+          final current = error.body?['current'];
+          if (error.statusCode == 409 && current is Map<String, dynamic>) {
+            throw VersionedWriteConflict<List<int>>(
+              current['revision'] as int,
+              (order) => order,
+            );
+          }
+          if (error.isDefinitiveWriteRejection) {
+            throw VersionedWriteRejected(error.message);
+          }
+          rethrow;
+        }
+      },
+      onAcknowledged: (_) {},
+    );
+  }
 
   Future<List<AppFile>> listFilesForTopic(int topicId) async {
     final data = await _api.get('/topics/$topicId/files') as List<dynamic>;

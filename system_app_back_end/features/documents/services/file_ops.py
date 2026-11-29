@@ -104,3 +104,24 @@ def check_base_revision(file: File, data: dict) -> tuple[bool, str | None]:
     if expected != current:
         return False, "revision conflict"
     return True, None
+
+
+def reorder_live_files(topic_id: int, ids: list[int]) -> bool:
+    """Validate the whole topic order before changing any file positions."""
+    files = (
+        File.query.filter_by(topic_id=topic_id, archived_at=None)
+        .order_by(File.id)
+        .populate_existing()
+        .with_for_update()
+        .all()
+    )
+    by_id = {file.id: file for file in files}
+    if len(ids) != len(by_id) or set(ids) != set(by_id):
+        raise ValueError("file_ids must contain each live file in the topic once")
+    changed = False
+    for index, file_id in enumerate(ids):
+        file = by_id[file_id]
+        if file.order_index != index:
+            file.order_index = index
+            changed = True
+    return changed

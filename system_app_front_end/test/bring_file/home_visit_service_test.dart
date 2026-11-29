@@ -37,6 +37,41 @@ class _HomeApi extends ApiService {
 }
 
 void main() {
+  test(
+    'a Home arrangement sends owned positions with the mixed canvas',
+    () async {
+      final api = _HomeApi();
+      final token = Object();
+      final writer = HomeVisitService(api).writerFor(
+        9,
+        (_) {},
+        isPending: (_) => false,
+        isReorderPending: (candidate) => identical(token, candidate),
+      );
+      final arranging = writer.submit(
+        HomeVisitEdit(
+          fileIds: [7],
+          canvasOrder: [7, 1],
+          ops: [],
+          reorder: true,
+          reorderToken: token,
+          ownedFileOrder: [1],
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      final request = api.requests.single;
+      api.firstResponse.complete({
+        'operation_id': request['operation_id'],
+        'revision': 2,
+        'file_ids': [7],
+        'canvas_order': [7, 1],
+      });
+      await arranging;
+      expect(request['canvas_order'], [7, 1]);
+      expect(request['owned_file_order'], [1]);
+    },
+  );
+
   test('a late Home acknowledgment keeps the later dismissal intact', () async {
     final api = _HomeApi();
     final service = HomeVisitService(api);

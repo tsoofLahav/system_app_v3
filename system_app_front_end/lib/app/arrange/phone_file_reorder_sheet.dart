@@ -55,8 +55,16 @@ class _PhoneFileReorderSheetState extends State<_PhoneFileReorderSheet> {
     final topic = _state.selectedDetail?.topic;
     if (topic == null) return;
     setState(() => _saving = true);
-    await _state.reorderTopicFiles(topic, ordered: _ordered);
-    if (mounted) Navigator.pop(context);
+    final error = await _state.reorderTopicFiles(topic, ordered: _ordered);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    Navigator.pop(context);
   }
 
   @override

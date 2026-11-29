@@ -90,4 +90,32 @@ void main() {
       expect(writes[1].operationId, isNot(writes[0].operationId));
     },
   );
+
+  test('a permanent refusal leaves a newer write free to run', () async {
+    final gate = Completer<int>();
+    final attempts = <int>[];
+    final rejected = <int>[];
+    final saved = <int>[];
+    final writer = VersionedWriteQueue<int>(
+      readRevision: () async => 1,
+      send: (write) async {
+        attempts.add(write.value);
+        return write.value == 1 ? await gate.future : 2;
+      },
+      onRejected: (value, _) => rejected.add(value),
+      onAcknowledged: saved.add,
+    );
+    final first = expectLater(
+      writer.submit(1),
+      throwsA(isA<VersionedWriteRejected>()),
+    );
+    await tick();
+    final second = writer.submit(2);
+    gate.completeError(const VersionedWriteRejected('invalid update'));
+    await Future.wait([first, second]);
+    expect(attempts, [1, 2]);
+    expect(rejected, [1]);
+    expect(saved, [2]);
+    expect(writer.hasPending, isFalse);
+  });
 }

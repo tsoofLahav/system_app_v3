@@ -17,6 +17,20 @@ class VersionedWriteConflict<T> implements Exception {
   final T Function(T) rebase;
 }
 
+/// A server response that definitively refused the write.
+class VersionedWriteRejected implements Exception {
+  const VersionedWriteRejected(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class _Submission {
+  VersionedWriteRejected? rejection;
+}
+
 /// Serializes one resource's snapshot updates and coalesces unsent snapshots.
 /// Commands that must each execute need a FIFO policy instead.
 class VersionedWriteQueue<T extends Object> {
@@ -25,16 +39,20 @@ class VersionedWriteQueue<T extends Object> {
     required this.readRevision,
     required this.onAcknowledged,
     this.prepare,
+    this.onRejected,
     String Function()? newOperationId,
   }) : _newOperationId = newOperationId ?? _randomId;
 
   final Future<int> Function(VersionedWrite<T>) send;
   final Future<int> Function() readRevision;
   final void Function(T) onAcknowledged;
+  final void Function(T, VersionedWriteRejected)? onRejected;
   final T Function(T, int)? prepare;
   final String Function() _newOperationId;
 
   T? _queued;
+  final _queuedSubmissions = <_Submission>[];
+  final _activeSubmissions = <_Submission>[];
   VersionedWrite<T>? _active;
   Future<void>? _draining;
   int? _revision;
@@ -46,9 +64,18 @@ class VersionedWriteQueue<T extends Object> {
     if (!hasPending && revision > (_revision ?? 0)) _revision = revision;
   }
 
-  Future<void> submit(T value) {
+  Future<void> submit(T value) async {
+    final submission = _Submission();
     _queued = value;
-    return flush();
+    _queuedSubmissions.add(submission);
+    try {
+      await flush();
+    } finally {
+      _queuedSubmissions.remove(submission);
+      _activeSubmissions.remove(submission);
+    }
+    final rejection = submission.rejection;
+    if (rejection != null) throw rejection;
   }
 
   Future<void> flush() {
@@ -73,6 +100,8 @@ class VersionedWriteQueue<T extends Object> {
         final value = prepare?.call(_queued!, _revision!) ?? _queued!;
         _active = VersionedWrite(value, _revision!, _newOperationId());
         _queued = null;
+        _activeSubmissions.addAll(_queuedSubmissions);
+        _queuedSubmissions.clear();
       }
       final sent = _active!;
       try {
@@ -86,12 +115,24 @@ class VersionedWriteQueue<T extends Object> {
       } on VersionedWriteConflict<T> catch (conflict) {
         _revision = conflict.revision;
         _queued = conflict.rebase(_queued ?? sent.value);
+        _queuedSubmissions.addAll(_activeSubmissions);
+        _activeSubmissions.clear();
         _active = null;
         if (conflicted) rethrow;
         conflicted = true;
         continue;
+      } on VersionedWriteRejected catch (error) {
+        _active = null;
+        for (final submission in _activeSubmissions) {
+          submission.rejection = error;
+        }
+        _activeSubmissions.clear();
+        onRejected?.call(sent.value, error);
+        conflicted = false;
+        continue;
       }
       _active = null;
+      _activeSubmissions.clear();
       onAcknowledged(sent.value);
       conflicted = false;
     }

@@ -184,8 +184,8 @@ def fill_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: dat
 
 def bring_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
     """Project one live file from scope onto Home. Same file, still owned by its topic."""
-    from infrastructure.persistence.models import Workspace
     from features.home_workspace.home_visits import add_home_visit, is_home_topic
+    from infrastructure.persistence.versioned_writes import lock_workspace_for_write
 
     files = files_in_scope(resolved_scope)
     if not str(params.get("file_name") or "").strip() and params.get("file_id") is None:
@@ -193,15 +193,17 @@ def bring_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: da
     files, missing, error = _pick_named_per_topic(files, params, resolved_scope)
     if error:
         return error
-    workspace = db.session.get(Workspace, int(workspace_id))
-    if workspace is None:
-        return {"error": "workspace not found"}
     added = []
-    for file in files:
-        topic = db.session.get(Topic, file.topic_id)
-        if not is_home_topic(topic) and add_home_visit(workspace, file):
-            added.append(file.id)
-    db.session.flush()
+    # A failed flush rolls back this step before the runner finalizes it.
+    with db.session.begin_nested():
+        workspace = lock_workspace_for_write(int(workspace_id))
+        if workspace is None:
+            return {"error": "workspace not found"}
+        for file in files:
+            topic = db.session.get(Topic, file.topic_id)
+            if not is_home_topic(topic) and add_home_visit(workspace, file):
+                added.append(file.id)
+        db.session.flush()
     return {"ok": True, "file_ids": added,
             "summary": f"projected {len(added)} file(s) onto Home" + _missing_summary(missing),
             "missing_topics": missing}

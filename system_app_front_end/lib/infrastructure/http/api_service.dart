@@ -12,6 +12,16 @@ class ApiException implements Exception {
   final int? statusCode;
   final Map<String, dynamic>? body;
 
+  bool get isDefinitiveWriteRejection {
+    final status = statusCode;
+    return status != null &&
+        status >= 400 &&
+        status < 500 &&
+        status != 408 &&
+        status != 425 &&
+        status != 429;
+  }
+
   @override
   String toString() => message;
 }

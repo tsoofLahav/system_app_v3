@@ -19,3 +19,5 @@ Run `flutter test test/bring_file` from the frontend project.
 ## Versioned updates
 
 Home persists a local layout immediately and sends its snapshot through the shared HTTP write queue. Only an acknowledged snapshot clears the local operations it captured. A late response leaves newer edits pending. On a revision conflict, the adapter replays pending visit changes on current server membership and preserves an explicit local reorder where possible.
+
+Arrange includes Home-owned file positions in the versioned canvas request. Pending visit edits carry the reorder until its matching acknowledgment or definitive rejection. Visiting files retain the positions in their source topics.

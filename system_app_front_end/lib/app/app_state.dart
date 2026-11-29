@@ -458,6 +458,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final List<HomeVisitOp> _homeVisitSessionOps = [];
   final _homeVisitWriters = <int, VersionedWriteQueue<HomeVisitEdit>>{};
   Object? _homeReorderToken;
+  List<int>? _homeOwnedFileOrder;
+  final _topicOrderWriters = <int, VersionedWriteQueue<List<int>>>{};
   int _homeVisitGeneration = 0;
 
   /// ⌘P peek: previous stored layout for this topic page only. Not persisted.
@@ -4200,22 +4202,28 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     Topic topic, {
     required List<AppFile> ordered,
   }) async {
-    final visitIds = {for (final id in _broughtFileIds) id};
-    final owned = [
-      for (final file in ordered)
-        if (!topic.isMain || !visitIds.contains(file.id)) file,
-    ];
-    for (var index = 0; index < owned.length; index++) {
-      await _files.updateFile(owned[index].id, {'order_index': index});
+    try {
+      final order = ordered.map((file) => file.id).toList(growable: false);
+      if (topic.isMain) {
+        _applyHomeVisitLayout(_currentHomeVisitLayout.reorder(order));
+        await _persistBroughtFileLayout(
+          send: true,
+          reorder: true,
+          ownedFileOrder: [
+            for (final file in ordered)
+              if (file.topicId == topic.id) file.id,
+          ],
+        );
+      } else {
+        await _topicOrderWriters
+            .putIfAbsent(topic.id, () => _files.topicOrderWriter(topic.id))
+            .submit(order);
+      }
+      await _refreshTopicFiles(topic);
+      return null;
+    } catch (failure) {
+      return failure.toString();
     }
-    if (topic.isMain) {
-      _applyHomeVisitLayout(
-        _currentHomeVisitLayout.reorder(ordered.map((file) => file.id)),
-      );
-      await _persistBroughtFileLayout(send: true, reorder: true);
-    }
-    await _refreshTopicFiles(topic);
-    return null;
   }
 
   Future<List<AppFile>> loadBringFilePreviews(List<AppFile> files) async =>
@@ -4289,11 +4297,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _persistBroughtFileLayout({
     bool send = false,
     bool reorder = false,
+    List<int>? ownedFileOrder,
   }) async {
     final id = workspaceId;
     if (id == null) return;
     if (send) _homeVisitGeneration++;
     if (reorder) _homeReorderToken = Object();
+    if (ownedFileOrder != null) _homeOwnedFileOrder = ownedFileOrder;
     final layout = BroughtFileLayout(
       visitIds: List<int>.from(_broughtFileIds),
       order: List<int>.from(homeCanvasOrderIds),
@@ -4307,11 +4317,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
               ops: _homeVisitSessionOps,
               reorder: _homeReorderToken != null,
               reorderToken: _homeReorderToken,
+              ownedFileOrder: _homeOwnedFileOrder,
             ),
+            reportFailure: ownedFileOrder != null,
           )
         : null;
-    await broughtFileStore.save(id, layout);
-    await write;
+    await Future.wait([
+      broughtFileStore.save(id, layout),
+      if (write != null) write,
+    ]);
     _scheduleLaunchSnapshotWrite();
   }
 
@@ -4325,17 +4339,35 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             _homeVisitSessionOps.removeWhere(sent.ops.contains);
             if (identical(_homeReorderToken, sent.reorderToken)) {
               _homeReorderToken = null;
+              _homeOwnedFileOrder = null;
             }
+          },
+          onRejected: (sent, rejection) {
+            if (_retired || workspaceId != id) return;
+            _homeVisitSessionOps.removeWhere(sent.ops.contains);
+            if (identical(_homeReorderToken, sent.reorderToken)) {
+              _homeReorderToken = null;
+              _homeOwnedFileOrder = null;
+            }
+            error = rejection.message;
+            runWhenKeyboardIdle(() {
+              if (!_retired && workspaceId == id) notifyListeners();
+            });
           },
           isPending: _homeVisitSessionOps.contains,
           isReorderPending: (token) => identical(_homeReorderToken, token),
         ),
       );
 
-  Future<void> _submitHomeLayout(int id, HomeVisitEdit edit) async {
+  Future<void> _submitHomeLayout(
+    int id,
+    HomeVisitEdit edit, {
+    bool reportFailure = false,
+  }) async {
     try {
       await _homeVisitWriter(id).submit(edit);
     } catch (_) {
+      if (reportFailure) rethrow;
       // The queue retains uncertain writes for the next Home refresh.
     }
   }

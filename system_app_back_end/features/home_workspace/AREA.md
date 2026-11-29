@@ -15,3 +15,5 @@ Run `python -m pytest -q tests/files/test_home_visits.py tests/automations/test_
 GET `/home-visits` includes the workspace revision. A versioned PUT supplies `base_revision` and `operation_id`. It returns the new revision and the echoed operation ID, or HTTP 409 with the current Home state. The receipt is committed with the update. Existing callers can continue to omit both fields during rollout.
 
 Apply [migration 029](../../migrations/029_versioned_writes.sql), then deploy Flask before using the versioned Flutter client.
+
+An arrange request can also supply `owned_file_order`. The full list of live Home-owned files, visit membership, canvas order and receipt commit together. Project to Home takes the same workspace lock before changing visits.

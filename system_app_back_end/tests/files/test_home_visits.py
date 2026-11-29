@@ -128,3 +128,61 @@ def test_versioned_home_write_replays_receipt_without_overwriting_newer_state():
         assert WriteReceipt.query.count() == 2
         db.session.remove()
         db.drop_all()
+
+
+def test_file_order_writes_validate_and_commit_complete_snapshots():
+    from features.documents.routes.files import files_bp
+    from infrastructure.persistence.models import WriteReceipt
+
+    app = Flask(__name__)
+    app.config.update(SQLALCHEMY_DATABASE_URI="sqlite://", TESTING=True)
+    db.init_app(app)
+    app.register_blueprint(files_bp)
+
+    with app.app_context():
+        db.create_all()
+        db.session.add(Workspace(id=1, name="Personal"))
+        db.session.add_all([
+            Topic(id=1, workspace_id=1, name="Home"),
+            Topic(id=2, workspace_id=1, name="Other"),
+            File(id=1, topic_id=1, name="Home first", order_index=0),
+            File(id=2, topic_id=1, name="Home second", order_index=1),
+            File(id=3, topic_id=2, name="Other first", order_index=0),
+            File(id=4, topic_id=2, name="Other second", order_index=1),
+        ])
+        db.session.commit()
+        client = app.test_client()
+        topic_path = "/topics/2/file-order"
+        home_path = "/home-visits?workspace_id=1"
+
+        assert client.get(topic_path).json == {"file_ids": [3, 4], "revision": 1}
+        first = {"base_revision": 1, "operation_id": "1" * 32, "file_ids": [4, 3]}
+        assert client.put(topic_path, json={**first, "file_ids": [4, 4]}).status_code == 400
+        saved = client.put(topic_path, json=first)
+        assert saved.status_code == 200
+        assert saved.json == {"file_ids": [4, 3], "revision": 2, "operation_id": "1" * 32}
+
+        home = {
+            "base_revision": 2, "operation_id": "2" * 32,
+            "file_ids": [3], "canvas_order": [2, 3, 1], "owned_file_order": [2, 1],
+        }
+        invalid = client.put(home_path, json={**home, "owned_file_order": [2, 3]})
+        assert invalid.status_code == 400
+        assert client.get(home_path).json == {"file_ids": [], "canvas_order": [], "revision": 2}
+        assert client.get("/topics/1/file-order").json["file_ids"] == [1, 2]
+
+        saved_home = client.put(home_path, json=home)
+        assert saved_home.status_code == 200
+        assert saved_home.json["canvas_order"] == [2, 3, 1]
+        assert client.get("/topics/1/file-order").json["file_ids"] == [2, 1]
+        assert client.get(topic_path).json["file_ids"] == [4, 3]
+        assert client.get(home_path).json["file_ids"] == [3]
+
+        stale = client.put(topic_path, json={**first, "operation_id": "3" * 32, "file_ids": [3, 4]})
+        assert stale.status_code == 409
+        assert stale.json["current"]["revision"] == saved_home.json["revision"]
+        assert stale.json["current"]["file_ids"] == [4, 3]
+        assert client.put(topic_path, json=first).json == saved.json
+        assert WriteReceipt.query.count() == 2
+        db.session.remove()
+        db.drop_all()

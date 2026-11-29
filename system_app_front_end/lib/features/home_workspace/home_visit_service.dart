@@ -18,6 +18,7 @@ class HomeVisitService {
   VersionedWriteQueue<HomeVisitEdit> writerFor(
     int workspaceId,
     void Function(HomeVisitEdit) onAcknowledged, {
+    void Function(HomeVisitEdit, VersionedWriteRejected)? onRejected,
     required bool Function(HomeVisitOp) isPending,
     required bool Function(Object?) isReorderPending,
   }) {
@@ -41,8 +42,12 @@ class HomeVisitService {
           return saved.revision;
         } on ApiException catch (error) {
           final current = error.body?['current'];
-          if (error.statusCode != 409 || current is! Map<String, dynamic>)
+          if (error.statusCode != 409 || current is! Map<String, dynamic>) {
+            if (error.isDefinitiveWriteRejection) {
+              throw VersionedWriteRejected(error.message);
+            }
             rethrow;
+          }
           final remote = HomeVisitsPayload.fromJson(current);
           confirmed = remote;
           throw VersionedWriteConflict<HomeVisitEdit>(
@@ -52,6 +57,7 @@ class HomeVisitService {
         }
       },
       onAcknowledged: onAcknowledged,
+      onRejected: onRejected,
     );
   }
 
@@ -65,6 +71,8 @@ class HomeVisitService {
                 .put('/home-visits', {
                   'file_ids': edit.fileIds,
                   'canvas_order': edit.canvasOrder,
+                  if (edit.ownedFileOrder != null)
+                    'owned_file_order': edit.ownedFileOrder,
                   'workspace_id': workspaceId,
                   'operation_id': write.operationId,
                   'base_revision': write.baseRevision,
@@ -104,6 +112,7 @@ class HomeVisitService {
       ops: ops,
       reorder: reorder,
       reorderToken: reorder ? edit.reorderToken : null,
+      ownedFileOrder: reorder ? edit.ownedFileOrder : null,
     );
   }
 }
@@ -115,15 +124,20 @@ class HomeVisitEdit {
     required List<HomeVisitOp> ops,
     this.reorder = false,
     this.reorderToken,
+    List<int>? ownedFileOrder,
   }) : fileIds = List.unmodifiable(fileIds),
        canvasOrder = List.unmodifiable(canvasOrder),
-       ops = List.unmodifiable(ops);
+       ops = List.unmodifiable(ops),
+       ownedFileOrder = ownedFileOrder == null
+           ? null
+           : List.unmodifiable(ownedFileOrder);
 
   final List<int> fileIds;
   final List<int> canvasOrder;
   final List<HomeVisitOp> ops;
   final bool reorder;
   final Object? reorderToken;
+  final List<int>? ownedFileOrder;
 }
 
 /// Membership and mixed Home canvas order from GET /home-visits.

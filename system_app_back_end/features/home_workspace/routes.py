@@ -2,14 +2,19 @@
 
 from flask import Blueprint, jsonify, request
 
-from infrastructure.persistence.models import Workspace, db
+from infrastructure.persistence.models import db
 from infrastructure.persistence.versioned_writes import (
-    find_receipt,
-    record_receipt,
-    request_fingerprint,
-    write_identity,
+    apply_snapshot_write,
+    lock_workspace_for_write,
 )
-from .home_visits import canvas_ids_of, live_visit_ids, set_canvas_ids, set_visit_ids
+from features.documents.services.file_ops import reorder_live_files
+from .home_visits import (
+    canvas_ids_of,
+    home_topic_for_workspace,
+    live_visit_ids,
+    set_canvas_ids,
+    set_visit_ids,
+)
 
 _RESOURCE = "home-visits"
 
@@ -31,7 +36,7 @@ def _workspace_for_visits():
     if workspace_id is None:
         return None
     # Serialize receipt lookup, revision checks and visit pruning for this row.
-    return db.session.get(Workspace, int(workspace_id), with_for_update=True, populate_existing=True)
+    return lock_workspace_for_write(int(workspace_id))
 
 
 def _response(workspace, file_ids):
@@ -69,34 +74,35 @@ def replace_home_visits():
         return jsonify({"error": "workspace not found"}), 404
     data = request.get_json(silent=True) or {}
     try:
-        operation_id, revision = write_identity(data)
         ids = _parse_ids(data, "file_ids")
         order = _parse_ids(data, "canvas_order") if "canvas_order" in data else None
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
+        owned = _parse_ids(data, "owned_file_order") if "owned_file_order" in data else None
 
-    if operation_id is not None:
-        fingerprint = request_fingerprint({"file_ids": ids, "canvas_order": order, "base_revision": revision})
-        previous = find_receipt(workspace.id, _RESOURCE, operation_id)
-        if previous is not None:
-            if previous.request_hash != fingerprint:
-                return jsonify({"error": "operation_id already used for different input"}), 400
-            return jsonify(previous.response)
-        if revision != workspace.revision:
-            current = _response(workspace, live_visit_ids(workspace))
+        def snapshot():
+            pruned = live_visit_ids(workspace)
             db.session.flush()
-            current["revision"] = workspace.revision
-            db.session.commit()
-            return jsonify({"error": "revision conflict", "current": current}), 409
+            return _response(workspace, pruned)
 
-    set_visit_ids(workspace, ids)
-    if order is not None:
-        set_canvas_ids(workspace, order)
-    pruned = live_visit_ids(workspace)
-    db.session.flush()
-    response = _response(workspace, pruned)
-    if operation_id is not None:
-        response["operation_id"] = operation_id
-        record_receipt(workspace.id, _RESOURCE, operation_id, fingerprint, response)
-    db.session.commit()
-    return jsonify(response)
+        def update():
+            if owned is not None:
+                home = home_topic_for_workspace(workspace.id)
+                if home is None:
+                    raise ValueError("Home topic not found")
+                reorder_live_files(home.id, owned)
+            set_visit_ids(workspace, ids)
+            if order is not None:
+                set_canvas_ids(workspace, order)
+
+        write = {
+            "file_ids": ids,
+            "canvas_order": order,
+            "base_revision": data.get("base_revision"),
+            "operation_id": data.get("operation_id"),
+        }
+        if owned is not None:
+            write["owned_file_order"] = owned
+        response, status = apply_snapshot_write(workspace, _RESOURCE, write, snapshot, update)
+        return jsonify(response), status
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), 400

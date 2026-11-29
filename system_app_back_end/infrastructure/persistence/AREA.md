@@ -9,3 +9,5 @@ Owns the shared SQLAlchemy [models](models.py), relationships and version column
 [Receipt helpers](versioned_writes.py) validate write identity and persist the response by workspace, resource and operation ID. A feature locks its resource row before checking receipts and revisions, then commits the mutation and receipt in one transaction. A replay returns the saved result. Reusing a receipt ID for different input is rejected.
 
 Apply [migration 029](../../migrations/029_versioned_writes.sql) before deploying the backend that uses this protocol.
+
+Home visits and topic arrangement lock the workspace row with a fresh revision before using the shared snapshot receipt helper. Arrangement also locks the affected file rows before validating positions.
