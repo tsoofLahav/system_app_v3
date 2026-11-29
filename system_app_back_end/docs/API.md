@@ -1,6 +1,6 @@
 # API Reference (v2)
 
-REST endpoint reference. Behavior and rules live in the area docs: [`areas/README.md`](../areas/README.md).
+REST endpoint reference. Behavior and rules live in the area docs: [Flask structure guide](../STRUCTURE.md).
 
 All endpoints return JSON. Timestamps are ISO 8601 strings.
 

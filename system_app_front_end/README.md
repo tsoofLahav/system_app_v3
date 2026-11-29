@@ -2,24 +2,7 @@
 
 Flutter client for `system_app` (macOS desktop + iOS).
 
-## Before working
-
-1. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) — v3 status, deploy loop, unit map
-2. [`AGENTS.md`](AGENTS.md) — frontend workflow and guardrails
-3. The relevant `AREA.md`, linked from the [Flutter code map](lib/README.md)
-4. [`../CONSTITUTION.md`](../CONSTITUTION.md) — product direction, before large changes
-
-## Documentation index
-
-| Doc | Purpose |
-|-----|---------|
-| [`lib/README.md`](lib/README.md) | Product, infrastructure, and application units |
-| [`lib/README.md`](lib/README.md) | Folder layout and placement rules |
-| [`RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) | Span invariants |
-| [`BILINGUAL.md`](lib/infrastructure/localization/BILINGUAL.md) | English/Hebrew and RTL |
-| [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) | REST endpoints |
-
-Each area's `AREA.md` is the source of truth for that area's behavior.
+See the [Flutter structure guide](STRUCTURE.md) for source layout and unit documentation.
 
 ## Run
 

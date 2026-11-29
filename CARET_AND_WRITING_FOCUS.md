@@ -260,7 +260,7 @@ Table grid ←/→ is only [`table_grid_nav.dart`](system_app_front_end/lib/feat
 
 These are defined as **not done**, not as rules to implement around:
 
-- Marks do not cross objects or into the Super Editor body ([`BACKLOG.md`](BACKLOG.md) O3 / leftover E6).
+- Marks do not cross objects or into the Super Editor body.
 - Deleting across parts does not merge the first and last part into one.
 - Cmd+arrow and Home/End in Hebrew.
 - Undo/redo is per Super Editor document, not one stack shared with cross-part embed edits.

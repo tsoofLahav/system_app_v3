@@ -25,7 +25,7 @@ When the user says “remember this”, add it to [`NOTES.md`](NOTES.md) under t
 
 `main` contains the current System App code and the separate Flutter and Flask unit layouts. The repository name uses v3 for the application rewrite. Current file bodies use **v4 marker text**.
 
-Known issues and historical review notes live in [`BACKLOG.md`](BACKLOG.md).
+Use the [project structure guide](STRUCTURE.md) to find code and documentation. Record confirmed issues in the [backlog](BACKLOG.md).
 
 **v1 reference:** behavior removed in the rewrite still exists on `origin/legacy/v1` ([GitHub](https://github.com/tsoofLahav/system_app_v3/tree/legacy/v1)). Use it when porting or recovering something lost:
 
@@ -40,7 +40,7 @@ git checkout main                            # back to current work
 
 Product units live in `features/` on each side. Technical mechanisms live in `infrastructure/`. Flutter composes them in `lib/app/`; Flask composes them in `application/`, with `app.py` as the deployment entry point. The HTTP contracts connect the two sides. A unit owns decisions and rules that are developed and tested together.
 
-Start with the [architecture map](docs/architecture/system-map.html) for workflows and API contracts. The [Flutter diagram](docs/architecture/frontend-units.svg) and [Flask diagram](docs/architecture/backend-units.svg) show the dependencies within each side. The [Flutter index](system_app_front_end/lib/README.md) and [Flask index](system_app_back_end/areas/README.md) link to each unit's `AREA.md` and diagram.
+Start with the [architecture map](docs/architecture/system-map.html) for workflows and API contracts. The [Flutter diagram](docs/architecture/frontend-units.svg) and [Flask diagram](docs/architecture/backend-units.svg) show the dependencies within each side. The [Flutter index](system_app_front_end/STRUCTURE.md) and [Flask index](system_app_back_end/STRUCTURE.md) link to each unit's `AREA.md` and diagram.
 
 ### Where the production agent's own prompt lives
 
@@ -63,9 +63,9 @@ Start with the [architecture map](docs/architecture/system-map.html) for workflo
 | [`CARET_AND_WRITING_FOCUS.md`](CARET_AND_WRITING_FOCUS.md) | Gathered caret, focus, and IME rules (body vs object, remount safety) |
 | [`AGENTS.md`](AGENTS.md) | Monorepo entry and task routing |
 | [`BACKLOG.md`](BACKLOG.md) | Known unresolved issues, grouped by area |
-| [`CONSTITUTION.md`](CONSTITUTION.md) | Product purpose and principles — read-only, never edit |
 | [`LEGACY.md`](LEGACY.md) | How to browse and compare the pre-rewrite `legacy/v1` branch |
-| [`README.md`](README.md) | Repo layout for a human arriving fresh |
+| [`README.md`](README.md) | Product introduction for GitHub readers |
+| [`STRUCTURE.md`](STRUCTURE.md) | Internal project orientation |
 
 ### Per project
 
@@ -73,11 +73,10 @@ Start with the [architecture map](docs/architecture/system-map.html) for workflo
 |-----|---------|
 | [`system_app_back_end/AGENTS.md`](system_app_back_end/AGENTS.md) | Flask layout, deploy loop, backend workflow |
 | [`system_app_back_end/docs/API.md`](system_app_back_end/docs/API.md) | REST endpoint reference |
-| [`system_app_back_end/areas/README.md`](system_app_back_end/areas/README.md) | Flask unit index and rules |
+| [`system_app_back_end/STRUCTURE.md`](system_app_back_end/STRUCTURE.md) | Flask unit index and rules |
 | [`system_app_front_end/AGENTS.md`](system_app_front_end/AGENTS.md) | Frontend workflow and guardrails |
 | [`system_app_front_end/README.md`](system_app_front_end/README.md) | Flutter client setup and run |
-| [`system_app_front_end/lib/README.md`](system_app_front_end/lib/README.md) | `lib/` folder overview |
-| [`system_app_front_end/lib/areas/README.md`](system_app_front_end/lib/areas/README.md) | Flutter area index and rules |
+| [`system_app_front_end/STRUCTURE.md`](system_app_front_end/STRUCTURE.md) | Flutter component structure and unit index |
 
 ### Deep dives (frontend)
 

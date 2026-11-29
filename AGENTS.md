@@ -1,33 +1,6 @@
-# AGENTS.md
+# Coding agent instructions
 
-System App is a **document-centric** productivity app: **Topic → File → continuous text with embedded objects**.
-
-**Start here:** [`DEVELOPMENT.md`](DEVELOPMENT.md) — how we work, v3 status, deploy loop, unit map, and an index of every other doc. Situational rules live in [`NOTES.md`](NOTES.md).
-
-## Code is organized by unit
-
-Flutter and Flask define their units separately. Each unit has an `AREA.md` and an architecture diagram alongside its code.
-
-- [Architecture map](docs/architecture/system-map.html) shows product units, infrastructure, application composition and the contracts between Flutter and Flask.
-- [Flutter map](system_app_front_end/lib/README.md) and [Flask map](system_app_back_end/areas/README.md) link to the unit documentation.
-- Read the relevant `AREA.md` before changing a unit, and update it in the same commit when its rules change.
-
-## Domain
-
-- **Workspace** — top container (single default from bootstrap)
-- **Topic** — holds files; tagged with user-defined tags
-- **File** — one continuous document stored as v4 marker text (`%%system_app_document v4`) in `files.document_json`
-- **Object** — embedded task list, info piece, image, or graph
-- **View** — user-created task list; membership only, never a copy
-- **Automation** — a saved agent run on a schedule
-
-## Two different agents
-
-| Agent | Instructions |
-|-------|--------------|
-| **Coding agent** (Cursor) | [`DEVELOPMENT.md`](DEVELOPMENT.md) + `AREA.md` files. Before editing the file editor / embeds / `AppState` notify paths, read [**Editor keyboard safety**](NOTES.md#editor-keyboard-safety) in `NOTES.md` (avoids `KeyDownEvent … already pressed`). |
-| **Production agent** (in-app AI) | `agent_configs.system_prompt` in the DB, sourced from [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) |
-
-## Read-only
-
-[`CONSTITUTION.md`](CONSTITUTION.md) defines product purpose and principles. Never edit it — ask the user if it seems outdated.
+- Start with [project structure](STRUCTURE.md) and the [Flutter](system_app_front_end/STRUCTURE.md) or [Flask](system_app_back_end/STRUCTURE.md) guide. Read the owning unit's `AREA.md` and `architecture.svg` before planning changes. Use [development workflow](DEVELOPMENT.md) for verification and deployment.
+- Plan against the [system map](docs/architecture/system-map.html) and the affected unit diagrams. Identify the owners, entry points, dependencies and contracts that the change touches. Reuse the owning unit or shared infrastructure where it already covers the behavior.
+- Before editing for a significant change, show the user a diagram of the relevant architecture with the proposed flow highlighted and previous steps labeled where they help explain the change. Show every affected unit and mark any Flutter–Flask or persistence boundary the flow crosses. Significant changes include altered unit responsibilities, API contracts, persisted state and workflows spanning units.
+- If implementation changes an architectural boundary or flow, update the affected unit guides, diagrams and system map in the same change. Verify the behavior through its normal entry point.
