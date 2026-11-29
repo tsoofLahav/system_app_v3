@@ -5,8 +5,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
-from areas.objects.routes.objects import objects_bp
-from areas.objects.services.create_embed import create_embed_in_file
+from areas import register_blueprints
+from features.embedded_items.create_embed import create_embed_in_file
 
 
 @compiles(JSONB, "sqlite")
@@ -19,7 +19,7 @@ def client():
     app = Flask(__name__)
     app.config.update(TESTING=True, SQLALCHEMY_DATABASE_URI="sqlite://")
     db.init_app(app)
-    app.register_blueprint(objects_bp)
+    register_blueprints(app)
     with app.app_context():
         for model in (Workspace, Topic, File, InformationPiece, TaskList,
                       ObjectEmbed, Task, View, ViewTaskMembership, Tag, EntityTag, Link):

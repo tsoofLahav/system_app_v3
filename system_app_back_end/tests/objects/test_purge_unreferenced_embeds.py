@@ -5,7 +5,7 @@ from areas.files.services.document_marker_text import (
     pointer_line,
     wrap_editor_text,
 )
-import areas.objects.services.delete_cascade as cascade
+from features.embedded_items import delete_embed as cascade
 
 
 def test_embed_ids_in_text_finds_pointers():

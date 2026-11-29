@@ -1,4 +1,4 @@
-from areas.objects.services.table_payload import (
+from features.embedded_items.table_payload import (
     chart_enabled,
     empty_chart_table_payload,
     normalize_table_payload,

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" role="img" aria-labelledby="title desc">
+  <title id="title">Embedded item management</title>
+  <desc id="desc">HTTP routes and internal callers invoke the embedded item unit. It uses the document boundary for pointers and revisions, task services for list cleanup, and SQLAlchemy for persistence.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
+  <rect width="820" height="300" rx="14" fill="#f5f5f0"/>
+  <g font-family="system-ui,sans-serif" fill="#152a30" text-anchor="middle">
+    <rect x="25" y="30" width="180" height="70" rx="8" fill="#fff" stroke="#adc6bc"/>
+    <rect x="25" y="184" width="180" height="70" rx="8" fill="#fff" stroke="#adc6bc"/>
+    <rect x="246" y="90" width="323" height="110" rx="8" fill="#e5f1eb" stroke="#adc6bc"/>
+    <rect x="610" y="23" width="185" height="62" rx="8" fill="#fff" stroke="#adc6bc"/>
+    <rect x="610" y="113" width="185" height="62" rx="8" fill="#fff" stroke="#adc6bc"/>
+    <rect x="610" y="203" width="185" height="62" rx="8" fill="#fff" stroke="#adc6bc"/>
+    <g fill="none" stroke="#326b61" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M205 65H222V119H243"/><path d="M205 219H222V175H243"/>
+      <path d="M569 116H588V54H607"/><path d="M569 145H607"/><path d="M569 174H588V234H607"/>
+    </g>
+    <text x="115" y="59" font-weight="700">HTTP</text><text x="115" y="81" font-size="13">Objects and information</text>
+    <text x="115" y="213" font-weight="700">Internal callers</text><text x="115" y="235" font-size="13">Files, tasks and AI</text>
+    <text x="407" y="126" font-weight="700" font-size="21">Embedded items</text>
+    <text x="407" y="154" font-size="15">Create · Copy · Edit · Delete</text>
+    <text x="407" y="177" font-size="13">Payloads, links and item identity</text>
+    <text x="702" y="49" font-weight="700">Documents</text><text x="702" y="69" font-size="13">Pointers and revisions</text>
+    <text x="702" y="139" font-weight="700">Tasks</text><text x="702" y="159" font-size="13">Lists and cleanup</text>
+    <text x="702" y="229" font-weight="700">Database</text><text x="702" y="249" font-size="13">Rows and transactions</text>
+  </g>
+</svg>

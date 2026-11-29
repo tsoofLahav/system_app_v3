@@ -1,6 +1,6 @@
 """Description-link offset remap (same rules as the file editor)."""
 
-from areas.objects.services.description_anchor_remap import (
+from features.embedded_items.description_anchor_remap import (
     remap_offset_range,
     remap_table_description_links,
 )
@@ -39,8 +39,8 @@ def test_deleting_the_connected_glyphs_drops_the_range():
 
 
 def test_remap_description_links_for_text_shifts_task_title(monkeypatch):
-    from areas.objects.services import description_anchor_remap as remap
-    from areas.objects.services.description_anchor_remap import (
+    from features.embedded_items import description_anchor_remap as remap
+    from features.embedded_items.description_anchor_remap import (
         remap_description_links_for_text,
     )
 
@@ -87,7 +87,7 @@ def test_remap_description_links_for_text_shifts_task_title(monkeypatch):
 
 
 def test_remap_table_description_links_shifts_cell_span(monkeypatch):
-    from areas.objects.services import description_anchor_remap as remap
+    from features.embedded_items import description_anchor_remap as remap
 
     class FakeLink:
         def __init__(self):

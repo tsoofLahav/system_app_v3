@@ -13,7 +13,7 @@ from models import (
 )
 from areas.files.services.document_promote import promote_legacy_embeds
 from areas.files.services.document_v3 import insert_embed_block, sync_object_anchors
-from areas.objects.services.table_payload import (
+from features.embedded_items.table_payload import (
     chart_enabled,
     empty_chart_table_payload,
     normalize_table_payload,

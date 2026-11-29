@@ -24,7 +24,7 @@ from areas.files.services.document_marker_text import (
 )
 from areas.files.services.document_v3 import sync_object_anchors
 from areas.files.services.template_slots import stamp_template_slots
-from areas.objects.services.object_graph import OBJECT_LINK_TYPES, tag_ids_for_object
+from features.embedded_items.object_graph import OBJECT_LINK_TYPES, tag_ids_for_object
 
 
 def clone_topic_content(

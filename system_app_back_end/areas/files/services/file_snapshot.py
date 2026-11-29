@@ -12,7 +12,7 @@ from areas.files.services.document_marker_text import (
     wrap_editor_text,
 )
 from areas.files.services.document_v3 import sync_object_anchors
-from areas.objects.services.delete_cascade import delete_object_embed_cascade
+from features.embedded_items.delete_embed import delete_object_embed_cascade
 
 
 def append_editor_text(dest: str | None, snippet: str | None) -> str:

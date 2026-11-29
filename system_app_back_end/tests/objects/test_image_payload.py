@@ -1,4 +1,4 @@
-from areas.objects.services.image_payload import mirrored, panes_of
+from features.embedded_items.image_payload import mirrored, panes_of
 
 
 def test_panes_of_single_url():

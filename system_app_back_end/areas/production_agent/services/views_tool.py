@@ -10,7 +10,7 @@ from typing import Any
 
 from models import ObjectEmbed, Task, View, ViewTaskMembership, db
 from shared.helpers import active_query
-from areas.objects.services.object_graph import workspace_id_for_task
+from features.embedded_items.object_graph import workspace_id_for_task
 from areas.production_agent.services.write_tools import WriteMode
 
 

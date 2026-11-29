@@ -2,8 +2,8 @@ from datetime import datetime
 import pytest
 from tests.objects.test_clone_embed import client
 from models import db, File, Topic, InformationPiece
-from areas.objects.services.create_embed import create_embed_in_file
-from areas.objects.services.object_graph import build_workspace_graph
+from features.embedded_items.create_embed import create_embed_in_file
+from features.embedded_items.object_graph import build_workspace_graph
 
 
 @pytest.mark.parametrize('archived_model', [File, Topic, InformationPiece])

@@ -13,8 +13,8 @@ def register_blueprints(app):
     from areas.files.routes.files import files_bp
     from areas.files.routes.topic_types import topic_types_bp
     from areas.files.routes.topics import topics_bp
-    from areas.objects.routes.information import information_bp
-    from areas.objects.routes.objects import objects_bp
+    from features.embedded_items.information_routes import information_bp
+    from features.embedded_items.routes import objects_bp
     from areas.objects.routes.task_lists import task_lists_bp
     from areas.objects.routes.tasks import tasks_bp
     from areas.objects.routes.views import views_bp

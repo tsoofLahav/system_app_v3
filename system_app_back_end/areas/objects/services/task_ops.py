@@ -70,7 +70,7 @@ def set_task_status(task: Task, *, done: bool, discard_reviews: bool = True) -> 
         task.status = DONE
     else:
         task.status = unmarked_status_for(task)
-    from areas.objects.services.inner_tasks import sync_inner_tasks_from_outer
+    from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
 
     sync_inner_tasks_from_outer(task)
     return task

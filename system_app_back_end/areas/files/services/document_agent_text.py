@@ -13,7 +13,7 @@ from models import InformationPiece, ObjectEmbed, Task, TaskList, db
 from areas.files.services import document_marker_text as marker_text
 from areas.files.services.document_v3 import new_id, parse_document, serialize_document
 from areas.objects.services.delete_cascade import delete_task_cascade
-from areas.objects.services.description_anchor_remap import (
+from features.embedded_items.description_anchor_remap import (
     compose_info_text,
     remap_description_links_for_text,
     remap_table_description_links,
@@ -394,7 +394,7 @@ def _info_section(object_id: int, obj: dict[str, Any]) -> str:
 
 def _image_section(object_id: int, obj: dict[str, Any]) -> str:
     """Frozen shape: caption + optional url/path ref; extra panes as fence lines."""
-    from areas.objects.services.image_payload import panes_of
+    from features.embedded_items.image_payload import panes_of
 
     payload = obj.get("payload") or {}
     panes = panes_of(payload if isinstance(payload, dict) else {})
@@ -426,7 +426,7 @@ def _image_section(object_id: int, obj: dict[str, Any]) -> str:
 
 def _table_or_graph_section(object_id: int, obj: dict[str, Any]) -> str:
     """Table object: GRAPH fence when chart quality is on, else TABLE fence."""
-    from areas.objects.services.table_payload import (
+    from features.embedded_items.table_payload import (
         chart_enabled,
         chart_meta,
         normalize_table_payload,
@@ -441,7 +441,7 @@ def _table_or_graph_section(object_id: int, obj: dict[str, Any]) -> str:
 
 def _graph_section_normalized(object_id: int, payload: dict[str, Any]) -> str:
     """Agent GRAPH fence: chartType + labels/values (+ optional colors)."""
-    from areas.objects.services.table_payload import chart_meta, rows_to_labels_values
+    from features.embedded_items.table_payload import chart_meta, rows_to_labels_values
 
     labels, values = rows_to_labels_values(payload)
     meta = chart_meta(payload)
@@ -711,7 +711,7 @@ def apply_object_updates(
                     new_text=new_caption,
                 )
             else:
-                from areas.objects.services.table_payload import normalize_table_payload
+                from features.embedded_items.table_payload import normalize_table_payload
 
                 old_payload = embed.payload if isinstance(embed.payload, dict) else {}
                 embed.type = "table"
@@ -819,7 +819,7 @@ def _sync_info(embed: ObjectEmbed, update: dict[str, Any]) -> None:
         new_text=compose_info_text(info.title or "", info.body or ""),
     )
     if "body" in update:
-        from areas.objects.services.inner_tasks import sync_outer_tasks_from_info
+        from features.embedded_items.inner_tasks import sync_outer_tasks_from_info
 
         sync_outer_tasks_from_info(info)
 
@@ -976,7 +976,7 @@ def _parse_ordered_list(match: re.Match) -> tuple[dict | None, dict[int, dict]]:
 
 
 def _parse_table(match: re.Match) -> tuple[dict | None, dict[int, dict]]:
-    from areas.objects.services.table_payload import normalize_table_payload
+    from features.embedded_items.table_payload import normalize_table_payload
 
     object_id_raw = match.group(1)
     body = (match.group(2) or "").strip()
@@ -1110,7 +1110,7 @@ def _parse_image_marker(match: re.Match) -> tuple[dict | None, dict[int, dict]]:
                 }
             )
     if extras:
-        from areas.objects.services.image_payload import mirrored
+        from features.embedded_items.image_payload import mirrored
 
         payload = mirrored(
             [
@@ -1129,7 +1129,7 @@ def _parse_image_marker(match: re.Match) -> tuple[dict | None, dict[int, dict]]:
 
 
 def _parse_graph_marker(match: re.Match) -> tuple[dict | None, dict[int, dict]]:
-    from areas.objects.services.table_payload import normalize_table_payload
+    from features.embedded_items.table_payload import normalize_table_payload
 
     object_id = int(match.group(1))
     chart_type = (match.group(2) or "").strip()

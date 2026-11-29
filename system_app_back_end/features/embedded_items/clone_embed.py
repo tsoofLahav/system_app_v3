@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 from models import EntityTag, InformationPiece, Task, TaskList, ViewTaskMembership, db
-from areas.objects.services.create_embed import create_embed_in_file
+from features.embedded_items.create_embed import create_embed_in_file
 
 
 def clone_embed_in_file(source, file, *, block_index=None):

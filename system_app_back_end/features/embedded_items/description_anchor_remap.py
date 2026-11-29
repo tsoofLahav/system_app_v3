@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from models import Link, db
-from areas.objects.services.object_graph import (
+from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
     patch_description_anchor,
 )

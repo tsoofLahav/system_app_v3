@@ -22,15 +22,16 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 .flow .source{display:block;margin-top:3px;font-size:13px}.owner{color:var(--teal);font-weight:bold;font-size:13px}.findings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.findings p,.tests p{margin:8px 0}.tests{margin-top:12px}.dirgroup{margin-top:12px}
 @media(max-width:860px){.maps,.findings{grid-template-columns:1fr}main{padding-top:24px}}@media(max-width:380px){.lanes{grid-template-columns:1fr}.panel{padding:13px}}
 @media print{body{background:white}main{padding:0}.maps,.findings{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{break-inside:avoid}nav{display:none}}
+.rationale{margin-top:14px}.rationale p{margin-top:8px}.side-group{margin-top:18px}.side-group h3{margin-bottom:6px}.node-list{display:grid;gap:5px}.target-lane .node{padding:5px 8px;font-size:13px}.target-lane .tag{display:inline-block;margin:5px 0;font-size:11px}.decision-test{margin-top:6px;color:var(--quiet)}.infra-list{grid-template-columns:repeat(2,minmax(0,1fr))}.infra-list .node+.node{margin-top:0}.contract{margin-top:10px}.contract p{margin-block:5px}.contract h3{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center}
 </style>
 </head>
 <body>
 <main>
 <header>
-<p class="eyebrow">System App · שלב 1</p>
+<p class="eyebrow">System App · שלב 1 מחודש</p>
 <h1>מפת הארכיטקטורה של System App</h1>
-<p>השוואה בין המבנה הקיים למבנה היעד. פתחו יחידה כדי לראות את האחריות שלה, את הקוד הקיים ואת נקודות החיבור ליחידות אחרות.</p>
-<nav aria-label="ניווט במפה"><a href="#maps">מפות</a><a href="#units">יחידות ובעלות</a><a href="#flows">זרימות</a><a href="#findings">כפילויות</a><a href="#tests">מצב הבדיקות</a></nav>
+<p>השוואה בין הקוד הקיים ליחידות הפיתוח המוצעות ב־Flutter וב־Flask. יחידה מקבלת גבול משלה כשהיא מחזיקה החלטות וכללים שצריך לפתח ולבדוק יחד.</p>
+<nav aria-label="ניווט במפה"><a href="#maps">מפות</a><a href="#units">יחידות ובעלות</a><a href="#contracts">חיבורים בין הצדדים</a><a href="#flows">זרימות</a><a href="#findings">כפילויות</a><a href="#pilot">הפיילוט</a><a href="#tests">מצב הבדיקות</a></nav>
 </header>
 <section id="maps" aria-label="השוואת המבנים">
 <div class="maps">
@@ -51,7 +52,8 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 </div>
 <div class="lane"><h3>Flask</h3>
 <a class="node" href="../../system_app_back_end/areas/files/">files · נושאים, קבצים ובית</a>
-<a class="node" href="../../system_app_back_end/areas/objects/">objects · תוכן, משימות ותצוגות</a>
+<a class="node" href="../../system_app_back_end/areas/objects/">objects · משימות ותצוגות</a>
+<a class="node" href="../../system_app_back_end/features/embedded_items/">features · ניהול פריטים מוטמעים</a>
 <a class="node" href="../../system_app_back_end/areas/automations/">automations · הרצות וחלונות</a>
 <a class="node" href="../../system_app_back_end/features/automation_input/">features · קלט לאוטומציה</a>
 <a class="node" href="../../system_app_back_end/areas/production_agent/">production_agent · AI וסקירה</a>
@@ -61,17 +63,21 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 </article>
 <article class="panel">
 <div class="map-title"><h2>מבנה היעד</h2><span class="tag">מונולית מודולרי</span></div>
-<a class="band" href="#app"><bdi dir="ltr">app/</bdi> · אתחול, מעטפת, ניווט והרכבת שירותים</a>
-<div class="signal"><b>↓</b> פתיחת יכולות דרך ממשקים מתועדים</div>
-<div class="nodes" id="feature-nodes" aria-label="יחידות מוצר"></div>
-<div class="signal"><b>↓</b> פעולות טכניות דרך תשתיות משותפות</div>
-<a class="band" href="#infrastructure"><bdi dir="ltr">infrastructure/</bdi> · תקשורת, נתונים, ספקים ופלטפורמה</a>
-<p class="caption">חיבורים לדוגמה: מסך משימות פותח את קלט האוטומציה, ומשם נשלחת בקשת הרצה. AI ואוטומציות פונים ליחידת סקירה משותפת. מסמכים פונים ליחידות תוכן מוטמע ומשימות עבור הפריטים שמוצגים בהם.</p>
+<div class="lanes" id="target-lanes" aria-label="יחידות לפי צד"></div>
+<div class="signal"><b>⇄</b> <a href="#contracts">חוזי HTTP בין Flutter ל־Flask</a></div>
+<p class="caption">כל צד מרכיב את היחידות שלו ומגדיר להן ממשקים ובדיקות משלהן. אותו מסע משתמש עשוי לחצות כמה יחידות, והשרת עשוי לתמוך בכמה מסכים באותו ממשק. זו מפת יעד לתכנון; תיקיות וקוד זזים רק בשלב מימוש.</p>
 </article>
 </div></section>
-<section id="units"><h2>יחידות ובעלות</h2><p class="intro">קלט לאוטומציה הוא היחידה הראשונה שעברה למבנה החדש. שאר היחידות במפה מתארות את מבנה היעד. קישורי הנתיבים מפנים למיקום הקיים. תיקיות רחבות מופיעות אצל כמה יחידות כשהן מכילות אחריות שונה.</p><div id="unit-list"></div>
+<section id="units"><h2>יחידות פיתוח ובעלות</h2>
+<p class="intro">מפרידים בין החלטות מוצר, מנגנונים לשימוש חוזר והרכבת האפליקציה. בכל יחידה מוצגים הכלל שבבעלותה, הגבול מול היחידות השכנות ובדיקת הקבלה שמצדיקה את הגבול. הקישורים מפנים למימוש הקיים.</p>
+<div class="panel rationale" id="automation_input"><h3>למה קלט לאוטומציה הוא תת־מודול</h3>
+<p>פעולת AI שמורה מגדירה אם היא צריכה קלט ומה לשאול. גם שלב AI שמוגדר ישירות באוטומציה יכול לדרוש קלט. יחידת האוטומציות בשרת משלבת את ההגדרות האלה, מחליטה אילו תשובות נדרשות להרצה, ופותחת משימת ליווי. Flutter מציג ואוסף את התשובות כחלק מתהליך האוטומציה. יחידות המשימות מטפלות במשימה עצמה ובאופן שבו פותחים ממנה את הפעולה.</p>
+<p>מנגנון אישור היציאה שייך לתשתית UI. טופס הקלט קובע אם התשובות השתנו ומה פירוש אישור היציאה. תשתית UI מטפלת בבקשת הסגירה ובחלון האישור. חלון אישור משותף כבר קיים; ריכוז מנגנון הגנת היציאה הוא שינוי עתידי.</p>
+<p><a href="units/automation_input/AREA.md">תיעוד הפיילוט כפי שמומש</a> · <a href="#fl_automations">הבעלות המוצעת ב־Flutter</a> · <a href="#be_automations">הבעלות המוצעת ב־Flask</a></p></div>
+<div id="unit-list"></div>
 <details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
 </section>
+<section id="contracts"><h2>חיבורים בין Flutter ל־Flask</h2><p class="intro">החוזים מתארים איך מסע משתמש עובר בין יחידות. בכל צד, בדיקות היחידה מתמקדות בכללים שבבעלותה.</p><div id="contract-list"></div></section>
 <section id="flows"><h2>שלוש זרימות בקוד</h2><p class="intro">כל צעד מפנה למימוש הנוכחי ומציין איזו יחידה תהיה אחראית לו ביעד.</p><div id="flow-list"></div></section>
 <section id="findings"><h2>כפילויות ונקודות להמשך</h2>
 <div class="findings">
@@ -83,8 +89,15 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <article class="panel"><h3>מועמדים לבדיקה</h3>
 <p><strong>הדבקה מול העתקת מסמך.</strong> להדבקה יש שירות העתקה נפרד שמעתיק גם תגיות, עיצוב כותרות משימות וחברות בתצוגות ומעדכן את מסמך היעד. יש לבדוק אילו שלבים פנימיים אפשר לשתף תוך שמירה על מדיניות כל מסלול.</p>
 <p><strong>סקירה ידנית וסקירה מתוך אוטומציה.</strong> שתיהן כבר משתמשות ב־<code>pending_review_ui.dart</code>. כדאי לבדוק את ניהול התורים והניווט בנפרד כי לאוטומציה יש גם מחזור חיים של משימת סקירה.</p>
-<ul class="paths"><li><a href="../../system_app_back_end/areas/objects/services/clone_embed.py">שירות ההדבקה</a></li><li><a href="../../system_app_front_end/lib/areas/production_agent/topic_review_queue.dart">תור סקירה לפי נושא</a></li><li><a href="../../system_app_front_end/lib/areas/automations/complimentary_review_queue.dart">תור סקירה באוטומציה</a></li></ul>
+<ul class="paths"><li><a href="../../system_app_back_end/features/embedded_items/clone_embed.py">שירות ההדבקה</a></li><li><a href="../../system_app_front_end/lib/areas/production_agent/topic_review_queue.dart">תור סקירה לפי נושא</a></li><li><a href="../../system_app_front_end/lib/areas/automations/complimentary_review_queue.dart">תור סקירה באוטומציה</a></li></ul>
 </article></div></section>
+<section id="pilot"><h2>פיילוט · ניהול פריטים מוטמעים ב־Flask</h2>
+<div class="panel rationale">
+<p>זו יחידה עם כללים שאפשר לבדוק יחד: יצירה והעתקה מקצות זהות חדשה, בודקות את השייכות למסמך ומעדכנות את העוגן. הנתיבים והשירותים שלה נמצאים ב־<code>system_app_back_end/features/embedded_items/</code>. מסמכים, משימות והסוכן קוראים לפעולות היחידה במידת הצורך.</p>
+<p><strong>מדד הצלחה.</strong> הדבקת פריט דרך כתובת ה־API הקיימת עובדת אחרי המעבר. הבדיקות מאמתות זהות עצמאית, שימור תוכן ושיוכים לפי המדיניות הקיימת, ודחיית בקשה לא תקינה. בתיקיית היחידה יהיו מסמך אחריות ותרשים אחד.</p>
+<p>השלב הבא הוא לאחד ביחידה את כפילות ההעתקה משכפול נושא ומסקירת AI.</p>
+<p><a href="#be_embeds">גבולות היחידה</a> · <a href="../../system_app_back_end/features/embedded_items/AREA.md">מסמך ותרשים של היחידה</a> · <a href="../../system_app_back_end/tests/objects/test_clone_embed.py">בדיקות ההעתקה הקיימות</a></p>
+</div></section>
 <section id="tests"><h2>מצב בסיס לבדיקות</h2><div class="panel tests">
 <p><strong>Flask · 25 בדיקות עברו.</strong> הרצה ממוקדת של <a href="../../system_app_back_end/tests/automations/test_input_queue.py">תור קלט</a>, <a href="../../system_app_back_end/tests/objects/test_clone_embed.py">העתקת פריטים</a> ו<a href="../../system_app_back_end/tests/production_agent/test_pending_reviews.py">סקירות ממתינות</a>. התקבלו שתי אזהרות ניקוי של SQLite בגלל תלות מחזורית בין טבלאות.</p>
 <p id="flutter-baseline"><strong>Flutter.</strong> 22 בדיקות עברו בהרצה ממוקדת של <a href="../../system_app_front_end/test/automations/section_windows_test.dart">חלונות זמן</a>, <a href="../../system_app_front_end/test/files/document_sync_test.dart">סנכרון מסמכים</a> ו<a href="../../system_app_front_end/test/production_agent/complimentary_review_queue_test.dart">תור סקירה באוטומציה</a>.</p>
@@ -96,34 +109,53 @@ const FE = 'system_app_front_end/lib/';
 const BE = 'system_app_back_end/';
 const fe = path => FE + path;
 const be = path => BE + path;
-const unit = (id, name, side, role, entry, paths) => ({id,name,side,role,entry,paths});
-const features = [
-unit('topic_organization','ארגון סביבת העבודה','לקוח + שרת','נושאים, סיווג, תגיות ותבניות.','יצירה מתוך תבנית מבקשת מיחידת המסמכים ליצור את הקבצים.',[fe('areas/ux/create_topic/'),fe('areas/ux/topic_types/'),fe('areas/objects/tags/'),fe('areas/files/data/topic_service.dart'),be('areas/files/routes/topics.py'),be('areas/files/services/type_templates.py'),be('shared/routes/tags.py')]),
-unit('document_editing','עבודה על מסמך','לקוח + שרת','פתיחה, עריכה, מיקום פריטים, סנכרון וגרסאות.','חשיפת פעולות קריאה, יצירה ושמירה לפי גרסה. העורך פונה לתוכן מוטמע ולמשימות דרך ממשקי היחידות.',[fe('areas/files/editor/'),fe('areas/files/model/'),fe('areas/files/rich_text/'),fe('areas/files/data/file_service.dart'),be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/file_ops.py')]),
-unit('embedded_content','תוכן מוטמע','לקוח + שרת','יצירה, העתקה ועריכה של מידע, תמונות, טבלאות ותרשימים, וקישורים ביניהם.','פעולות יצירה והעתקה משמשות את העורך ואת הסוכן. מיקום במסמך מתואם עם יחידת המסמכים.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart'),be('areas/objects/routes/objects.py'),be('areas/objects/services/clone_embed.py')]),
-unit('task_management','ניהול משימות','לקוח + שרת','משימות, רשימות, תצוגות, מקטעים וחלונות זמן.','פתיחת קלט ממשימה עוברת ליחידת הקלט. אוטומציה שמאפסת משימות פונה לפעולת משימות מוגדרת.',[fe('areas/objects/tasks/'),fe('areas/objects/views/'),fe('areas/automations/section_window_editor.dart'),be('areas/objects/routes/tasks.py'),be('areas/objects/routes/views.py'),be('areas/automations/services/section_windows.py')]),
-unit('home_workspace','מסך הבית','לקוח + שרת','הצגה זמנית של מסמכים בבית וסידור המשטח.','פעולות הצגה, הסרה וסידור. קריאת המסמך עוברת ליחידת המסמכים והבעלות נשארת בנושא המקורי.',[fe('areas/ux/bring_file/'),fe('areas/ux/layout/'),be('areas/files/services/home_visits.py'),be('areas/files/routes/files.py')]),
-unit('archive','ארכוב ושחזור','לקוח + שרת','חיפוש, ארכוב, שחזור וכללי זכאות.','מסך, אוטומציה וסוכן פונים לפעולת הארכוב. כל מסלול שומר על כללי הבחירה והאישור שלו.',[fe('areas/ux/archive/'),be('areas/files/services/archive_files.py'),be('areas/files/services/file_ops.py'),be('areas/automations/services/actions/files.py'),be('areas/production_agent/services/archive_file_tool.py')]),
-unit('automation_runs','הרצות אוטומציה','לקוח + שרת','תזמון, תחום פעולה, שלבים ומצב הרצה.','טריגר ידני, טריגר זמן או בקשת קלט מתחילים הרצה. כל שלב פונה ליכולת שבבעלותה הפעולה.',[fe('areas/automations/automation_builder_dialog.dart'),fe('areas/automations/automation_service.dart'),be('areas/automations/routes/automations.py'),be('areas/automations/services/run_automation.py'),be('scripts/run_automations.py')]),
-unit('automation_input','קלט לאוטומציה','לקוח + שרת','שדות לפי נושא ושלב, ניווט, אישור יציאה, אימות קלט וניסיון חוזר.','מסך משימות פותח את איסוף הקלט. לאחר אימות, הקלט נמסר ליחידת ההרצות.',[fe('features/automation_input/'),be('features/automation_input/'),'docs/architecture/units/automation_input/AREA.md','docs/architecture/units/automation_input/architecture.svg']),
-unit('ai_actions','פעולות AI','לקוח + שרת','פעולות שמורות, הקשר, כלים והרצה.','מסך הפעולות ואוטומציות פונים להרצת AI. הצעות לשינוי עוברות לסקירה והקריאה לספק עוברת לתשתית.',[fe('areas/production_agent/'),fe('areas/automations/ai_actions_dialog.dart'),be('areas/production_agent/routes/'),be('areas/production_agent/services/runner.py'), 'content/production_agent/']),
-unit('change_review','סקירת שינויים','לקוח + שרת','הצעות ממתינות, השוואה, אישור ודחייה.','AI ואוטומציות פותחים סקירה. החלת שינוי פונה ליחידה שבבעלותה התוכן.',[fe('areas/production_agent/pending_review_ui.dart'),fe('areas/automations/complimentary_review_queue.dart'),be('areas/production_agent/services/pending_reviews.py'),be('areas/automations/services/review_tracking.py')])
+const unit = (id, name, kind, role, entry, acceptance, paths) => ({id,name,kind,role,entry,acceptance,paths});
+const flutter = [
+unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('areas/ux/topic/'),fe('areas/ux/create_topic/'),fe('areas/ux/topic_types/'),fe('areas/objects/tags/'),fe('areas/files/data/topic_service.dart')]),
+unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('areas/files/editor/'),fe('areas/files/rich_text/'),fe('areas/files/model/'),fe('areas/files/data/file_service.dart')]),
+unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
+unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('areas/objects/tasks/'),fe('areas/objects/views/'),fe('areas/objects/data/task_service.dart')]),
+unit('fl_home','מסך הבית','product','בחירה, סידור והסרה של מסמכים שמוצגים בבית ללא העברת בעלות.','קורא ומעדכן את סדר הבית בשרת, ופותח תוכן לקריאה דרך יכולת המסמכים.','סדר הבית משוחזר, והמיקום של המסמך בנושא המקורי נשמר.',[fe('areas/ux/bring_file/'),fe('areas/ux/layout/')]),
+unit('fl_archive','ארכיון','product','חיפוש, עיון ושחזור דרך ממשק הארכיון.','משתמש בפעולות קטלוג בשרת ובתצוגת מסמך לקריאה.','שחזור מסמך מחזיר אותו לנושא ומעדכן את תוצאות הארכיון.',[fe('areas/ux/archive/')]),
+unit('fl_automations','אוטומציות','product','עריכת שלבים ותזמון, מצב הרצה, הגדרת חלונות והשלמת משימות ליווי. קלט הוא תת־מודול שמחזיק תשובות, ניווט וניסיון חוזר.','משתמש בהגדרות פעולות AI ובמנגנון UI להגנת יציאה; פונה לשרת האוטומציות כדי לקבל שדות ולשלוח תשובות.','איסוף קלט, סגירה, חזרה לעריכה ושליחה חוזרת נבדקים יחד עם מצב ההרצה.',[fe('areas/automations/'),fe('features/automation_input/'),'system_app_front_end/test/features/automation_input/automation_input_test.dart']),
+unit('fl_ai','פעולות AI','product','עריכת פעולה שמורה ודרישת הקלט שלה, בחירת הקשר והפעלת הסוכן.','חולק את בחירת הפעולות עם בניית אוטומציה; מעביר הצעות למסך הסקירה.','עריכה ושמירה של פעולה מעדכנות את ההגדרה שמשמשת בהרצה.',[fe('areas/production_agent/ai_action_edit_dialog.dart'),fe('areas/production_agent/ai_action_service.dart'),fe('areas/production_agent/agent_prompt_dialog.dart')]),
+unit('fl_review','סקירת שינויים','product','הצגה והשוואה של הצעות, ניווט בין שינויים ובחירות אישור או דחייה.','נפתח מ־AI או מאוטומציה. כללי הסקירה משותפים לשני מסלולי הפתיחה.','אותה הצעה ניתנת לסקירה ולהכרעה מכל מסלול פתיחה.',[fe('areas/production_agent/pending_review_ui.dart'),fe('areas/production_agent/lookalike_review_dialog.dart'),fe('areas/automations/complimentary_review_queue.dart')]),
+unit('fl_ui','תשתית UI','infra','רכיבי עיצוב, דיאלוגים והגנת יציאה לטופס. המסך המארח קובע אם הקלט השתנה.','ממשק משותף לאישור סגירה מכפתור, Esc, חזרה או לחיצה מחוץ לחלון. אישור בסיסי קיים; הכללת ההגנה מוצעת.', 'טופס מדומה בודק הישארות, יציאה ושמירה בכל דרך סגירה.',[fe('areas/ui/confirm_dialog.dart'),fe('areas/ui/adaptive_dialog.dart'),fe('areas/ui/')]),
+unit('fl_transport','תקשורת HTTP','infra','בניית בקשה, כותרות סביבת עבודה, זמני המתנה ופענוח שגיאות.','שירותי מוצר בוחרים נתיב ומטען ומקבלים תשובה או שגיאה מתועדת.','לקוח מדומה בודק שגיאות HTTP וזמני המתנה.',[fe('core/services/api_service.dart'),fe('config/')]),
+unit('fl_locale','שפה וכיווניות','infra','בחירת שפה, מילון מחרוזות וכיוון ממשק.','העורך מחזיק התנהגות סמן ועריכה דו־כיוונית הייחודית למסמך.', 'אותו רכיב מקבל כיוון ומחרוזות מתאימים בעברית ובאנגלית.',[fe('core/l10n/')]),
+unit('fl_platform','יכולות מכשיר','infra','זיהוי סוג מסך וגישת פלטפורמה בסיסית, כולל לוח ומצב מקלדת.', 'יחידות מחליטות מתי להשתמש ביכולת. התשתית מתאמת אותה מול המכשיר.', 'התיבה מגיבה להגדרת מכשיר בלי צורך בנתוני מוצר.',[fe('core/platform/'),fe('shared/utils/')]),
+unit('fl_media','גישה למדיה','infra','בחירת קובץ מקומי והעברת תמונה לשרת.','תוכן מוטמע מפנה למדיה ומחליט איך להציג אותה.', 'בחירה, ביטול והעלאה מחזירים תוצאות עקביות לרכיב הקורא.',[fe('core/services/image_service.dart'),fe('shared/utils/local_image_picker.dart')]),
+unit('fl_notifications','הודעות במכשיר','infra','רישום להתראות, תג ועדכון המסירה המקומית.','משימות ואוטומציות מספקות החלטות זכאות ותוכן.','הודעה שנמסרה ב־Push לא נוצרת שוב כהודעה מקומית.',[fe('areas/automations/push_registration.dart'),fe('areas/automations/section_attention_notifications.dart')]),
+unit('fl_app','הרכבת Flutter','assembly','אתחול סשן, ניווט, חיבור שירותים והרכבת מסכים. AppState משמש נקודת מעבר ללוגיקה שעדיין משותפת.','מחבר בין יחידות דרך פעולות מתועדות; לא מחזיק את כללי הקלט, העריכה או ההרצה.','מעבר מסך וטעינת פרופיל עובדים עם שירותי יחידות חלופיים.',[fe('main.dart'),fe('app.dart'),fe('core/app_state.dart'),fe('areas/ux/shell/')])
 ];
-const infra = [
-unit('transport','תקשורת HTTP','לקוח','לקוח HTTP ותצורת יעד.','יחידות מוצר משתמשות בלקוח HTTP דרך שירותי הנתונים שלהן.',[fe('core/services/api_service.dart'),fe('config/')]),
-unit('persistence','נתונים ומיגרציות','שרת','סכמת SQLAlchemy, טרנזקציות ומיגרציות.','יחידות השרת מפעילות פעולות עסקיות על הנתונים בבעלותן. המיגרציות מנוהלות במשותף.',[be('models.py'),be('migrations/')]),
-unit('media','אחסון מדיה','לקוח + שרת','בחירת קובץ, העתקת תמונה והעלאה.','תוכן מוטמע מבקש מדיה ומחזיק את המידע העסקי על הפריט.',[fe('core/services/image_service.dart'),fe('shared/utils/local_image_picker.dart'),be('shared/routes/upload.py')]),
-unit('ai_provider','ספק AI','שרת','מימוש הקריאות לספק ותרגום התשובה שלו.','פעולות AI מספקות את ההקשר והכלים.',[be('areas/production_agent/services/openai_service.py')]),
-unit('push_delivery','מסירת Push','לקוח + שרת','רישום מכשירים, מסירה ותיאום מנגנון מקומי.','משימות ואוטומציות מחליטות מה מצדיק התראה. התשתית מוסרת אותה.',[fe('areas/automations/push_registration.dart'),fe('areas/automations/section_attention_notifications.dart'),be('areas/automations/routes/push_devices.py'),be('areas/automations/services/push_notifications.py')]),
-unit('localization','תרגום וכיווניות','לקוח','מילון שפה וכיווניות ברמת האפליקציה.','מסכים מקבלים מחרוזות ושפה. התנהגות דו־כיוונית ייחודית לעורך שייכת למסמכים.',[fe('core/l10n/'),fe('areas/files/rich_text/rtl/')]),
-unit('platform','פלטפורמה','לקוח','זיהוי מכשיר וכלי פלטפורמה כלליים.','המעטפת והיחידות משתמשות ביכולות מכשיר. כללי IME של מסמך נשארים ביחידת המסמכים.',[fe('core/platform/'),fe('shared/utils/')]),
-unit('design_system','מערכת עיצוב','לקוח','צבעים, טיפוגרפיה, חלונות אישור ורכיבים חזותיים משותפים.','היחידה העסקית מחליטה מתי להציג חלון ומה יקרה בעקבות הבחירה.',[fe('areas/ui/'),fe('areas/ux/widgets/')])
+const flask = [
+unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('areas/files/routes/topics.py'),be('areas/files/services/type_templates.py'),be('areas/files/services/file_ops.py'),be('areas/files/services/archive_files.py'),be('shared/routes/tags.py')]),
+unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/document_marker_text.py'),be('areas/files/services/file_versions.py')]),
+unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה בשלב 3 שייכת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
+unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('areas/objects/routes/tasks.py'),be('areas/objects/routes/task_lists.py'),be('areas/objects/routes/views.py'),be('areas/objects/services/task_ops.py')]),
+unit('be_home','מסך הבית','product','שמירת תצוגה זמנית וסדר משותף בבית, תוך שמירת בעלות הנושא.', 'קורא לממשק הקטלוג לבדיקת השייכות ולמסמכים כדי לקבל תוכן לתצוגה.', 'הוספה או הסרה מהבית מעדכנות את משטח הבית ואת סדרו.',[be('areas/files/services/home_visits.py'),be('areas/files/routes/files.py')]),
+unit('be_automations','אוטומציות','product','תזמון, חלונות, שלבים, משימות ליווי, דרישות קלט לפי הרצה, אימות, מניעת כפילות ותור ביצוע. הקלט והעובד הם תתי־מודולים של אותו מחזור הרצה.', 'קורא להגדרת AI שמורה ולדרישות השלב, מבקש ליצור משימת ליווי ומעביר תשובות מאומתות להרצה. מדיניות חלון שומרת על מחזור ההרצה והמטלות הקשורות אליו.', 'גרסת שלבים ישנה נדחית, מזהה שליחה חוזר מחזיר את אותה הרצה, והרצה נפתחת רק כשהקלט התקבל.',[be('areas/automations/'),be('features/automation_input/'),be('tests/automations/test_input_queue.py')]),
+unit('be_ai','פעולות AI','product','הגדרת פעולה שמורה ודרישת הקלט שלה, בניית בקשה, כלי סוכן והרצת פעולה.', 'יחידת אוטומציות קוראת את הגדרת הפעולה ומעבירה תשובה כשנדרש. ההרצה פונה לספק AI ומעבירה הצעות לסקירה.', 'פעולה שמורה מוסרת להקשר ההרצה את ההגדרה המדויקת שלה ואת התשובה שהתקבלה.',[be('areas/production_agent/routes/ai_actions.py'),be('areas/production_agent/services/runner.py'),be('areas/automations/services/actions/ai.py'),'content/production_agent/']),
+unit('be_review','סקירת שינויים','product','מחזור חיים של הצעה ממתינה, השוואה, אישור, דחייה והחלה מול מצב מסמך עדכני.', 'AI ואוטומציות מפנים לאותה סקירה; החלה ועדכון קובץ עוברים דרך יחידות בעלות הנתונים.', 'אישור ודחייה עקביים בשני הטריגרים, כולל מסמך ששונה מאז יצירת ההצעה.',[be('areas/production_agent/services/pending_reviews.py'),be('areas/automations/services/review_tracking.py'),be('tests/production_agent/test_pending_reviews.py')]),
+unit('be_persistence','מסד נתונים ומיגרציות','infra','ניהול סכמת SQLAlchemy, טרנזקציות ומיגרציות.', 'יחידות מוצר מחזיקות את כללי העדכון ואת הנתונים שבאחריותן.', 'חריגה מבטלת טרנזקציה ומיגרציה משמרת את נתוני הבסיס.',[be('models.py'),be('migrations/')]),
+unit('be_transport','תשתית HTTP','infra','מיפוי שגיאות, פענוח בקשות ועזרי נתיבים משותפים.', 'יחידות עסקיות קובעות חוזים ומחזירות החלטה שהנתיב ממפה לתשובת HTTP.', 'בדיקת נתיב מדומה מוודאת שמירת קוד השגיאה וגלגול לאחור בעת כשל.',[be('shared/helpers.py')]),
+unit('be_media','אחסון מדיה','infra','קבלת העלאה ושמירת קובץ באופן שניתן להפנות אליו.', 'פריטים מוטמעים משתמשים בהפניה לקובץ ומנהלים את הקשר למסמך.', 'העלאת קובץ מחזירה מזהה או שגיאה בלי ליצור פריט מוצר.',[be('shared/routes/upload.py')]),
+unit('be_ai_provider','ספק AI','infra','קריאה לספק AI ופענוח תשובתו.','יחידת ה־AI מספקת את ההקשר והכלים ומחליטה מה לעשות בתוצאה.', 'ספק מדומה מאמת בקשה ושגיאת ספק בלי להריץ אוטומציה.',[be('areas/production_agent/services/openai_service.py')]),
+unit('be_push','מסירת Push','infra','ניהול התקנים וקריאה לערוץ Push.', 'מדיניות אוטומציות ומקטעים קובעת מתי נוצרת התראה; התשתית מטפלת במסירה.', 'מסירה ורישום התקן נבדקים מול ספק מדומה.',[be('areas/automations/routes/push_devices.py'),be('areas/automations/services/push_notifications.py')]),
+unit('be_app','הרכבת Flask','assembly','אתחול היישום, רישום נתיבים והרכבת שירותים ותצורה.', 'רושם ממשקי יחידות וזמני אתחול. תהליך ההרצה נשאר באוטומציות.', 'אפשר לאמת את רישום הנתיבים ואתחול האפליקציה בלי להריץ אוטומציה.',[be('app.py'),be('config.py'),be('areas/__init__.py'),be('shared/bootstrap.py')])
 ];
-const app = unit('app','הרכבת האפליקציה','לקוח + שרת','אתחול, ניווט, רישום נתיבים והרכבת שירותים.','AppState משמש נקודת מעבר. מצב ותיאום עסקיים יוצאים ממנו בהדרגה אל היחידה שמחזיקה את הכלל.',[fe('main.dart'),fe('app.dart'),fe('core/app_state.dart'),fe('areas/ux/shell/'),be('app.py'),be('areas/__init__.py'),be('shared/bootstrap.py')]);
+const layers = [['product','מוצר'],['infra','תשתית'],['assembly','הרכבה']];
+const contracts = [
+['fl_automations','be_automations','שדות → תשובות → הרצה','הלקוח קורא שדות עם גרסת שלבים ושולח תשובות ומזהה שליחה. השרת מאמת, שומר ומחזיר הרצה בתור.',be('features/automation_input/routes.py')],
+['fl_ai','be_ai','הגדרת פעולת AI','הלקוח עורך פעולה שמורה, כולל דרישת קלט ושאלה. אוטומציות משתמשות בהגדרה כששלב מצביע על אותה פעולה.',be('areas/production_agent/routes/ai_actions.py')],
+['fl_editor','be_documents','קריאה וכתיבה לפי גרסה','הלקוח עורך וממזג; השרת בודק גרסת בסיס ומחזיר התנגשות בעת הצורך.',be('areas/files/routes/files.py')],
+['fl_embeds','be_embeds','העתקת פריט','הלקוח שולח מזהה מקור ומיקום יעד. השרת בודק שייכות וגרסת בסיס ושומר את ההעתקה.',be('features/embedded_items/routes.py')],
+['fl_tasks','be_tasks','ניהול משימה אחת בכמה משטחים','הלקוח משנה מצב ושיבוץ. השרת שומר משימה אחת וקשרי חברות בתצוגות.',be('areas/objects/routes/tasks.py')]
+];
 const inventory = [
 ['Flutter · תחומי מוצר',[
-['features/automation_input/','יחידת הקלט שהועברה בפיילוט.'],
-['areas/automations/','הרצות, חלונות משימות, סקירה ומסירת Push. עורכי חלונות ושאריות שייכים למשימות.'],
+['features/automation_input/','פיילוט איסוף קלט; ביעד תת־מודול בהגדרה והפעלה של אוטומציות.'],
+['areas/automations/','הרצות, חלונות משימות, סקירה ומסירת Push. עורכי חלונות ושאריות של הרצה שייכים לאוטומציות.'],
 ['areas/files/data/','נתוני מסמך ושירותי קבצים → מסמכים. נושאים וסוגים → ארגון סביבת העבודה. תמונת אתחול → הרכבת האפליקציה.'],
 ['areas/files/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
 ['areas/files/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
@@ -160,14 +192,15 @@ const inventory = [
 ['','main.dart ו־app.dart → הרכבת האפליקציה.'],
 ]],
 ['Flask · תחומי מוצר ותשתית',[
-['features/automation_input/','נתיבי HTTP, שדות ואימות תשובות של יחידת הקלט.'],
-['areas/automations/routes/','נתיבי הרצה וסקירה → היחידה העסקית המתאימה. רישום התקנים → מסירת Push.'],
-['areas/automations/services/','תזמון ו־input_queue → הרצות. section_windows → מפוצל בין משימות וקלט, עם מחזור הרצה ביחידת הרצות. review_tracking → סקירה. מסירה → Push.'],
+['features/automation_input/','פיילוט קבלת קלט; ביעד תת־מודול בתזמון ותזמור אוטומציות.'],
+['areas/automations/routes/','נתיבי תזמון והרצה → אוטומציות. נתיבי סקירה → הצעות ואישור שינויים. רישום התקנים → מסירת Push.'],
+['areas/automations/services/','תזמון, input_queue ו־section_windows → תזמור אוטומציות. כתיבת מצב משימה עוברת דרך ממשק המשימות. review_tracking → חיבור האוטומציה לסקירה. מסירה → Push.'],
 ['areas/automations/services/actions/','מתאמי שלבים → הרצות. שינוי משימות, קבצים ו־AI דרך ממשקי היחידות.'],
-['areas/files/routes/','נושאים וסוגים → ארגון סביבת העבודה. גרסאות ופעולות קובץ → מסמכים. נתיבי בית וארכיון → מסך הבית וארכיון.'],
-['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. תבניות ושכפול נושא → ארגון סביבת העבודה, עם פעולות העתקה מתוכן מוטמע. חיפוש ארכיון וביקורי בית → היחידות המתאימות.'],
-['areas/objects/routes/','פריטי מידע ואובייקטים → תוכן מוטמע. רשימות, משימות ותצוגות → ניהול משימות.'],
-['areas/objects/services/','שכפול, מטען וקישורי אובייקטים → תוכן מוטמע. מצב, יצירה וסדר משימות → ניהול משימות.'],
+['areas/files/routes/','נושאים, סוגים, מחזור חיי קובץ וארכיון → קטלוג. גוף מסמך וגרסאות → גופי מסמכים וגרסאות. הצגה בבית → מסמכים מוצגים בבית.'],
+['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. תבניות, שכפול נושא וחיפוש ארכיון → קטלוג, עם פעולות העתקה מתוכן מוטמע. ביקורי בית → מסמכים מוצגים בבית.'],
+['features/embedded_items/','פריטים מוטמעים, פריטי מידע, קישורים, מטענים והעתקה.'],
+['areas/objects/routes/','רשימות, משימות ותצוגות → ניהול משימות.'],
+['areas/objects/services/','מצב, יצירה וסדר משימות → ניהול משימות. פעולות מחיקה חוצות תחומים מתואמות דרך delete_cascade.'],
 ['areas/production_agent/routes/','הרצה ופעולות שמורות → פעולות AI. נתיבי הצעה ואישור → סקירת שינויים.'],
 ['areas/production_agent/services/','runner וכלים → פעולות AI. pending_reviews → סקירת שינויים. openai_service → ספק AI.'],
 ['areas/','רישום blueprints → הרכבת האפליקציה.'],
@@ -180,23 +213,25 @@ const inventory = [
 ];
 const flows = [
 ['פתיחת משימת אוטומציה ושליחת קלט',[
-['כותרת המשימה פותחת את חלון איסוף הקלט המתאים.','task_management',fe('areas/objects/tasks/task_list_surface.dart'),'Task list · showComplimentaryInputDialog'],
-['החלון טוען שדות לפי נושא ושלב, מנהל תשובות ומחזיר גוף בקשה לאחר שליחה.','automation_input',fe('features/automation_input/automation_input_dialog.dart'),'Complimentary input dialog'],
-['יחידת הקלט שומרת עותק לניסיון חוזר ושולחת את הבקשה. AppState מתאם את הסימון בזמן השליחה ואת רענון המקטעים.','automation_input',fe('features/automation_input/automation_input_service.dart'),'AutomationInputService · submit',fe('core/app_state.dart'),'AppState · submitComplimentaryInput'],
-['הנתיב מאמת קלט, מזהה שליחה חוזרת ומקבל את הבקשה עם רשומת הרצה בתור.','automation_input → automation_runs',be('features/automation_input/routes.py'),'POST /automations/:id/submit-input',be('features/automation_input/answers.py'),'store_user_input'],
-['עובד התור מעביר הרצה לביצוע ומעדכן את מצבה.','automation_runs',be('areas/automations/services/input_queue.py'),'drain_input_queue',be('areas/automations/services/run_automation.py'),'execute_run'],
+['פעולת AI שמורה מגדירה שאלה ודרישת קלט. גם שלב AI שמוגדר ישירות יכול לדרוש קלט.','be_ai → be_automations',be('areas/production_agent/routes/ai_actions.py'),'Saved AI action',be('features/automation_input/answers.py'),'Steps requiring input'],
+['האוטומציה מזהה שנדרש קלט להרצה ודואגת למשימת ליווי במקטע.','be_automations → be_tasks',be('areas/automations/services/section_windows.py'),'ensure_complimentary_tasks'],
+['כותרת המשימה פותחת את חלון איסוף הקלט המתאים.','fl_tasks',fe('areas/objects/tasks/task_list_surface.dart'),'Task list · showComplimentaryInputDialog'],
+['החלון טוען שדות לפי נושא ושלב ומנהל תשובות. מנגנון חלון האישור מגיע מ־UI; השאלה אם יש תשובות לא שמורות נקבעת בטופס.','fl_automations → fl_ui',fe('features/automation_input/automation_input_dialog.dart'),'Complimentary input dialog'],
+['יחידת הקלט שומרת עותק לניסיון חוזר ושולחת את הבקשה. AppState מתאם את הסימון בזמן השליחה ואת רענון המקטעים.','fl_automations',fe('features/automation_input/automation_input_service.dart'),'AutomationInputService · submit',fe('core/app_state.dart'),'AppState · submitComplimentaryInput'],
+['הנתיב מאמת קלט, מזהה שליחה חוזרת ומקבל את הבקשה עם רשומת הרצה בתור.','be_automations',be('features/automation_input/routes.py'),'POST /automations/:id/submit-input',be('features/automation_input/answers.py'),'store_user_input'],
+['עובד התור מעביר הרצה לביצוע ומעדכן את מצבה.','be_automations',be('areas/automations/services/input_queue.py'),'drain_input_queue',be('areas/automations/services/run_automation.py'),'execute_run'],
 ]],
 ['עריכת מסמך ושמירתו',[
-['העורך ממיר את השינוי לטקסט סמנים ומעדכן טיוטה. תוכן של פריטים נשמר בערוץ נפרד.','document_editing',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor',fe('areas/files/editor/DOCUMENT_FLOW.md'),'Document flow'],
-['מתאם לכל קובץ קורא גרסת שרת, משווה לבסיס ולטיוטה, ומבקש הכרעה בחפיפה.','document_editing',fe('areas/files/editor/document_sync.dart'),'DocumentSync · synchronize'],
-['AppState ושירות הקבצים מעבירים את גוף המסמך וגרסת הבסיס לשרת.','document_editing → transport',fe('core/app_state.dart'),'readDocumentVersion / writeDocumentVersion',fe('areas/files/data/file_service.dart'),'FileService'],
-['Flask בודק גרסה ושומר. התנגשות מחזירה 409, והמתאם חוזר לקריאה ומיזוג במקום לדרוס.','document_editing → persistence',be('areas/files/routes/files.py'),'Update file',be('areas/files/services/file_ops.py'),'check_base_revision'],
+['העורך ממיר את השינוי לטקסט סמנים ומעדכן טיוטה. תוכן של פריטים נשמר בערוץ נפרד.','fl_editor',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor',fe('areas/files/editor/DOCUMENT_FLOW.md'),'Document flow'],
+['מתאם לכל קובץ קורא גרסת שרת, משווה לבסיס ולטיוטה, ומבקש הכרעה בחפיפה.','fl_editor',fe('areas/files/editor/document_sync.dart'),'DocumentSync · synchronize'],
+['AppState ושירות הקבצים מעבירים את גוף המסמך וגרסת הבסיס לשרת.','fl_editor → fl_transport',fe('core/app_state.dart'),'readDocumentVersion / writeDocumentVersion',fe('areas/files/data/file_service.dart'),'FileService'],
+['Flask בודק גרסה ושומר. התנגשות מחזירה 409, והמתאם חוזר לקריאה ומיזוג במקום לדרוס.','be_documents → be_persistence',be('areas/files/routes/files.py'),'Update file',be('areas/files/services/file_ops.py'),'check_base_revision'],
 ]],
 ['העתקת פריט מוטמע במסמך',[
-['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','document_editing → platform',fe('areas/files/editor/object_clipboard.dart'),'copyObjectPointer'],
-['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','document_editing',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
-['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','embedded_content',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('areas/objects/data/object_service.dart'),'ObjectService · cloneObject'],
-['השרת בודק Workspace וגרסת מסמך. השירות יוצר פריט ורשומות חדשות לפי סוג הפריט, והנתיב שומר את העדכון בטרנזקציה.','embedded_content → document_editing',be('areas/objects/routes/objects.py'),'POST /files/:id/objects/clone',be('areas/objects/services/clone_embed.py'),'clone_embed_in_file'],
+['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','fl_editor → fl_platform',fe('areas/files/editor/object_clipboard.dart'),'copyObjectPointer'],
+['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','fl_editor',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
+['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','fl_embeds',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('areas/objects/data/object_service.dart'),'ObjectService · cloneObject'],
+['השרת בודק Workspace וגרסת מסמך. השירות יוצר פריט ורשומות חדשות לפי סוג הפריט, והנתיב שומר את העדכון בטרנזקציה.','be_embeds → be_documents',be('features/embedded_items/routes.py'),'POST /files/:id/objects/clone',be('features/embedded_items/clone_embed.py'),'clone_embed_in_file'],
 ]],
 ];
 function element(tag, content, className) {
@@ -220,16 +255,15 @@ function disclosure(id, title, label) {
   node.append(summary, inner);
   return [node, inner];
 }
-for (const item of features) {
-  const node = element('a', item.name, 'node');
-  node.href = '#' + item.id;
-  node.title = item.side;
-  document.getElementById('feature-nodes').append(node);
+function unitAnchor(id, label, className) {
+  const node = element('a', label, className);
+  node.href = '#' + id;
+  return node;
 }
 function unitCard(item) {
-  const [node, inner] = disclosure(item.id, item.name, item.side);
-  const identifier = element('code', item.id);
-  inner.append(identifier, element('p', item.role), element('p', item.entry));
+  const [node, inner] = disclosure(item.id, item.name, layers.find(([key]) => key === item.kind)[1]);
+  inner.append(element('code', item.id), element('p', item.role), element('p', item.entry));
+  inner.append(element('p', 'בדיקת קבלה · ' + item.acceptance, 'decision-test'));
   const paths = element('ul', undefined, 'paths');
   for (const path of item.paths) {
     const li = element('li');
@@ -239,11 +273,32 @@ function unitCard(item) {
   inner.append(paths);
   return node;
 }
-const unitList = document.getElementById('unit-list');
-unitList.append(...features.map(unitCard), unitCard(app));
-const [infraNode, infraInner] = disclosure('infrastructure','יחידות תשתית');
-infraInner.append(...infra.map(unitCard));
-unitList.append(infraNode);
+for (const [name, units] of [['Flutter', flutter], ['Flask', flask]]) {
+  const lane = element('div', undefined, 'lane target-lane');
+  lane.append(element('h3', name));
+  for (const [kind, label] of layers) {
+    lane.append(element('span', label, 'tag'));
+    const list = element('div', undefined, kind === 'infra' ? 'node-list infra-list' : 'node-list');
+    for (const item of units.filter(item => item.kind === kind)) {
+      list.append(unitAnchor(item.id, item.name, 'node'));
+    }
+    lane.append(list);
+  }
+  document.getElementById('target-lanes').append(lane);
+  const group = element('div', undefined, 'side-group');
+  group.append(element('h3', name), ...units.map(unitCard));
+  document.getElementById('unit-list').append(group);
+}
+const allUnits = [...flutter, ...flask];
+const unitNames = new Map(allUnits.map(item => [item.id, item.name]));
+for (const [client, server, name, description, path] of contracts) {
+  const panel = element('article', undefined, 'panel contract');
+  const heading = element('h3', name);
+  const route = element('p');
+  route.append(unitAnchor(client, unitNames.get(client)), ' ⇄ ', unitAnchor(server, unitNames.get(server)));
+  panel.append(heading, route, element('p', description), link(path, 'נתיב שרת קיים'));
+  document.getElementById('contract-list').append(panel);
+}
 for (const [title, rows] of inventory) {
   const [node, inner] = disclosure(null,title);
   node.className = 'dirgroup';
@@ -256,7 +311,6 @@ for (const [title, rows] of inventory) {
   inner.append(list);
   document.getElementById('inventory-content').append(node);
 }
-const unitNames = new Map([...features, ...infra, app].map(item => [item.id, item.name]));
 for (const [title, steps] of flows) {
   const [node, inner] = disclosure(null, title);
   node.open = true;
@@ -282,7 +336,9 @@ for (const [title, steps] of flows) {
   document.getElementById('flow-list').append(node);
 }
 function revealTarget() {
-  let target = document.getElementById(location.hash.slice(1));
+  const aliases = {document_editing: 'fl_editor', embedded_content: 'fl_embeds', task_management: 'fl_tasks'};
+  const hash = location.hash.slice(1);
+  let target = document.getElementById(aliases[hash] ?? hash);
   if (!target) return;
   const first = target;
   for (; target; target = target.parentElement) {

@@ -9,8 +9,8 @@ from areas.files.services.document_marker_text import (
 )
 from areas.files.services import file_ops
 from areas.files.services.template_slots import stamp_template_slots
-from areas.objects.services.create_embed import create_embed_in_file
-from areas.objects.services.table_payload import (
+from features.embedded_items.create_embed import create_embed_in_file
+from features.embedded_items.table_payload import (
     chart_enabled,
     empty_chart_table_payload,
     empty_table_payload,

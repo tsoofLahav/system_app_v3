@@ -2,8 +2,8 @@
 
 import inspect
 
-from areas.objects.routes import objects as object_routes
-from areas.objects.services.object_graph import (
+from features.embedded_items import routes as object_routes
+from features.embedded_items.object_graph import (
     normalize_description_anchor,
     related_requires_info,
 )
@@ -67,7 +67,7 @@ def test_patch_description_anchor_updates_span():
 
     task_source = inspect.getsource(task_routes.patch_task_description_link)
     assert "patch_description_anchor" in task_source
-    from areas.objects.services import object_graph
+    from features.embedded_items import object_graph
 
     helper = inspect.getsource(object_graph.patch_description_anchor)
     assert "only description anchors can be patched" in helper
@@ -113,7 +113,7 @@ def test_task_description_link_create_path():
 
 
 def test_file_description_links_include_task_hosts():
-    from areas.objects.services import object_graph
+    from features.embedded_items import object_graph
 
     source = inspect.getsource(object_graph.description_links_hosted_in_file)
     assert "TASK_LINK_TYPE" in source

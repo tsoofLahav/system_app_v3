@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from models import InformationPiece, Link, ObjectEmbed, Task, db
-from areas.objects.services.object_graph import TASK_LINK_TYPE
+from features.embedded_items.object_graph import TASK_LINK_TYPE
 from areas.objects.services.task_ops import ACTIVE, DONE, unmarked_status_for
 
 _LINE = re.compile(r"^(\s*)(?:([-*])\s+)?(?:\[([ xX])\]|([☐☑]))\s?(.*)$")

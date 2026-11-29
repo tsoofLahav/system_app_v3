@@ -166,7 +166,7 @@ class Task(db.Model):
     title_spans = db.Column(JSONB, nullable=False, default=list)
 
     def to_dict(self):
-        from areas.objects.services.object_graph import description_link_dicts_for_task
+        from features.embedded_items.object_graph import description_link_dicts_for_task
 
         return {
             "id": self.id,

@@ -2,8 +2,8 @@
 
 import inspect
 
-from areas.objects.routes import objects as object_routes
-from areas.objects.services import object_graph
+from features.embedded_items import routes as object_routes
+from features.embedded_items import object_graph
 from models import ObjectEmbed
 
 

@@ -13,7 +13,7 @@ from areas.files.services.document_agent_text import (
     document_to_agent_text,
     load_objects_by_id,
 )
-from areas.objects.services.object_graph import connection_dicts_for_object
+from features.embedded_items.object_graph import connection_dicts_for_object
 
 
 def build_open_file_payload(file: File) -> dict[str, Any]:

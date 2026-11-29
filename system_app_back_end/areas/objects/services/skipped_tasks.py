@@ -1,7 +1,7 @@
 """Store skips and settle the task atomically; never create report files."""
 from datetime import datetime
 from models import db, File, Topic, TaskList, View, SkippedTask
-from areas.objects.services.object_graph import file_id_for_task
+from features.embedded_items.object_graph import file_id_for_task
 from areas.automations.services.review_tracking import dismiss_task_reviews
 
 

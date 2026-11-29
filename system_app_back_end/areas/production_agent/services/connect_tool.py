@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from models import File, InformationPiece, Link, ObjectEmbed, Task, TaskList, db
-from areas.objects.services.object_graph import (
+from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
     ensure_related_info_link,
     file_id_for_task,

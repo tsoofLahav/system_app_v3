@@ -2,9 +2,9 @@ from flask import Blueprint, jsonify, request
 
 from models import File, Topic, db
 from shared.helpers import active_query, apply_updates, get_or_404
+from features.embedded_items.delete_embed import purge_unreferenced_embeds_for_file
 from areas.objects.services.delete_cascade import (
     delete_file_cascade,
-    purge_unreferenced_embeds_for_file,
 )
 from areas.files.services import file_ops
 from areas.files.services.archive_files import list_archived_files_for_topic

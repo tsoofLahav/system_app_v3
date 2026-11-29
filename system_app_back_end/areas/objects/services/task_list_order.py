@@ -110,7 +110,7 @@ def move_task_to_list(
 
         task.status = unmarked_status_for(task)
     if task.status != status_before:
-        from areas.objects.services.inner_tasks import sync_inner_tasks_from_outer
+        from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
 
         sync_inner_tasks_from_outer(task)
     # Reorder within the non-done zone keeps pending / inactive / active.

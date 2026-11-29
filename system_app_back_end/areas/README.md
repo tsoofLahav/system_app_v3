@@ -7,7 +7,9 @@ Each area owns its routes, services, and an `AREA.md` describing its rules and l
 | File structure & functionality | [`files/`](files/) | [`files/AREA.md`](files/AREA.md) |
 | Production agent | [`production_agent/`](production_agent/) | [`production_agent/AREA.md`](production_agent/AREA.md) |
 | Automations | [`automations/`](automations/) | [`automations/AREA.md`](automations/AREA.md) |
-| Objects (incl. tasks) | [`objects/`](objects/) | [`objects/AREA.md`](objects/AREA.md) |
+| Tasks and cross-area cascades | [`objects/`](objects/) | [`objects/AREA.md`](objects/AREA.md) |
+
+The [Embedded Items feature](../features/embedded_items/AREA.md) owns object and information routes and embedded content services.
 
 **UI** and **UX** are frontend-only areas — see [`system_app_front_end/lib/areas/`](../../system_app_front_end/lib/areas/).
 

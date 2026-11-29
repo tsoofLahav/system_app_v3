@@ -222,7 +222,7 @@ def object_title(embed: ObjectEmbed) -> str:
         payload = embed.payload or {}
         return (payload.get("caption") or "").strip() or "Image"
     if embed.type == "table":
-        from areas.objects.services.table_payload import chart_enabled
+        from features.embedded_items.table_payload import chart_enabled
 
         return "Graph" if chart_enabled(embed.payload) else "Table"
     return embed.type

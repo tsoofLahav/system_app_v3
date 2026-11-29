@@ -12,14 +12,14 @@ from models import (
 )
 from shared.helpers import get_or_404
 from shared.bootstrap import default_workspace_id
-from areas.objects.services.create_embed import (
+from features.embedded_items.create_embed import (
     OBJECT_TYPES,
     create_embed_in_file,
     normalize_create_type,
 )
-from areas.objects.services.delete_cascade import delete_object_embed_cascade
+from features.embedded_items.delete_embed import delete_object_embed_cascade
 from areas.objects.services.task_list_order import tasks_for_list
-from areas.objects.services.object_graph import (
+from features.embedded_items.object_graph import (
     LINK_KINDS,
     OBJECT_LINK_TYPES,
     apply_diagram_positions,
@@ -142,7 +142,7 @@ def create_object(file_id):
 @objects_bp.route("/files/<int:file_id>/objects/clone", methods=["POST"])
 def clone_object(file_id):
     from areas.files.services.file_ops import check_base_revision
-    from areas.objects.services.clone_embed import clone_embed_in_file
+    from features.embedded_items.clone_embed import clone_embed_in_file
 
     file = get_or_404(File, file_id)
     data = request.get_json(silent=True) or {}
@@ -185,7 +185,7 @@ def update_object(object_id):
     if "payload" in data and embed.type in {"image", "table", "info"}:
         payload = data["payload"] or {}
         if embed.type == "table":
-            from areas.objects.services.table_payload import normalize_table_payload
+            from features.embedded_items.table_payload import normalize_table_payload
 
             embed.payload = normalize_table_payload(payload)
         else:

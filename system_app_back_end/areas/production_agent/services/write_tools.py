@@ -22,7 +22,7 @@ from areas.files.services.document_agent_text import (
 )
 from areas.files.services.document_promote import promote_legacy_embeds
 from areas.files.services.file_versions import save_file_version
-from areas.objects.services.delete_cascade import purge_unreferenced_embeds_for_file
+from features.embedded_items.delete_embed import purge_unreferenced_embeds_for_file
 from areas.production_agent.services.browse_tools import file_allowed
 from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
 

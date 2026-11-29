@@ -6,7 +6,7 @@ Owns how a file's content is **modeled, stored, and converted**. Frontend counte
 
 A file is **one continuous document**. The user should feel a single flowing text — paragraphs, lists, tables, and embedded objects are all part of the same body, not separate widgets stacked together.
 
-Everything the user sees in a file is stored in **one column**: `files.document_json`.
+The document body is stored in `files.document_json`. Its embed pointers refer to data managed by the [Embedded Items unit](../../features/embedded_items/AREA.md), which also reconciles deleted pointers after file writes.
 
 ## Storage
 

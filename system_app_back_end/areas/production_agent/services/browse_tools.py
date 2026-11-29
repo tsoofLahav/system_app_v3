@@ -21,7 +21,7 @@ from areas.files.services.document_marker_text import (
     editor_text_body,
     wrap_editor_text,
 )
-from areas.objects.services.table_payload import chart_enabled
+from features.embedded_items.table_payload import chart_enabled
 
 # Re-use private splitter — same contract as insert_embed_pointer.
 from areas.files.services import document_marker_text as marker_text

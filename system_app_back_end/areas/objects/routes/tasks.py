@@ -5,7 +5,7 @@ from shared.bootstrap import default_workspace_id
 from shared.helpers import active_query, apply_updates, get_or_404
 from areas.objects.services import task_ops
 from areas.objects.services.delete_cascade import delete_task_cascade
-from areas.objects.services.object_graph import (
+from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
     file_id_for_task,
     info_peer_dict,
@@ -60,7 +60,7 @@ def update_task(task_id):
             from areas.automations.services.review_tracking import dismiss_task_reviews
             dismiss_task_reviews(task)
         task_ops.sync_status_with_memberships(task)
-        from areas.objects.services.inner_tasks import sync_inner_tasks_from_outer
+        from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
 
         sync_inner_tasks_from_outer(task)
     db.session.commit()
