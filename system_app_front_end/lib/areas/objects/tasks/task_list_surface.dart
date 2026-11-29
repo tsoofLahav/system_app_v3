@@ -27,7 +27,7 @@ import '../../ux/widgets/app_context_menu.dart';
 import '../data/object_embed.dart';
 import '../data/task.dart';
 import '../../automations/automation.dart';
-import '../../automations/complimentary_input_dialog.dart';
+import '../../../features/automation_input/automation_input_dialog.dart';
 import '../views/assign_task_view_dialog.dart';
 import './pending_task_dialog.dart';
 import './task_drag_data.dart';
@@ -2021,22 +2021,14 @@ class TaskListSurfaceState extends State<TaskListSurface> {
           widget.state.isComplimentaryProcessing(automationId)) {
         return;
       }
-      final body = await showComplimentaryInputDialog(
+      await openAutomationInput(
         context: context,
-        state: widget.state,
         automation: automation,
+        strings: widget.state.strings,
+        topics: widget.state.allTopics,
+        input: widget.state.automationInput,
+        onSubmit: widget.state.submitComplimentaryInput,
       );
-      if (body == null || !mounted) return;
-      try {
-        await widget.state.submitComplimentaryInput(automationId, body);
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e is TimeoutException
-              ? widget.state.strings['automationInputUnconfirmed']
-              : '$e')));
-      }
       return;
     }
     await openComplimentaryReviewQueue(context, widget.state, automationId);

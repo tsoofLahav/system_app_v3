@@ -71,7 +71,8 @@ def topic_review_state(topic):
 
 
 def acknowledge_topic(topic, run_ids):
-    from .section_windows import complete_review_if_clear, input_topics
+    from .section_windows import complete_review_if_clear
+    from features.automation_input.answers import input_topics
     for run_id in run_ids:
         run = db.session.get(AutomationRun, int(run_id))
         if run is None:

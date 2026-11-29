@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/platform/app_form_factor.dart';
 import './app_typography.dart';
+import './bilingual_layout.dart';
 import './dialog_metrics.dart';
 import './glass_surface.dart';
 
@@ -85,10 +86,7 @@ class AppAdaptiveDialogShell extends StatelessWidget {
                 if (actions.isNotEmpty)
                   Padding(
                     padding: AppDialogMetrics.phoneActionsPadding,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: actions,
-                    ),
+                    child: DialogActionsRow(gap: 0, children: actions),
                   ),
               ],
             ),

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import text
 
 from models import Automation, AutomationRun, db
-from .run_automation import execute_run
+from .run_automation import execute_run, new_run
 from .section_windows import finish_input_run
 
 logger = logging.getLogger(__name__)
@@ -17,6 +17,22 @@ LEGACY_RUN_LIMIT = timedelta(minutes=5)
 
 def _input_runs():
     return AutomationRun.query.filter_by(trigger_source="user_input")
+
+
+def find_input_submission(automation_id, submission_id):
+    return _input_runs().filter(
+        AutomationRun.automation_id == automation_id,
+        AutomationRun.event_context["submission_id"].as_string() == submission_id,
+    ).first()
+
+
+def enqueue_input_run(automation, answers, submission_id):
+    """Queue validated answers in the caller's transaction."""
+    run = new_run(automation, "user_input", answers, status="queued")
+    run.event_context = {
+        **run.event_context, "queued_input": True, "submission_id": submission_id,
+    }
+    return run
 
 
 def active_input_run(automation_id):

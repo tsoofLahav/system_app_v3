@@ -38,7 +38,7 @@ def ai(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
     if not prompt:
         return {"error": "the AI step has no prompt"}
 
-    from areas.automations.services.section_windows import format_user_input_for_prompt
+    from features.automation_input.answers import format_user_input_for_prompt
 
     user_note = format_user_input_for_prompt(params.get("user_input"))
     if user_note:

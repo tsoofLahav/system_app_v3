@@ -84,18 +84,6 @@ class AutomationService {
         .toList();
   }
 
-  Future<Map<String, dynamic>> submitInput(
-    int id,
-    Map<String, dynamic> body,
-  ) async {
-    final data =
-        await _api
-                .post('/automations/$id/submit-input', body)
-                .timeout(const Duration(seconds: 20))
-            as Map<String, dynamic>;
-    return Map<String, dynamic>.from(data);
-  }
-
   Future<Map<String, dynamic>> clearLeftovers(
     int id, {
     required String disposition,
@@ -120,10 +108,5 @@ class AutomationService {
         await _api.post('/automations/$id/complete-review', {})
             as Map<String, dynamic>;
     return Map<String, dynamic>.from(data);
-  }
-
-  Future<Map<String, dynamic>> inputFields(int id) async {
-    final data = await _api.get('/automations/$id/input-fields');
-    return Map<String, dynamic>.from(data as Map);
   }
 }

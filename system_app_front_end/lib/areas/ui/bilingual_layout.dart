@@ -49,14 +49,10 @@ class DialogActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) SizedBox(width: gap),
-          children[i],
-        ],
-      ],
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: gap,
+      children: children,
     );
   }
 }

@@ -6,15 +6,15 @@ ever shared this table because both stored a prompt.
 
 from flask import Blueprint, jsonify, request
 
-from models import Automation, AutomationRun, db
+from models import Automation, db
 from shared.bootstrap import default_workspace_id
 from shared.helpers import apply_updates, get_or_404
 from areas.objects.services.delete_cascade import delete_automation_cascade
 from areas.automations.services.automation_schedule import (
     DEFAULT_AUTOMATION_TIMEZONE,
 )
-from areas.automations.services.run_automation import new_run, run_automation
-from areas.automations.services.input_queue import active_input_run, reconcile_input_runs
+from areas.automations.services.run_automation import run_automation
+from areas.automations.services.input_queue import reconcile_input_runs
 from areas.automations.services.steps import StepError, validate_steps
 from areas.automations.services.section_windows import (
     KIND_SECTION_WINDOW,
@@ -26,13 +26,9 @@ from areas.automations.services.section_windows import (
     enrich_automation,
     ensure_complimentary_tasks,
     ensure_section_windows,
-    input_steps,
-    input_steps_version,
-    input_topics,
     needs_complimentary_placement,
     pending_clears,
     review_status,
-    store_user_input,
     sync_linked_schedules,
 )
 
@@ -230,35 +226,6 @@ def run_automation_now(automation_id):
     return jsonify({"run": run.to_dict()})
 
 
-@automations_bp.route("/automations/<int:automation_id>/submit-input", methods=["POST"])
-def submit_automation_input(automation_id):
-    automation = Automation.query.filter_by(id=automation_id).with_for_update().first_or_404()
-    data = request.get_json(silent=True) or {}
-    submission_id = data.get("submission_id")
-    if submission_id is not None:
-        if not isinstance(submission_id, str) or len(submission_id) != 32:
-            return jsonify({"error": "invalid submission identifier"}), 400
-        previous = AutomationRun.query.filter_by(
-            automation_id=automation_id, trigger_source="user_input",
-        ).filter(
-            AutomationRun.event_context["submission_id"].as_string() == submission_id,
-        ).first()
-        if previous is not None:
-            return jsonify({"run": previous.to_dict()}), 202
-    if active_input_run(automation_id) is not None:
-        return jsonify({"error": "The automation is already processing input"}), 409
-    try:
-        stored = store_user_input(automation, data)
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
-    run = new_run(automation, "user_input", stored, status="queued")
-    run.event_context = {
-        **run.event_context, "queued_input": True, "submission_id": submission_id,
-    }
-    db.session.commit()
-    return jsonify({"run": run.to_dict(), "user_input": stored}), 202
-
-
 @automations_bp.route("/automations/<int:automation_id>/clear-leftovers", methods=["POST"])
 def clear_automation_leftovers(automation_id):
     automation = Automation.query.filter_by(id=automation_id).with_for_update().populate_existing().first_or_404()
@@ -285,20 +252,3 @@ def automation_complete_review(automation_id):
     done = complete_review_if_clear(automation)
     db.session.commit()
     return jsonify({"completed": done, **review_status(automation)})
-
-
-@automations_bp.route("/automations/<int:automation_id>/input-topics", methods=["GET"])
-def automation_input_topics(automation_id):
-    automation = get_or_404(Automation, automation_id)
-    return jsonify(input_topics(automation))
-
-
-
-@automations_bp.route("/automations/<int:automation_id>/input-fields", methods=["GET"])
-def automation_input_fields(automation_id):
-    automation = get_or_404(Automation, automation_id)
-    return jsonify({
-        "topics": input_topics(automation),
-        "steps": input_steps(automation),
-        "steps_version": input_steps_version(automation.steps or []),
-    })

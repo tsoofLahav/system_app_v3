@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הארכיטקטורה של System App</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f0;--paper:#fff;--ink:#152a30;--quiet:#46595e;--line:#cdd8d6;--teal:#1a625b;--mint:#e5f1eb;--sand:#f5ede0;--brown:#714616}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif;line-height:1.55}
+main{max-width:1440px;margin:auto;padding:40px clamp(16px,4vw,60px) 72px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,46px);line-height:1.17}h2{font-size:25px}h3{font-size:18px}
+header p,.intro{color:var(--quiet);margin-top:8px;max-width:85ch}.eyebrow{font-size:13px;font-weight:bold;color:var(--teal);margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px}a{color:#145a54;text-underline-offset:3px}a:hover{color:var(--brown)}:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+section{margin-top:36px;scroll-margin-top:15px}.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.panel,details{background:var(--paper);border:1px solid var(--line);border-radius:12px}.panel{padding:20px}.map-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.tag{font-size:12px;color:var(--quiet);border:1px solid var(--line);border-radius:20px;padding:2px 8px;white-space:nowrap}
+.lanes,.nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lane{border:1px solid var(--line);padding:10px;border-radius:8px}.lane h3{margin-bottom:6px}
+.node,.band{display:block;padding:7px 9px;background:var(--mint);border-radius:6px;text-decoration:none;font-size:14px}.node:hover{outline:1px solid var(--teal)}.lane .node+.node{margin-top:5px}.band{border:1px solid var(--line)}.hub{background:var(--sand);color:var(--brown);font-weight:bold}
+.signal{text-align:center;font-size:13px;color:var(--quiet);margin:5px 0}.signal b{color:var(--teal)}.caption{font-size:13px;color:var(--quiet);margin-top:12px}
+details{margin-top:8px}summary{cursor:pointer;padding:11px 14px;font-weight:bold}summary .tag{margin-inline-start:8px}.detail{padding:0 14px 14px}.paths{margin:6px 0 0;padding-inline-start:22px}.paths li{margin:3px 0}
+code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,monospace;overflow-wrap:anywhere;font-size:.87em}code{background:#edf2ef;padding:1px 4px;border-radius:3px}
+.flow{list-style:none;margin:12px 0 0;padding:0;counter-reset:step}.flow li{counter-increment:step;position:relative;padding:9px 35px 10px 4px;border-bottom:1px solid var(--line)}.flow li:last-child{border-bottom:0}.flow li::before{content:counter(step);position:absolute;inset-inline-start:2px;top:10px;border-radius:50%;width:23px;height:23px;line-height:23px;text-align:center;background:var(--mint);font-size:13px;font-weight:bold}
+.flow .source{display:block;margin-top:3px;font-size:13px}.owner{color:var(--teal);font-weight:bold;font-size:13px}.findings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.findings p,.tests p{margin:8px 0}.tests{margin-top:12px}.dirgroup{margin-top:12px}
+@media(max-width:860px){.maps,.findings{grid-template-columns:1fr}main{padding-top:24px}}@media(max-width:380px){.lanes{grid-template-columns:1fr}.panel{padding:13px}}
+@media print{body{background:white}main{padding:0}.maps,.findings{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{break-inside:avoid}nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">System App · שלב 1</p>
+<h1>מפת הארכיטקטורה של System App</h1>
+<p>השוואה בין המבנה הקיים למבנה היעד. פתחו יחידה כדי לראות את האחריות שלה, את הקוד הקיים ואת נקודות החיבור ליחידות אחרות.</p>
+<nav aria-label="ניווט במפה"><a href="#maps">מפות</a><a href="#units">יחידות ובעלות</a><a href="#flows">זרימות</a><a href="#findings">כפילויות</a><a href="#tests">מצב הבדיקות</a></nav>
+</header>
+<section id="maps" aria-label="השוואת המבנים">
+<div class="maps">
+<article class="panel">
+<div class="map-title"><h2>המבנה הקיים</h2><span class="tag">לפי תיקיות</span></div>
+<div class="band">מעטפת Flutter · <a href="../../system_app_front_end/lib/app.dart"><code>app.dart</code></a> · <a href="#inventory">ניווט ומסכים</a></div>
+<div class="signal"><b>↓</b> ניווט, פתיחת מסכים ועדכוני מצב</div>
+<a class="band hub" href="../../system_app_front_end/lib/core/app_state.dart"><span dir="ltr">AppState</span> · מצב סשן, מסמכים, משימות, בית ואוטומציות</a>
+<div class="signal"><b>↓</b> שירותי תחום בלקוח · <b>⇄</b> בקשות HTTP לשרת</div>
+<div class="lanes">
+<div class="lane"><h3>Flutter</h3>
+<a class="node" href="../../system_app_front_end/lib/areas/files/">files · מסמכים ונושאים</a>
+<a class="node" href="../../system_app_front_end/lib/areas/objects/">objects · תוכן ומשימות</a>
+<a class="node" href="../../system_app_front_end/lib/areas/automations/">automations · בנייה ותזמון</a>
+<a class="node" href="../../system_app_front_end/lib/features/automation_input/">features · קלט לאוטומציה</a>
+<a class="node" href="../../system_app_front_end/lib/areas/production_agent/">production_agent · AI וסקירה</a>
+<a class="node" href="../../system_app_front_end/lib/areas/ux/">ux / ui · ניווט, מסכים ועיצוב</a>
+</div>
+<div class="lane"><h3>Flask</h3>
+<a class="node" href="../../system_app_back_end/areas/files/">files · נושאים, קבצים ובית</a>
+<a class="node" href="../../system_app_back_end/areas/objects/">objects · תוכן, משימות ותצוגות</a>
+<a class="node" href="../../system_app_back_end/areas/automations/">automations · הרצות וחלונות</a>
+<a class="node" href="../../system_app_back_end/features/automation_input/">features · קלט לאוטומציה</a>
+<a class="node" href="../../system_app_back_end/areas/production_agent/">production_agent · AI וסקירה</a>
+<a class="node" href="../../system_app_back_end/models.py">models.py · סכמת נתונים משותפת</a>
+</div></div>
+<p class="caption">השרת רושם את הנתיבים דרך <a href="../../system_app_back_end/areas/__init__.py"><code>areas/__init__.py</code></a>. שירותי שרת חוצים אזורים. בסעיף הזרימות מופיעים החיבורים בפועל.</p>
+</article>
+<article class="panel">
+<div class="map-title"><h2>מבנה היעד</h2><span class="tag">מונולית מודולרי</span></div>
+<a class="band" href="#app"><bdi dir="ltr">app/</bdi> · אתחול, מעטפת, ניווט והרכבת שירותים</a>
+<div class="signal"><b>↓</b> פתיחת יכולות דרך ממשקים מתועדים</div>
+<div class="nodes" id="feature-nodes" aria-label="יחידות מוצר"></div>
+<div class="signal"><b>↓</b> פעולות טכניות דרך תשתיות משותפות</div>
+<a class="band" href="#infrastructure"><bdi dir="ltr">infrastructure/</bdi> · תקשורת, נתונים, ספקים ופלטפורמה</a>
+<p class="caption">חיבורים לדוגמה: מסך משימות פותח את קלט האוטומציה, ומשם נשלחת בקשת הרצה. AI ואוטומציות פונים ליחידת סקירה משותפת. מסמכים פונים ליחידות תוכן מוטמע ומשימות עבור הפריטים שמוצגים בהם.</p>
+</article>
+</div></section>
+<section id="units"><h2>יחידות ובעלות</h2><p class="intro">קלט לאוטומציה הוא היחידה הראשונה שעברה למבנה החדש. שאר היחידות במפה מתארות את מבנה היעד. קישורי הנתיבים מפנים למיקום הקיים. תיקיות רחבות מופיעות אצל כמה יחידות כשהן מכילות אחריות שונה.</p><div id="unit-list"></div>
+<details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
+</section>
+<section id="flows"><h2>שלוש זרימות בקוד</h2><p class="intro">כל צעד מפנה למימוש הנוכחי ומציין איזו יחידה תהיה אחראית לו ביעד.</p><div id="flow-list"></div></section>
+<section id="findings"><h2>כפילויות ונקודות להמשך</h2>
+<div class="findings">
+<article class="panel"><h3>אומת בקוד · העתקת תוכן מוטמע</h3>
+<p>שכפול נושא ויצירת עותק ארכיון בסקירת AI כוללים כל אחד <code>_clone_embed_to_file</code>. שניהם מעתיקים רשימת משימות או פריט מידע, מעתיקים את נתוני הפריט ומקצים לו עוגן חדש.</p>
+<p>שכפול נושא משמר גם את <code>diagram_x</code> ו־<code>diagram_y</code>. מסלול הסקירה מעתיק את <code>sort_key</code> בלי להעתיק את קואורדינטות התרשים. באיחוד, יחידת התוכן המוטמע תחזיק את ליבת ההעתקה, וכל מסלול יבחר את מדיניות המיקום שלו.</p>
+<ul class="paths"><li><a href="../../system_app_back_end/areas/files/services/clone_topic_content.py">שכפול תוכן נושא</a></li><li><a href="../../system_app_back_end/areas/production_agent/services/pending_reviews.py">עותק ארכיון בסקירת AI</a></li></ul>
+</article>
+<article class="panel"><h3>מועמדים לבדיקה</h3>
+<p><strong>הדבקה מול העתקת מסמך.</strong> להדבקה יש שירות העתקה נפרד שמעתיק גם תגיות, עיצוב כותרות משימות וחברות בתצוגות ומעדכן את מסמך היעד. יש לבדוק אילו שלבים פנימיים אפשר לשתף תוך שמירה על מדיניות כל מסלול.</p>
+<p><strong>סקירה ידנית וסקירה מתוך אוטומציה.</strong> שתיהן כבר משתמשות ב־<code>pending_review_ui.dart</code>. כדאי לבדוק את ניהול התורים והניווט בנפרד כי לאוטומציה יש גם מחזור חיים של משימת סקירה.</p>
+<ul class="paths"><li><a href="../../system_app_back_end/areas/objects/services/clone_embed.py">שירות ההדבקה</a></li><li><a href="../../system_app_front_end/lib/areas/production_agent/topic_review_queue.dart">תור סקירה לפי נושא</a></li><li><a href="../../system_app_front_end/lib/areas/automations/complimentary_review_queue.dart">תור סקירה באוטומציה</a></li></ul>
+</article></div></section>
+<section id="tests"><h2>מצב בסיס לבדיקות</h2><div class="panel tests">
+<p><strong>Flask · 25 בדיקות עברו.</strong> הרצה ממוקדת של <a href="../../system_app_back_end/tests/automations/test_input_queue.py">תור קלט</a>, <a href="../../system_app_back_end/tests/objects/test_clone_embed.py">העתקת פריטים</a> ו<a href="../../system_app_back_end/tests/production_agent/test_pending_reviews.py">סקירות ממתינות</a>. התקבלו שתי אזהרות ניקוי של SQLite בגלל תלות מחזורית בין טבלאות.</p>
+<p id="flutter-baseline"><strong>Flutter.</strong> 22 בדיקות עברו בהרצה ממוקדת של <a href="../../system_app_front_end/test/automations/section_windows_test.dart">חלונות זמן</a>, <a href="../../system_app_front_end/test/files/document_sync_test.dart">סנכרון מסמכים</a> ו<a href="../../system_app_front_end/test/production_agent/complimentary_review_queue_test.dart">תור סקירה באוטומציה</a>.</p>
+<p>בדיקות חלונות זמן ותור סקירה אינן בדיקת לחיצה על אישור היציאה מחלון הקלט. את מסלול היציאה עצמו יש לאמת בפיילוט בממשק.</p>
+</div></section>
+</main>
+<script>
+const FE = 'system_app_front_end/lib/';
+const BE = 'system_app_back_end/';
+const fe = path => FE + path;
+const be = path => BE + path;
+const unit = (id, name, side, role, entry, paths) => ({id,name,side,role,entry,paths});
+const features = [
+unit('topic_organization','ארגון סביבת העבודה','לקוח + שרת','נושאים, סיווג, תגיות ותבניות.','יצירה מתוך תבנית מבקשת מיחידת המסמכים ליצור את הקבצים.',[fe('areas/ux/create_topic/'),fe('areas/ux/topic_types/'),fe('areas/objects/tags/'),fe('areas/files/data/topic_service.dart'),be('areas/files/routes/topics.py'),be('areas/files/services/type_templates.py'),be('shared/routes/tags.py')]),
+unit('document_editing','עבודה על מסמך','לקוח + שרת','פתיחה, עריכה, מיקום פריטים, סנכרון וגרסאות.','חשיפת פעולות קריאה, יצירה ושמירה לפי גרסה. העורך פונה לתוכן מוטמע ולמשימות דרך ממשקי היחידות.',[fe('areas/files/editor/'),fe('areas/files/model/'),fe('areas/files/rich_text/'),fe('areas/files/data/file_service.dart'),be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/file_ops.py')]),
+unit('embedded_content','תוכן מוטמע','לקוח + שרת','יצירה, העתקה ועריכה של מידע, תמונות, טבלאות ותרשימים, וקישורים ביניהם.','פעולות יצירה והעתקה משמשות את העורך ואת הסוכן. מיקום במסמך מתואם עם יחידת המסמכים.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart'),be('areas/objects/routes/objects.py'),be('areas/objects/services/clone_embed.py')]),
+unit('task_management','ניהול משימות','לקוח + שרת','משימות, רשימות, תצוגות, מקטעים וחלונות זמן.','פתיחת קלט ממשימה עוברת ליחידת הקלט. אוטומציה שמאפסת משימות פונה לפעולת משימות מוגדרת.',[fe('areas/objects/tasks/'),fe('areas/objects/views/'),fe('areas/automations/section_window_editor.dart'),be('areas/objects/routes/tasks.py'),be('areas/objects/routes/views.py'),be('areas/automations/services/section_windows.py')]),
+unit('home_workspace','מסך הבית','לקוח + שרת','הצגה זמנית של מסמכים בבית וסידור המשטח.','פעולות הצגה, הסרה וסידור. קריאת המסמך עוברת ליחידת המסמכים והבעלות נשארת בנושא המקורי.',[fe('areas/ux/bring_file/'),fe('areas/ux/layout/'),be('areas/files/services/home_visits.py'),be('areas/files/routes/files.py')]),
+unit('archive','ארכוב ושחזור','לקוח + שרת','חיפוש, ארכוב, שחזור וכללי זכאות.','מסך, אוטומציה וסוכן פונים לפעולת הארכוב. כל מסלול שומר על כללי הבחירה והאישור שלו.',[fe('areas/ux/archive/'),be('areas/files/services/archive_files.py'),be('areas/files/services/file_ops.py'),be('areas/automations/services/actions/files.py'),be('areas/production_agent/services/archive_file_tool.py')]),
+unit('automation_runs','הרצות אוטומציה','לקוח + שרת','תזמון, תחום פעולה, שלבים ומצב הרצה.','טריגר ידני, טריגר זמן או בקשת קלט מתחילים הרצה. כל שלב פונה ליכולת שבבעלותה הפעולה.',[fe('areas/automations/automation_builder_dialog.dart'),fe('areas/automations/automation_service.dart'),be('areas/automations/routes/automations.py'),be('areas/automations/services/run_automation.py'),be('scripts/run_automations.py')]),
+unit('automation_input','קלט לאוטומציה','לקוח + שרת','שדות לפי נושא ושלב, ניווט, אישור יציאה, אימות קלט וניסיון חוזר.','מסך משימות פותח את איסוף הקלט. לאחר אימות, הקלט נמסר ליחידת ההרצות.',[fe('features/automation_input/'),be('features/automation_input/'),'docs/architecture/units/automation_input/AREA.md','docs/architecture/units/automation_input/architecture.svg']),
+unit('ai_actions','פעולות AI','לקוח + שרת','פעולות שמורות, הקשר, כלים והרצה.','מסך הפעולות ואוטומציות פונים להרצת AI. הצעות לשינוי עוברות לסקירה והקריאה לספק עוברת לתשתית.',[fe('areas/production_agent/'),fe('areas/automations/ai_actions_dialog.dart'),be('areas/production_agent/routes/'),be('areas/production_agent/services/runner.py'), 'content/production_agent/']),
+unit('change_review','סקירת שינויים','לקוח + שרת','הצעות ממתינות, השוואה, אישור ודחייה.','AI ואוטומציות פותחים סקירה. החלת שינוי פונה ליחידה שבבעלותה התוכן.',[fe('areas/production_agent/pending_review_ui.dart'),fe('areas/automations/complimentary_review_queue.dart'),be('areas/production_agent/services/pending_reviews.py'),be('areas/automations/services/review_tracking.py')])
+];
+const infra = [
+unit('transport','תקשורת HTTP','לקוח','לקוח HTTP ותצורת יעד.','יחידות מוצר משתמשות בלקוח HTTP דרך שירותי הנתונים שלהן.',[fe('core/services/api_service.dart'),fe('config/')]),
+unit('persistence','נתונים ומיגרציות','שרת','סכמת SQLAlchemy, טרנזקציות ומיגרציות.','יחידות השרת מפעילות פעולות עסקיות על הנתונים בבעלותן. המיגרציות מנוהלות במשותף.',[be('models.py'),be('migrations/')]),
+unit('media','אחסון מדיה','לקוח + שרת','בחירת קובץ, העתקת תמונה והעלאה.','תוכן מוטמע מבקש מדיה ומחזיק את המידע העסקי על הפריט.',[fe('core/services/image_service.dart'),fe('shared/utils/local_image_picker.dart'),be('shared/routes/upload.py')]),
+unit('ai_provider','ספק AI','שרת','מימוש הקריאות לספק ותרגום התשובה שלו.','פעולות AI מספקות את ההקשר והכלים.',[be('areas/production_agent/services/openai_service.py')]),
+unit('push_delivery','מסירת Push','לקוח + שרת','רישום מכשירים, מסירה ותיאום מנגנון מקומי.','משימות ואוטומציות מחליטות מה מצדיק התראה. התשתית מוסרת אותה.',[fe('areas/automations/push_registration.dart'),fe('areas/automations/section_attention_notifications.dart'),be('areas/automations/routes/push_devices.py'),be('areas/automations/services/push_notifications.py')]),
+unit('localization','תרגום וכיווניות','לקוח','מילון שפה וכיווניות ברמת האפליקציה.','מסכים מקבלים מחרוזות ושפה. התנהגות דו־כיוונית ייחודית לעורך שייכת למסמכים.',[fe('core/l10n/'),fe('areas/files/rich_text/rtl/')]),
+unit('platform','פלטפורמה','לקוח','זיהוי מכשיר וכלי פלטפורמה כלליים.','המעטפת והיחידות משתמשות ביכולות מכשיר. כללי IME של מסמך נשארים ביחידת המסמכים.',[fe('core/platform/'),fe('shared/utils/')]),
+unit('design_system','מערכת עיצוב','לקוח','צבעים, טיפוגרפיה, חלונות אישור ורכיבים חזותיים משותפים.','היחידה העסקית מחליטה מתי להציג חלון ומה יקרה בעקבות הבחירה.',[fe('areas/ui/'),fe('areas/ux/widgets/')])
+];
+const app = unit('app','הרכבת האפליקציה','לקוח + שרת','אתחול, ניווט, רישום נתיבים והרכבת שירותים.','AppState משמש נקודת מעבר. מצב ותיאום עסקיים יוצאים ממנו בהדרגה אל היחידה שמחזיקה את הכלל.',[fe('main.dart'),fe('app.dart'),fe('core/app_state.dart'),fe('areas/ux/shell/'),be('app.py'),be('areas/__init__.py'),be('shared/bootstrap.py')]);
+const inventory = [
+['Flutter · תחומי מוצר',[
+['features/automation_input/','יחידת הקלט שהועברה בפיילוט.'],
+['areas/automations/','הרצות, חלונות משימות, סקירה ומסירת Push. עורכי חלונות ושאריות שייכים למשימות.'],
+['areas/files/data/','נתוני מסמך ושירותי קבצים → מסמכים. נושאים וסוגים → ארגון סביבת העבודה. תמונת אתחול → הרכבת האפליקציה.'],
+['areas/files/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
+['areas/files/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
+['areas/files/rich_text/','עריכה וטקסט עשיר, כולל rtl → מסמכים. זרימת קישור מידע → תוכן מוטמע.'],
+['areas/objects/data/','מודלים ושירותים של פריטים → תוכן מוטמע. משימות, תצוגות וחברות → ניהול משימות.'],
+['areas/objects/diagram/','ייצוג ועריכת תרשימים → תוכן מוטמע.'],
+['areas/objects/links/','קשרים בין פריטי מידע → תוכן מוטמע.'],
+['areas/objects/tags/','תיוג → ארגון סביבת העבודה.'],
+['areas/objects/tasks/','רשימות, משימות ונקודת פתיחת משימת אוטומציה → ניהול משימות.'],
+['areas/objects/views/','תצוגות, שיבוץ ומקטעים → ניהול משימות.'],
+['areas/production_agent/','הרצה, פעולות שמורות וכלים → פעולות AI. השוואה, הצעות ובקרי סקירה → סקירת שינויים.'],
+]],
+['Flutter · מסכים ותשתית',[
+['areas/ui/','רכיבי עיצוב משותפים → מערכת עיצוב.'],
+['areas/ux/archive/','ניווט ותוכן ארכיון → ארכיון.'],
+['areas/ux/arrange/','סדר מסמכים בנושא → ארגון סביבת העבודה. סידור תצוגת בית → מסך הבית.'],
+['areas/ux/bring_file/','בחירה, טעינה ושימור מסמכים מוצגים בבית → מסך הבית.'],
+['areas/ux/create_topic/','יצירת נושא ובחירת מאפיינים → ארגון סביבת העבודה. דיאלוג הוספת מסמך פונה לפעולת יצירה של מסמכים.'],
+['areas/ux/dialogs/','בורר כללי → מערכת עיצוב. דיאלוג העברה בין נושאים → ארגון סביבת העבודה, דרך פעולת העברת מסמך.'],
+['areas/ux/layout/','משטח בית → מסך הבית. פריסת נושא → ארגון סביבת העבודה. רכיבי פריסה חזותיים כלליים → מערכת עיצוב.'],
+['areas/ux/shell/','מעטפות, תפריטים, העדפות וניווט → הרכבת האפליקציה. פתיחת פעולות מוצר דרך היחידות.'],
+['areas/ux/shortcuts/','רישום ופענוח קיצורים גלובליים → הרכבת האפליקציה. הקיצור מפנה לפעולת היחידה.'],
+['areas/ux/sidebar/','ניווט בין מסכים ופתיחת פעולות → הרכבת האפליקציה. כללי נושאים שייכים לארגון סביבת העבודה.'],
+['areas/ux/topic/','מסך ומראה של נושא → ארגון סביבת העבודה. המסך מרכיב תצוגות מסמך.'],
+['areas/ux/topic_types/','סוגי נושאים ועריכת תבניות → ארגון סביבת העבודה.'],
+['areas/ux/widgets/','רכיבים כלליים → מערכת עיצוב. רכיבי סמל נושא ומחיצות קבצים → היכולת שבה הם מוצגים.'],
+['core/','AppState → נקודת מעבר בהרכבת האפליקציה. העדפת גודל טקסט במסמך → מסמכים.'],
+['core/l10n/','שפה ומחרוזות → תרגום וכיווניות.'],
+['core/models/','ארכיון → ארכיון. מבקרים בבית → מסך הבית. בלוקים וחלקי מסמך → מסמכים. תגיות → ארגון סביבת העבודה.'],
+['core/platform/','זיהוי תצורת מכשיר → פלטפורמה.'],
+['core/services/','API → תקשורת HTTP. bootstrap → הרכבת האפליקציה. תמונות → מדיה. תגיות → ארגון סביבת העבודה.'],
+['shared/utils/','כלי מדיה → מדיה. עזרי פלטפורמה ומקלדת כלליים → פלטפורמה. תזמון notifier → הרכבת האפליקציה.'],
+['config/','כתובת API → תקשורת HTTP.'],
+['','main.dart ו־app.dart → הרכבת האפליקציה.'],
+]],
+['Flask · תחומי מוצר ותשתית',[
+['features/automation_input/','נתיבי HTTP, שדות ואימות תשובות של יחידת הקלט.'],
+['areas/automations/routes/','נתיבי הרצה וסקירה → היחידה העסקית המתאימה. רישום התקנים → מסירת Push.'],
+['areas/automations/services/','תזמון ו־input_queue → הרצות. section_windows → מפוצל בין משימות וקלט, עם מחזור הרצה ביחידת הרצות. review_tracking → סקירה. מסירה → Push.'],
+['areas/automations/services/actions/','מתאמי שלבים → הרצות. שינוי משימות, קבצים ו־AI דרך ממשקי היחידות.'],
+['areas/files/routes/','נושאים וסוגים → ארגון סביבת העבודה. גרסאות ופעולות קובץ → מסמכים. נתיבי בית וארכיון → מסך הבית וארכיון.'],
+['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. תבניות ושכפול נושא → ארגון סביבת העבודה, עם פעולות העתקה מתוכן מוטמע. חיפוש ארכיון וביקורי בית → היחידות המתאימות.'],
+['areas/objects/routes/','פריטי מידע ואובייקטים → תוכן מוטמע. רשימות, משימות ותצוגות → ניהול משימות.'],
+['areas/objects/services/','שכפול, מטען וקישורי אובייקטים → תוכן מוטמע. מצב, יצירה וסדר משימות → ניהול משימות.'],
+['areas/production_agent/routes/','הרצה ופעולות שמורות → פעולות AI. נתיבי הצעה ואישור → סקירת שינויים.'],
+['areas/production_agent/services/','runner וכלים → פעולות AI. pending_reviews → סקירת שינויים. openai_service → ספק AI.'],
+['areas/','רישום blueprints → הרכבת האפליקציה.'],
+['shared/','אתחול ותחום Workspace → הרכבת האפליקציה. עזרי בקשות ושגיאות → תשתית HTTP בצד השרת.'],
+['shared/routes/','תגיות → ארגון סביבת העבודה. העלאה → מדיה. אתחול ו־Workspace → הרכבת האפליקציה.'],
+['scripts/','תזמון → הרצות. Push ואבחון → מסירת Push. סנכרון הנחיה → פעולות AI. כלי ניסוי קידוד → מסמכים.'],
+['migrations/','מיגרציות → נתונים ומיגרציות.'],
+['','app.py, config.py, Gunicorn ו־Procfile → הרכבת האפליקציה. models.py → נתונים ומיגרציות.'],
+]],
+];
+const flows = [
+['פתיחת משימת אוטומציה ושליחת קלט',[
+['כותרת המשימה פותחת את חלון איסוף הקלט המתאים.','task_management',fe('areas/objects/tasks/task_list_surface.dart'),'Task list · showComplimentaryInputDialog'],
+['החלון טוען שדות לפי נושא ושלב, מנהל תשובות ומחזיר גוף בקשה לאחר שליחה.','automation_input',fe('features/automation_input/automation_input_dialog.dart'),'Complimentary input dialog'],
+['יחידת הקלט שומרת עותק לניסיון חוזר ושולחת את הבקשה. AppState מתאם את הסימון בזמן השליחה ואת רענון המקטעים.','automation_input',fe('features/automation_input/automation_input_service.dart'),'AutomationInputService · submit',fe('core/app_state.dart'),'AppState · submitComplimentaryInput'],
+['הנתיב מאמת קלט, מזהה שליחה חוזרת ומקבל את הבקשה עם רשומת הרצה בתור.','automation_input → automation_runs',be('features/automation_input/routes.py'),'POST /automations/:id/submit-input',be('features/automation_input/answers.py'),'store_user_input'],
+['עובד התור מעביר הרצה לביצוע ומעדכן את מצבה.','automation_runs',be('areas/automations/services/input_queue.py'),'drain_input_queue',be('areas/automations/services/run_automation.py'),'execute_run'],
+]],
+['עריכת מסמך ושמירתו',[
+['העורך ממיר את השינוי לטקסט סמנים ומעדכן טיוטה. תוכן של פריטים נשמר בערוץ נפרד.','document_editing',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor',fe('areas/files/editor/DOCUMENT_FLOW.md'),'Document flow'],
+['מתאם לכל קובץ קורא גרסת שרת, משווה לבסיס ולטיוטה, ומבקש הכרעה בחפיפה.','document_editing',fe('areas/files/editor/document_sync.dart'),'DocumentSync · synchronize'],
+['AppState ושירות הקבצים מעבירים את גוף המסמך וגרסת הבסיס לשרת.','document_editing → transport',fe('core/app_state.dart'),'readDocumentVersion / writeDocumentVersion',fe('areas/files/data/file_service.dart'),'FileService'],
+['Flask בודק גרסה ושומר. התנגשות מחזירה 409, והמתאם חוזר לקריאה ומיזוג במקום לדרוס.','document_editing → persistence',be('areas/files/routes/files.py'),'Update file',be('areas/files/services/file_ops.py'),'check_base_revision'],
+]],
+['העתקת פריט מוטמע במסמך',[
+['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','document_editing → platform',fe('areas/files/editor/object_clipboard.dart'),'copyObjectPointer'],
+['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','document_editing',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
+['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','embedded_content',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('areas/objects/data/object_service.dart'),'ObjectService · cloneObject'],
+['השרת בודק Workspace וגרסת מסמך. השירות יוצר פריט ורשומות חדשות לפי סוג הפריט, והנתיב שומר את העדכון בטרנזקציה.','embedded_content → document_editing',be('areas/objects/routes/objects.py'),'POST /files/:id/objects/clone',be('areas/objects/services/clone_embed.py'),'clone_embed_in_file'],
+]],
+];
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+function link(path, caption = path) {
+  const node = element('a', caption, 'path');
+  node.href = '../../' + path;
+  node.dir = 'ltr';
+  return node;
+}
+function disclosure(id, title, label) {
+  const node = element('details');
+  if (id) node.id = id;
+  const summary = element('summary', title);
+  if (label) summary.append(element('span', label, 'tag'));
+  const inner = element('div', undefined, 'detail');
+  node.append(summary, inner);
+  return [node, inner];
+}
+for (const item of features) {
+  const node = element('a', item.name, 'node');
+  node.href = '#' + item.id;
+  node.title = item.side;
+  document.getElementById('feature-nodes').append(node);
+}
+function unitCard(item) {
+  const [node, inner] = disclosure(item.id, item.name, item.side);
+  const identifier = element('code', item.id);
+  inner.append(identifier, element('p', item.role), element('p', item.entry));
+  const paths = element('ul', undefined, 'paths');
+  for (const path of item.paths) {
+    const li = element('li');
+    li.append(link(path));
+    paths.append(li);
+  }
+  inner.append(paths);
+  return node;
+}
+const unitList = document.getElementById('unit-list');
+unitList.append(...features.map(unitCard), unitCard(app));
+const [infraNode, infraInner] = disclosure('infrastructure','יחידות תשתית');
+infraInner.append(...infra.map(unitCard));
+unitList.append(infraNode);
+for (const [title, rows] of inventory) {
+  const [node, inner] = disclosure(null,title);
+  node.className = 'dirgroup';
+  const list = element('ul', undefined, 'paths');
+  for (const [path, target] of rows) {
+    const li = element('li');
+    li.append(link(title.startsWith('Flutter') ? fe(path) : be(path)), ' · ' + target);
+    list.append(li);
+  }
+  inner.append(list);
+  document.getElementById('inventory-content').append(node);
+}
+const unitNames = new Map([...features, ...infra, app].map(item => [item.id, item.name]));
+for (const [title, steps] of flows) {
+  const [node, inner] = disclosure(null, title);
+  node.open = true;
+  const list = element('ol', undefined, 'flow');
+  for (const [action, owner, ...sources] of steps) {
+    const li = element('li', action);
+    const ownership = element('div', 'ביעד ', 'owner');
+    owner.split(' → ').forEach((id, i) => {
+      if (i) ownership.append(' · ');
+      const a = element('a', unitNames.get(id));
+      a.href = '#' + id;
+      ownership.append(a);
+    });
+    const refs = element('span', undefined, 'source');
+    for (let i = 0; i < sources.length; i += 2) {
+      if (i) refs.append(' · ');
+      refs.append(link(sources[i], sources[i + 1]));
+    }
+    li.append(ownership, refs);
+    list.append(li);
+  }
+  inner.append(list);
+  document.getElementById('flow-list').append(node);
+}
+function revealTarget() {
+  let target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  const first = target;
+  for (; target; target = target.parentElement) {
+    if (target.tagName === 'DETAILS') target.open = true;
+  }
+  requestAnimationFrame(() => first.scrollIntoView());
+}
+window.addEventListener('hashchange', revealTarget);
+if (location.hash) revealTarget();
+</script>
+</body>
+</html>

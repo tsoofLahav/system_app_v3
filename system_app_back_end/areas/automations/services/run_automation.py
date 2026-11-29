@@ -34,7 +34,7 @@ def run_steps(
 
     by_step = user_input.get("by_step") if isinstance(user_input, dict) else None
     if by_step is not None:
-        from areas.automations.services.section_windows import input_steps_version
+        from features.automation_input.answers import input_steps_version
 
         if (
             not isinstance(by_step, dict)
@@ -97,7 +97,7 @@ def run_automation(
 
 
 def new_run(automation, trigger_source, user_input=None, *, status):
-    from .section_windows import input_topics
+    from features.automation_input.answers import input_topics
 
     run = AutomationRun(
         automation_id=automation.id,

@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import pytest
 
 from models import Automation, Task, AiAction
+from features.automation_input import answers
 from areas.automations.routes import automations as automations_routes
 from areas.automations.services import section_windows as windows
 from areas.automations.services.steps import validate_steps
@@ -139,7 +140,6 @@ def test_toggle_allows_complimentary_tasks():
 def test_routes_expose_window_endpoints():
     source = inspect.getsource(automations_routes)
     assert "/automations/pending-clears" in source
-    assert "/submit-input" in source
     assert "/clear-leftovers" in source
     assert "/review-status" in source
     assert "ensure_section_windows" in source
@@ -250,7 +250,7 @@ def test_linked_standard_skipped_when_window_off():
 
 
 def test_input_topics_uses_resolved_scope():
-    source = inspect.getsource(windows.input_topics)
+    source = inspect.getsource(answers.input_topics)
     assert "resolve_scope" in source
     assert "topic_ids" in source
     assert "is_template" in source
@@ -272,7 +272,7 @@ def test_toggle_route_uses_task_ops():
 
 def test_format_user_input_keeps_multiline_per_topic():
     note = "line one\n\nline two with details"
-    formatted = windows.format_user_input_for_prompt(
+    formatted = answers.format_user_input_for_prompt(
         {"by_topic": {"Kitchen": note, "Garden": "water the beds"}}
     )
     assert "--- user input · Kitchen ---" in formatted
@@ -283,12 +283,12 @@ def test_format_user_input_keeps_multiline_per_topic():
 
 
 def test_format_user_input_plain_text_when_no_topics():
-    assert windows.format_user_input_for_prompt({"text": "hello"}) == "hello"
+    assert answers.format_user_input_for_prompt({"text": "hello"}) == "hello"
 
 
 def test_cleaned_user_input_text_rejects_over_budget():
-    assert windows.cleaned_user_input_text("  ok  ") == "ok"
+    assert answers.cleaned_user_input_text("  ok  ") == "ok"
     with pytest.raises(ValueError, match="longer than"):
-        windows.cleaned_user_input_text(
-            "x" * (windows.COMPLIMENTARY_INPUT_MAX_CHARS + 1)
+        answers.cleaned_user_input_text(
+            "x" * (answers.COMPLIMENTARY_INPUT_MAX_CHARS + 1)
         )

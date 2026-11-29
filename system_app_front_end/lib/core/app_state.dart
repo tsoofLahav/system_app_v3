@@ -18,6 +18,7 @@ import '../areas/files/rich_text/rtl/text_direction_policy.dart';
 import '../areas/files/editor/editor_key_handoff.dart';
 import '../areas/files/editor/editor_save_registry.dart';
 import './l10n/app_strings.dart';
+import '../features/automation_input/automation_input_service.dart';
 import '../areas/automations/automation.dart';
 import '../areas/automations/push_registration.dart';
 import '../areas/automations/section_attention_notices.dart';
@@ -95,6 +96,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _agent = AgentService(_api);
     _pendingReviews = PendingReviewService(_api);
     _automations = AutomationService(_api);
+    automationInput = AutomationInputService(_api);
     _aiActions = AiActionService(_api);
     _images = ImageService(_api);
     _pushRegistration = PushRegistration(_api);
@@ -235,7 +237,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final Set<int> archiveDeleteSelection = {};
   Map<String, dynamic>? pendingAgentReview;
   final Set<int> complimentaryProcessingIds = {};
-  final complimentaryInputDrafts = <int, Map<String, dynamic>>{};
+  late final AutomationInputService automationInput;
   Timer? _automationStatusExpiry;
   bool automationStatusUnavailable = false;
 
@@ -4996,27 +4998,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return _automations.reviewStatus(automationId);
   }
 
-  Future<Map<String, dynamic>> complimentaryInputFields(int automationId) {
-    return _automations.inputFields(automationId);
-  }
-
   bool isComplimentaryProcessing(int automationId) =>
       complimentaryProcessingIds.contains(automationId) ||
       (!automationStatusUnavailable &&
           automations.any((a) => a.id == automationId && a.running));
 
-  Future<Map<String, dynamic>> submitComplimentaryInput(
+  Future<void> submitComplimentaryInput(
     int automationId,
     Map<String, dynamic> body,
   ) async {
-    complimentaryInputDrafts[automationId] = body;
     complimentaryProcessingIds.add(automationId);
     notifyListeners();
     try {
-      final result = await _automations.submitInput(automationId, body);
-      complimentaryInputDrafts.remove(automationId);
+      await automationInput.submit(automationId, body);
       unawaited(refreshSectionWindows());
-      return result;
     } finally {
       complimentaryProcessingIds.remove(automationId);
       notifyListeners();

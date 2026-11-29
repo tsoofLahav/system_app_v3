@@ -3,7 +3,8 @@ from unittest.mock import patch
 
 from flask import current_app
 
-from areas.automations.routes import automations
+from areas import register_blueprints
+from features.automation_input import answers
 from areas.automations.services import input_queue, run_automation, section_windows
 from models import Automation, AutomationRun, Task, db
 from tests.automations.test_review_lifecycle import database
@@ -11,14 +12,23 @@ from tests.automations.test_review_lifecycle import database
 
 def test_submission_is_durable_deduplicated_and_drained(database):
     app = current_app._get_current_object()
-    app.register_blueprint(automations.automations_bp)
+    register_blueprints(app)
     client = app.test_client()
+    task = Task(
+        title="Input", status="active", source_automation_id=1,
+        complimentary_role=section_windows.ROLE_INPUT,
+    )
+    db.session.add(task)
+    db.session.commit()
+    assert client.get("/automations/1/input-fields").status_code == 200
+    assert client.get("/automations/1/input-topics").status_code == 200
     body = {"text": "saved answer", "submission_id": "a" * 32}
     with patch.object(run_automation, "run_steps") as run_steps:
         response = client.post("/automations/1/submit-input", json=body)
         assert response.status_code == 202
         run_id = response.json["run"]["id"]
         assert response.json["run"]["status"] == "queued"
+        assert task.complimentary_cycle["input_received"] is True
         run_steps.assert_not_called()
 
         duplicate = client.post("/automations/1/submit-input", json=body)
@@ -40,7 +50,7 @@ def test_submission_is_durable_deduplicated_and_drained(database):
 
 def test_interrupted_legacy_submission_preserves_input_and_reopens_task(database):
     automation = db.session.get(Automation, 1)
-    note = section_windows.store_user_input(automation, {"text": "saved answer"})
+    note = answers.store_user_input(automation, {"text": "saved answer"})
     task = Task(
         title="Input", status="active", source_automation_id=1,
         complimentary_role=section_windows.ROLE_INPUT,
