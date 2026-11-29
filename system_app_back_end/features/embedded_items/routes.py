@@ -18,7 +18,7 @@ from features.embedded_items.create_embed import (
     normalize_create_type,
 )
 from features.embedded_items.delete_embed import delete_object_embed_cascade
-from areas.objects.services.task_list_order import tasks_for_list
+from features.tasks.services.task_list_order import tasks_for_list
 from features.embedded_items.object_graph import (
     LINK_KINDS,
     OBJECT_LINK_TYPES,

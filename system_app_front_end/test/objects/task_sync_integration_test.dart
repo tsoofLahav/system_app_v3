@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/services/api_service.dart';
-import 'package:system_app_front_end/areas/objects/data/app_view.dart';
+import 'package:system_app_front_end/features/tasks/data/app_view.dart';
 
 const one = AppView(id: 1, workspaceId: 1, name: 'One', layoutConfig: {});
 const two = AppView(id: 2, workspaceId: 1, name: 'Two', layoutConfig: {});

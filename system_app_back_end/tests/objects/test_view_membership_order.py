@@ -3,8 +3,8 @@
 import inspect
 
 from features.catalog import topics_routes as topics_routes
-from areas.objects.routes import tasks as tasks_routes
-from areas.objects.routes import views as views_routes
+from features.tasks.routes import tasks as tasks_routes
+from features.tasks.routes import views as views_routes
 from models import ViewTaskMembership
 
 

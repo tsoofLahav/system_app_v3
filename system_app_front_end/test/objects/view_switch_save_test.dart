@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'package:system_app_front_end/areas/objects/views/view_frame_task_list_bridge.dart';
+import 'package:system_app_front_end/features/tasks/views/view_frame_task_list_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/services/api_service.dart';
-import 'package:system_app_front_end/areas/objects/data/app_view.dart';
-import 'package:system_app_front_end/areas/objects/data/view_layout.dart';
+import 'package:system_app_front_end/features/tasks/data/app_view.dart';
+import 'package:system_app_front_end/features/tasks/data/view_layout.dart';
 
 const daily = AppView(id: 1, workspaceId: 1, name: 'Daily', layoutConfig: {
   'sections': [{'name': 'Morning'}],

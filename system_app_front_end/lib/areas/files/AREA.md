@@ -284,7 +284,7 @@ Embed widgets live here and call into objects through a **thin overlay** (models
 
 | Embed | Widget | Flow role |
 |-------|--------|-----------|
-| Task list | [`embeds/inline_task_list.dart`](editor/embeds/inline_task_list.dart) | Thin host: document segments + Move Mode; rows via objects [`TaskListSurface`](../objects/tasks/task_list_surface.dart) |
+| Task list | [`embeds/inline_task_list.dart`](editor/embeds/inline_task_list.dart) | Thin host: document segments + Move Mode; rows via objects [`TaskListSurface`](../../features/tasks/tasks/task_list_surface.dart) |
 | Info | [`embeds/object_embed_widgets.dart`](editor/embeds/object_embed_widgets.dart) | One text field (first line = title); body lines `☐` / `☑` are inner tasks (round checklist mark, not the square task mark; Enter continues the list; **Add checklist** / ⌘T inserts one or converts a multi-line mark); **Add list** inserts ordinary `•` bullets or converts marked body lines; Enter continues/splits bullets and exits empty ones; tag chips; **field** right-click → formatting + **Connect info…** / **Remove connection** / **Add checklist**; **chrome** (block caret) → **Design…** / Add tag / Add connection (related) |
 | Image | same | Atomic unit; caption field; chrome **Design…** + size |
 | Table (+ chart) | [`embeds/table_embed.dart`](editor/embeds/table_embed.dart) | `RichTableEditor` + optional chart; behaviour in **[Tables & charts](#tables--charts)** |

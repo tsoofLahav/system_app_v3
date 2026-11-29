@@ -25,7 +25,7 @@ from models import (
 )
 from features.automations.services.automation_schedule import as_utc_naive
 from features.automations.input.answers import automation_requires_user_input, input_topics
-from areas.objects.services.task_ops import ACTIVE, DONE, PENDING, set_task_status
+from features.tasks.services.task_ops import ACTIVE, DONE, PENDING, set_task_status
 
 KIND_STANDARD = "standard"
 KIND_SECTION_WINDOW = "section_window"
@@ -691,7 +691,7 @@ def apply_leftover_clear(
             _close_section_window(automation)
         db.session.flush()
         return {"extended": bool(live), "disposition": disposition}
-    from areas.objects.services.skipped_tasks import record_skip
+    from features.tasks.services.skipped_tasks import record_skip
     for task in tasks:
         if disposition == DISPOSITION_DISMISS:
             set_task_status(task, done=True)

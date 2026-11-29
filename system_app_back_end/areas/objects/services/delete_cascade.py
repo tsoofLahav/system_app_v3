@@ -92,7 +92,7 @@ def delete_topic_cascade(topic_id: int) -> None:
 
 def delete_view_cascade(view_id: int) -> None:
     from models import Automation, Task
-    from areas.objects.services.task_ops import sync_status_with_memberships
+    from features.tasks.services.task_ops import sync_status_with_memberships
 
     for automation in Automation.query.filter_by(view_id=view_id).all():
         delete_automation_cascade(automation.id)

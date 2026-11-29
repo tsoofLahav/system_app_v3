@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from models import Task, TaskList, db
 from shared.helpers import get_or_404
-from areas.objects.services.task_list_order import (
+from features.tasks.services.task_list_order import (
     move_task_to_list,
     next_list_order_index,
     reorder_tasks_in_list,
@@ -54,7 +54,7 @@ def create_task(task_list_id):
         status=status,
         list_order_index=order_index,
     )
-    from areas.objects.services.task_creation import allocate_task
+    from features.tasks.services.task_creation import allocate_task
     task, reused = allocate_task(task, data, f"list:{task_list_id}")
     db.session.commit()
     return jsonify(task.to_dict()), 200 if reused else 201

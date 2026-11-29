@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/editor/drag_mode_frame.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/note_widgets.dart';
-import '../../ux/widgets/app_context_menu.dart';
+import '../../../areas/files/editor/drag_mode_frame.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/note_widgets.dart';
+import '../../../areas/ux/widgets/app_context_menu.dart';
 import '../data/task.dart';
 import '../tasks/task_drag_data.dart';
 import '../tasks/task_list_surface.dart';
-import './view_frame_task_list.dart';
+import 'view_frame_task_list.dart';
 
 /// One file-like frame holding a section or topic task list.
 class ViewListFrame extends StatefulWidget {

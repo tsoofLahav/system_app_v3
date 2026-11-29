@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
-from areas.objects.routes.tasks import tasks_bp
-from areas.objects.routes.task_lists import task_lists_bp
-from areas.objects.routes.views import views_bp
+from features.tasks.routes.tasks import tasks_bp
+from features.tasks.routes.task_lists import task_lists_bp
+from features.tasks.routes.views import views_bp
 from shared.helpers import register_error_handlers
 
 

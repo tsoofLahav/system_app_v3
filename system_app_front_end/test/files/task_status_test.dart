@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/task.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_zones.dart';
+import 'package:system_app_front_end/features/tasks/data/task.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_zones.dart';
 
 Task _task(int id, String status) =>
     Task(id: id, title: 't$id', status: status);

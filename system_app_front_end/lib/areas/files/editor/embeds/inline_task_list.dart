@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/app_state.dart';
 import '../../../objects/data/object_embed.dart';
-import '../../../objects/tasks/file_task_list_bridge.dart';
-import '../../../objects/tasks/task_list_surface.dart';
+import '../../../../features/tasks/tasks/file_task_list_bridge.dart';
+import '../../../../features/tasks/tasks/task_list_surface.dart';
 import '../document_text_flow.dart';
 import '../embed_caret_bridge.dart';
 import '../embed_move_mode_scope.dart';

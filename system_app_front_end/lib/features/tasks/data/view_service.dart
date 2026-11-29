@@ -1,5 +1,5 @@
-import './app_view.dart';
-import './task.dart';
+import 'app_view.dart';
+import 'task.dart';
 import '../../../core/services/api_service.dart';
 
 class ViewService {

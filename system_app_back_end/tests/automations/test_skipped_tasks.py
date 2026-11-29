@@ -4,8 +4,8 @@ import pytest
 from tests.automations.test_review_lifecycle import database
 from models import db, Automation, Task, View, ViewTaskMembership, SkippedTask, File
 from features.automations.services import section_windows as windows
-from areas.objects.services.skipped_tasks import record_skip
-from areas.objects.services.task_ops import set_task_status
+from features.tasks.services.skipped_tasks import record_skip
+from features.tasks.services.task_ops import set_task_status
 
 
 def setup_window(cadence='routine'):
@@ -100,7 +100,7 @@ def test_one_time_skips_do_not_create_archive_report(database):
 
 def test_skip_endpoint_requires_open_correct_section(database):
     from flask import current_app
-    from areas.objects.routes.tasks import tasks_bp
+    from features.tasks.routes.tasks import tasks_bp
     current_app.register_blueprint(tasks_bp)
     client = current_app.test_client()
     window, _ = setup_window()

@@ -24,7 +24,7 @@ import './chrome_anchors.dart';
 import './dismiss_focus_on_outside_tap.dart';
 import './preferences_dialog.dart';
 import './scrollable_toolbar_row.dart';
-import '../../objects/views/view_chrome_menu.dart';
+import '../../../features/tasks/views/view_chrome_menu.dart';
 
 abstract final class AppBottomBarMetrics {
   static const barHeight = 48.0;

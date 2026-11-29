@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from models import Link, ObjectEmbed, Task, ViewTaskMembership, db
 from shared.bootstrap import default_workspace_id
 from shared.helpers import active_query, apply_updates, get_or_404
-from areas.objects.services import task_ops
+from features.tasks.services import task_ops
 from areas.objects.services.delete_cascade import delete_task_cascade
 from features.embedded_items.object_graph import (
     TASK_LINK_TYPE,
@@ -207,7 +207,7 @@ def skip_task(task_id):
     from models import Automation
     from features.automations.services.section_windows import (
         window_is_open, section_name_for_key, close_expired_section_windows)
-    from areas.objects.services.skipped_tasks import record_skip
+    from features.tasks.services.skipped_tasks import record_skip
     from models import View
     data = request.get_json(silent=True) or {}
     window = Automation.query.filter_by(id=data.get("automation_id"),

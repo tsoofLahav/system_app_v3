@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_list_surface.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_list_surface.dart';
 
 void main() {
   test('keeps pasted text instead of an empty create payload', () {

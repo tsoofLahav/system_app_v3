@@ -1,6 +1,6 @@
 """Tests for task list order helpers."""
 
-from areas.objects.services.task_list_order import merged_task_ids_after_zone_insert
+from features.tasks.services.task_list_order import merged_task_ids_after_zone_insert
 
 
 class _Task:

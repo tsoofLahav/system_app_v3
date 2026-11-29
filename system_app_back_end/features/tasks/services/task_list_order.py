@@ -106,7 +106,7 @@ def move_task_to_list(
     if target_done:
         task.status = "done"
     elif task.status == "done":
-        from areas.objects.services.task_ops import unmarked_status_for
+        from features.tasks.services.task_ops import unmarked_status_for
 
         task.status = unmarked_status_for(task)
     if task.status != status_before:

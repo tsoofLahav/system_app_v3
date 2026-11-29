@@ -1,13 +1,13 @@
-import '../../objects/tasks/task_save_feedback.dart';
+import '../../../features/tasks/tasks/task_save_feedback.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../features/archive/archive_index.dart';
 import '../../../features/topics/data/topic.dart';
-import '../../objects/data/app_view.dart';
-import '../../objects/data/view_layout.dart';
-import '../../objects/views/create_view_dialog.dart';
+import '../../../features/tasks/data/app_view.dart';
+import '../../../features/tasks/data/view_layout.dart';
+import '../../../features/tasks/views/create_view_dialog.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../shortcuts/shortcut_catalog.dart';
 import '../../ui/app_colors.dart';

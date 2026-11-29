@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/services/api_service.dart';
 import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
-import 'package:system_app_front_end/areas/objects/data/task.dart';
+import 'package:system_app_front_end/features/tasks/data/task.dart';
 
 class ChecklistApi extends ApiService {
   String body = '☐ first\n☐ second\n• ordinary';

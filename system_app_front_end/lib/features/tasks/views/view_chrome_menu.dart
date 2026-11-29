@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/glass_surface.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
+import '../../../areas/ui/glass_surface.dart';
 
 /// Phone bottom bar talks to the open view pane through this.
 class ViewChromeHost {

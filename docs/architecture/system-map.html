@@ -74,7 +74,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <p>פעולת AI שמורה מגדירה אם היא צריכה קלט ומה לשאול. גם שלב AI שמוגדר ישירות באוטומציה יכול לדרוש קלט. יחידת האוטומציות בשרת משלבת את ההגדרות האלה, מחליטה אילו תשובות נדרשות להרצה, ופותחת משימת ליווי. Flutter מציג ואוסף את התשובות כחלק מתהליך האוטומציה. יחידות המשימות מטפלות במשימה עצמה ובאופן שבו פותחים ממנה את הפעולה.</p>
 <p>מנגנון אישור היציאה שייך לתשתית UI. טופס הקלט קובע אם התשובות השתנו ומה פירוש אישור היציאה. תשתית UI מטפלת בבקשת הסגירה ובחלון האישור. חלון אישור משותף כבר קיים; ריכוז מנגנון הגנת היציאה הוא שינוי עתידי.</p>
 <p><a href="units/automation_input/AREA.md">תיעוד הפיילוט כפי שמומש</a> · <a href="#fl_automations">הבעלות המוצעת ב־Flutter</a> · <a href="#be_automations">הבעלות המוצעת ב־Flask</a></p></div>
-<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות הועברו בשני הצדדים. מסמכים, משימות, AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
+<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות ומשימות הועברו בשני הצדדים. מסמכים, AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
 <div id="unit-list"></div>
 <details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
 </section>
@@ -115,7 +115,7 @@ const flutter = [
 unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('features/topics/'),fe('features/topics/AREA.md'),fe('areas/objects/tags/'),fe('features/topics/data/topic_service.dart')]),
 unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('areas/files/editor/'),fe('areas/files/rich_text/'),fe('areas/files/model/'),fe('areas/files/data/file_service.dart')]),
 unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
-unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('areas/objects/tasks/'),fe('areas/objects/views/'),fe('areas/objects/data/task_service.dart')]),
+unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('features/tasks/'),fe('features/tasks/AREA.md'),fe('features/tasks/data/task_service.dart')]),
 unit('fl_home','מסך הבית','product','בחירה, סידור והסרה של מסמכים שמוצגים בבית ללא העברת בעלות.','קורא ומעדכן את סדר הבית בשרת, ופותח תוכן לקריאה דרך יכולת המסמכים.','סדר הבית משוחזר, והמיקום של המסמך בנושא המקורי נשמר.',[fe('features/home_workspace/'),fe('features/home_workspace/AREA.md'),fe('areas/ux/layout/')]),
 unit('fl_archive','ארכיון','product','חיפוש, עיון ושחזור דרך ממשק הארכיון.','משתמש בפעולות קטלוג בשרת ובתצוגת מסמך לקריאה.','שחזור מסמך מחזיר אותו לנושא ומעדכן את תוצאות הארכיון.',[fe('features/archive/'),fe('features/archive/AREA.md')]),
 unit('fl_automations','אוטומציות','product','עריכת שלבים ותזמון, מצב הרצה, הגדרת חלונות והשלמת משימות ליווי. קלט הוא תת־מודול שמחזיק תשובות, ניווט וניסיון חוזר.','משתמש בהגדרות פעולות AI ובמנגנון UI להגנת יציאה; פונה לשרת האוטומציות כדי לקבל שדות ולשלוח תשובות.','איסוף קלט, סגירה, חזרה לעריכה ושליחה חוזרת נבדקים יחד עם מצב ההרצה.',[fe('features/automations/'),fe('features/automations/AREA.md'),'system_app_front_end/test/features/automation_input/automation_input_test.dart']),
@@ -133,7 +133,7 @@ const flask = [
 unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('features/catalog/AREA.md'),be('features/catalog/topics_routes.py'),be('features/catalog/type_templates.py'),be('areas/files/services/file_ops.py'),be('features/catalog/archive_files.py'),be('features/catalog/tags_routes.py')]),
 unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/document_marker_text.py'),be('areas/files/services/file_versions.py')]),
 unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה של שכפול נושא וסקירת AI נמצאת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
-unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('areas/objects/routes/tasks.py'),be('areas/objects/routes/task_lists.py'),be('areas/objects/routes/views.py'),be('areas/objects/services/task_ops.py')]),
+unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('features/tasks/AREA.md'),be('features/tasks/routes/tasks.py'),be('features/tasks/routes/task_lists.py'),be('features/tasks/routes/views.py'),be('features/tasks/services/task_ops.py')]),
 unit('be_home','מסך הבית','product','שמירת תצוגה זמנית וסדר משותף בבית, תוך שמירת בעלות הנושא.', 'קורא לממשק הקטלוג לבדיקת השייכות ולמסמכים כדי לקבל תוכן לתצוגה.', 'הוספה או הסרה מהבית מעדכנות את משטח הבית ואת סדרו.',[be('features/home_workspace/home_visits.py'),be('features/home_workspace/routes.py'),be('features/home_workspace/AREA.md')]),
 unit('be_automations','אוטומציות','product','תזמון, חלונות, שלבים, משימות ליווי, דרישות קלט לפי הרצה, אימות, מניעת כפילות ותור ביצוע. הקלט והעובד הם תתי־מודולים של אותו מחזור הרצה.', 'קורא להגדרת AI שמורה ולדרישות השלב, מבקש ליצור משימת ליווי ומעביר תשובות מאומתות להרצה. מדיניות חלון שומרת על מחזור ההרצה והמטלות הקשורות אליו.', 'גרסת שלבים ישנה נדחית, מזהה שליחה חוזר מחזיר את אותה הרצה, והרצה נפתחת רק כשהקלט התקבל.',[be('features/automations/'),be('features/automations/AREA.md'),be('tests/automations/test_input_queue.py')]),
 unit('be_ai','פעולות AI','product','הגדרת פעולה שמורה ודרישת הקלט שלה, בניית בקשה, כלי סוכן והרצת פעולה.', 'יחידת אוטומציות קוראת את הגדרת הפעולה ומעבירה תשובה כשנדרש. ההרצה פונה לספק AI ומעבירה הצעות לסקירה.', 'פעולה שמורה מוסרת להקשר ההרצה את ההגדרה המדויקת שלה ואת התשובה שהתקבלה.',[be('areas/production_agent/routes/ai_actions.py'),be('areas/production_agent/services/runner.py'),be('features/automations/services/actions/ai.py'),'content/production_agent/']),
@@ -151,7 +151,7 @@ const contracts = [
 ['fl_ai','be_ai','הגדרת פעולת AI','הלקוח עורך פעולה שמורה, כולל דרישת קלט ושאלה. אוטומציות משתמשות בהגדרה כששלב מצביע על אותה פעולה.',be('areas/production_agent/routes/ai_actions.py')],
 ['fl_editor','be_documents','קריאה וכתיבה לפי גרסה','הלקוח עורך וממזג; השרת בודק גרסת בסיס ומחזיר התנגשות בעת הצורך.',be('areas/files/routes/files.py')],
 ['fl_embeds','be_embeds','העתקת פריט','הלקוח שולח מזהה מקור ומיקום יעד. השרת בודק שייכות וגרסת בסיס ושומר את ההעתקה.',be('features/embedded_items/routes.py')],
-['fl_tasks','be_tasks','ניהול משימה אחת בכמה משטחים','הלקוח משנה מצב ושיבוץ. השרת שומר משימה אחת וקשרי חברות בתצוגות.',be('areas/objects/routes/tasks.py')]
+['fl_tasks','be_tasks','ניהול משימה אחת בכמה משטחים','הלקוח משנה מצב ושיבוץ. השרת שומר משימה אחת וקשרי חברות בתצוגות.',be('features/tasks/routes/tasks.py')]
 ];
 const inventory = [
 ['Flutter · תחומי מוצר',[
@@ -161,12 +161,12 @@ const inventory = [
 ['areas/files/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
 ['areas/files/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
 ['areas/files/rich_text/','עריכה וטקסט עשיר, כולל rtl → מסמכים. זרימת קישור מידע → תוכן מוטמע.'],
-['areas/objects/data/','מודלים ושירותים של פריטים → תוכן מוטמע. משימות, תצוגות וחברות → ניהול משימות.'],
+['areas/objects/data/','מודלים ושירותים של פריטים → תוכן מוטמע. מודלי משימות ותצוגות עברו לניהול משימות.'],
 ['areas/objects/diagram/','ייצוג ועריכת תרשימים → תוכן מוטמע.'],
 ['areas/objects/links/','קשרים בין פריטי מידע → תוכן מוטמע.'],
 ['areas/objects/tags/','תיוג → ארגון סביבת העבודה.'],
-['areas/objects/tasks/','רשימות, משימות ונקודת פתיחת משימת אוטומציה → ניהול משימות.'],
-['areas/objects/views/','תצוגות, שיבוץ ומקטעים → ניהול משימות.'],
+['features/tasks/tasks/','רשימות, משימות ונקודת פתיחת משימת אוטומציה → ניהול משימות.'],
+['features/tasks/views/','תצוגות, שיבוץ ומקטעים → ניהול משימות.'],
 ['areas/production_agent/','הרצה, פעולות שמורות וכלים → פעולות AI. השוואה, הצעות ובקרי סקירה → סקירת שינויים.'],
 ]],
 ['Flutter · מסכים ותשתית',[
@@ -201,8 +201,8 @@ const inventory = [
 ['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. שינויי גוף וגרסה נשארים בשירותי הקבצים. תבניות ושכפול נושא נמצאים בקטלוג.'],
 ['features/home_workspace/','זהות דף הבית, מסמכים מוצגים וסדר משטח הבית.'],
 ['features/embedded_items/','פריטים מוטמעים, פריטי מידע, קישורים, מטענים והעתקה.'],
-['areas/objects/routes/','רשימות, משימות ותצוגות → ניהול משימות.'],
-['areas/objects/services/','מצב, יצירה וסדר משימות → ניהול משימות. פעולות מחיקה חוצות תחומים מתואמות דרך delete_cascade.'],
+['features/tasks/','רשימות, משימות, תצוגות וסדר.'],
+['areas/objects/services/','פעולות מחיקה חוצות תחומים מתואמות דרך delete_cascade.'],
 ['areas/production_agent/routes/','הרצה ופעולות שמורות → פעולות AI. נתיבי הצעה ואישור → סקירת שינויים.'],
 ['areas/production_agent/services/','runner וכלים → פעולות AI. pending_reviews → סקירת שינויים. openai_service → ספק AI.'],
 ['areas/','רישום blueprints → הרכבת האפליקציה.'],
@@ -217,7 +217,7 @@ const flows = [
 ['פתיחת משימת אוטומציה ושליחת קלט',[
 ['פעולת AI שמורה מגדירה שאלה ודרישת קלט. גם שלב AI שמוגדר ישירות יכול לדרוש קלט.','be_ai → be_automations',be('areas/production_agent/routes/ai_actions.py'),'Saved AI action',be('features/automations/input/answers.py'),'Steps requiring input'],
 ['האוטומציה מזהה שנדרש קלט להרצה ודואגת למשימת ליווי במקטע.','be_automations → be_tasks',be('features/automations/services/section_windows.py'),'ensure_complimentary_tasks'],
-['כותרת המשימה פותחת את חלון איסוף הקלט המתאים.','fl_tasks',fe('areas/objects/tasks/task_list_surface.dart'),'Task list · showComplimentaryInputDialog'],
+['כותרת המשימה פותחת את חלון איסוף הקלט המתאים.','fl_tasks',fe('features/tasks/tasks/task_list_surface.dart'),'Task list · showComplimentaryInputDialog'],
 ['החלון טוען שדות לפי נושא ושלב ומנהל תשובות. מנגנון חלון האישור מגיע מ־UI; השאלה אם יש תשובות לא שמורות נקבעת בטופס.','fl_automations → fl_ui',fe('features/automations/input/automation_input_dialog.dart'),'Complimentary input dialog'],
 ['יחידת הקלט שומרת עותק לניסיון חוזר ושולחת את הבקשה. AppState מתאם את הסימון בזמן השליחה ואת רענון המקטעים.','fl_automations',fe('features/automations/input/automation_input_service.dart'),'AutomationInputService · submit',fe('core/app_state.dart'),'AppState · submitComplimentaryInput'],
 ['הנתיב מאמת קלט, מזהה שליחה חוזרת ומקבל את הבקשה עם רשומת הרצה בתור.','be_automations',be('features/automations/input/routes.py'),'POST /automations/:id/submit-input',be('features/automations/input/answers.py'),'store_user_input'],

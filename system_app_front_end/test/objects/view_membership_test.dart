@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/objects/data/app_view.dart';
-import 'package:system_app_front_end/areas/objects/data/view_layout.dart';
+import 'package:system_app_front_end/features/tasks/data/app_view.dart';
+import 'package:system_app_front_end/features/tasks/data/view_layout.dart';
 
 void main() {
   test('ViewMembership keeps topic_order_index apart from order_index', () {

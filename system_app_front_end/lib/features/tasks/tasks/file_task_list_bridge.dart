@@ -1,7 +1,7 @@
 import '../../../core/app_state.dart';
-import '../data/object_embed.dart';
+import '../../../areas/objects/data/object_embed.dart';
 import '../data/task.dart';
-import './task_list_bridge.dart';
+import 'task_list_bridge.dart';
 
 /// Persistence for an in-file task list embed.
 class FileTaskListBridge extends TaskListBridge {

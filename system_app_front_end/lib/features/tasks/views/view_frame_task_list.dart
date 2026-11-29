@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../ui/confirm_dialog.dart';
-import '../../ux/widgets/app_context_menu.dart';
+import '../../../areas/ui/confirm_dialog.dart';
+import '../../../areas/ux/widgets/app_context_menu.dart';
 import '../data/task.dart';
 import '../tasks/task_list_surface.dart';
-import './assign_task_view_dialog.dart';
-import './place_task_dialog.dart';
-import './view_frame_task_list_bridge.dart';
+import 'assign_task_view_dialog.dart';
+import 'place_task_dialog.dart';
+import 'view_frame_task_list_bridge.dart';
 
 /// One view frame's task list — [TaskListSurface] + view placement menus.
 class ViewFrameTaskList extends StatefulWidget {

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/app_state.dart';
 import '../data/app_view.dart';
 import '../data/view_layout.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/app_segmented_toggle.dart';
-import '../../ui/dialog_field_style.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/app_segmented_toggle.dart';
+import '../../../areas/ui/dialog_field_style.dart';
 
 class CreateViewResult {
   const CreateViewResult({required this.name, required this.cadence});

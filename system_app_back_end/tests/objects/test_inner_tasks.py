@@ -3,9 +3,9 @@
 import inspect
 
 from features.embedded_items import inner_tasks
-from areas.objects.services import task_ops
+from features.tasks.services import task_ops
 from features.embedded_items import information_routes
-from areas.objects.services.task_list_order import move_task_to_list
+from features.tasks.services.task_list_order import move_task_to_list
 from areas.files.services import document_agent_text
 
 

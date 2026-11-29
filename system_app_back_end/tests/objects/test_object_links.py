@@ -63,7 +63,7 @@ def test_description_create_is_host_to_info():
 def test_patch_description_anchor_updates_span():
     source = inspect.getsource(object_routes.patch_object_link)
     assert "patch_description_anchor" in source
-    from areas.objects.routes import tasks as task_routes
+    from features.tasks.routes import tasks as task_routes
 
     task_source = inspect.getsource(task_routes.patch_task_description_link)
     assert "patch_description_anchor" in task_source
@@ -102,7 +102,7 @@ def test_task_payload_includes_description_links():
 
 
 def test_task_description_link_create_path():
-    from areas.objects.routes import tasks as task_routes
+    from features.tasks.routes import tasks as task_routes
 
     source = inspect.getsource(task_routes.create_task_description_link)
     assert "TASK_LINK_TYPE" in source

@@ -202,7 +202,7 @@ def assign_view(
         )
 
     db.session.flush()
-    from areas.objects.services.task_ops import sync_status_with_memberships
+    from features.tasks.services.task_ops import sync_status_with_memberships
 
     sync_status_with_memberships(task)
     return {

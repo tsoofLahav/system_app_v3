@@ -4,9 +4,9 @@ import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 import 'package:system_app_front_end/features/automations/automation.dart';
 import 'package:system_app_front_end/features/automations/leftover_clear_dialog.dart';
-import 'package:system_app_front_end/areas/objects/data/task.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_mark.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_list_surface.dart';
+import 'package:system_app_front_end/features/tasks/data/task.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_mark.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_list_surface.dart';
 
 class _State extends AppState {
   String? choice;

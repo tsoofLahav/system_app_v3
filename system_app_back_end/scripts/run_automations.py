@@ -28,7 +28,7 @@ from features.automations.services.section_windows import (
     KIND_STANDARD,
     tick_section_window,
 )
-from areas.objects.services.task_ops import activate_due_pending_tasks
+from features.tasks.services.task_ops import activate_due_pending_tasks
 from config import openai_api_key
 
 logger = logging.getLogger(__name__)

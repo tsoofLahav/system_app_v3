@@ -6,7 +6,7 @@ from models import db, Workspace, Topic, File, ObjectEmbed, TaskList, Task
 from shared.workspace_scope import register_workspace_scope
 from shared.routes.workspaces import workspaces_bp
 from shared.routes.bootstrap import bootstrap_bp
-from areas.objects.routes.tasks import tasks_bp
+from features.tasks.routes.tasks import tasks_bp
 from areas.files.routes.files import files_bp
 from shared.helpers import register_error_handlers
 

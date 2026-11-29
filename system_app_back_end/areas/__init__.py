@@ -15,9 +15,9 @@ def register_blueprints(app):
     from features.catalog.topics_routes import topics_bp
     from features.embedded_items.information_routes import information_bp
     from features.embedded_items.routes import objects_bp
-    from areas.objects.routes.task_lists import task_lists_bp
-    from areas.objects.routes.tasks import tasks_bp
-    from areas.objects.routes.views import views_bp
+    from features.tasks.routes.task_lists import task_lists_bp
+    from features.tasks.routes.tasks import tasks_bp
+    from features.tasks.routes.views import views_bp
     from areas.production_agent.routes.agent import agent_bp
     from areas.production_agent.routes.ai_actions import ai_actions_bp
     from shared.routes.bootstrap import bootstrap_bp

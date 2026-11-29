@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from models import File, ObjectEmbed, Topic, db
-from areas.objects.services.task_ops import unmark_tasks_in_lists
+from features.tasks.services.task_ops import unmark_tasks_in_lists
 
 
 def task_list_ids_in_scope(resolved: dict) -> list[int]:

@@ -8,7 +8,7 @@ import '../../../features/home_workspace/bring_file_picker_dialog.dart';
 import '../create_topic/add_file_dialog.dart';
 import '../sidebar/app_sidebar.dart';
 import '../../objects/diagram/object_diagram_pane.dart';
-import '../../objects/views/task_view_pane.dart';
+import '../../../features/tasks/views/task_view_pane.dart';
 import '../../../features/topics/topic/topic_appearance.dart';
 import '../../../features/topics/topic/topic_view.dart';
 import '../../../features/topics/topic_types/type_template_edit_bar.dart';

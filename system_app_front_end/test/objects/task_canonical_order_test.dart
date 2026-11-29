@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:system_app_front_end/core/app_state.dart';
-import 'package:system_app_front_end/areas/objects/data/task.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_list_surface.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_mark.dart';
-import 'package:system_app_front_end/areas/objects/views/view_frame_task_list_bridge.dart';
+import 'package:system_app_front_end/features/tasks/data/task.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_list_surface.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_mark.dart';
+import 'package:system_app_front_end/features/tasks/views/view_frame_task_list_bridge.dart';
 
 class _State extends AppState {
   final toggled = <int>[];

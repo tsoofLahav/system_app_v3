@@ -10,7 +10,7 @@ from features.automations.input import answers
 from features.automations.routes import automations as automations_routes
 from features.automations.services import section_windows as windows
 from features.automations.services.steps import validate_steps
-from areas.objects.services import task_ops
+from features.tasks.services import task_ops
 from scripts import run_automations as cron
 
 
@@ -264,7 +264,7 @@ def test_review_status_is_gated_on_pending_reviews():
 
 
 def test_toggle_route_uses_task_ops():
-    from areas.objects.routes import tasks as tasks_routes
+    from features.tasks.routes import tasks as tasks_routes
 
     source = inspect.getsource(tasks_routes.toggle_task)
     assert "task_ops.toggle_task" in source

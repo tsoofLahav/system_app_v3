@@ -3,7 +3,7 @@
 from datetime import date, datetime
 
 from models import Task
-from areas.objects.services.task_ops import (
+from features.tasks.services.task_ops import (
     ACTIVE,
     DONE,
     INACTIVE,

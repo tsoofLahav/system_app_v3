@@ -4,7 +4,7 @@ from models import File, ObjectEmbed, Task, TaskList, Topic, View, ViewTaskMembe
 from shared.helpers import active_query, apply_updates, get_or_404
 from shared.bootstrap import default_workspace_id
 from areas.objects.services.delete_cascade import delete_view_cascade
-from areas.objects.services.task_list_order import next_list_order_index
+from features.tasks.services.task_list_order import next_list_order_index
 
 views_bp = Blueprint("views", __name__)
 
@@ -149,7 +149,7 @@ def create_view_task(view_id):
         source_automation_id=data.get("source_automation_id"),
         complimentary_role=_blank_text(data.get("complimentary_role")),
     )
-    from areas.objects.services.task_creation import allocate_task
+    from features.tasks.services.task_creation import allocate_task
     task, reused = allocate_task(task, data, f"view:{view_id}")
     if reused:
         db.session.commit()
@@ -192,7 +192,7 @@ def create_view_task(view_id):
         )
     )
     db.session.flush()
-    from areas.objects.services.task_ops import sync_status_with_memberships
+    from features.tasks.services.task_ops import sync_status_with_memberships
 
     sync_status_with_memberships(task)
     db.session.commit()

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/dialog_field_style.dart';
-import '../../ux/dialogs/dialog_choice_list.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/dialog_field_style.dart';
+import '../../../areas/ux/dialogs/dialog_choice_list.dart';
 import '../data/app_view.dart';
 import '../data/view_layout.dart';
 

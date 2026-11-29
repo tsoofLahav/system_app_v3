@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/automations/automation.dart';
 import 'package:system_app_front_end/features/automations/section_attention_notices.dart';
-import 'package:system_app_front_end/areas/objects/data/task.dart';
-import 'package:system_app_front_end/areas/objects/data/view_layout.dart';
-import 'package:system_app_front_end/areas/objects/tasks/task_list_surface.dart';
+import 'package:system_app_front_end/features/tasks/data/task.dart';
+import 'package:system_app_front_end/features/tasks/data/view_layout.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_list_surface.dart';
 import 'package:system_app_front_end/areas/ui/app_colors.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 

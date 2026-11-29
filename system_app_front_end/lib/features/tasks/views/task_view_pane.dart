@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
-import '../../../features/automations/section_window_editor.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/confirm_dialog.dart';
-import '../../ux/shell/app_bottom_bar.dart';
-import '../../../features/topics/topic/topic_appearance.dart';
+import '../../automations/section_window_editor.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/confirm_dialog.dart';
+import '../../../areas/ux/shell/app_bottom_bar.dart';
+import '../../topics/topic/topic_appearance.dart';
 import '../data/task.dart';
 import '../data/view_layout.dart';
 import '../tasks/task_drag_data.dart';
 import '../tasks/task_zones.dart';
-import './edit_view_section_dialog.dart';
-import './view_chrome_menu.dart';
-import './view_list_frame.dart';
+import 'edit_view_section_dialog.dart';
+import 'view_chrome_menu.dart';
+import 'view_list_frame.dart';
 
 class _ViewFrame {
   const _ViewFrame({

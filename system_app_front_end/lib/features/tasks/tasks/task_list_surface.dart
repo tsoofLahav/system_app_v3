@@ -1,39 +1,39 @@
 import 'task_save_feedback.dart';
 import 'dart:math';
-import '../../../features/automations/complimentary_review_queue.dart';
+import '../../automations/complimentary_review_queue.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/editor/document_editor_controller.dart';
-import '../../files/editor/editor_save_registry.dart';
-import '../../files/editor/document_mark.dart';
-import '../../files/editor/document_text_flow.dart';
-import '../../files/editor/drag_mode_frame.dart';
-import '../../files/editor/editor_key_handoff.dart';
-import '../../files/editor/embed_caret_bridge.dart';
-import '../../files/rich_text/block_text_actions.dart';
-import '../../files/rich_text/block_text_focus.dart';
-import '../../files/rich_text/connect_info.dart';
-import '../../files/rich_text/document_context_menu.dart';
-import '../../files/rich_text/formatted_text_field.dart';
-import '../../files/rich_text/list_text_parse.dart';
-import '../../files/rich_text/span_text_editing_controller.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/glass_surface.dart';
-import '../../ux/widgets/app_context_menu.dart';
-import '../data/object_embed.dart';
+import '../../../areas/files/editor/document_editor_controller.dart';
+import '../../../areas/files/editor/editor_save_registry.dart';
+import '../../../areas/files/editor/document_mark.dart';
+import '../../../areas/files/editor/document_text_flow.dart';
+import '../../../areas/files/editor/drag_mode_frame.dart';
+import '../../../areas/files/editor/editor_key_handoff.dart';
+import '../../../areas/files/editor/embed_caret_bridge.dart';
+import '../../../areas/files/rich_text/block_text_actions.dart';
+import '../../../areas/files/rich_text/block_text_focus.dart';
+import '../../../areas/files/rich_text/connect_info.dart';
+import '../../../areas/files/rich_text/document_context_menu.dart';
+import '../../../areas/files/rich_text/formatted_text_field.dart';
+import '../../../areas/files/rich_text/list_text_parse.dart';
+import '../../../areas/files/rich_text/span_text_editing_controller.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/glass_surface.dart';
+import '../../../areas/ux/widgets/app_context_menu.dart';
+import '../../../areas/objects/data/object_embed.dart';
 import '../data/task.dart';
-import '../../../features/automations/automation.dart';
-import '../../../features/automations/input/automation_input_dialog.dart';
+import '../../automations/automation.dart';
+import '../../automations/input/automation_input_dialog.dart';
 import '../views/assign_task_view_dialog.dart';
-import './pending_task_dialog.dart';
-import './task_drag_data.dart';
-import './task_list_bridge.dart';
-import './task_mark.dart';
-import './task_zones.dart';
+import 'pending_task_dialog.dart';
+import 'task_drag_data.dart';
+import 'task_list_bridge.dart';
+import 'task_mark.dart';
+import 'task_zones.dart';
 
 /// Drop of a task that belongs to the same drag group but not this surface
 /// (e.g. another view frame).

@@ -1,5 +1,5 @@
 import '../data/task.dart';
-import './task_drag_data.dart';
+import 'task_drag_data.dart';
 
 /// Persistence port for [TaskListSurface]. File embeds and view frames each
 /// supply a bridge; the surface never imports embeds or view chrome.

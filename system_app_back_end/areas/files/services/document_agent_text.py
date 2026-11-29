@@ -19,8 +19,8 @@ from features.embedded_items.description_anchor_remap import (
     remap_table_description_links,
     task_title_segment_id,
 )
-from areas.objects.services.task_list_order import tasks_for_list
-from areas.objects.services.task_ops import PENDING
+from features.tasks.services.task_list_order import tasks_for_list
+from features.tasks.services.task_ops import PENDING
 
 # Shared marker emit helpers (single home: document_marker_text).
 SPACER_N_MIN = marker_text.SPACER_N_MIN

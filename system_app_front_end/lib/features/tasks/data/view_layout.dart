@@ -1,4 +1,4 @@
-import './view_section_flags.dart';
+import 'view_section_flags.dart';
 
 /// Section definition stored on [AppView.layoutConfig].
 class ViewSectionCadence {

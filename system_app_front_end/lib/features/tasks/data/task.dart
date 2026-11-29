@@ -1,5 +1,5 @@
-import './view_section_flags.dart';
-import './view_pane_sync_context.dart';
+import 'view_section_flags.dart';
+import 'view_pane_sync_context.dart';
 
 class Task {
   const Task({
