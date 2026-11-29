@@ -46,7 +46,7 @@ A single-topic scope is also the **target**: a step that has to put something so
 | `fill_file` | Append saved snippet content onto matching live files. Target is `file_name` (closest live file in scope) or `template_slot` (that named file in every topic of a type). Payload is `document_json` plus cloned `objects`. A replaced file with a close-enough name still matches; no close name → step error. |
 | `bring_file` | Project one live file from the scope onto Home (`file_name`). Same file, still owned by its topic. Membership is `workspaces.home_visit_file_ids`. Resolve like `fill_file`. |
 
-Adding a kind is an entry in [`services/steps.py`](services/steps.py) `STEP_SPECS` and a function in [`services/actions/`](../../areas/automations/services/actions). Validation refuses a bad series when it is saved, not at 2am when it fires. Steps stop at the first error; earlier ones stand.
+Adding a kind is an entry in [`services/steps.py`](services/steps.py) `STEP_SPECS` and a function in [`services/actions/`](services/actions). Validation refuses a bad series when it is saved, not at 2am when it fires. Steps stop at the first error; earlier ones stand.
 
 ## Cron job on the server
 
@@ -83,7 +83,7 @@ A new `daily 08:00` saved at 10:00 is **armed**, not run — "daily at eight" me
 | [`services/name_match.py`](services/name_match.py) | File-name resemblance (Dice bigrams, threshold 0.45) — Dart twin `info_pick_rank.dart` |
 | [`services/scope.py`](services/scope.py) | Kind → `{workspace_id, topic_ids, file_ids}` |
 | [`services/run_automation.py`](services/run_automation.py) | Walk the series, record the run |
-| [`services/actions/`](../../areas/automations/services/actions) | `ai`, `create_file`, `unmark_tasks`, `archive_files`, `fill_file`, `bring_file` |
+| [`services/actions/`](services/actions) | `ai`, `create_file`, `unmark_tasks`, `archive_files`, `fill_file`, `bring_file` |
 | [`services/automation_schedule.py`](services/automation_schedule.py) | `next_run_after()` / `plan_tick()` |
 | [`../../scripts/run_automations.py`](../../scripts/run_automations.py) | Cron entry point |
 

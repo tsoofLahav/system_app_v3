@@ -199,10 +199,8 @@ class _FileArrangeOverlayState extends State<FileArrangeOverlay> {
                               offScreenLabel: s['arrangeOffScreen'],
                               displayNameFor: (file) =>
                                   widget.state.fileDisplayName(file.name),
-                              topicFor: _topicFor,
                               accentFor: _accentFor,
                               loadAgentText: widget.state.loadPreviewAgentText,
-                              strings: s,
                               onMove: _onMove,
                             ),
                           ),

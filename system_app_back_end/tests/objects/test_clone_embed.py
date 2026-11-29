@@ -143,3 +143,28 @@ def test_document_copies_keep_the_callers_diagram_and_tag_policy(client):
     assert (copies[1].diagram_x, copies[1].diagram_y) == (None, None)
     assert EntityTag.query.filter_by(entity_type="object", entity_id=copies[0].id).count() == 1
     assert EntityTag.query.filter_by(entity_type="object", entity_id=copies[1].id).count() == 0
+
+
+def test_document_copies_keep_task_title_styles_without_copying_view_memberships(client):
+    live = db.session.get(File, 1)
+    source = create_embed_in_file(live, type_="task_list", title="Work")
+    styles = [{"start": 0, "end": 2, "bold": True}]
+    task = Task(task_list_id=source.task_list_id, title="Do it", title_spans=styles)
+    view = View(id=1, name="Now", workspace_id=1)
+    db.session.add_all([task, view])
+    db.session.flush()
+    db.session.add(ViewTaskMembership(task_id=task.id, view_id=view.id))
+
+    clone_topic_content(db.session.get(Topic, 2), db.session.get(Topic, 1))
+    copied = File.query.filter_by(topic_id=2, name=live.name).one()
+    archived = archive_copy_of_document(
+        live_file=live, old_document_json=live.document_json, archive_name="Before review",
+    )
+
+    for document in (copied, archived):
+        embedded = ObjectEmbed.query.filter_by(file_id=document.id).one()
+        copied_task = Task.query.filter_by(task_list_id=embedded.task_list_id).one()
+        assert copied_task.id != task.id
+        assert copied_task.title_spans == styles
+        assert copied_task.title_spans is not task.title_spans
+        assert ViewTaskMembership.query.filter_by(task_id=copied_task.id).count() == 0

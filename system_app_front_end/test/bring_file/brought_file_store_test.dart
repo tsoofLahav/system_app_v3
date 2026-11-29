@@ -12,6 +12,24 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  test('visit layout owns inclusion, removal and mixed order', () {
+    const initial = BroughtFileLayout(visitIds: [42], order: [1, 42, 2]);
+    final added = initial.addVisit(7, [1, 42, 2]);
+    expect(added.visitIds, [7, 42]);
+    expect(added.order, [7, 1, 42, 2]);
+
+    final reordered = added.reorder([2, 42, 1, 7]);
+    expect(reordered.visitIds, [42, 7]);
+    expect(reordered.order, [2, 42, 1, 7]);
+
+    final remaining = reordered.removeVisit(42, reordered.order);
+    expect(remaining.visitIds, [7]);
+    expect(remaining.order, [2, 1, 7]);
+    final empty = remaining.removeVisit(7, remaining.order);
+    expect(empty.visitIds, isEmpty);
+    expect(empty.order, isEmpty);
+  });
+
   test('save and load restore visit ids and mixed canvas order', () async {
     final store = BroughtFileStore();
     await store.save(

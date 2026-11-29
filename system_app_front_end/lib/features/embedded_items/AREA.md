@@ -1,6 +1,6 @@
 # Embedded items (Flutter)
 
-Backend twin: [`system_app_back_end/areas/objects/AREA.md`](../../../../system_app_back_end/areas/objects/AREA.md) — storage, cascades, links, views.
+Backend counterpart: [Flask Embedded Item Management](../../../../system_app_back_end/features/embedded_items/AREA.md).
 
 ![Embedded items in Flutter](architecture.svg)
 
@@ -8,9 +8,9 @@ Backend twin: [`system_app_back_end/areas/objects/AREA.md`](../../../../system_a
 
 An object is a **piece of information with special qualities** — trackable, toggleable, orderable, filterable, or linkable — not plain prose.
 
-This area owns **data, services, and type logic**. How an object is *presented inside a file* (caret, mark, frames, Move Mode, right-click) lives in [files](../documents/AREA.md) under `editor/embeds/`.
+Embedded Items owns typed widgets, payloads, API services and object connections. [Documents](../documents/AREA.md) owns in-document placement, selection and pointer lifecycle. [Tasks](../tasks/AREA.md) owns task data and editing.
 
-| Type | Special quality (this area) | In-file presentation (files) |
+| Type | Special quality (this area) | In-file widget |
 |------|-----------------------------|------------------------------|
 | `task_list` | Tasks as rows; order; done/active; **views** | List-like embed ([`../files/editor/embeds/inline_task_list.dart`](../documents/editor/embeds/inline_task_list.dart)) |
 | `info` | Knowledge piece; **links / object graph**; optional `payload.look` | One-text embed; first line = title ([`../files/editor/embeds/object_embed_widgets.dart`](widgets/object_embed_widgets.dart)); chrome **Design…** |
@@ -86,14 +86,13 @@ Agent text and API shapes: backend objects `AREA.md` + production agent prompt. 
 
 | Folder | Role |
 |--------|------|
-| [`data/`](data/) | Models and API services (objects, tasks, views, …) |
-| [`tasks/`](../../areas/objects/tasks/) | Shared task UI: row, mark, drag payload, Active/Done zone helper |
-| [`views/`](../../areas/objects/views/) | Task view pane and display config |
-| [`tags/`](../../areas/objects/tags/) | Create / assign object tags |
+| [`data/`](data/) | Embedded item models and API services |
+| [Tasks](../tasks/AREA.md) | Task surfaces, status and views |
+| [`tags/`](tags/) | Assign and filter object tags |
 | [`links/`](links/) | Connection picker + description hover bubble |
 | [`diagram/`](diagram/) | Objects map pane (`interactive_graph_view`) |
 
-In-file embed widgets: [`../files/editor/embeds/`](../documents/editor/embeds/).
+Typed embed widgets live in [`widgets/`](widgets/). The [inline task-list adapter](../documents/editor/embeds/inline_task_list.dart) mounts the Tasks surface inside the document editor.
 
 ## Rules
 

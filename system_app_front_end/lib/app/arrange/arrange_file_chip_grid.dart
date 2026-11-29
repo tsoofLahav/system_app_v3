@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../infrastructure/localization/app_strings.dart';
 import '../../features/documents/data/app_file.dart';
-import '../../features/topics/data/topic.dart';
 import '../../features/documents/editor/file_preview.dart';
 import '../../infrastructure/ui/app_colors.dart';
 import '../../infrastructure/ui/app_typography.dart';
@@ -36,10 +34,8 @@ class ArrangeFileChipGrid extends StatelessWidget {
     required this.onScreenLabel,
     required this.offScreenLabel,
     required this.displayNameFor,
-    required this.topicFor,
     required this.accentFor,
     required this.loadAgentText,
-    required this.strings,
     required this.onMove,
   });
 
@@ -52,10 +48,8 @@ class ArrangeFileChipGrid extends StatelessWidget {
   final String onScreenLabel;
   final String offScreenLabel;
   final String Function(AppFile file) displayNameFor;
-  final Topic Function(AppFile file) topicFor;
   final Color Function(AppFile file) accentFor;
   final Future<String> Function(int fileId) loadAgentText;
-  final AppStrings strings;
   final void Function(int from, int to) onMove;
 
   bool get _showCut => shownCount > 0 && shownCount < files.length;
@@ -254,12 +248,9 @@ class ArrangeFileChipGrid extends StatelessWidget {
       width: cardWidth,
       height: cardHeight,
       child: OverlayFilePreviewCard(
-        file: file,
-        topic: topicFor(file),
         fileName: displayNameFor(file),
         accent: accentFor(file),
         preview: preview,
-        strings: strings,
         padding: const EdgeInsets.all(12),
         titleFontSize: 13,
         emphasized: emphasized,

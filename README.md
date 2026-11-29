@@ -213,6 +213,6 @@ cd system_app_front_end
 dart analyze lib
 ```
 
-For Render, use `system_app_back_end` as the web service root with the existing Gunicorn configuration. A separate Cron Job runs `python scripts/run_automations.py` every minute from that directory; see the [automation documentation](system_app_back_end/areas/automations/AREA.md).
+For Render, use `system_app_back_end` as the web service root with the existing Gunicorn configuration. A separate Cron Job runs `python scripts/run_automations.py` every minute from that directory; see the [automation documentation](system_app_back_end/features/automations/AREA.md).
 
 Remote iPhone notifications use a separate minute cron and Apple push credentials; see [notification setup](system_app_back_end/docs/PUSH_NOTIFICATIONS.md).

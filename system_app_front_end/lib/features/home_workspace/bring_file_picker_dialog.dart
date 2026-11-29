@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_state.dart';
-import '../../infrastructure/localization/app_strings.dart';
 import '../../infrastructure/platform/app_form_factor.dart';
 import '../../infrastructure/ui/app_colors.dart';
 import '../../infrastructure/ui/app_typography.dart';
@@ -231,7 +230,7 @@ class _BringFilePickerOverlayState extends State<BringFilePickerOverlay> {
                               textAlign: TextAlign.center,
                             ),
                           )
-                        : _buildCarousel(s),
+                        : _buildCarousel(),
               ),
             ],
           ),
@@ -240,7 +239,7 @@ class _BringFilePickerOverlayState extends State<BringFilePickerOverlay> {
     );
   }
 
-  Widget _buildCarousel(AppStrings s) {
+  Widget _buildCarousel() {
     return NotificationListener<ScrollEndNotification>(
       onNotification: (_) {
         if (!_carousel.isSnapping) {
@@ -277,8 +276,6 @@ class _BringFilePickerOverlayState extends State<BringFilePickerOverlay> {
                     width: _itemWidth,
                     height: _carouselHeight,
                     child: OverlayFilePreviewCard(
-                      file: entry.file,
-                      topic: entry.topic,
                       fileName: _state.fileDisplayName(entry.file.name),
                       accent: accent,
                       topicLabel: _state.broughtFileOriginLabel(entry.topic),
@@ -287,7 +284,6 @@ class _BringFilePickerOverlayState extends State<BringFilePickerOverlay> {
                         fileId: entry.file.id,
                         loadAgentText: _state.loadPreviewAgentText,
                       ),
-                      strings: s,
                       emphasized: emphasis > 0.7,
                       onTap: () => _choose(entry),
                     ),

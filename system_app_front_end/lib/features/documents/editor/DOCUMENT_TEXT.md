@@ -6,7 +6,7 @@ A file’s body is **marker text**, not a v3 JSON block tree. Disk / API SoT is 
 
 Spans / inline formatting round-trip in paragraph, heading, and list lines via Super Editor markdown (`**bold**`, `*italic*`, `¬underline¬`, `~strike~`, plus CommonMark links). **Font size and colour** still drop on save (no compact encoding yet). Object pointer lines are never parsed as styled text. Migration from v3 drops other spans.
 
-Backend twin: [`system_app_back_end/areas/files/AREA.md`](../../../../system_app_back_end/areas/files/AREA.md). Fluent rules for embeds: [`FLUENT_TEXT.md`](FLUENT_TEXT.md).
+Backend twin: [Flask Documents](../../../../../system_app_back_end/features/documents/AREA.md). Fluent rules for embeds: [`FLUENT_TEXT.md`](FLUENT_TEXT.md).
 
 ## Persistence header
 
@@ -54,7 +54,7 @@ Object **content** lives in object tables / `objects.payload`. Deleting a pointe
 
 ### Links and inline styles
 
-Bold / italic / underline / strikethrough and `http(s)://` / `www.` URLs round-trip in paragraph / heading / list-item text (`**` / `*` / `¬` / `~` / `[label](../../../areas/files/editor/url)`). Load restores Super Editor attributions. A storage-only inline syntax accepts `~text  ~` / `~~ text ~~` emitted for selections with edge spaces; standard Markdown flanking rules reject these. Spaces are retained, nested formatting is parsed, and escaped tildes/code stay literal. Do not put markdown on pointer lines. Font size and colour are not encoded yet.
+Bold / italic / underline / strikethrough and `http(s)://` / `www.` URLs round-trip in paragraph / heading / list-item text (`**` / `*` / `¬` / `~` / `[label](url)`). Load restores Super Editor attributions. A storage-only inline syntax accepts `~text  ~` / `~~ text ~~` emitted for selections with edge spaces; standard Markdown flanking rules reject these. Spaces are retained, nested formatting is parsed, and escaped tildes/code stay literal. Do not put markdown on pointer lines. Font size and colour are not encoded yet.
 
 ### Explicit writing direction
 

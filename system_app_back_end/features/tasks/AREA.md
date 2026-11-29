@@ -1,6 +1,6 @@
 # Tasks (Flask)
 
-Frontend counterpart: [`system_app_front_end/lib/areas/objects/AREA.md`](../../../system_app_front_end/lib/features/embedded_items/AREA.md).
+Frontend counterpart: [Flutter Tasks](../../../system_app_front_end/lib/features/tasks/AREA.md).
 
 The [Embedded Items unit](../embedded_items/AREA.md) owns embedded content, payloads, clipboard copies and object connections. This area owns task lists, tasks, view memberships, and cross-area cascade coordination.
 

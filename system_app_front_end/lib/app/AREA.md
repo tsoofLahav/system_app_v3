@@ -67,7 +67,7 @@ A file being "the important one" is a fact about the topic's arrangement, not ab
 | Drawing them | [`layout/file_layout_board.dart`](layout/file_layout_board.dart) |
 | Choosing a layout | [`layout/file_layout_picker.dart`](layout/file_layout_picker.dart) — glass strip above the bottom bar, no scrim |
 | Grid peek shortcut | [`layout/grid_layout_toggle.dart`](layout/grid_layout_toggle.dart) — ⌘P; in-memory, this page only |
-| Rearranging files | [`arrange/`](../areas/ux/arrange/) — desktop overlay (files only); phone reorder sheet |
+| Rearranging files | [`arrange/`](arrange/) — desktop overlay (files only); phone reorder sheet |
 
 ### Arranging
 
@@ -205,7 +205,7 @@ Context menus are built on [`widgets/app_context_menu.dart`](widgets/app_context
 
 ## Shortcuts
 
-Shortcuts are user-rebindable. [`shortcuts/`](../areas/ux/shortcuts/) owns the catalog of available actions, the stored bindings, and the dispatcher that routes a keystroke to an action. **Every row in Preferences is wired.** Non-text shortcuts are taken at the hardware keyboard (so they work without a caret, and so the editor cannot swallow them). Text shortcuts still need a caret. A press fires once: the hardware intercept and the Flutter [Shortcuts] map both see the key, so the dispatcher ignores a second delivery until KeyUp (size up/down may repeat).
+Shortcuts are user-rebindable. [`shortcuts/`](shortcuts/) owns the catalog of available actions, the stored bindings, and the dispatcher that routes a keystroke to an action. **Every row in Preferences is wired.** Non-text shortcuts are taken at the hardware keyboard (so they work without a caret, and so the editor cannot swallow them). Text shortcuts still need a caret. A press fires once: the hardware intercept and the Flutter [Shortcuts] map both see the key, so the dispatcher ignores a second delivery until KeyUp (size up/down may repeat).
 
 | File | Role |
 |------|------|

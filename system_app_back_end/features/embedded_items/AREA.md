@@ -9,7 +9,7 @@ This Flask unit owns creation, editing, copying and deletion of embedded items, 
 - [Object routes](routes.py) keep the existing file-object, clone, link, tag, and graph endpoints. [Information routes](information_routes.py) serve and edit the backing info rows.
 - [Create](create_embed.py), [copy](clone_embed.py), and [delete](delete_embed.py) are internal service entry points. The caller owns the transaction. Object mutations that insert or remove pointers use the file area's marker and revision operations.
 - A task-list embed references task data. Deleting it delegates task-list cleanup to the task service. [Inner checkbox synchronization](inner_tasks.py) handles linked info and task titles through the existing task rules.
-- [The object graph](object_graph.py) exposes connections to the agent, file routes, and task routes. Topic duplication and review share `clone_embed_for_document_copy`. Topic duplication preserves diagram position and copies tags and internal links. Review archive copies omit diagram position and leave tags and links with the original. Each caller rewrites its own document pointers. Clipboard paste follows its separate copy policy.
+- [The object graph](object_graph.py) exposes connections to the agent, file routes, and task routes. Topic duplication and review share `clone_embed_for_document_copy`. Topic duplication preserves diagram position and copies tags and internal links. Review archive copies omit diagram position and leave tags and links with the original. Each caller rewrites its own document pointers. Clipboard paste shares backing task and information copying, including task title styles. It separately copies tags and recreates view memberships.
 
 ## Verification
 
@@ -21,7 +21,7 @@ An object is a **piece of information with special qualities** — something tha
 
 Plain sentences live in the document body. Anything the system needs to *reason about* becomes an object.
 
-Objects live in the `objects` table and appear inside a file through an `embed` block that points at `objects.id`. The [files area](../documents/AREA.md) owns **placement and in-file presentation**; this unit owns **embedded content, type-specific payloads, links and item deletion**. [Tasks](../../areas/objects/AREA.md) own task rows, lists and view memberships.
+Objects live in the `objects` table and appear inside a file through an `embed` block that points at `objects.id`. The [files area](../documents/AREA.md) owns **placement and in-file presentation**; this unit owns **embedded content, type-specific payloads, links and item deletion**. [Tasks](../tasks/AREA.md) own task rows, lists and view memberships.
 
 | Type | Backing storage | Special quality |
 |------|-----------------|-----------------|

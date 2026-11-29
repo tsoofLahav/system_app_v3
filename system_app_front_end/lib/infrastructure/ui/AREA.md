@@ -193,7 +193,7 @@ The preferences dialog is the **reference** glass dialog. Every other dialog use
 | Native popup menu | Avoid — use `AppContextMenu` | — |
 
 Route every dialog through [`adaptive_dialog.dart`](adaptive_dialog.dart). List pickers are keyboard-walked (↑/↓, Enter, Escape) by UX [`dialog_choice_list.dart`](dialog_choice_list.dart). Form fields autofocus and submit on Enter; picker rows are in the tab order; confirmations accept Enter for the confirm answer. Fields inside dialogs use the helpers in [`dialog_field_style.dart`](dialog_field_style.dart):
-Dialog footer buttons wrap at the trailing edge if their labels or the panel width cannot fit them on one line.
+Dialog footer buttons align to the trailing edge of the available width and wrap when their labels cannot fit on one line, including in phone layouts.
 
 
 | Helper | Rule |

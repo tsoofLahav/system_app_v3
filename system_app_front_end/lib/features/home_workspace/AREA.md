@@ -5,7 +5,7 @@ Owns the bring-file picker, its catalog and filters, local visit snapshots, merg
 ![Home workspace in Flutter](architecture.svg)
 
 - Shell, topic header and keyboard shortcut open [the picker](bring_file_picker_dialog.dart).
-- [The visit service](home_visit_service.dart) exchanges membership and order with Flask. AppState retains Home session orchestration and the shared file cache during the migration.
+- [The visit layout](home_visit_layout.dart) computes local add, dismiss and reorder changes. [The visit service](home_visit_service.dart) exchanges membership and order with Flask. AppState retains Home session orchestration and the shared file cache during the migration.
 - General topic layout, navigation and document rendering remain in their existing modules.
 
 ## Visit behavior

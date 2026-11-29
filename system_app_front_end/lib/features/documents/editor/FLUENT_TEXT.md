@@ -14,7 +14,7 @@ Sibling policy docs: caret/RTL → [`../rich_text/rtl/RTL.md`](../rich_text/rtl/
 |-------|------|
 | Marker text + SE bridge | Persisted placement; the save path changes nothing the user can see |
 | Super Editor `MutableDocument` | In-session structure, typing, list items, undo |
-| Embed widgets + [`AppState`](../../../../core/app_state.dart) | Object **payload** (info body, tasks, table rows, …). Marker text stores pointer lines only |
+| Embed widgets + [`AppState`](../../../app/app_state.dart) | Object **payload** (info body, tasks, table rows, …). Marker text stores pointer lines only |
 
 ## Parts are lines
 
@@ -77,7 +77,7 @@ Mechanism ([`embed_caret_bridge.dart`](embed_caret_bridge.dart) + [`document_car
 - **Anything that remounts, unfocuses, `requestFocus`es, disposes, or notifies a focused editor** must go through [`runWhenKeyboardIdle`](editor_key_handoff.dart). If no physical key is down it runs now; if a key is down it waits for KeyUp. Shift+Enter enter, Escape leave, empty Backspace deletes, embed structure rebuilds, and restoring writing focus all use it.
 - **Layout / IME wiring** after keys are already idle may still use `runNextFrame` (one frame so SuperIme opens against a live node).
 - **Phone IME:** Return inserts a newline (iOS ignores `textInputAction` on multiline fields) and empty-field delete is a no-op in the engine. [`FormattedTextField`](../rich_text/formatted_text_field.dart) treats a single IME newline as Enter, and holds an invisible sentinel so a second delete on an empty unit is empty Backspace. Same task / list / table / info rules as desktop. iOS reports no physical keys, so `runWhenKeyboardIdle` runs immediately — do not remount a `TextField` on IME.
-- Mid-keystroke remounts (AppState notify, embed list reload, disposing cell `FocusNode`s) cause `KeyDownEvent … already pressed` / `KeyUpEvent … not pressed`. Full MUST / MUST NOT checklist: [`NOTES.md` § Editor keyboard safety](../../../../../../NOTES.md#editor-keyboard-safety) and files [`AREA.md`](../AREA.md#keyboard--focus-safety-recurring-bug-class).
+- Mid-keystroke remounts (AppState notify, embed list reload, disposing cell `FocusNode`s) cause `KeyDownEvent … already pressed` / `KeyUpEvent … not pressed`. Full MUST / MUST NOT checklist: [`NOTES.md` § Editor keyboard safety](../../../../../NOTES.md#editor-keyboard-safety) and files [`AREA.md`](../AREA.md#keyboard--focus-safety-recurring-bug-class).
 
 ### Object right-click menus
 

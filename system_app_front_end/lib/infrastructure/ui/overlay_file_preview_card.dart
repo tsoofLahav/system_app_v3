@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../localization/app_strings.dart';
-import '../../features/documents/data/app_file.dart';
-import '../../features/topics/data/topic.dart';
 import 'app_typography.dart';
 import 'glass_surface.dart';
 import 'overlay_dialog_style.dart';
@@ -15,12 +12,9 @@ import 'overlay_dialog_style.dart';
 class OverlayFilePreviewCard extends StatelessWidget {
   const OverlayFilePreviewCard({
     super.key,
-    required this.file,
-    required this.topic,
     required this.fileName,
     required this.accent,
     required this.preview,
-    required this.strings,
     this.topicLabel,
     this.padding = const EdgeInsets.all(14),
     this.titleFontSize = 14,
@@ -30,12 +24,9 @@ class OverlayFilePreviewCard extends StatelessWidget {
     this.onSecondaryTapDown,
   });
 
-  final AppFile file;
-  final Topic topic;
   final String fileName;
   final Color accent;
   final Widget preview;
-  final AppStrings strings;
   final String? topicLabel;
   final EdgeInsets padding;
   final double titleFontSize;

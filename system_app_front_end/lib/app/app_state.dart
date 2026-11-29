@@ -4200,13 +4200,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       await _files.updateFile(owned[index].id, {'order_index': index});
     }
     if (topic.isMain) {
-      _broughtFileIds = [
-        for (final file in ordered)
-          if (visitIds.contains(file.id)) file.id,
-      ];
-      homeCanvasOrderIds = _broughtFileIds.isEmpty
-          ? const []
-          : [for (final file in ordered) file.id];
+      _applyHomeVisitLayout(
+        _currentHomeVisitLayout.reorder(ordered.map((file) => file.id)),
+      );
       await _persistBroughtFileLayout();
     }
     await _refreshTopicFiles(topic);
@@ -4239,19 +4235,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         ? <AppFile>[live]
         : orderedFilesFor(home, homeFiles);
     _homeVisitSessionOps.add(HomeVisitOp.add(live.id));
-    _broughtFileIds = [
-      live.id,
-      for (final id in _broughtFileIds)
-        if (id != live.id) id,
-    ];
+    _applyHomeVisitLayout(
+      _currentHomeVisitLayout.addVisit(live.id, canvas.map((file) => file.id)),
+    );
     broughtTopics
       ..removeWhere((id, _) => id == live.id)
       ..[live.id] = topic;
-    homeCanvasOrderIds = [
-      live.id,
-      for (final file in canvas)
-        if (file.id != live.id) file.id,
-    ];
     await loadEmbedsForFile(live.id, notify: false);
     await _persistBroughtFileLayout();
     notifyListeners();
@@ -4266,19 +4255,22 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         ? broughtFiles
         : orderedFilesFor(home, homeFiles);
     _homeVisitSessionOps.add(HomeVisitOp.remove(fileId));
-    _broughtFileIds = [
-      for (final id in _broughtFileIds)
-        if (id != fileId) id,
-    ];
+    _applyHomeVisitLayout(
+      _currentHomeVisitLayout.removeVisit(fileId, canvas.map((file) => file.id)),
+    );
     broughtTopics.remove(fileId);
-    homeCanvasOrderIds = _broughtFileIds.isEmpty
-        ? const []
-        : [
-            for (final file in canvas)
-              if (file.id != fileId) file.id,
-          ];
     await _persistBroughtFileLayout();
     notifyListeners();
+  }
+
+  BroughtFileLayout get _currentHomeVisitLayout => BroughtFileLayout(
+    visitIds: _broughtFileIds,
+    order: homeCanvasOrderIds,
+  );
+
+  void _applyHomeVisitLayout(BroughtFileLayout layout) {
+    _broughtFileIds = layout.visitIds;
+    homeCanvasOrderIds = layout.order;
   }
 
   Future<void> _persistBroughtFileLayout() async {

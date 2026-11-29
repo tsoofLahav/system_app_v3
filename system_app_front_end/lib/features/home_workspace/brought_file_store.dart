@@ -5,24 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../documents/data/app_file.dart';
 import '../../app/layout/topic_file_slots.dart';
 
-/// Local persist for files visiting Home, plus the mixed Home canvas order.
-///
-/// Visiting files stay on their own topics. Home and the source topic show
-/// the same [AppFile] record (`AppState.filesById`). The shared canvas order
-/// lives on the server (`workspaces.home_canvas_file_ids`); this store is
-/// paint / offline only. `topics.file_layout` is not stored here.
-class BroughtFileLayout {
-  const BroughtFileLayout({this.visitIds = const [], this.order = const []});
+import 'home_visit_layout.dart';
 
-  /// Files currently visiting Home, in canvas order.
-  final List<int> visitIds;
-
-  /// Full Home canvas order (visits and Home files interleaved). Empty means
-  /// the default: visits first, then Home files by `order_index`.
-  final List<int> order;
-
-  bool get isEmpty => visitIds.isEmpty;
-}
+export 'home_visit_layout.dart' show BroughtFileLayout;
 
 /// Places visiting files among Home's own files using a stored canvas order.
 List<AppFile> mergeHomeCanvasFiles({
