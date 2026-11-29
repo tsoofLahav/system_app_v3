@@ -8,7 +8,7 @@ def bootstrap_if_empty() -> dict:
     selected = selected_workspace_id()
     workspace = db.session.get(Workspace, selected) if selected else Workspace.query.order_by(Workspace.id).first()
     if workspace is not None:
-        from areas.files.services.home_visits import restore_home_topic
+        from features.home_workspace.home_visits import restore_home_topic
         restore_home_topic(workspace.id)
         ensure_agent_config(workspace.id)
         db.session.commit()

@@ -8,7 +8,7 @@ import '../../ui/app_typography.dart';
 import '../../ui/glass_surface.dart';
 import '../shell/app_bottom_bar.dart';
 import '../widgets/topic_emoji.dart';
-import '../bring_file/bring_file_picker_dialog.dart';
+import '../../../features/home_workspace/bring_file_picker_dialog.dart';
 
 /// The strip at the top of a topic: which topic this is, and the one button
 /// that belongs to the topic itself.

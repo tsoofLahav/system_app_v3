@@ -6,7 +6,7 @@ from typing import Any
 
 from models import File, Topic, TopicType, View, db
 from areas.files.services.system_topics import is_system_topic
-from areas.files.services.home_visits import is_home_topic
+from features.home_workspace.home_visits import is_home_topic
 from areas.production_agent.services.browse_tools import file_allowed
 from areas.production_agent.services.write_tools import WriteMode
 

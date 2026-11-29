@@ -50,7 +50,7 @@ def test_saved_name_survives_template_replacement(database):
 
 def test_bring_matches_each_topic(database):
     scope = setup_topics()
-    with patch('areas.files.services.home_visits.add_home_visit', return_value=True) as add:
+    with patch('features.home_workspace.home_visits.add_home_visit', return_value=True) as add:
         result = bring_file(workspace_id=1, resolved_scope=scope, params={'file_name':'Journal'}, now=datetime.utcnow())
     assert result['file_ids'] == [10,20]
     assert add.call_count == 2

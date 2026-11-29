@@ -54,9 +54,10 @@ import '../areas/files/data/topic_service.dart';
 import '../areas/files/data/topic_type_service.dart';
 import '../areas/objects/data/view_layout.dart';
 import '../areas/objects/data/view_service.dart';
-import '../areas/ux/bring_file/bring_file_catalog.dart';
-import '../areas/ux/bring_file/brought_file_store.dart';
-import '../areas/ux/bring_file/home_visit_merge.dart';
+import '../features/home_workspace/bring_file_catalog.dart';
+import '../features/home_workspace/brought_file_store.dart';
+import '../features/home_workspace/home_visit_service.dart';
+import '../features/home_workspace/home_visit_merge.dart';
 import '../areas/ux/layout/file_layouts.dart';
 import '../areas/ux/layout/grid_layout_toggle.dart';
 import '../areas/ux/layout/topic_file_slots.dart';
@@ -89,6 +90,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _topics = TopicService(_api);
     _topicTypes = TopicTypeService(_api);
     _files = FileService(_api);
+    _homeVisits = HomeVisitService(_api);
     _objects = ObjectService(_api);
     _views = ViewService(_api);
     _tasks = TaskService(_api);
@@ -158,6 +160,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   late final TopicService _topics;
   late final TopicTypeService _topicTypes;
   late final FileService _files;
+  late final HomeVisitService _homeVisits;
   late final ObjectService _objects;
   late final ViewService _views;
   late final TaskService _tasks;
@@ -4293,7 +4296,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final id = workspaceId;
     if (id == null) return null;
     try {
-      return await _files.listHomeVisits(workspaceId: id);
+      return await _homeVisits.listHomeVisits(workspaceId: id);
     } catch (_) {
       return null;
     }
@@ -4304,7 +4307,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (id == null) return;
     try {
       final sent = List<int>.from(_broughtFileIds);
-      await _files.saveHomeVisits(
+      await _homeVisits.saveHomeVisits(
         fileIds: sent,
         canvasOrder: homeCanvasOrderIds,
         workspaceId: id,

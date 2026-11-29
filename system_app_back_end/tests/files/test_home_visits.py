@@ -4,7 +4,7 @@ from flask import Flask
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from models import File, Topic, Workspace, db
-from areas.files.services import home_visits
+from features.home_workspace import home_visits
 from areas.files.routes.topics import topics_bp
 
 

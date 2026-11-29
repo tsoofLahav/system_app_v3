@@ -185,7 +185,7 @@ def fill_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: dat
 def bring_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
     """Project one live file from scope onto Home. Same file, still owned by its topic."""
     from models import Workspace
-    from areas.files.services.home_visits import add_home_visit, is_home_topic
+    from features.home_workspace.home_visits import add_home_visit, is_home_topic
 
     files = files_in_scope(resolved_scope)
     if not str(params.get("file_name") or "").strip() and params.get("file_id") is None:

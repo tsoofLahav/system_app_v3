@@ -95,12 +95,11 @@ What the user sees **inside the file** is in those fences (list header, tasks, i
 | [`services/document_promote.py`](services/document_promote.py) | Promote legacy inline embeds → object rows; writes v4 editor text |
 | [`services/file_versions.py`](services/file_versions.py) | Snapshot before agent/automation writes |
 | [`services/file_ops.py`](services/file_ops.py) | Create / archive / unarchive without a request — used by automations and by the HTTP routes |
-| [`services/home_visits.py`](services/home_visits.py) | Files visiting Home (`workspaces.home_visit_file_ids`) plus the mixed Home canvas order (`workspaces.home_canvas_file_ids`, migration [`023_home_canvas_order.sql`](../../migrations/023_home_canvas_order.sql)). Automations and ⌘K share both. `topics.file_layout` stays desktop-only. |
 
-Home is a built-in working topic, distinct from `is_system` Reports (which is hidden in Archive). Existing clients identify Home by the literal name `Home`. The server identifies its row by the bootstrapped Daily file's `meta.automation_anchor`, falling back to the first house-icon topic when that marker is missing, and restores the `Home` name, no colour, and no type during bootstrap and topic listing. Agent and topic routes reject changes to Home's identity or appearance; layout and order remain editable. This also repairs a Home row whose name was translated by an older agent run.
+The [Home Workspace unit](../../features/home_workspace/AREA.md) owns Home identity, visits and mixed canvas order.
 | [`services/file_snapshot.py`](services/file_snapshot.py) | Clone a snippet (marker text + objects) onto a file, append or replace |
 | [`services/archive_files.py`](services/archive_files.py) | Paginated archive listing + heading search (no document bodies) |
-| [`routes/files.py`](routes/files.py) | File CRUD, `GET /files/:id/agent-text`, `POST /files/:id/apply-snippet`, archive pages, `GET`/`PUT /home-visits` |
+| [`routes/files.py`](routes/files.py) | File CRUD, `GET /files/:id/agent-text`, `POST /files/:id/apply-snippet`, archive pages |
 | [`routes/file_versions.py`](routes/file_versions.py) | History and `POST /files/:id/diff` |
 | [`routes/topics.py`](routes/topics.py) | Topics — the container files live in. `GET /topics/:id/task-lists` lists task-list objects in **live** files of that topic (objects join files, `archived_at` null). |
 | [`routes/topic_types.py`](routes/topic_types.py) | User-defined topic kinds (`/topic-types`) |

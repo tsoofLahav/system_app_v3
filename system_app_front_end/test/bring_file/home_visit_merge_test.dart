@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/bring_file/home_visit_merge.dart';
+import 'package:system_app_front_end/features/home_workspace/home_visit_merge.dart';
 
 void main() {
   test('empty server and last-session prefs stay empty', () {

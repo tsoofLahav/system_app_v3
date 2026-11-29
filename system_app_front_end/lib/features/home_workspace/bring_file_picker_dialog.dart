@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../core/app_state.dart';
-import '../../../core/l10n/app_strings.dart';
-import '../../../core/platform/app_form_factor.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/dialog_field_style.dart';
-import '../../ui/horizontal_carousel.dart';
-import '../../ui/overlay_dialog_shell.dart';
-import '../../ui/overlay_dialog_style.dart';
-import '../../ui/overlay_file_preview_card.dart';
-import '../arrange/file_arrange_keyboard.dart';
-import '../topic/topic_appearance.dart';
-import '../../files/editor/file_preview.dart';
-import './bring_file_catalog.dart';
-import './phone_bring_file_sheet.dart';
+import '../../core/app_state.dart';
+import '../../core/l10n/app_strings.dart';
+import '../../core/platform/app_form_factor.dart';
+import '../../areas/ui/app_colors.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ui/dialog_field_style.dart';
+import '../../areas/ui/horizontal_carousel.dart';
+import '../../areas/ui/overlay_dialog_shell.dart';
+import '../../areas/ui/overlay_dialog_style.dart';
+import '../../areas/ui/overlay_file_preview_card.dart';
+import '../../areas/ux/arrange/file_arrange_keyboard.dart';
+import '../../areas/ux/topic/topic_appearance.dart';
+import '../../areas/files/editor/file_preview.dart';
+import 'bring_file_catalog.dart';
+import 'phone_bring_file_sheet.dart';
 
 /// Search files from other topics. Choosing one visits that file on Home.
 Future<void> showBringFilePicker({

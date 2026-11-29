@@ -8,7 +8,7 @@ from areas.files.services.system_topics import (
     ensure_system_reports_topic,
     is_system_topic,
 )
-from areas.files.services.home_visits import is_home_topic, restore_home_topic
+from features.home_workspace.home_visits import is_home_topic, restore_home_topic
 from areas.objects.services.delete_cascade import delete_topic_cascade
 
 topics_bp = Blueprint("topics", __name__)

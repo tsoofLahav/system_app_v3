@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/areas/files/data/app_file.dart';
 import 'package:system_app_front_end/areas/files/data/topic.dart';
-import 'package:system_app_front_end/areas/ux/bring_file/bring_file_catalog.dart';
+import 'package:system_app_front_end/features/home_workspace/bring_file_catalog.dart';
 
 Topic _topic(int id, String name, {String? archivedAt}) => Topic(
       id: id,

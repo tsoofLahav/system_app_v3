@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../files/data/app_file.dart';
-import '../layout/topic_file_slots.dart';
+import '../../areas/files/data/app_file.dart';
+import '../../areas/ux/layout/topic_file_slots.dart';
 
 /// Local persist for files visiting Home, plus the mixed Home canvas order.
 ///
