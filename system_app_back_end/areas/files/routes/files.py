@@ -8,7 +8,7 @@ from areas.objects.services.delete_cascade import (
     delete_file_cascade,
 )
 from areas.files.services import file_ops
-from areas.files.services.archive_files import list_archived_files_for_topic
+from features.catalog.archive_files import list_archived_files_for_topic
 from areas.files.services.document_agent_text import agent_text_from_document_json
 from areas.files.services.document_v3 import validate_document
 from areas.files.services.document_promote import promote_legacy_embeds

@@ -4,9 +4,9 @@ import '../../../core/app_state.dart';
 import '../../ui/adaptive_dialog.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/dialog_field_style.dart';
-import '../../ux/create_topic/topic_color_dialog.dart';
-import '../../ux/create_topic/topic_emoji_dialog.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/create_topic/topic_color_dialog.dart';
+import '../../../features/topics/create_topic/topic_emoji_dialog.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 
 class CreateTagResult {
   const CreateTagResult({

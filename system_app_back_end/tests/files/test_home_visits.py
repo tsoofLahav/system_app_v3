@@ -5,7 +5,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from models import File, Topic, Workspace, db
 from features.home_workspace import home_visits
-from areas.files.routes.topics import topics_bp
+from features.catalog.topics_routes import topics_bp
 
 
 def test_home_topic_name_is_case_insensitive():

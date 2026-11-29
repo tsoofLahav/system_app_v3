@@ -7,7 +7,7 @@ import '../../objects/data/object_embed.dart';
 import '../../objects/data/task.dart';
 import '../../../core/models/tag.dart';
 import './app_file.dart';
-import './topic.dart';
+import '../../../features/topics/data/topic.dart';
 
 /// Last open topic + sidebar chrome, written under app documents for first paint.
 class LaunchSnapshot {

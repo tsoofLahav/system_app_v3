@@ -8,7 +8,7 @@ import '../../ui/adaptive_dialog.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_typography.dart';
 import '../../ux/dialogs/dialog_choice_list.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import '../data/object_embed.dart';
 
 Future<void> showAssignObjectTagsDialog({

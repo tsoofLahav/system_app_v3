@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/glass_surface.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ui/glass_surface.dart';
 
 /// Glass Save / Cancel while a type template is open from Preferences.
 ///

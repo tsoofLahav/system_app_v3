@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../files/editor/document_editor_controller.dart';
 import '../../ui/glass_surface.dart';
 import '../arrange/file_arrange_keyboard.dart';

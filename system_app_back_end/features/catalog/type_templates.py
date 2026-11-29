@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from models import Topic, TopicType, db
-from areas.files.services.clone_topic_content import clone_topic_content
-from areas.files.services.template_slots import stamp_template_slots
+from features.catalog.clone_topic_content import clone_topic_content
+from features.catalog.template_slots import stamp_template_slots
 
 
 def ensure_hidden_template(type_row: TopicType) -> Topic:

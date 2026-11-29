@@ -8,7 +8,7 @@ import '../../ui/glass_surface.dart';
 import './app_bottom_bar.dart';
 import './dismiss_focus_on_outside_tap.dart';
 import './phone_visible_file.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../widgets/topic_emoji.dart';
 
 /// Floating phone header: icon pills + bold topic/file names on the ombre.

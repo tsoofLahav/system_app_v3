@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/dialog_field_style.dart';
+import '../../../areas/ui/app_colors.dart';
+import '../../../areas/ui/app_icons.dart';
+import '../../../areas/ui/dialog_field_style.dart';
 
 /// WhatsApp-style emoji picker (standard categories + full emoji set).
 ///

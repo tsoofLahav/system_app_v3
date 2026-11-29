@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/ux/topic/topic_appearance.dart';
+import 'package:system_app_front_end/features/topics/topic/topic_appearance.dart';
 
 void main() {
   test('typed topic is type - name and emoji', () {

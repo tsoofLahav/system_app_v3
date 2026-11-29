@@ -8,7 +8,7 @@ import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/dialog_metrics.dart';
 import '../../ui/glass_surface.dart';
-import '../../ux/create_topic/icon_category_picker.dart';
+import '../../../features/topics/create_topic/icon_category_picker.dart';
 import '../../ux/shell/app_bottom_bar.dart';
 import '../../ux/shell/dismiss_focus_on_outside_tap.dart';
 import '../editor/document_editor_controller.dart';

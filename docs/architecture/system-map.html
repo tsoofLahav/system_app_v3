@@ -74,6 +74,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <p>פעולת AI שמורה מגדירה אם היא צריכה קלט ומה לשאול. גם שלב AI שמוגדר ישירות באוטומציה יכול לדרוש קלט. יחידת האוטומציות בשרת משלבת את ההגדרות האלה, מחליטה אילו תשובות נדרשות להרצה, ופותחת משימת ליווי. Flutter מציג ואוסף את התשובות כחלק מתהליך האוטומציה. יחידות המשימות מטפלות במשימה עצמה ובאופן שבו פותחים ממנה את הפעולה.</p>
 <p>מנגנון אישור היציאה שייך לתשתית UI. טופס הקלט קובע אם התשובות השתנו ומה פירוש אישור היציאה. תשתית UI מטפלת בבקשת הסגירה ובחלון האישור. חלון אישור משותף כבר קיים; ריכוז מנגנון הגנת היציאה הוא שינוי עתידי.</p>
 <p><a href="units/automation_input/AREA.md">תיעוד הפיילוט כפי שמומש</a> · <a href="#fl_automations">הבעלות המוצעת ב־Flutter</a> · <a href="#be_automations">הבעלות המוצעת ב־Flask</a></p></div>
+<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. מסמכים, משימות, אוטומציות, AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
 <div id="unit-list"></div>
 <details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
 </section>
@@ -84,7 +85,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <article class="panel"><h3>אוחד בקוד · העתקת תוכן מוטמע</h3>
 <p>שכפול נושא ויצירת עותק ארכיון בסקירת AI משתמשים עכשיו ב־<code>clone_embed_for_document_copy</code>. השירות מעתיק את הפריט ואת הרשומות שלו ומקצה עוגן חדש.</p>
 <p>שכפול נושא משמר גם את <code>diagram_x</code> ו־<code>diagram_y</code>. מסלול הסקירה מעתיק את <code>sort_key</code> בלי להעתיק את קואורדינטות התרשים. כל מסלול מעביר במפורש לשירות המשותף אם יש לשמר מיקום בתרשים. מדיניות התגיות והקישורים נשארת אצל הקוראים.</p>
-<ul class="paths"><li><a href="../../system_app_back_end/areas/files/services/clone_topic_content.py">שכפול תוכן נושא</a></li><li><a href="../../system_app_back_end/areas/production_agent/services/pending_reviews.py">עותק ארכיון בסקירת AI</a></li></ul>
+<ul class="paths"><li><a href="../../system_app_back_end/features/catalog/clone_topic_content.py">שכפול תוכן נושא</a></li><li><a href="../../system_app_back_end/areas/production_agent/services/pending_reviews.py">עותק ארכיון בסקירת AI</a></li></ul>
 </article>
 <article class="panel"><h3>מועמדים לבדיקה</h3>
 <p><strong>הדבקה מול העתקת מסמך.</strong> להדבקה יש שירות העתקה נפרד שמעתיק גם תגיות, עיצוב כותרות משימות וחברות בתצוגות ומעדכן את מסמך היעד. יש לבדוק אילו שלבים פנימיים אפשר לשתף תוך שמירה על מדיניות כל מסלול.</p>
@@ -111,7 +112,7 @@ const fe = path => FE + path;
 const be = path => BE + path;
 const unit = (id, name, kind, role, entry, acceptance, paths) => ({id,name,kind,role,entry,acceptance,paths});
 const flutter = [
-unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('areas/ux/topic/'),fe('areas/ux/create_topic/'),fe('areas/ux/topic_types/'),fe('areas/objects/tags/'),fe('areas/files/data/topic_service.dart')]),
+unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('features/topics/'),fe('features/topics/AREA.md'),fe('areas/objects/tags/'),fe('features/topics/data/topic_service.dart')]),
 unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('areas/files/editor/'),fe('areas/files/rich_text/'),fe('areas/files/model/'),fe('areas/files/data/file_service.dart')]),
 unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
 unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('areas/objects/tasks/'),fe('areas/objects/views/'),fe('areas/objects/data/task_service.dart')]),
@@ -129,7 +130,7 @@ unit('fl_notifications','הודעות במכשיר','infra','רישום להתר
 unit('fl_app','הרכבת Flutter','assembly','אתחול סשן, ניווט, חיבור שירותים והרכבת מסכים. AppState משמש נקודת מעבר ללוגיקה שעדיין משותפת.','מחבר בין יחידות דרך פעולות מתועדות; לא מחזיק את כללי הקלט, העריכה או ההרצה.','מעבר מסך וטעינת פרופיל עובדים עם שירותי יחידות חלופיים.',[fe('main.dart'),fe('app.dart'),fe('core/app_state.dart'),fe('areas/ux/shell/')])
 ];
 const flask = [
-unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('areas/files/routes/topics.py'),be('areas/files/services/type_templates.py'),be('areas/files/services/file_ops.py'),be('areas/files/services/archive_files.py'),be('shared/routes/tags.py')]),
+unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('features/catalog/AREA.md'),be('features/catalog/topics_routes.py'),be('features/catalog/type_templates.py'),be('areas/files/services/file_ops.py'),be('features/catalog/archive_files.py'),be('features/catalog/tags_routes.py')]),
 unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/document_marker_text.py'),be('areas/files/services/file_versions.py')]),
 unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה של שכפול נושא וסקירת AI נמצאת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
 unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('areas/objects/routes/tasks.py'),be('areas/objects/routes/task_lists.py'),be('areas/objects/routes/views.py'),be('areas/objects/services/task_ops.py')]),
@@ -173,14 +174,13 @@ const inventory = [
 ['features/archive/','ניווט ותוכן ארכיון → ארכיון.'],
 ['areas/ux/arrange/','סדר מסמכים בנושא → ארגון סביבת העבודה. סידור תצוגת בית → מסך הבית.'],
 ['features/home_workspace/','בחירה, טעינה ושימור מסמכים מוצגים בבית → מסך הבית.'],
-['areas/ux/create_topic/','יצירת נושא ובחירת מאפיינים → ארגון סביבת העבודה. דיאלוג הוספת מסמך פונה לפעולת יצירה של מסמכים.'],
+['features/topics/','מסכי נושא, יצירה, סוגים ותבניות.'],
+['areas/ux/create_topic/','דיאלוג הוספת מסמך פונה לפעולת יצירה של מסמכים.'],
 ['areas/ux/dialogs/','בורר כללי → מערכת עיצוב. דיאלוג העברה בין נושאים → ארגון סביבת העבודה, דרך פעולת העברת מסמך.'],
 ['areas/ux/layout/','משטח בית → מסך הבית. פריסת נושא → ארגון סביבת העבודה. רכיבי פריסה חזותיים כלליים → מערכת עיצוב.'],
 ['areas/ux/shell/','מעטפות, תפריטים, העדפות וניווט → הרכבת האפליקציה. פתיחת פעולות מוצר דרך היחידות.'],
 ['areas/ux/shortcuts/','רישום ופענוח קיצורים גלובליים → הרכבת האפליקציה. הקיצור מפנה לפעולת היחידה.'],
 ['areas/ux/sidebar/','ניווט בין מסכים ופתיחת פעולות → הרכבת האפליקציה. כללי נושאים שייכים לארגון סביבת העבודה.'],
-['areas/ux/topic/','מסך ומראה של נושא → ארגון סביבת העבודה. המסך מרכיב תצוגות מסמך.'],
-['areas/ux/topic_types/','סוגי נושאים ועריכת תבניות → ארגון סביבת העבודה.'],
 ['areas/ux/widgets/','רכיבים כלליים → מערכת עיצוב. רכיבי סמל נושא ומחיצות קבצים → היכולת שבה הם מוצגים.'],
 ['core/','AppState → נקודת מעבר בהרכבת האפליקציה. העדפת גודל טקסט במסמך → מסמכים.'],
 ['core/l10n/','שפה ומחרוזות → תרגום וכיווניות.'],
@@ -196,8 +196,9 @@ const inventory = [
 ['areas/automations/routes/','נתיבי תזמון והרצה → אוטומציות. נתיבי סקירה → הצעות ואישור שינויים. רישום התקנים → מסירת Push.'],
 ['areas/automations/services/','תזמון, input_queue ו־section_windows → תזמור אוטומציות. כתיבת מצב משימה עוברת דרך ממשק המשימות. review_tracking → חיבור האוטומציה לסקירה. מסירה → Push.'],
 ['areas/automations/services/actions/','מתאמי שלבים → הרצות. שינוי משימות, קבצים ו־AI דרך ממשקי היחידות.'],
-['areas/files/routes/','נושאים, סוגים, מחזור חיי קובץ וארכיון → קטלוג. גוף מסמך וגרסאות → גופי מסמכים וגרסאות. הצגה בבית → מסמכים מוצגים בבית.'],
-['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. תבניות, שכפול נושא וחיפוש ארכיון → קטלוג, עם פעולות העתקה מתוכן מוטמע. ביקורי בית → מסמכים מוצגים בבית.'],
+['features/catalog/','נושאים, סוגים, תבניות, תגיות וחיפוש ארכיון.'],
+['areas/files/routes/','נתיבי גוף מסמך, גרסאות ומחזור חיים. דפי ארכיון משתמשים בחיפוש של הקטלוג.'],
+['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. שינויי גוף וגרסה נשארים בשירותי הקבצים. תבניות ושכפול נושא נמצאים בקטלוג.'],
 ['features/home_workspace/','זהות דף הבית, מסמכים מוצגים וסדר משטח הבית.'],
 ['features/embedded_items/','פריטים מוטמעים, פריטי מידע, קישורים, מטענים והעתקה.'],
 ['areas/objects/routes/','רשימות, משימות ותצוגות → ניהול משימות.'],
@@ -206,7 +207,7 @@ const inventory = [
 ['areas/production_agent/services/','runner וכלים → פעולות AI. pending_reviews → סקירת שינויים. openai_service → ספק AI.'],
 ['areas/','רישום blueprints → הרכבת האפליקציה.'],
 ['shared/','אתחול ותחום Workspace → הרכבת האפליקציה. עזרי בקשות ושגיאות → תשתית HTTP בצד השרת.'],
-['shared/routes/','תגיות → ארגון סביבת העבודה. העלאה → מדיה. אתחול ו־Workspace → הרכבת האפליקציה.'],
+['shared/routes/','העלאה → מדיה. אתחול ו־Workspace → הרכבת האפליקציה.'],
 ['scripts/','תזמון → הרצות. Push ואבחון → מסירת Push. סנכרון הנחיה → פעולות AI. כלי ניסוי קידוד → מסמכים.'],
 ['migrations/','מיגרציות → נתונים ומיגרציות.'],
 ['','app.py, config.py, Gunicorn ו־Procfile → הרכבת האפליקציה. models.py → נתונים ומיגרציות.'],

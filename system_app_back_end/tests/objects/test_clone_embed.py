@@ -6,7 +6,7 @@ from sqlalchemy.ext.compiler import compiles
 from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
 from areas import register_blueprints
-from areas.files.services.clone_topic_content import clone_topic_content
+from features.catalog.clone_topic_content import clone_topic_content
 from areas.files.services.document_marker_text import embed_ids_in_text
 from areas.production_agent.services.pending_reviews import archive_copy_of_document
 from features.embedded_items.create_embed import create_embed_in_file

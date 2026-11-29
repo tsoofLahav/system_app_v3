@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../files/data/app_file.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../files/editor/file_preview.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_typography.dart';

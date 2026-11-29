@@ -20,7 +20,7 @@ from areas.files.services.document_marker_text import (
     rewrite_pointer_ids,
 )
 from areas.files.services.document_v3 import sync_object_anchors
-from areas.files.services.template_slots import stamp_template_slots
+from features.catalog.template_slots import stamp_template_slots
 from features.embedded_items.clone_embed import clone_embed_for_document_copy
 from features.embedded_items.object_graph import OBJECT_LINK_TYPES, tag_ids_for_object
 

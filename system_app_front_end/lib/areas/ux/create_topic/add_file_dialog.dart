@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../ui/adaptive_dialog.dart';
 import '../../ui/dialog_field_style.dart';
 

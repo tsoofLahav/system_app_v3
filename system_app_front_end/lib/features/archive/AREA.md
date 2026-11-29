@@ -14,7 +14,7 @@ Opening a topic under **Archive** replaces the main pane with [`archive/archive_
 | Piece | Does |
 |-------|------|
 | Search pill | Filters already-loaded cards immediately; after a short pause the server searches names and heading lines |
-| Preview | Spotlight of the selected file: the shared read-only file ([`FilePreview`](../files/editor/file_preview.dart)) from `GET /files/:id/agent-text`. No `SuperDocumentEditor`, no marker text |
+| Preview | Spotlight of the selected file: the shared read-only file ([`FilePreview`](../../areas/files/editor/file_preview.dart)) from `GET /files/:id/agent-text`. No `SuperDocumentEditor`, no marker text |
 | Grid | Pages of 24 cards ([`archive_file_grid.dart`](archive_file_grid.dart)), also topic-tinted; scroll near the bottom loads more |
 | File ⋯ / right-click | Unarchive (file returns first in its topic) or delete |
 | Bottom-bar trash | Delete mode: multi-select cards, then confirm a real cascade delete |

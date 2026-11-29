@@ -1,4 +1,4 @@
-import './topic.dart';
+import 'topic.dart';
 import '../../../core/services/api_service.dart';
 
 class TopicService {

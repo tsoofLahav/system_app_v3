@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../files/data/app_file.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../files/editor/document_pane.dart';
-import '../topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import './file_layouts.dart';
 import './topic_file_slots.dart';
 

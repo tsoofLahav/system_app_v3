@@ -9,7 +9,7 @@ from areas.automations.services.name_match import pick_closest_named
 from areas.automations.services.scope import live_topic_ids, target_topic_id
 from areas.automations.services.steps import expand_name_tokens
 from areas.files.services import file_ops
-from areas.files.services.clone_topic_skeleton import clone_slot_into_topic
+from features.catalog.clone_topic_skeleton import clone_slot_into_topic
 
 
 def _topics_in_scope(resolved: dict) -> list[int]:

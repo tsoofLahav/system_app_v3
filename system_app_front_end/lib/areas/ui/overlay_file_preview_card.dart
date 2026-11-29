@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../files/data/app_file.dart';
-import '../files/data/topic.dart';
+import '../../features/topics/data/topic.dart';
 import './app_typography.dart';
 import './glass_surface.dart';
 import './overlay_dialog_style.dart';

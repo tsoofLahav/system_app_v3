@@ -7,7 +7,7 @@ import '../../ui/app_colors.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/glass_surface.dart';
-import '../topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import '../widgets/phone_tinted_name_tile.dart';
 
 Future<void> showPhoneFileReorderSheet({

@@ -3,8 +3,8 @@
 import inspect
 
 from areas.files.routes import files as files_routes
-from areas.files.routes import topics as topics_routes
-from areas.files.services import system_topics
+from features.catalog import topics_routes as topics_routes
+from features.catalog import system_topics
 from models import Topic
 
 

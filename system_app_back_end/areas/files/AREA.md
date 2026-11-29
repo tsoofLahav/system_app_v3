@@ -98,24 +98,20 @@ What the user sees **inside the file** is in those fences (list header, tasks, i
 
 The [Home Workspace unit](../../features/home_workspace/AREA.md) owns Home identity, visits and mixed canvas order.
 | [`services/file_snapshot.py`](services/file_snapshot.py) | Clone a snippet (marker text + objects) onto a file, append or replace |
-| [`services/archive_files.py`](services/archive_files.py) | Paginated archive listing + heading search (no document bodies) |
+| [`services/archive_files.py`](../../features/catalog/archive_files.py) | Paginated archive listing + heading search (no document bodies) |
 | [`routes/files.py`](routes/files.py) | File CRUD, `GET /files/:id/agent-text`, `POST /files/:id/apply-snippet`, archive pages |
 | [`routes/file_versions.py`](routes/file_versions.py) | History and `POST /files/:id/diff` |
-| [`routes/topics.py`](routes/topics.py) | Topics — the container files live in. `GET /topics/:id/task-lists` lists task-list objects in **live** files of that topic (objects join files, `archived_at` null). |
-| [`routes/topic_types.py`](routes/topic_types.py) | User-defined topic kinds (`/topic-types`) |
-| [`services/template_slots.py`](services/template_slots.py) | Stamp `files.meta.template_slot` when a topic becomes a type template |
-| [`services/type_templates.py`](services/type_templates.py) | Hidden per-type template topic (`is_template`); detach a live topic into that shell |
-| [`services/system_topics.py`](services/system_topics.py) | Built-in **Reports** topic (`is_system`); Archive only, not user-editable |
-| [`services/clone_topic_skeleton.py`](services/clone_topic_skeleton.py) | Copy file structure (names, layout, empty objects) onto a new topic — automations' `template_slot` clone |
-| [`services/clone_topic_content.py`](services/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content using the [shared embed-copy service](../../features/embedded_items/clone_embed.py) |
+| [`routes/topics.py`](../../features/catalog/topics_routes.py) | Topics — the container files live in. `GET /topics/:id/task-lists` lists task-list objects in **live** files of that topic (objects join files, `archived_at` null). |
+| [`routes/topic_types.py`](../../features/catalog/topic_type_routes.py) | User-defined topic kinds (`/topic-types`) |
+| [`services/template_slots.py`](../../features/catalog/template_slots.py) | Stamp `files.meta.template_slot` when a topic becomes a type template |
+| [`services/type_templates.py`](../../features/catalog/type_templates.py) | Hidden per-type template topic (`is_template`); detach a live topic into that shell |
+| [`services/system_topics.py`](../../features/catalog/system_topics.py) | Built-in **Reports** topic (`is_system`); Archive only, not user-editable |
+| [`services/clone_topic_skeleton.py`](../../features/catalog/clone_topic_skeleton.py) | Copy file structure (names, layout, empty objects) onto a new topic — automations' `template_slot` clone |
+| [`services/clone_topic_content.py`](../../features/catalog/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content using the [shared embed-copy service](../../features/embedded_items/clone_embed.py) |
 
-## Topic types
+## Workspace catalog
 
-`topics.is_system` (migration [`022_topic_is_system.sql`](../../migrations/022_topic_is_system.sql)) marks the built-in **Reports** topic. It is created on `GET /topics`, never listed as a working topic, and cannot be PATCHed or deleted. Leftover-task reports and closed one-time section archives are standing archived files in that topic.
-
-A type is a row in `topic_types`, not a tag. Each type has an English `name` and a Hebrew `name_he`; the app shows the one that matches the UI language. `topics.topic_type_id` is optional (Home stays untyped). A type points at a hidden `is_template` topic (`template_topic_id`), edited from Preferences — not a working topic. Creating a topic of that type copies the template's **files with content**. Changing a topic's type later does not re-apply the template. **Duplicate** (`clone_from_topic_id`) copies that topic in full: live file bodies, object content (tasks, info, tables/graphs, images), in-topic links, tags, icon, and colour. Archived files, views, and automations are not copied. If a type still points at a live topic, listing types clones it into a new hidden template and leaves the original visible.
-
-`files.meta.template_slot` is a stable key (`doc`, `plan`, …) stamped from the file name when the topic is set as the template, so automations can still find “the doc file” after a rename. Copies inherit the same key. Hebrew or empty names fall back to `file-{id}`.
+The [Catalog unit](../../features/catalog/AREA.md) owns topic types, templates, tag routes and archive discovery. Document bodies and revisions use the file services.
 
 ## Sending documents to the app
 

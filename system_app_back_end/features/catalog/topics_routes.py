@@ -3,8 +3,8 @@ from flask import Blueprint, jsonify, request
 from models import EntityTag, File, ObjectEmbed, Tag, TaskList, Topic, TopicType, db
 from shared.helpers import active_query, apply_updates, get_or_404
 from shared.bootstrap import default_workspace_id
-from areas.files.services.clone_topic_content import clone_topic_content
-from areas.files.services.system_topics import (
+from features.catalog.clone_topic_content import clone_topic_content
+from features.catalog.system_topics import (
     ensure_system_reports_topic,
     is_system_topic,
 )

@@ -4,7 +4,7 @@ import 'dart:async';
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
 import '../data/app_file.dart';
-import '../data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';

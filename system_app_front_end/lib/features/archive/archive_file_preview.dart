@@ -7,7 +7,7 @@ import '../../areas/ui/app_colors.dart';
 import '../../areas/ui/app_icons.dart';
 import '../../areas/ui/app_typography.dart';
 import '../../areas/ui/note_widgets.dart';
-import '../../areas/ux/topic/topic_appearance.dart';
+import '../topics/topic/topic_appearance.dart';
 import '../../areas/ux/widgets/app_context_menu.dart';
 import '../../areas/ux/widgets/main_pane_loader.dart';
 

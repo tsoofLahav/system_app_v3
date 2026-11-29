@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../files/data/topic.dart';
-import '../../ui/app_colors.dart';
+import '../data/topic.dart';
+import '../../../areas/ui/app_colors.dart';
 
 class TopicAppearance {
   static const String defaultColor = '#6B7280';

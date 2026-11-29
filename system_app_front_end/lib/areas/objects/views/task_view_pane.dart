@@ -9,7 +9,7 @@ import '../../ui/app_colors.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/confirm_dialog.dart';
 import '../../ux/shell/app_bottom_bar.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import '../data/task.dart';
 import '../data/view_layout.dart';
 import '../tasks/task_drag_data.dart';

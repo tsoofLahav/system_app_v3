@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 
 /// The file currently on the phone swipe page — chrome only.
 ///

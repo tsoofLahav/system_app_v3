@@ -1,0 +1,11 @@
+# Topics (Flutter)
+
+Owns the topic screen, topic creation, appearance, topic types, and template editing. Each topic persists through typed models and services in [data](data/).
+
+![Topics in Flutter](architecture.svg)
+
+- Shells open desktop or phone topic views. The sidebar and Preferences open topic and type controls.
+- The topic views compose the existing document editor and shared layout. Home visits, archiving, and tag widgets retain their existing entry points while their consumers link to the relocated topic models.
+- AppState continues to coordinate session and navigation state. The catalog API and save barriers are unchanged.
+
+Run `flutter test test/files/topic_types_test.dart test/files/launch_snapshot_store_test.dart` from the frontend project.

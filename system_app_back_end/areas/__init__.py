@@ -11,8 +11,8 @@ def register_blueprints(app):
     from areas.automations.routes.push_devices import push_devices_bp
     from areas.files.routes.file_versions import file_versions_bp
     from areas.files.routes.files import files_bp
-    from areas.files.routes.topic_types import topic_types_bp
-    from areas.files.routes.topics import topics_bp
+    from features.catalog.topic_type_routes import topic_types_bp
+    from features.catalog.topics_routes import topics_bp
     from features.embedded_items.information_routes import information_bp
     from features.embedded_items.routes import objects_bp
     from areas.objects.routes.task_lists import task_lists_bp
@@ -21,7 +21,7 @@ def register_blueprints(app):
     from areas.production_agent.routes.agent import agent_bp
     from areas.production_agent.routes.ai_actions import ai_actions_bp
     from shared.routes.bootstrap import bootstrap_bp
-    from shared.routes.tags import tags_bp
+    from features.catalog.tags_routes import tags_bp
     from shared.routes.upload import upload_bp
     from shared.routes.workspaces import workspaces_bp
 

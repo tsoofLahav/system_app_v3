@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/topic.dart';
-import '../topic/topic_appearance.dart';
+import '../../../features/topics/data/topic.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import '../../ui/adaptive_dialog.dart';
 import '../../ui/app_typography.dart';
 import '../widgets/topic_emoji.dart';

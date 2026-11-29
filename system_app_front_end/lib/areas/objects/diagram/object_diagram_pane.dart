@@ -13,7 +13,7 @@ import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/glass_surface.dart';
 import '../../ux/shell/app_bottom_bar.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import '../../ux/widgets/app_context_menu.dart';
 import '../../files/rich_text/rtl/rtl.dart';
 import '../data/object_embed.dart';

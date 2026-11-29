@@ -7,9 +7,9 @@ import '../../../features/archive/archive_topic_view.dart';
 import '../sidebar/app_sidebar.dart';
 import '../../objects/diagram/object_diagram_pane.dart';
 import '../../objects/views/task_view_pane.dart';
-import '../topic/topic_appearance.dart';
-import '../topic/topic_view.dart';
-import '../topic_types/type_template_edit_bar.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_view.dart';
+import '../../../features/topics/topic_types/type_template_edit_bar.dart';
 import '../widgets/main_pane_loader.dart';
 import './app_bottom_bar.dart';
 

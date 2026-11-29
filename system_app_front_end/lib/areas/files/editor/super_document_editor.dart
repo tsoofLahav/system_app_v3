@@ -35,7 +35,7 @@ import '../rich_text/text_links.dart';
 import '../../../shared/utils/platform_text.dart';
 import '../../production_agent/lookalike_review_dialog.dart';
 import '../../production_agent/pending_review_service.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 import './document_caret_session.dart';
 import './typing_caret_reveal.dart';
 import './document_editor_controller.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_strings.dart';
-import '../../ui/adaptive_dialog.dart';
-import '../../ui/dialog_metrics.dart';
-import './icon_category_picker.dart';
+import '../../../areas/ui/adaptive_dialog.dart';
+import '../../../areas/ui/dialog_metrics.dart';
+import 'icon_category_picker.dart';
 
 /// Picks a topic's emoji, on its own.
 ///

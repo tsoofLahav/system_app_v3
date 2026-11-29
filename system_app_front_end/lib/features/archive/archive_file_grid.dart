@@ -5,7 +5,7 @@ import '../../areas/files/data/app_file.dart';
 import '../../areas/ui/app_colors.dart';
 import '../../areas/ui/app_icons.dart';
 import '../../areas/ui/app_typography.dart';
-import '../../areas/ux/topic/topic_appearance.dart';
+import '../topics/topic/topic_appearance.dart';
 
 class ArchiveFileGrid extends StatelessWidget {
   const ArchiveFileGrid({

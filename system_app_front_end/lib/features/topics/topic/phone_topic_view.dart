@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../files/data/topic.dart';
-import '../../files/editor/document_pane.dart';
-import '../../ui/app_typography.dart';
-import '../shell/app_bottom_bar.dart';
-import '../shell/phone_visible_file.dart';
-import './topic_appearance.dart';
+import '../../../areas/files/data/app_file.dart';
+import '../data/topic.dart';
+import '../../../areas/files/editor/document_pane.dart';
+import '../../../areas/ui/app_typography.dart';
+import '../../../areas/ux/shell/app_bottom_bar.dart';
+import '../../../areas/ux/shell/phone_visible_file.dart';
+import 'topic_appearance.dart';
 
 /// One file at a time. Swipe toward the end of the row — right in English,
 /// left in Hebrew. [PageView.reverse] is not set: Directionality already

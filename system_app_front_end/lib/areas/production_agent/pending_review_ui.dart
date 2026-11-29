@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../ux/topic/topic_appearance.dart';
+import '../../features/topics/topic/topic_appearance.dart';
 import './lookalike_review_dialog.dart';
 import './pending_review_service.dart';
 

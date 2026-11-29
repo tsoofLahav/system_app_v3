@@ -75,7 +75,7 @@ Most variation comes from alpha over the tokens above, not from more tokens. The
 
 ### Topic colour on files
 
-A topic carries any `#RRGGBB` colour (picked in [`color_dialog.dart`](color_dialog.dart); 16 presets remain as shortcuts in [`../ux/topic/topic_appearance.dart`](../ux/topic/topic_appearance.dart), default `#6B7280`), and its **files wear it**. This is the app's main wayfinding cue: you know which topic you are in from the colour of the paper, before reading a word.
+A topic carries any `#RRGGBB` colour (picked in [`color_dialog.dart`](color_dialog.dart); 16 presets remain as shortcuts in [`../ux/topic/topic_appearance.dart`](../../features/topics/topic/topic_appearance.dart), default `#6B7280`), and its **files wear it**. This is the app's main wayfinding cue: you know which topic you are in from the colour of the paper, before reading a word.
 
 | Rule | Why |
 |------|-----|

@@ -5,8 +5,8 @@ from flask import Blueprint, jsonify, request
 from models import Automation, Topic, TopicType, db
 from shared.bootstrap import default_workspace_id
 from shared.helpers import apply_updates, get_or_404
-from areas.files.services.template_slots import stamp_template_slots
-from areas.files.services.type_templates import (
+from features.catalog.template_slots import stamp_template_slots
+from features.catalog.type_templates import (
     detach_live_templates,
     ensure_hidden_template,
 )

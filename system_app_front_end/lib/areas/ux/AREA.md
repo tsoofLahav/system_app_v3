@@ -101,13 +101,13 @@ This layout is settled. Do not bring back solid header/footer stripes. The file 
 └─────────────────────────────┘
 ```
 
-Shell: [`shell/phone_app_shell.dart`](shell/phone_app_shell.dart). File roll: [`topic/phone_topic_view.dart`](topic/phone_topic_view.dart). Top chrome: [`shell/phone_top_bar.dart`](shell/phone_top_bar.dart). Colours: [UI](../ui/AREA.md). The insert-bar emoji panel is an overlay above the pills (keyboard replacement), not a new shell band.
+Shell: [`shell/phone_app_shell.dart`](shell/phone_app_shell.dart). File roll: [`topic/phone_topic_view.dart`](../../features/topics/topic/phone_topic_view.dart). Top chrome: [`shell/phone_top_bar.dart`](shell/phone_top_bar.dart). Colours: [UI](../ui/AREA.md). The insert-bar emoji panel is an overlay above the pills (keyboard replacement), not a new shell band.
 
 ### The topic canvas composition
 
 **Desktop** — matching v1:
 
-1. **Topic header** floats at the top ([`topic/topic_header.dart`](topic/topic_header.dart)): the topic name (and emoji when it is not the main topic), and the `+` that adds a file. It does not scroll away.
+1. **Topic header** floats at the top ([`topic/topic_header.dart`](../../features/topics/topic/topic_header.dart)): the topic name (and emoji when it is not the main topic), and the `+` that adds a file. It does not scroll away.
 2. **Files begin immediately under the header**, top-aligned. The canvas reserves the header's height and the bottom bar's; the files never sit vertically centred in leftover space.
 3. The add-file control lives **only** on the header — not also on the bottom bar — so there is one place to look.
 
@@ -120,7 +120,7 @@ Listeners sit as low as they need to. The open document is not remounted because
 | Change | What rebuilds |
 |--------|----------------|
 | Language (theme / direction) or document text size | [`app.dart`](../../app.dart) rebuilds `MaterialApp` only |
-| Sidebar, mode, canvas wash, bottom bar | Shell `ListenableBuilder` — chrome only. [`TopicView`](topic/topic_view.dart) is a **stable child**, not rebuilt by that listen |
+| Sidebar, mode, canvas wash, bottom bar | Shell `ListenableBuilder` — chrome only. [`TopicView`](../../features/topics/topic/topic_view.dart) is a **stable child**, not rebuilt by that listen |
 | Open topic, file list / names / order, layout | `TopicView` listens itself |
 | Document body or embeds (this device or another) | [`SuperDocumentEditor`](../files/editor/super_document_editor.dart) listens itself and applies into the open editor. If a key is down, the apply waits |
 | Launch | Disk snapshot of the last topic + sidebar paints first (`appReady`). Network then refreshes; a dirty editor keeps its body |
@@ -142,7 +142,7 @@ to 45 seconds without treating that timeout as cancellation. Implementation:
 
 | Section | Entry | Main pane |
 |---------|-------|-----------|
-| Topic | Sidebar topic | [`topic/topic_view.dart`](topic/topic_view.dart) — files laid out |
+| Topic | Sidebar topic | [`topic/topic_view.dart`](../../features/topics/topic/topic_view.dart) — files laid out |
 | Task view | Sidebar view | [`../objects/views/task_view_pane.dart`](../objects/views/task_view_pane.dart) — grid of list frames |
 | Objects map | Sidebar **Objects map** (below topics) | [`../objects/diagram/object_diagram_pane.dart`](../objects/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
 | Archive | Sidebar archive | [Archive feature](../../features/archive/AREA.md) — paginated grid, search, read-only preview |
@@ -166,6 +166,8 @@ Right-click a **section** frame to edit name, important flag, default-section sw
 Phone uses its own shell — see [Phone screen structure](#phone-screen-structure). The two rolls are independent. A pending AI review opens as a full-width dialog with Current / Suggested toggle ([`lookalike_review_dialog.dart`](../production_agent/lookalike_review_dialog.dart)); it is not dismissible until Finish or Discard.
 
 Tapping outside the focused editor (canvas, empty padding — not another field) unfocuses it, hides the caret, **clears the mark**, and closes the keyboard, on phone and desktop ([`shell/dismiss_focus_on_outside_tap.dart`](shell/dismiss_focus_on_outside_tap.dart)). The **bottom menu** is excluded: insert and other bar tools must stay usable while typing. An open object is also excluded so a tap on its frame does not kill the field. On phone, tapping the **top ombre** also dismisses focus so the user can read, scroll, and swipe with no caret. Dragging the file vertically dismisses the keyboard too (`ScrollViewKeyboardDismissBehavior.onDrag`). On phone, the first pill is arrows plus enter/leave (Shift+Enter has no key). Those arrows never mirror in Hebrew. The pill is one way in or out of an object; tapping body text must still move the caret there. Marking text on phone (file body and object fields): tap places a caret; long-press or double-tap starts a word mark; **handles** enlarge it — a body drag scrolls the file or swipes to the next one. Double-tap on an empty spot still opens the Cut / Copy / Paste bar so the user can paste without marking first. The iOS bar (Cut / Copy / Paste, optional **Info**, **More**) is the same Cupertino pill on the file body and in object fields. **More** opens the same text menu as a right-click, as a modal, without dropping writing focus. **Info** (object fields, when the mark overlaps a connected info) opens that bubble as a modal — not a double-tap on the connected glyphs.
+
+The [Topics feature](../../features/topics/AREA.md) owns the topic views, appearance and template controls called by the shell and sidebar.
 
 ## What the sidebar allows
 

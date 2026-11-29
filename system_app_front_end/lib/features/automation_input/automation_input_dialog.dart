@@ -5,14 +5,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../areas/automations/automation.dart';
-import '../../areas/files/data/topic.dart';
+import '../topics/data/topic.dart';
 import '../../areas/files/editor/editor_key_handoff.dart';
 import '../../areas/files/rich_text/dialog_formatted_field.dart';
 import '../../areas/ui/adaptive_dialog.dart';
 import '../../areas/ui/app_colors.dart';
 import '../../areas/ui/confirm_dialog.dart';
 import '../../areas/ui/dialog_field_style.dart';
-import '../../areas/ux/topic/topic_appearance.dart';
+import '../topics/topic/topic_appearance.dart';
 import '../../core/l10n/app_strings.dart';
 import 'automation_input_service.dart';
 

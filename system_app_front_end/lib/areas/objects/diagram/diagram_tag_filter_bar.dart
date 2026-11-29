@@ -4,7 +4,7 @@ import '../../../core/app_state.dart';
 import '../../../core/models/tag.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/glass_surface.dart';
-import '../../ux/topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 
 /// Horizontal tag chips for filtering the objects diagram — sits beside the bottom bar.
 class DiagramTagFilterBar extends StatelessWidget {

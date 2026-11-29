@@ -8,7 +8,7 @@ import '../../../core/platform/app_form_factor.dart';
 import '../../ui/adaptive_dialog.dart';
 import '../../ui/app_segmented_toggle.dart';
 import '../../ui/dialog_field_style.dart';
-import '../topic_types/topic_type_dialog.dart';
+import '../../../features/topics/topic_types/topic_type_dialog.dart';
 import './shortcut_preferences_dialog.dart';
 import './profile_dialog.dart';
 

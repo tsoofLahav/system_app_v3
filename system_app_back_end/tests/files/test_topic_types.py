@@ -4,14 +4,14 @@ import ast
 import inspect
 import textwrap
 
-from areas.files.routes import topic_types as type_routes
-from areas.files.routes import topics as topics_routes
-from areas.files.services import type_templates
+from features.catalog import topic_type_routes as type_routes
+from features.catalog import topics_routes as topics_routes
+from features.catalog import type_templates
 from areas.files.services.document_marker_text import (
     iter_embed_pointers,
     wrap_editor_text,
 )
-from areas.files.services.template_slots import slot_key_from_name
+from features.catalog.template_slots import slot_key_from_name
 from models import AiAction, Topic, TopicType
 from shared import bootstrap
 
@@ -110,6 +110,6 @@ def test_topic_types_blueprint_is_registered():
     tree = ast.parse(textwrap.dedent(inspect.getsource(register_blueprints)))
     names = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "areas.files.routes.topic_types":
+        if isinstance(node, ast.ImportFrom) and node.module == "features.catalog.topic_type_routes":
             names.extend(alias.name for alias in node.names)
     assert "topic_types_bp" in names

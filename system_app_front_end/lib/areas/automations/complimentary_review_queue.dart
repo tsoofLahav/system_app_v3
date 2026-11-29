@@ -4,7 +4,7 @@ import '../production_agent/pending_review_ui.dart';
 import '../production_agent/agent_message_snackbar.dart';
 import '../ui/adaptive_dialog.dart';
 import '../ui/app_colors.dart';
-import '../ux/topic/topic_appearance.dart';
+import '../../features/topics/topic/topic_appearance.dart';
 
 /// Owns the whole walkthrough, including gaps between individual file dialogs.
 Future<void> openComplimentaryReviewQueue(

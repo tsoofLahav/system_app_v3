@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../topic/topic_appearance.dart';
+import '../../../features/topics/topic/topic_appearance.dart';
 
 class TopicEmoji extends StatelessWidget {
   const TopicEmoji({

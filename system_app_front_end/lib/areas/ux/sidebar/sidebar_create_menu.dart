@@ -4,8 +4,8 @@ import '../../../core/app_state.dart';
 import '../../objects/tags/create_tag_dialog.dart';
 import '../../objects/views/create_view_dialog.dart';
 import '../../ui/adaptive_dialog.dart';
-import '../create_topic/create_topic_dialog.dart';
-import '../topic_types/topic_type_dialog.dart';
+import '../../../features/topics/create_topic/create_topic_dialog.dart';
+import '../../../features/topics/topic_types/topic_type_dialog.dart';
 import '../widgets/app_context_menu.dart';
 
 /// Bubble menu anchored at [globalPosition] (typically the sidebar `+`).

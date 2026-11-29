@@ -11,7 +11,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../objects/data/object_embed.dart';
 import '../../../objects/data/table_payload.dart';
 import '../../../ui/app_color_palettes.dart';
-import '../../../ux/topic/topic_appearance.dart';
+import '../../../../features/topics/topic/topic_appearance.dart';
 import '../../model/document_model.dart';
 import '../../rich_text/connect_info.dart';
 import '../../rich_text/document_context_menu.dart';

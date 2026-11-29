@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/app_state.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../features/archive/archive_index.dart';
-import '../../files/data/topic.dart';
+import '../../../features/topics/data/topic.dart';
 import '../../objects/data/app_view.dart';
 import '../../objects/data/view_layout.dart';
 import '../../objects/views/create_view_dialog.dart';
@@ -19,7 +19,7 @@ import '../../ui/glass_surface.dart';
 import '../widgets/app_context_menu.dart';
 import '../widgets/topic_emoji.dart';
 import '../widgets/disclosure_icon.dart';
-import '../create_topic/create_topic_dialog.dart';
+import '../../../features/topics/create_topic/create_topic_dialog.dart';
 import './sidebar_create_menu.dart';
 
 abstract final class AppSidebarMetrics {

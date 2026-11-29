@@ -3,7 +3,7 @@
 import inspect
 
 from areas.files.routes import files as files_routes
-from areas.files.services.archive_files import (
+from features.catalog.archive_files import (
     archived_file_matches_query,
     heading_texts_from_body,
 )

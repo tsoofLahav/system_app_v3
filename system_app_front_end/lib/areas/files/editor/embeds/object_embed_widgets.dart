@@ -16,7 +16,7 @@ import '../../../objects/data/inner_tasks.dart';
 import '../../../objects/data/inner_lists.dart';
 import '../../../objects/data/object_embed.dart';
 import '../../../objects/links/add_connection_dialog.dart';
-import '../../../ux/topic/topic_appearance.dart';
+import '../../../../features/topics/topic/topic_appearance.dart';
 import '../document_secondary_tap.dart';
 import '../document_text_flow.dart';
 import '../edit_conflict.dart';

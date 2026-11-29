@@ -1,5 +1,5 @@
 import '../../areas/files/data/app_file.dart';
-import '../../areas/files/data/topic.dart';
+import '../topics/data/topic.dart';
 
 class ArchiveTopicEntry {
   const ArchiveTopicEntry({

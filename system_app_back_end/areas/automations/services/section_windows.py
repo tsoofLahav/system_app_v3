@@ -554,7 +554,7 @@ def missed_report_snippet(
 
 def _standing_report_file(workspace_id: int, kind: str, name: str) -> File | None:
     from areas.files.services import file_ops
-    from areas.files.services.system_topics import ensure_system_reports_topic
+    from features.catalog.system_topics import ensure_system_reports_topic
 
     topic = ensure_system_reports_topic(workspace_id)
     existing = (
