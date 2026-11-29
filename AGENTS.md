@@ -2,7 +2,7 @@
 
 System App is a **document-centric** productivity app: **Topic → File → continuous text with embedded objects**.
 
-**Start here:** [`DEVELOPMENT.md`](DEVELOPMENT.md) — how we work, v3 status, deploy loop, area map, and an index of every other doc. Situational rules live in [`NOTES.md`](NOTES.md).
+**Start here:** [`DEVELOPMENT.md`](DEVELOPMENT.md) — how we work, v3 status, deploy loop, unit map, and an index of every other doc. Situational rules live in [`NOTES.md`](NOTES.md).
 
 ## Code is organized by unit
 

@@ -9,7 +9,7 @@ Owns archive browsing, search, pagination, read-only previews and the user actio
 
 ### Archive
 
-Opening a topic under **Archive** replaces the main pane with [`archive/archive_topic_view.dart`](archive_topic_view.dart) — desktop and phone use the same view. Phone hides the insert bar and uses the bottom bar’s trash for delete-mode. The page title is the topic headline (icon + name, same as the live topic) with `- Archive`. In the sidebar, archive type folders start closed. The built-in **Reports** topic (`is_system`) sits at the top of Archive and is not in the live sidebar; leftover-task reports land there as archived files and cannot be unarchived onto the main page.
+Opening a topic under **Archive** replaces the main pane with [`archive_topic_view.dart`](archive_topic_view.dart) — desktop and phone use the same view. Phone hides the insert bar and uses the bottom bar’s trash for delete-mode. The page title is the topic headline (icon + name, same as the live topic) with `- Archive`. In the sidebar, archive type folders start closed. The built-in **Reports** topic (`is_system`) sits at the top of Archive and is not in the live sidebar; leftover-task reports land there as archived files and cannot be unarchived onto the main page.
 
 | Piece | Does |
 |-------|------|

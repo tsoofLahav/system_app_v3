@@ -99,4 +99,4 @@ Keys live in `_automationNamesEn` / `_automationNamesHe` and `_automationDescrip
 
 - String maps: [`app_strings.dart`](app_strings.dart)
 - Layout helpers: [`bilingual_layout.dart`](../ui/bilingual_layout.dart)
-- UI area: [`areas/ui/AREA.md`](../ui/AREA.md)
+- UI area: [`../ui/AREA.md`](../ui/AREA.md)

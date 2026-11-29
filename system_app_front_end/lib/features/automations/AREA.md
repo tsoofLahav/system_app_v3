@@ -1,6 +1,6 @@
 # Area: Automations (frontend)
 
-Backend twin: [`system_app_back_end/areas/automations/AREA.md`](../../../../system_app_back_end/features/automations/AREA.md) — read it for the cron loop and the step vocabulary.
+Backend twin: [`system_app_back_end/features/automations/AREA.md`](../../../../system_app_back_end/features/automations/AREA.md) — read it for the cron loop and the step vocabulary.
 
 Saved AI actions are a **different thing** — see [production agent](../ai_actions/AREA.md). They meet an automation only as one kind of step.
 

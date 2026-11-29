@@ -77,7 +77,7 @@ Most variation comes from alpha over the tokens above, not from more tokens. The
 
 ### Topic colour on files
 
-A topic carries any `#RRGGBB` colour (picked in [`color_dialog.dart`](color_dialog.dart); 16 presets remain as shortcuts in [`../ux/topic/topic_appearance.dart`](../../features/topics/topic/topic_appearance.dart), default `#6B7280`), and its **files wear it**. This is the app's main wayfinding cue: you know which topic you are in from the colour of the paper, before reading a word.
+A topic carries any `#RRGGBB` colour (picked in [`color_dialog.dart`](color_dialog.dart); 16 presets remain as shortcuts in [`../../features/topics/topic/topic_appearance.dart`](../../features/topics/topic/topic_appearance.dart), default `#6B7280`), and its **files wear it**. This is the app's main wayfinding cue: you know which topic you are in from the colour of the paper, before reading a word.
 
 | Rule | Why |
 |------|-----|
@@ -150,7 +150,7 @@ Glass is the app's signature surface: a blurred, translucent panel for anything 
 |--------|------|------|-----|
 | `dialog` | 24 | `glassTint` 0.78, elevation 7 | Modals via `AppGlassDialog` |
 | `floating` | 24 | `glassTint` 0.78, elevation 4 | Floating pills, layout tiles |
-| `dragMode` | 14 | `glassTint` 0.38, hairline white border | Document Move / task Reorder mode frames ([`../files/editor/drag_mode_frame.dart`](../../features/documents/editor/drag_mode_frame.dart)) |
+| `dragMode` | 14 | `glassTint` 0.38, hairline white border | Document Move / task Reorder mode frames ([`../../features/documents/editor/drag_mode_frame.dart`](../../features/documents/editor/drag_mode_frame.dart)) |
 | `opaqueChrome` | 0 | Solid white + lift shadow | Bottom bar segments, view chrome menu, `+` buttons |
 | `aiAccent` | 0 | Solid, `aiCyan` border | Desktop AI segment, with `AI` on the outline |
 | `phoneFloating` | 22 | `glassTint` 0.52 | Phone tool pills (top, bottom, insert, view chrome) |
@@ -189,7 +189,7 @@ The preferences dialog is the **reference** glass dialog. Every other dialog use
 | Confirm | `showAppConfirmDialog` | Same shell; destructive answers use amber-brown text |
 | Full-screen overlay | `OverlayDialogShell` + `OverlayDialogStyle` | Scrim black 18% (arrange 30%), cards radius 14 |
 | Context menu (right-click **and** file `⋯`) | `../ux/widgets/app_context_menu.dart` | Bubble radius 12, rows 28 high, 11.5px labels, `menuTint` frost, highlight in `primary`; compact width 128 + downward caret for anchored create menus |
-| Hover bubble | `../ux/widgets/details_hover_bubble.dart` · info: [`../objects/links/info_description_bubble.dart`](../../features/embedded_items/links/info_description_bubble.dart) | Radius 10, blur 18, white 82%, max 320×240. Phone **Info** shows the same bubble as a dialog with × |
+| Hover bubble | `../ux/widgets/details_hover_bubble.dart` · info: [`../../features/embedded_items/links/info_description_bubble.dart`](../../features/embedded_items/links/info_description_bubble.dart) | Radius 10, blur 18, white 82%, max 320×240. Phone **Info** shows the same bubble as a dialog with × |
 | Native popup menu | Avoid — use `AppContextMenu` | — |
 
 Route every dialog through [`adaptive_dialog.dart`](adaptive_dialog.dart). List pickers are keyboard-walked (↑/↓, Enter, Escape) by UX [`dialog_choice_list.dart`](dialog_choice_list.dart). Form fields autofocus and submit on Enter; picker rows are in the tab order; confirmations accept Enter for the confirm answer. Fields inside dialogs use the helpers in [`dialog_field_style.dart`](dialog_field_style.dart):
@@ -227,7 +227,7 @@ A **saved AI action** picks its icon from the vocabulary in [`action_icons.dart`
 
 ## Bilingual
 
-Every surface must work in English (LTR) and Hebrew (RTL). Use [`bilingual_layout.dart`](bilingual_layout.dart) primitives (`StartTrailingRow`, `DialogActionsRow`) rather than hardcoding a direction. Rules: [`../../core/l10n/BILINGUAL.md`](../localization/BILINGUAL.md).
+Every surface must work in English (LTR) and Hebrew (RTL). Use [`bilingual_layout.dart`](bilingual_layout.dart) primitives (`StartTrailingRow`, `DialogActionsRow`) rather than hardcoding a direction. Rules: [`../localization/BILINGUAL.md`](../localization/BILINGUAL.md).
 
 ## File map
 

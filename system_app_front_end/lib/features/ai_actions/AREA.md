@@ -2,7 +2,7 @@
 
 ![AI actions architecture](architecture.svg)
 
-Backend twin: [`system_app_back_end/areas/production_agent/AREA.md`](../../../../system_app_back_end/features/ai_actions/AREA.md) — read it for what the agent receives and how it edits files.
+Backend twin: [`system_app_back_end/features/ai_actions/AREA.md`](../../../../system_app_back_end/features/ai_actions/AREA.md) — read it for what the agent receives and how it edits files.
 
 This is the **user-facing side** of the AI: how a run is started, and how its result is reviewed.
 

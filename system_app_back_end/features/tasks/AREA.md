@@ -71,7 +71,7 @@ When deleting a file, [the cascade coordinator](../../areas/objects/services/del
 | [`routes/views.py`](routes/views.py) | Views and memberships |
 | [`services/task_list_order.py`](services/task_list_order.py) | Canonical ordering within a list |
 | [`services/task_ops.py`](services/task_ops.py) | Toggle / unmark / pending → active — used by automations, cron, and HTTP routes |
-| [`services/delete_cascade.py`](../../areas/objects/services/delete_cascade.py) | Cascade rules for every container |
+| [`../../areas/objects/services/delete_cascade.py`](../../areas/objects/services/delete_cascade.py) | Cascade rules for every container |
 
 ## Rules
 

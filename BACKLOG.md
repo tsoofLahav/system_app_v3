@@ -12,7 +12,7 @@ Severity key: **P1** breaks or corrupts data · **P2** wrong behavior the user w
 
 ## Files — backend (agent text)
 
-Spec: [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) · Code: [`areas/files/services/document_agent_text.py`](system_app_back_end/features/documents/services/document_agent_text.py)
+Spec: [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) · Code: [`features/documents/services/document_agent_text.py`](system_app_back_end/features/documents/services/document_agent_text.py)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -47,7 +47,7 @@ For now retain object improvements and native SE glyph-click/selection handling,
 with SE correction limited to single taps in empty line padding. Details:
 [RTL.md](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md).
 
-Code: [`areas/files/`](system_app_front_end/lib/features/documents/)
+Code: [Flutter Documents](system_app_front_end/lib/features/documents/AREA.md)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -67,7 +67,7 @@ Code: [`areas/files/`](system_app_front_end/lib/features/documents/)
 
 ## Automations
 
-Code: [`areas/automations/`](system_app_back_end/areas/automations/) · Cron: [`scripts/run_automations.py`](system_app_back_end/scripts/run_automations.py)
+Code: [Flask Automations](system_app_back_end/features/automations/AREA.md) · Cron: [`scripts/run_automations.py`](system_app_back_end/scripts/run_automations.py)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -77,7 +77,7 @@ Code: [`areas/automations/`](system_app_back_end/areas/automations/) · Cron: [`
 
 ## Objects
 
-Code: [`areas/objects/`](system_app_back_end/areas/objects/) · Frontend data/views: [`lib/areas/objects/`](system_app_front_end/lib/areas/objects/) · In-file embeds: [`lib/areas/files/editor/embeds/`](system_app_front_end/lib/features/documents/editor/embeds/)
+[Flask Embedded Items](system_app_back_end/features/embedded_items/AREA.md) and [Tasks](system_app_back_end/features/tasks/AREA.md) · [Flutter Embedded Items](system_app_front_end/lib/features/embedded_items/AREA.md) and [Tasks](system_app_front_end/lib/features/tasks/AREA.md) · [Inline embed integration](system_app_front_end/lib/features/documents/editor/embeds/)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -92,7 +92,7 @@ Code: [`areas/objects/`](system_app_back_end/areas/objects/) · Frontend data/vi
 
 ## Production agent
 
-Code: [`areas/production_agent/`](system_app_back_end/features/ai_actions/)
+Code: [Flask AI Actions](system_app_back_end/features/ai_actions/AREA.md)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -104,9 +104,9 @@ Code: [`areas/production_agent/`](system_app_back_end/features/ai_actions/)
 
 ## UI — style debt
 
-Code: [`areas/ui/`](system_app_front_end/lib/infrastructure/ui/) · Spec: [`areas/ui/AREA.md`](system_app_front_end/lib/infrastructure/ui/AREA.md)
+[Flutter UI infrastructure](system_app_front_end/lib/infrastructure/ui/AREA.md)
 
-The spec says every visual constant lives in `areas/ui/`. These are the places that is not yet true.
+The UI infrastructure owns shared visual tokens. These items track remaining style inconsistencies.
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -122,7 +122,7 @@ The spec says every visual constant lives in `areas/ui/`. These are the places t
 
 | # | Sev | Issue |
 |---|-----|-------|
-| C1 | **P3** | v1 leftovers still in `lib/core/models/`: `part.dart` (no imports), `brought_file_snapshot.dart`, and `block.dart` (still imported by `AppState.taskRowBlockInFile` returning null and `details_hover_bubble.dart`). Old `list_block_widget` / `table_block_widget` / `document_undo_stack` / `document_body.py` already deleted. |
+| C1 | **P3** | Review legacy models in Documents ([`part.dart`](system_app_front_end/lib/features/documents/model/part.dart) and [`block.dart`](system_app_front_end/lib/features/documents/model/block.dart)) and Home workspace ([`brought_file_snapshot.dart`](system_app_front_end/lib/features/home_workspace/brought_file_snapshot.dart)). |
 | ~~C2~~ | — | ~~`document_body.py` dead re-export.~~ **Done** — deleted. |
 | C3 | **P3** | Analyzer warnings: `dead_null_aware_expression` / `dead_code` from `??` on non-nullable `AppStrings` getters (count drifts; re-run the analyzer). |
 | C4 | **P3** | Dead review shells: `text_diff_dialog.dart` / `change_review_dialog.dart` have no callers. `POST /files/:id/diff` and `GET /files/:id/versions` have no product UI. `scripts/document_encoding_spike.py` is a leftover spike. |
@@ -137,12 +137,11 @@ Do **not** start these as drive-by refactors. Pick one when that area is the tas
 
 | Shape | Where | Why leave it |
 |-------|--------|----------------|
-| God-object `AppState` | [`app_state.dart`](system_app_front_end/lib/app/app_state.dart) (~3500 lines) | Central coordination; splitting it remounts the editor if notify paths go wrong |
+| God-object `AppState` | [`app_state.dart`](system_app_front_end/lib/app/app_state.dart) | Central coordination; splitting it remounts the editor if notify paths go wrong |
 | Dual writing stacks | Super Editor body vs `FormattedTextField` in objects | Product design, not a leftover. Glue: `document_text_flow.dart`, `block_text_focus.dart`, embed caret files |
-| Caret / keyboard modules | `document_caret_session`, `embed_caret_bridge`, `editor_key_handoff`, `hardware_keyboard_guard` (in `shared/` though it is editor-domain) | Many files, one job. NOTES § Editor keyboard safety is the checklist |
+| Caret / keyboard modules | `document_caret_session`, `embed_caret_bridge`, `editor_key_handoff`, `hardware_keyboard_guard` (in Flutter device infrastructure) | Many files, one job. NOTES § Editor keyboard safety is the checklist |
 | v4 disk vs v3 in-memory | `document_json` marker text vs `RichDocument` / [`document_v3.py`](system_app_back_end/features/documents/services/document_v3.py) | Session SoT vs persist SoT; unifying is a project |
-| Two shortcut paths | Catalog in `ux/shortcuts/` plus local `Shortcuts` widgets in menus, pickers, embeds | Catalog owns app actions; local widgets own in-widget arrows |
-| Domain in `lib/core/` | `tag.dart`, archive pages, leftover `block.dart` | Belongs in objects / files / ux; move with the feature that next touches them |
+| Two shortcut paths | Catalog in `lib/app/shortcuts/` plus local `Shortcuts` widgets in menus, pickers, embeds | Catalog owns app actions; local widgets own in-widget arrows |
 | One SQLAlchemy file | [`models.py`](system_app_back_end/infrastructure/persistence/models.py) | Areas own routes/services; schema stays shared until a real split |
 | Huge widgets | `formatted_text_field.dart`, `super_document_editor.dart`, `task_list_surface.dart`, `automation_builder_dialog.dart` | Split when that file is the change, not as hygiene |
 | Tests still at `test/` root | `widget_test.dart`, `platform_text_test.dart`, `hardware_keyboard_guard_test.dart`, `frame_safe_notifier_test.dart` | Shared / app-level on purpose. Area tests now live under `test/files/`, `test/objects/`, `test/ux/` |
@@ -154,5 +153,5 @@ Do **not** start these as drive-by refactors. Pick one when that area is the tas
 | Doc | Purpose |
 |-----|---------|
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | Working memory, area map, deploy loop |
-| [`system_app_back_end/areas/files/AREA.md`](system_app_back_end/features/documents/AREA.md) | Agent-text gaps in context |
-| [`system_app_back_end/areas/automations/AREA.md`](system_app_back_end/areas/automations/AREA.md) | Automation gaps in context |
+| [`system_app_back_end/features/documents/AREA.md`](system_app_back_end/features/documents/AREA.md) | Agent-text gaps in context |
+| [`system_app_back_end/features/automations/AREA.md`](system_app_back_end/features/automations/AREA.md) | Automation gaps in context |

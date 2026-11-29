@@ -2,7 +2,7 @@
 
 ![AI actions architecture](architecture.svg)
 
-The runtime AI that reads and edits the user's files. Frontend counterpart: [`system_app_front_end/lib/areas/production_agent/AREA.md`](../../../system_app_front_end/lib/features/ai_actions/AREA.md).
+The runtime AI that reads and edits the user's files. Frontend counterpart: [`system_app_front_end/lib/features/ai_actions/AREA.md`](../../../system_app_front_end/lib/features/ai_actions/AREA.md).
 
 **Not the coding agent.** Cursor/dev-agent guidance lives in [`DEVELOPMENT.md`](../../../DEVELOPMENT.md).
 
@@ -85,9 +85,9 @@ Short-term memory is the OpenAI conversation for that run only. It is dropped wh
 
 **Everything the agent browses is keyed by topic name, never by a bare `topic_id`.** A file name on its own ("log", "plan") does not say what it is about, so `list files` / `list objects` / `list_archived` return `topics: [{topic_id, topic, topic_type, files: […]}]` and every `find_*` hit repeats its topic name and type. Choosing a topic is the first decision the agent makes; leaving it to guess from file names put a nutrition note in the wrong topic.
 
-Browse helpers: [`services/browse_tools.py`](services/browse_tools.py). Create file: [`services/create_file_tool.py`](services/create_file_tool.py) + [`areas/files/services/file_ops.py`](../documents/services/file_ops.py). Create object: [`services/create_object_tool.py`](services/create_object_tool.py) + shared [`create_embed.py`](../embedded_items/create_embed.py). Views: [`services/views_tool.py`](services/views_tool.py). Connect: [`services/connect_tool.py`](services/connect_tool.py). `open_file` payload: [`services/open_file_tool.py`](services/open_file_tool.py). Writes: [`services/write_tools.py`](services/write_tools.py).
+Browse helpers: [`services/browse_tools.py`](services/browse_tools.py). Create file: [`services/create_file_tool.py`](services/create_file_tool.py) + [`../documents/services/file_ops.py`](../documents/services/file_ops.py). Create object: [`services/create_object_tool.py`](services/create_object_tool.py) + shared [`create_embed.py`](../embedded_items/create_embed.py). Views: [`services/views_tool.py`](services/views_tool.py). Connect: [`services/connect_tool.py`](services/connect_tool.py). `open_file` payload: [`services/open_file_tool.py`](services/open_file_tool.py). Writes: [`services/write_tools.py`](services/write_tools.py).
 
-**Apply vs review:** the run’s `apply_mode` wins (`review` / `direct_apply` / `notify_only`). Defaults live in **one place**: [`shared/run_config.py`](../../application/run_config.py) (`DEFAULT_MANUAL_APPLY_MODE`, `DEFAULT_AUTOMATION_APPLY_MODE`). Routes/runner/models import those — do not hardcode fallback strings. Manual **Consult** sends `apply_mode` from the FE toggle (default apply directly). A saved AI action stores its own mode. An automation `ai` step stores its own mode, default review — nobody is watching at 2am. The model does not choose the dialog. `archive_file` is the one deliberate exception: it is a file-lifecycle action, not a content edit, so it ignores `apply_mode` and always applies (`notify_only` still holds it back — that mode means no side effects at all).
+**Apply vs review:** the run’s `apply_mode` wins (`review` / `direct_apply` / `notify_only`). Defaults live in **one place**: [`../../application/run_config.py`](../../application/run_config.py) (`DEFAULT_MANUAL_APPLY_MODE`, `DEFAULT_AUTOMATION_APPLY_MODE`). Routes/runner/models import those — do not hardcode fallback strings. Manual **Consult** sends `apply_mode` from the FE toggle (default apply directly). A saved AI action stores its own mode. An automation `ai` step stores its own mode, default review — nobody is watching at 2am. The model does not choose the dialog. `archive_file` is the one deliberate exception: it is a file-lifecycle action, not a content edit, so it ignores `apply_mode` and always applies (`notify_only` still holds it back — that mode means no side effects at all).
 
 The agent never sees or writes raw JSON. It reads and writes **agent text**; the [files area](../documents/AREA.md) converts in both directions.
 
@@ -99,7 +99,7 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 4. Reject archived files
 5. On `direct_apply` (and Accept via API): `commit_agent_file_apply` — promote legacy embeds → file version → `document_json` → `object_updates` → purge unreferenced embeds
 
-`create_object` allocates a real embed id and inserts the pointer (shared with `POST /files/:id/objects`); fill content afterward with `patch_file`. **Image is the exception:** `body` is sent to `generate_image`, bytes are stored via [`shared/routes/upload.py`](../../infrastructure/media/upload.py) (`store_image_bytes`), and `payload.url` is set on create. An empty image already in the file (the "Add image" slot) is filled instead of adding a second embed. Patching a made-up url onto `[IMAGE]` is not how a picture is created.
+`create_object` allocates a real embed id and inserts the pointer (shared with `POST /files/:id/objects`); fill content afterward with `patch_file`. **Image is the exception:** `body` is sent to `generate_image`, bytes are stored via [`../../infrastructure/media/upload.py`](../../infrastructure/media/upload.py) (`store_image_bytes`), and `payload.url` is set on create. An empty image already in the file (the "Add image" slot) is filled instead of adding a second embed. Patching a made-up url onto `[IMAGE]` is not how a picture is created.
 
 ## Apply modes
 
@@ -118,7 +118,7 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 | Module | Role |
 |--------|------|
 | [`services/runner.py`](services/runner.py) | Conversation lifecycle, tool dispatch, pending upsert after review rollback |
-| [`services/pending_reviews.py`](../change_review/pending_reviews.py) | Hunks, merge, archive copy via the [shared embed-copy service](../embedded_items/clone_embed.py), finish/discard |
+| [`../change_review/pending_reviews.py`](../change_review/pending_reviews.py) | Hunks, merge, archive copy via the [shared embed-copy service](../embedded_items/clone_embed.py), finish/discard |
 | [`services/write_tools.py`](services/write_tools.py) | `patch_file` / `rewrite_file`, `commit_agent_file_apply`, diff, mode resolution |
 | [`services/open_file_tool.py`](services/open_file_tool.py) | `open_file` payload (agent text + extras) |
 | [`services/create_file_tool.py`](services/create_file_tool.py) | Empty file in a topic, placed first |
@@ -127,7 +127,7 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 | [`services/views_tool.py`](services/views_tool.py) | List views/sections; assign a task to one view (or remove) |
 | [`services/connect_tool.py`](services/connect_tool.py) | Related info↔info; description text→info |
 | [`services/prompt.py`](services/prompt.py) | Load/seed/sync the system prompt from the DB |
-| [`services/openai_service.py`](../../infrastructure/ai_provider/openai_service.py) | Responses conversation helpers + legacy chat/image helpers |
+| [`../../infrastructure/ai_provider/openai_service.py`](../../infrastructure/ai_provider/openai_service.py) | Responses conversation helpers + legacy chat/image helpers |
 | [`routes/agent.py`](routes/agent.py) | `POST /agent/run`; apply-agent-text; pending-review routes |
 | [`routes/ai_actions.py`](routes/ai_actions.py) | Saved AI actions: CRUD, bar order, run on live scope. English `name` + Hebrew `name_he` (both required). Optional `requires_user_input` / `user_input_prompt` so an automation that uses the action places complimentary input/review tasks. Scope: `topic_id` xor `topic_type_id` xor neither (all) — **bar** visibility only; the ⋯ menu lists every action. At most two actions may be scoped to one topic; those occupy extra seats 9–10 only on that topic. Template topics are never in that scope. Visiting files on Home are a frontend **bar** visibility union — the run still uses live `scope` / `hints` |
 | [`services/action_bar.py`](services/action_bar.py) | Slot rules: twelve fixed seats, IDs 1–7 and 11–15 (workspace-unique among non-topic actions, keys ⌘2–⌘8 with the agent as ⌘1); extra 9–10 unique per topic (⌘9 / ⌘0). Existing shortcuts stay; the five new seats have no default shortcut. No schema migration is needed |

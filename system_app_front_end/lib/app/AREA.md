@@ -106,13 +106,13 @@ This layout is settled. Do not bring back solid header/footer stripes. The file 
 └─────────────────────────────┘
 ```
 
-Shell: [`shell/phone_app_shell.dart`](shell/phone_app_shell.dart). File roll: [`topic/phone_topic_view.dart`](../features/topics/topic/phone_topic_view.dart). Top chrome: [`shell/phone_top_bar.dart`](shell/phone_top_bar.dart). Colours: [UI](../infrastructure/ui/AREA.md). The insert-bar emoji panel is an overlay above the pills (keyboard replacement), not a new shell band.
+Shell: [`shell/phone_app_shell.dart`](shell/phone_app_shell.dart). File roll: [`../features/topics/topic/phone_topic_view.dart`](../features/topics/topic/phone_topic_view.dart). Top chrome: [`shell/phone_top_bar.dart`](shell/phone_top_bar.dart). Colours: [UI](../infrastructure/ui/AREA.md). The insert-bar emoji panel is an overlay above the pills (keyboard replacement), not a new shell band.
 
 ### The topic canvas composition
 
 **Desktop** — matching v1:
 
-1. **Topic header** floats at the top ([`topic/topic_header.dart`](../features/topics/topic/topic_header.dart)): the topic name (and emoji when it is not the main topic), and the `+` that adds a file. It does not scroll away.
+1. **Topic header** floats at the top ([`../features/topics/topic/topic_header.dart`](../features/topics/topic/topic_header.dart)): the topic name (and emoji when it is not the main topic), and the `+` that adds a file. It does not scroll away.
 2. **Files begin immediately under the header**, top-aligned. The canvas reserves the header's height and the bottom bar's; the files never sit vertically centred in leftover space.
 3. The add-file control lives **only** on the header — not also on the bottom bar — so there is one place to look.
 
@@ -147,9 +147,9 @@ to 45 seconds without treating that timeout as cancellation. Implementation:
 
 | Section | Entry | Main pane |
 |---------|-------|-----------|
-| Topic | Sidebar topic | [`topic/topic_view.dart`](../features/topics/topic/topic_view.dart) — files laid out |
-| Task view | Sidebar view | [`../objects/views/task_view_pane.dart`](../features/tasks/views/task_view_pane.dart) — grid of list frames |
-| Objects map | Sidebar **Objects map** (below topics) | [`../objects/diagram/object_diagram_pane.dart`](../features/embedded_items/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
+| Topic | Sidebar topic | [`../features/topics/topic/topic_view.dart`](../features/topics/topic/topic_view.dart) — files laid out |
+| Task view | Sidebar view | [`../features/tasks/views/task_view_pane.dart`](../features/tasks/views/task_view_pane.dart) — grid of list frames |
+| Objects map | Sidebar **Objects map** (below topics) | [`../features/embedded_items/diagram/object_diagram_pane.dart`](../features/embedded_items/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
 | Archive | Sidebar archive | [Archive feature](../features/archive/AREA.md) — paginated grid, search, read-only preview |
 
 ### Archive
@@ -241,7 +241,7 @@ Heavy-use defaults are **two keys** (⌘ + letter) so they stay in muscle memory
 
 **AI keys belong to the seat, not the action.** ⌘1 is the agent; ⌘2…⌘8 fire whatever saved action sits in fixed bar slots 1–7, and do nothing while a seat is empty. ⌘9 and ⌘0 fire the two extra spots for the open topic (topic-scoped actions). Moving an action to another fixed seat moves its key with it, so there is no shortcut to pick when creating one. Rebinding a seat works like any other action and now survives a restart — `ShortcutBindingsStore.restore()` runs during `AppState.initialize()`.
 
-List dialogs (connect, choose view, place task, tags, move-file topic, topic type, and the nested pickers on create-topic / automations / AI actions) are walked with **↑/↓, Enter, Escape** via [`dialogs/dialog_choice_list.dart`](../infrastructure/ui/dialog_choice_list.dart) (`showAppChoiceDialog`). Form dialogs keep autofocus + Enter to submit. Picker fields (type, colour, emoji) are in the tab order and open with Enter or Space. Confirmations accept Enter for the confirm answer. Colour pickers: Tab walks presets / spectrum / hex, arrows move inside the focused pane, Enter chooses. Preset swatches and the emoji grid/section bar are locked LTR — they are not language, so ←/→ never mirror in Hebrew. Emoji pickers: Tab switches the grid and the section bar (each draws a focus ring); arrows move inside the focused pane; Enter chooses. Topic-icon pick still pops on select. The insert-bar text palette stays open and does not steal writing focus on desktop.
+List dialogs (connect, choose view, place task, tags, move-file topic, topic type, and the nested pickers on create-topic / automations / AI actions) are walked with **↑/↓, Enter, Escape** via [`../infrastructure/ui/dialog_choice_list.dart`](../infrastructure/ui/dialog_choice_list.dart) (`showAppChoiceDialog`). Form dialogs keep autofocus + Enter to submit. Picker fields (type, colour, emoji) are in the tab order and open with Enter or Space. Confirmations accept Enter for the confirm answer. Colour pickers: Tab walks presets / spectrum / hex, arrows move inside the focused pane, Enter chooses. Preset swatches and the emoji grid/section bar are locked LTR — they are not language, so ←/→ never mirror in Hebrew. Emoji pickers: Tab switches the grid and the section bar (each draws a focus ring); arrows move inside the focused pane; Enter chooses. Topic-icon pick still pops on select. The insert-bar text palette stays open and does not steal writing focus on desktop.
 
 ## Rules
 

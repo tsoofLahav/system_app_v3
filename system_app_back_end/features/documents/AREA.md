@@ -2,7 +2,7 @@
 
 ![Document architecture](architecture.svg)
 
-Owns how a file's content is **modeled, stored, and converted**. Frontend counterpart: [`system_app_front_end/lib/areas/files/AREA.md`](../../../system_app_front_end/lib/features/documents/AREA.md).
+Owns how a file's content is **modeled, stored, and converted**. Frontend counterpart: [`system_app_front_end/lib/features/documents/AREA.md`](../../../system_app_front_end/lib/features/documents/AREA.md).
 
 ## Core rule
 
@@ -100,16 +100,16 @@ What the user sees **inside the file** is in those fences (list header, tasks, i
 
 The [Home Workspace unit](../home_workspace/AREA.md) owns Home identity, visits and mixed canvas order.
 | [`services/file_snapshot.py`](services/file_snapshot.py) | Clone a snippet (marker text + objects) onto a file, append or replace |
-| [`services/archive_files.py`](../catalog/archive_files.py) | Paginated archive listing + heading search (no document bodies) |
+| [`../catalog/archive_files.py`](../catalog/archive_files.py) | Paginated archive listing + heading search (no document bodies) |
 | [`routes/files.py`](routes/files.py) | File CRUD, `GET /files/:id/agent-text`, `POST /files/:id/apply-snippet`, archive pages |
 | [`routes/file_versions.py`](routes/file_versions.py) | History and `POST /files/:id/diff` |
-| [`routes/topics.py`](../catalog/topics_routes.py) | Topics — the container files live in. `GET /topics/:id/task-lists` lists task-list objects in **live** files of that topic (objects join files, `archived_at` null). |
-| [`routes/topic_types.py`](../catalog/topic_type_routes.py) | User-defined topic kinds (`/topic-types`) |
-| [`services/template_slots.py`](../catalog/template_slots.py) | Stamp `files.meta.template_slot` when a topic becomes a type template |
-| [`services/type_templates.py`](../catalog/type_templates.py) | Hidden per-type template topic (`is_template`); detach a live topic into that shell |
-| [`services/system_topics.py`](../catalog/system_topics.py) | Built-in **Reports** topic (`is_system`); Archive only, not user-editable |
-| [`services/clone_topic_skeleton.py`](../catalog/clone_topic_skeleton.py) | Copy file structure (names, layout, empty objects) onto a new topic — automations' `template_slot` clone |
-| [`services/clone_topic_content.py`](../catalog/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content using the [shared embed-copy service](../embedded_items/clone_embed.py) |
+| [`../catalog/topics_routes.py`](../catalog/topics_routes.py) | Topics — the container files live in. `GET /topics/:id/task-lists` lists task-list objects in **live** files of that topic (objects join files, `archived_at` null). |
+| [`../catalog/topic_type_routes.py`](../catalog/topic_type_routes.py) | User-defined topic kinds (`/topic-types`) |
+| [`../catalog/template_slots.py`](../catalog/template_slots.py) | Stamp `files.meta.template_slot` when a topic becomes a type template |
+| [`../catalog/type_templates.py`](../catalog/type_templates.py) | Hidden per-type template topic (`is_template`); detach a live topic into that shell |
+| [`../catalog/system_topics.py`](../catalog/system_topics.py) | Built-in **Reports** topic (`is_system`); Archive only, not user-editable |
+| [`../catalog/clone_topic_skeleton.py`](../catalog/clone_topic_skeleton.py) | Copy file structure (names, layout, empty objects) onto a new topic — automations' `template_slot` clone |
+| [`../catalog/clone_topic_content.py`](../catalog/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content using the [shared embed-copy service](../embedded_items/clone_embed.py) |
 
 ## Workspace catalog
 

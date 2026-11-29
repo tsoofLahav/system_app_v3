@@ -24,7 +24,7 @@ Standing prompt facts the model cannot discover: a `[TASK_LIST]` write updates t
 
 Hunks come from agent-text `SequenceMatcher`, with **adjacent delete+insert coalesced into replace** so an edit never applies as “keep old + insert new”, then **split to one line each** so the reviewer decides per line. Merge walks the same normalized opcodes: add inserts, remove deletes, change replaces.
 
-Service: [`services/pending_reviews.py`](../change_review/pending_reviews.py).
+Service: [`../change_review/pending_reviews.py`](../change_review/pending_reviews.py).
 
 ## Diff logic (review mode)
 

@@ -23,9 +23,9 @@ When the user says “remember this”, add it to [`NOTES.md`](NOTES.md) under t
 
 ## Current state
 
-We are building a **new version** of system_app on `main`. Much of the codebase is mid-rewrite and still needs work — treat incomplete areas as expected, not finished. (“v3” means this rewrite, not the legacy document JSON format; file bodies are **v4 marker text**.)
+`main` contains the current System App code and the separate Flutter and Flask unit layouts. The repository name uses v3 for the application rewrite. Current file bodies use **v4 marker text**.
 
-Known unresolved issues live in [`BACKLOG.md`](BACKLOG.md), grouped by area. We clear one area at a time.
+Known issues and historical review notes live in [`BACKLOG.md`](BACKLOG.md).
 
 **v1 reference:** behavior removed in the rewrite still exists on `origin/legacy/v1` ([GitHub](https://github.com/tsoofLahav/system_app_v3/tree/legacy/v1)). Use it when porting or recovering something lost:
 
@@ -73,11 +73,11 @@ Start with the [architecture map](docs/architecture/system-map.html) for workflo
 |-----|---------|
 | [`system_app_back_end/AGENTS.md`](system_app_back_end/AGENTS.md) | Flask layout, deploy loop, backend workflow |
 | [`system_app_back_end/docs/API.md`](system_app_back_end/docs/API.md) | REST endpoint reference |
-| [`system_app_back_end/areas/README.md`](system_app_back_end/areas/README.md) | Backend area map and rules |
+| [`system_app_back_end/areas/README.md`](system_app_back_end/areas/README.md) | Flask unit index and rules |
 | [`system_app_front_end/AGENTS.md`](system_app_front_end/AGENTS.md) | Frontend workflow and guardrails |
 | [`system_app_front_end/README.md`](system_app_front_end/README.md) | Flutter client setup and run |
 | [`system_app_front_end/lib/README.md`](system_app_front_end/lib/README.md) | `lib/` folder overview |
-| [`system_app_front_end/lib/areas/README.md`](system_app_front_end/lib/areas/README.md) | Frontend area map and rules |
+| [`system_app_front_end/lib/areas/README.md`](system_app_front_end/lib/areas/README.md) | Flutter area index and rules |
 
 ### Deep dives (frontend)
 
@@ -88,7 +88,7 @@ Start with the [architecture map](docs/architecture/system-map.html) for workflo
 | [`RICH_TEXT.md`](system_app_front_end/lib/features/documents/rich_text/RICH_TEXT.md) | Inline formatting (bold, italic, underline, size) |
 | [`RTL.md`](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md) | Caret and direction policy for Hebrew text |
 | [`BILINGUAL.md`](system_app_front_end/lib/infrastructure/localization/BILINGUAL.md) | Building UI that works in both English and Hebrew |
-| [`l10n/README.md`](system_app_front_end/lib/infrastructure/localization/README.md) | Where user-facing strings live |
+| [`system_app_front_end/lib/infrastructure/localization/README.md`](system_app_front_end/lib/infrastructure/localization/README.md) | Where user-facing strings live |
 
 ### Content and tooling
 

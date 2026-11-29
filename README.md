@@ -181,7 +181,7 @@ The agent reads expanded document content and writes through a shared validation
 - [`system_app_front_end/`](system_app_front_end/) — Flutter client, editor, task views, and responsive application shells.
 - [`system_app_back_end/`](system_app_back_end/) — Flask API, SQLAlchemy models, agent tools, and automation runner.
 - [`content/`](content/) — versioned production-agent instructions synchronized into the database.
-- [`DEVELOPMENT.md`](DEVELOPMENT.md) — development workflow, area map, and documentation index.
+- [`DEVELOPMENT.md`](DEVELOPMENT.md) — development workflow, unit map, and documentation index.
 
 Each application defines its own product units under `features/` and shares technical services through `infrastructure/`. Flutter wires its units together in `lib/app/`. Flask does the same in `application/`, with `app.py` as the deployment entry point. Each unit has an `AREA.md` and an architecture diagram alongside its code.
 

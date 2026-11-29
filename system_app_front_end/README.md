@@ -4,7 +4,7 @@ Flutter client for `system_app` (macOS desktop + iOS).
 
 ## Before working
 
-1. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) — v3 status, deploy loop, area map
+1. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) — v3 status, deploy loop, unit map
 2. [`AGENTS.md`](AGENTS.md) — frontend workflow and guardrails
 3. The relevant `AREA.md`, linked from the [Flutter code map](lib/README.md)
 4. [`../CONSTITUTION.md`](../CONSTITUTION.md) — product direction, before large changes

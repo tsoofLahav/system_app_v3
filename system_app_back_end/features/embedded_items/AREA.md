@@ -47,7 +47,7 @@ Every object has a stable id, file id, type, optional typed FKs / payload, and t
 
 An `info` object holds a piece of knowledge (`title`, `body`, `metadata`). The file UI edits them as one text field (first line → `title`); storage and agent text stay title + body. Graph node titles are the stored title — empty stays empty (the map paints a fallback; Connect info hides unnamed infos). Do not coerce empty titles to `"Info"`.
 
-**Inner tasks** are checkbox lines in `information_pieces.body` (`☐` / `☑`; legacy `- [ ]` / `- [x]` / `- ☐` still parse), not `tasks` rows. They have no views, list order, or membership. Preferred storage is the glyph without a list dash. If a task has a description link to that info: all inner done → outer done; all inner active → outer active; mixed → leave the outer; outer done → every inner done; outer active → every inner active. Inactive / pending outers are left alone. Sync lives in [`services/inner_tasks.py`](inner_tasks.py) and runs from info PATCH, agent `_sync_info`, and task status writes.
+**Inner tasks** are checkbox lines in `information_pieces.body` (`☐` / `☑`; legacy `- [ ]` / `- [x]` / `- ☐` still parse), not `tasks` rows. They have no views, list order, or membership. Preferred storage is the glyph without a list dash. If a task has a description link to that info: all inner done → outer done; all inner active → outer active; mixed → leave the outer; outer done → every inner done; outer active → every inner active. Inactive / pending outers are left alone. Sync lives in [`inner_tasks.py`](inner_tasks.py) and runs from info PATCH, agent `_sync_info`, and task status writes.
 
 The `links` table is the workspace **object graph**, keyed by **`objects.id`** for object endpoints (migration `006` also adds `links.kind`, `links.anchor`, `tags.icon`).
 
@@ -91,7 +91,7 @@ Object GET / file object list payloads include `tags[]` and `connections[]` (und
 
 Omitted `look` means the current (default) chrome. No migration. Task lists have no look.
 
-Chart tables use the same `table` type; agent text still expands them as `[GRAPH id chartType=…]` with two TSV rows (+ optional colors). New charts start with empty cells. Normalize helpers: [`services/table_payload.py`](table_payload.py). Spec: production agent system prompt.
+Chart tables use the same `table` type; agent text still expands them as `[GRAPH id chartType=…]` with two TSV rows (+ optional colors). New charts start with empty cells. Normalize helpers: [`table_payload.py`](table_payload.py). Spec: production agent system prompt.
 
 **Naming:** “object graph” = info **links map** (`GET /objects/graph`). “Chart table” / `[GRAPH]` pointer = visualization quality on a table object.
 

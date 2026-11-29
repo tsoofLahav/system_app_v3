@@ -1,6 +1,6 @@
 # system_app — Backend Guide
 
-Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status, the deploy loop, and the area map.
+Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status, the deploy loop, and the unit map.
 
 **Deploy for testing:** after any backend change, commit and **push to `main`** so Render redeploys.
 
@@ -40,7 +40,7 @@ No authentication — do not add it unless asked.
 
 **Errors** — registered in `infrastructure/http/helpers.py`: `HTTPException` keeps its status, `ValueError` → 400, anything else → 500 with rollback. Never expose stack traces.
 
-**Naming** — the `File` model shadows nothing in Python but is easy to confuse; always `from models import File`.
+**Naming** — the `File` model shadows nothing in Python but is easy to confuse; always `from infrastructure.persistence.models import File`.
 
 ## What to avoid
 

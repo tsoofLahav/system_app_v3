@@ -12,10 +12,10 @@ Embedded Items owns typed widgets, payloads, API services and object connections
 
 | Type | Special quality (this area) | In-file widget |
 |------|-----------------------------|------------------------------|
-| `task_list` | Tasks as rows; order; done/active; **views** | List-like embed ([`../files/editor/embeds/inline_task_list.dart`](../documents/editor/embeds/inline_task_list.dart)) |
-| `info` | Knowledge piece; **links / object graph**; optional `payload.look` | One-text embed; first line = title ([`../files/editor/embeds/object_embed_widgets.dart`](widgets/object_embed_widgets.dart)); chrome **Design…** |
+| `task_list` | Tasks as rows; order; done/active; **views** | List-like embed ([`../documents/editor/embeds/inline_task_list.dart`](../documents/editor/embeds/inline_task_list.dart)) |
+| `info` | Knowledge piece; **links / object graph**; optional `payload.look` | One-text embed; first line = title ([`widgets/object_embed_widgets.dart`](widgets/object_embed_widgets.dart)); chrome **Design…** |
 | `image` | Asset + caption payload; `width` 0–1 of the pane; optional `payload.look`; optional `images[]` row | Image embed (same file); right-click size + **Design…** + **Merge with next** |
-| `table` | Grid (`payload.rows`); optional **chart** quality; optional `payload.look` | [`../files/editor/embeds/table_embed.dart`](widgets/table_embed.dart) (`RichTableEditor` + chart chrome); chrome **Design…** |
+| `table` | Grid (`payload.rows`); optional **chart** quality; optional `payload.look` | [`widgets/table_embed.dart`](widgets/table_embed.dart) (`RichTableEditor` + chart chrome); chrome **Design…** |
 
 Payload helpers: [`data/table_payload.dart`](data/table_payload.dart), [`data/image_payload.dart`](data/image_payload.dart). Insert “graph” creates a table with `chart.enabled`.
 
@@ -78,7 +78,7 @@ In-file editing of the unified info text is presentation (files). Info Enter / p
 
 Each object remembers its own look (chrome right-click **Design…**). Omitted `look` is today’s default. Task lists have no look picker. Table normalize must keep `look`. Legacy ids (`none` / `frame` / `greyscale` / `open`) still load.
 
-Graph/table cells and info title/body live on the object row, not in marker text. Concurrent user + agent edits are resolved in files ([`../files/editor/edit_conflict.dart`](../documents/editor/edit_conflict.dart)): inbound wins unless that embed is dirty **and** inbound changed it, then the user chooses. A dirty object does not block inbound for a different object in the same file.
+Graph/table cells and info title/body live on the object row, not in marker text. Concurrent user + agent edits are resolved in files ([`../documents/editor/edit_conflict.dart`](../documents/editor/edit_conflict.dart)): inbound wins unless that embed is dirty **and** inbound changed it, then the user chooses. A dirty object does not block inbound for a different object in the same file.
 
 Agent text and API shapes: backend objects `AREA.md` + production agent prompt. “Object graph” (links map) is separate from chart tables.
 

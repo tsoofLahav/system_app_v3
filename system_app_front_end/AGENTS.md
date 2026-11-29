@@ -1,6 +1,6 @@
 # system_app Frontend Guide
 
-Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status and the area map, then [`../AGENTS.md`](../AGENTS.md) for monorepo orientation.
+Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status and the unit map, then [`../AGENTS.md`](../AGENTS.md) for monorepo orientation.
 
 ## Code map
 
@@ -18,8 +18,8 @@ Keep exactly one source of truth per behavior. Replace stale lines rather than a
 
 | Topic | Doc |
 |-------|-----|
-| Rich text span invariants | [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) |
-| Bilingual / RTL | [`lib/core/l10n/BILINGUAL.md`](lib/infrastructure/localization/BILINGUAL.md) |
+| Rich text span invariants | [`lib/features/documents/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) |
+| Bilingual / RTL | [`lib/infrastructure/localization/BILINGUAL.md`](lib/infrastructure/localization/BILINGUAL.md) |
 | Backend API | [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) |
 | Product principles (read-only) | [`../CONSTITUTION.md`](../CONSTITUTION.md) |
 
