@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/app_typography.dart';
-import '../topic/topic_appearance.dart';
+import '../../core/app_state.dart';
+import '../../areas/files/data/app_file.dart';
+import '../../areas/ui/app_colors.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ux/topic/topic_appearance.dart';
 
 class ArchiveFileGrid extends StatelessWidget {
   const ArchiveFileGrid({

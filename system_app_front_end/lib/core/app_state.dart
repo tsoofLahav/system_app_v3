@@ -24,7 +24,8 @@ import '../areas/automations/push_registration.dart';
 import '../areas/automations/section_attention_notices.dart';
 import '../areas/automations/section_attention_notifications.dart';
 import '../areas/objects/data/app_view.dart';
-import './models/archive_index.dart';
+import '../features/archive/archive_service.dart';
+import '../features/archive/archive_index.dart';
 import './models/block.dart';
 import '../areas/objects/data/inner_tasks.dart';
 import '../areas/objects/data/object_embed.dart';
@@ -90,6 +91,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _topics = TopicService(_api);
     _topicTypes = TopicTypeService(_api);
     _files = FileService(_api);
+    _archive = ArchiveService(_api);
     _homeVisits = HomeVisitService(_api);
     _objects = ObjectService(_api);
     _views = ViewService(_api);
@@ -160,6 +162,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   late final TopicService _topics;
   late final TopicTypeService _topicTypes;
   late final FileService _files;
+  late final ArchiveService _archive;
   late final HomeVisitService _homeVisits;
   late final ObjectService _objects;
   late final ViewService _views;
@@ -1459,7 +1462,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     try {
       for (final topic in allTopics) {
         if (topic.isTemplate) continue;
-        final page = await _files.listArchivedForTopic(topic.id, limit: 0);
+        final page = await _archive.listArchivedForTopic(topic.id, limit: 0);
         if (page.total == 0 && !topic.isSystem) continue;
         final entry = ArchiveTopicEntry(
           topic: topic,
@@ -1489,7 +1492,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     try {
       final offset = append ? archiveFilesForTopic.length : 0;
-      final page = await _files.listArchivedForTopic(
+      final page = await _archive.listArchivedForTopic(
         topic.id,
         limit: archivePageSize,
         offset: offset,
@@ -1519,7 +1522,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     try {
       final offset = reset ? 0 : archiveRemoteSearchResults.length;
-      final page = await _files.listArchivedForTopic(
+      final page = await _archive.listArchivedForTopic(
         topic.id,
         limit: archivePageSize,
         offset: offset,

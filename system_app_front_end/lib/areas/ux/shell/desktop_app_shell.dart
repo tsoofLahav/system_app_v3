@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/app_state.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/glass_surface.dart';
-import '../archive/archive_topic_view.dart';
+import '../../../features/archive/archive_topic_view.dart';
 import '../sidebar/app_sidebar.dart';
 import '../../objects/diagram/object_diagram_pane.dart';
 import '../../objects/views/task_view_pane.dart';

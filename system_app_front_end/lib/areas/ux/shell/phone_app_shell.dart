@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/app_state.dart';
 import '../../ui/app_colors.dart';
-import '../archive/archive_topic_view.dart';
+import '../../../features/archive/archive_topic_view.dart';
 import '../../../features/home_workspace/bring_file_picker_dialog.dart';
 import '../create_topic/add_file_dialog.dart';
 import '../sidebar/app_sidebar.dart';

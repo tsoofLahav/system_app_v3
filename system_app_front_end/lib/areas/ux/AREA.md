@@ -145,21 +145,11 @@ to 45 seconds without treating that timeout as cancellation. Implementation:
 | Topic | Sidebar topic | [`topic/topic_view.dart`](topic/topic_view.dart) — files laid out |
 | Task view | Sidebar view | [`../objects/views/task_view_pane.dart`](../objects/views/task_view_pane.dart) — grid of list frames |
 | Objects map | Sidebar **Objects map** (below topics) | [`../objects/diagram/object_diagram_pane.dart`](../objects/diagram/object_diagram_pane.dart) — `interactive_graph_view` canvas; pan/zoom/drag always; double-click chip to open (several at once); × or Close all; Arrange by links (clears saved spots); hide unconnected unless configured; tag filter, color modes |
-| Archive | Sidebar archive | [`archive/`](archive/) — paginated grid, search, read-only preview |
+| Archive | Sidebar archive | [Archive feature](../../features/archive/AREA.md) — paginated grid, search, read-only preview |
 
 ### Archive
 
-Opening a topic under **Archive** replaces the main pane with [`archive/archive_topic_view.dart`](archive/archive_topic_view.dart) — desktop and phone use the same view. Phone hides the insert bar and uses the bottom bar’s trash for delete-mode. The page title is the topic headline (icon + name, same as the live topic) with `- Archive`. In the sidebar, archive type folders start closed. The built-in **Reports** topic (`is_system`) sits at the top of Archive and is not in the live sidebar; leftover-task reports land there as archived files and cannot be unarchived onto the main page.
-
-| Piece | Does |
-|-------|------|
-| Search pill | Filters already-loaded cards immediately; after a short pause the server searches names and heading lines |
-| Preview | Spotlight of the selected file: the shared read-only file ([`FilePreview`](../files/editor/file_preview.dart)) from `GET /files/:id/agent-text`. No `SuperDocumentEditor`, no marker text |
-| Grid | Pages of 24 cards ([`archive_file_grid.dart`](archive/archive_file_grid.dart)), also topic-tinted; scroll near the bottom loads more |
-| File ⋯ / right-click | Unarchive (file returns first in its topic) or delete |
-| Bottom-bar trash | Delete mode: multi-select cards, then confirm a real cascade delete |
-
-Archived files are not editable. The live topic canvas is unchanged. Finishing an AI review also places a dated deep-copy of the **previous file** here — that is the Archive the review dialog creates. Tasks that disappear from a list are not archived; they are updated in place or deleted.
+The [Archive feature](../../features/archive/AREA.md) owns the shared archive screen, search, pagination and previews. The shells switch to it when the sidebar opens an archive topic.
 
 ### Task view page
 

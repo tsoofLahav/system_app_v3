@@ -1,5 +1,4 @@
 import './app_file.dart';
-import '../../../core/models/archive_files_page.dart';
 import '../../../core/services/api_service.dart';
 
 /// Server rejected a document PATCH because [baseRevision] was stale.
@@ -100,35 +99,6 @@ class FileService {
           'append': append,
         }) as Map<String, dynamic>;
     return AppFile.fromJson(data);
-  }
-
-  Future<ArchiveFilesPage> listArchivedForTopic(
-    int topicId, {
-    int limit = 24,
-    int offset = 0,
-    String? query,
-  }) async {
-    final params = <String>[
-      'limit=$limit',
-      'offset=$offset',
-      if (query != null && query.trim().isNotEmpty)
-        'q=${Uri.encodeQueryComponent(query.trim())}',
-    ];
-    final data = await _api.get(
-      '/topics/$topicId/archive/files?${params.join('&')}',
-    );
-    if (data is List) {
-      final files = data
-          .map((e) => AppFile.fromJson(e as Map<String, dynamic>))
-          .toList();
-      return ArchiveFilesPage(
-        files: files,
-        total: files.length,
-        hasMore: false,
-        headerTextsByFileId: const {},
-      );
-    }
-    return ArchiveFilesPage.fromJson(data as Map<String, dynamic>);
   }
 
   Future<String> agentTextForFile(int id) async {

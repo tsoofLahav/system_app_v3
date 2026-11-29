@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../files/editor/file_preview.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/note_widgets.dart';
-import '../topic/topic_appearance.dart';
-import '../widgets/app_context_menu.dart';
-import '../widgets/main_pane_loader.dart';
+import '../../core/app_state.dart';
+import '../../areas/files/data/app_file.dart';
+import '../../areas/files/editor/file_preview.dart';
+import '../../areas/ui/app_colors.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ui/note_widgets.dart';
+import '../../areas/ux/topic/topic_appearance.dart';
+import '../../areas/ux/widgets/app_context_menu.dart';
+import '../../areas/ux/widgets/main_pane_loader.dart';
 
 class ArchiveFilePreview extends StatelessWidget {
   const ArchiveFilePreview({

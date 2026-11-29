@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../ui/app_colors.dart';
-import '../../ui/app_icons.dart';
-import '../../ui/app_typography.dart';
-import '../../ui/confirm_dialog.dart';
-import '../widgets/app_context_menu.dart';
-import '../widgets/main_pane_loader.dart';
-import '../widgets/topic_emoji.dart';
-import './archive_file_grid.dart';
-import './archive_file_preview.dart';
+import '../../core/app_state.dart';
+import '../../areas/files/data/app_file.dart';
+import '../../areas/ui/app_colors.dart';
+import '../../areas/ui/app_icons.dart';
+import '../../areas/ui/app_typography.dart';
+import '../../areas/ui/confirm_dialog.dart';
+import '../../areas/ux/widgets/app_context_menu.dart';
+import '../../areas/ux/widgets/main_pane_loader.dart';
+import '../../areas/ux/widgets/topic_emoji.dart';
+import 'archive_file_grid.dart';
+import 'archive_file_preview.dart';
 
 class ArchiveTopicView extends StatefulWidget {
   const ArchiveTopicView({super.key, required this.state});

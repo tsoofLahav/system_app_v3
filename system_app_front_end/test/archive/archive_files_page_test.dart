@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/core/models/archive_files_page.dart';
+import 'package:system_app_front_end/features/archive/archive_files_page.dart';
 
 void main() {
   test('archive page reads files, totals and heading labels', () {

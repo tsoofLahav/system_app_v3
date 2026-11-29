@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/l10n/app_strings.dart';
-import '../../../core/models/archive_index.dart';
+import '../../../features/archive/archive_index.dart';
 import '../../files/data/topic.dart';
 import '../../objects/data/app_view.dart';
 import '../../objects/data/view_layout.dart';
