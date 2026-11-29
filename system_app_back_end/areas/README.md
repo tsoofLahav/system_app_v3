@@ -5,7 +5,7 @@ Each area owns its routes, services, and an `AREA.md` describing its rules and l
 | Area | Folder | Doc |
 |------|--------|-----|
 | File structure & functionality | [`files/`](../features/documents/) | [`files/AREA.md`](../features/documents/AREA.md) |
-| Production agent | [`production_agent/`](production_agent/) | [`production_agent/AREA.md`](production_agent/AREA.md) |
+| Production agent | [`production_agent/`](../features/ai_actions/) | [`production_agent/AREA.md`](../features/ai_actions/AREA.md) |
 | Automations | [`automations/`](automations/) | [`automations/AREA.md`](../features/automations/AREA.md) |
 | Tasks and cross-area cascades | [`objects/`](objects/) | [`objects/AREA.md`](objects/AREA.md) |
 

@@ -2,13 +2,13 @@
 
 Frontend counterpart: [`system_app_front_end/lib/areas/automations/AREA.md`](../../../system_app_front_end/lib/features/automations/AREA.md).
 
-Saved AI actions are a **different thing** — they live at [`/ai-actions`](../../areas/production_agent/AREA.md). They meet an automation only as one kind of step.
+Saved AI actions are a **different thing** — they live at [`/ai-actions`](../ai_actions/AREA.md). They meet an automation only as one kind of step.
 
 ![Automation architecture](architecture.svg)
 
 ## Core rule
 
-An automation is a **scope**, a **trigger**, and an ordered **series of steps**. It adds no new AI logic: an `ai` step hands a prompt to the same [production agent](../../areas/production_agent/AREA.md) pipeline a typed prompt uses. The other steps are ordinary app operations, callable without a request.
+An automation is a **scope**, a **trigger**, and an ordered **series of steps**. It adds no new AI logic: an `ai` step hands a prompt to the same [production agent](../ai_actions/AREA.md) pipeline a typed prompt uses. The other steps are ordinary app operations, callable without a request.
 
 ## Configuration
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
-import 'package:system_app_front_end/areas/production_agent/lookalike_review_dialog.dart';
-import 'package:system_app_front_end/areas/production_agent/pending_review_service.dart';
-import 'package:system_app_front_end/areas/production_agent/review_marks.dart';
+import 'package:system_app_front_end/features/change_review/lookalike_review_dialog.dart';
+import 'package:system_app_front_end/features/change_review/pending_review_service.dart';
+import 'package:system_app_front_end/features/change_review/review_marks.dart';
 
 PendingReviewHunk hunk({
   required String id,

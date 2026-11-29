@@ -3,7 +3,7 @@ import 'schedule_format.dart';
 /// A scope, a trigger, and an ordered series of steps.
 ///
 /// Saved AI actions are a different thing — see
-/// `areas/production_agent/ai_action.dart`. They meet only here: one kind of
+/// `features/ai_actions/ai_action.dart`. They meet only here: one kind of
 /// step runs one of them.
 class AutomationKinds {
   static const standard = 'standard';

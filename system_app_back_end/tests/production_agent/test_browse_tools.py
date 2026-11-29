@@ -3,17 +3,17 @@
 from unittest.mock import MagicMock, patch
 
 from features.documents.services.document_marker_text import wrap_editor_text
-from areas.production_agent.services.browse_tools import (
+from features.ai_actions.services.browse_tools import (
     block_index_after_agent_line,
     file_allowed,
     find_file,
     list_archived_files,
     list_entities,
 )
-from areas.production_agent.services.create_object_tool import create_object
-from areas.production_agent.services.write_tools import resolve_write_mode
+from features.ai_actions.services.create_object_tool import create_object
+from features.ai_actions.services.write_tools import resolve_write_mode
 
-BROWSE = "areas.production_agent.services.browse_tools"
+BROWSE = "features.ai_actions.services.browse_tools"
 
 
 def _topic(topic_id: int, name: str, *, archived: bool = False) -> MagicMock:
@@ -54,7 +54,7 @@ def test_file_allowed_workspace_and_legacy():
     topic.workspace_id = 1
 
     with patch(
-        "areas.production_agent.services.browse_tools.db.session.get",
+        "features.ai_actions.services.browse_tools.db.session.get",
         return_value=topic,
     ):
         assert file_allowed(file, {"workspace_id": 1}) is True
@@ -152,7 +152,7 @@ def test_list_archived_skips_topics_with_no_archived_files():
 
 
 def test_runner_wires_list_archived():
-    from areas.production_agent.services.runner import TOOL_DEFS, _dispatch_tool
+    from features.ai_actions.services.runner import TOOL_DEFS, _dispatch_tool
     import inspect
 
     assert any(t["name"] == "list_archived" for t in TOOL_DEFS)
@@ -232,9 +232,9 @@ def test_resolve_write_mode_includes_create_object():
     assert resolve_write_mode("create_object", "review") == "review"
 
 
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.load_objects_by_id", return_value={})
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.load_objects_by_id", return_value={})
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_direct(mock_session, _mock_load, mock_create):
     file_row = MagicMock()
     file_row.id = 12
@@ -247,7 +247,7 @@ def test_create_object_direct(mock_session, _mock_load, mock_create):
     mock_create.return_value = embed
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ):
         result = create_object(
@@ -269,11 +269,11 @@ def test_create_object_direct(mock_session, _mock_load, mock_create):
     assert kwargs["block_index"] is None
 
 
-@patch("areas.production_agent.services.create_object_tool.store_image_bytes")
-@patch("areas.production_agent.services.create_object_tool.generate_image")
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.load_objects_by_id", return_value={})
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.store_image_bytes")
+@patch("features.ai_actions.services.create_object_tool.generate_image")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.load_objects_by_id", return_value={})
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_image_generates_and_stores(
     mock_session, _mock_load, mock_create, mock_generate, mock_store
 ):
@@ -290,10 +290,10 @@ def test_create_object_image_generates_and_stores(
     mock_store.return_value = "/images/generated_abc.png"
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ), patch(
-        "areas.production_agent.services.create_object_tool._empty_image_embed",
+        "features.ai_actions.services.create_object_tool._empty_image_embed",
         return_value=None,
     ):
         result = create_object(
@@ -317,9 +317,9 @@ def test_create_object_image_generates_and_stores(
     }
 
 
-@patch("areas.production_agent.services.create_object_tool.generate_image")
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.generate_image")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_image_requires_a_description(
     mock_session, mock_create, mock_generate
 ):
@@ -329,7 +329,7 @@ def test_create_object_image_requires_a_description(
     mock_session.get.return_value = file_row
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ):
         result = create_object(
@@ -346,11 +346,11 @@ def test_create_object_image_requires_a_description(
     mock_generate.assert_not_called()
 
 
-@patch("areas.production_agent.services.create_object_tool.store_image_bytes")
-@patch("areas.production_agent.services.create_object_tool.generate_image")
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.load_objects_by_id", return_value={})
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.store_image_bytes")
+@patch("features.ai_actions.services.create_object_tool.generate_image")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.load_objects_by_id", return_value={})
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_image_uses_title_when_body_empty(
     mock_session, _mock_load, mock_create, mock_generate, mock_store
 ):
@@ -366,10 +366,10 @@ def test_create_object_image_uses_title_when_body_empty(
     mock_store.return_value = "/images/x.png"
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ), patch(
-        "areas.production_agent.services.create_object_tool._empty_image_embed",
+        "features.ai_actions.services.create_object_tool._empty_image_embed",
         return_value=None,
     ):
         create_object(
@@ -384,10 +384,10 @@ def test_create_object_image_uses_title_when_body_empty(
     mock_generate.assert_called_once_with("a red bicycle")
 
 
-@patch("areas.production_agent.services.create_object_tool.store_image_bytes")
-@patch("areas.production_agent.services.create_object_tool.generate_image")
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.store_image_bytes")
+@patch("features.ai_actions.services.create_object_tool.generate_image")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_image_fills_empty_slot(
     mock_session, mock_create, mock_generate, mock_store
 ):
@@ -402,10 +402,10 @@ def test_create_object_image_fills_empty_slot(
     mock_store.return_value = "/images/filled.png"
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ), patch(
-        "areas.production_agent.services.create_object_tool._empty_image_embed",
+        "features.ai_actions.services.create_object_tool._empty_image_embed",
         return_value=existing,
     ):
         result = create_object(
@@ -423,8 +423,8 @@ def test_create_object_image_fills_empty_slot(
     mock_create.assert_not_called()
 
 
-@patch("areas.production_agent.services.create_object_tool.create_embed_in_file")
-@patch("areas.production_agent.services.create_object_tool.db.session")
+@patch("features.ai_actions.services.create_object_tool.create_embed_in_file")
+@patch("features.ai_actions.services.create_object_tool.db.session")
 def test_create_object_rejects_archived(mock_session, mock_create):
     file_row = MagicMock()
     file_row.id = 12
@@ -432,7 +432,7 @@ def test_create_object_rejects_archived(mock_session, mock_create):
     mock_session.get.return_value = file_row
 
     with patch(
-        "areas.production_agent.services.create_object_tool.file_allowed",
+        "features.ai_actions.services.create_object_tool.file_allowed",
         return_value=True,
     ):
         result = create_object(
@@ -446,10 +446,10 @@ def test_create_object_rejects_archived(mock_session, mock_create):
     mock_create.assert_not_called()
 
 
-@patch("areas.production_agent.services.create_file_tool.file_ops.create_file")
-@patch("areas.production_agent.services.create_file_tool.db.session")
+@patch("features.ai_actions.services.create_file_tool.file_ops.create_file")
+@patch("features.ai_actions.services.create_file_tool.db.session")
 def test_create_file_direct(mock_session, mock_create):
-    from areas.production_agent.services.create_file_tool import (
+    from features.ai_actions.services.create_file_tool import (
         create_file as create_file_tool,
     )
 
@@ -479,10 +479,10 @@ def test_create_file_direct(mock_session, mock_create):
     assert mock_create.call_args.kwargs["place_first"] is True
 
 
-@patch("areas.production_agent.services.create_file_tool.file_ops.create_file")
-@patch("areas.production_agent.services.create_file_tool.db.session")
+@patch("features.ai_actions.services.create_file_tool.file_ops.create_file")
+@patch("features.ai_actions.services.create_file_tool.db.session")
 def test_create_file_rejects_other_workspace(mock_session, mock_create):
-    from areas.production_agent.services.create_file_tool import (
+    from features.ai_actions.services.create_file_tool import (
         create_file as create_file_tool,
     )
 

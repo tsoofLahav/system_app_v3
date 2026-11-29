@@ -4,7 +4,7 @@ from shared.run_config import (
     DEFAULT_AUTOMATION_APPLY_MODE,
     DEFAULT_MANUAL_APPLY_MODE,
 )
-from areas.production_agent.services.write_tools import resolve_write_mode
+from features.ai_actions.services.write_tools import resolve_write_mode
 
 
 def test_apply_mode_defaults_are_known_modes():

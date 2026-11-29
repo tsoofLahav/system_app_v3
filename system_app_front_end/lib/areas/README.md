@@ -5,7 +5,7 @@ Each area owns its widgets, data, and an `AREA.md` describing its rules and logi
 | Area | Folder | Doc | Backend twin |
 |------|--------|-----|--------------|
 | File structure & functionality | [`files/`](../features/documents/) | [`files/AREA.md`](../features/documents/AREA.md) | [backend files](../../../system_app_back_end/features/documents/AREA.md) |
-| Production agent | [`production_agent/`](production_agent/) | [`production_agent/AREA.md`](production_agent/AREA.md) | [backend agent](../../../system_app_back_end/areas/production_agent/AREA.md) |
+| Production agent | [`production_agent/`](../features/ai_actions/) | [`production_agent/AREA.md`](../features/ai_actions/AREA.md) | [backend agent](../../../system_app_back_end/features/ai_actions/AREA.md) |
 | Automations | [`automations/`](automations/) | [`automations/AREA.md`](../features/automations/AREA.md) | [backend automations](../../../system_app_back_end/features/automations/AREA.md) |
 | Objects (incl. tasks) | [`objects/`](objects/) | [`objects/AREA.md`](../features/embedded_items/AREA.md) | [backend objects](../../../system_app_back_end/areas/objects/AREA.md) |
 | UI — visual style | [`ui/`](ui/) | [`ui/AREA.md`](ui/AREA.md) | — frontend only |

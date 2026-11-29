@@ -6,7 +6,7 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 from models import db, Workspace, Topic, File, View, Task, ViewTaskMembership, Automation, AutomationRun, AgentPendingReview
 from features.automations.services import section_windows as windows
-from areas.production_agent.services import runner
+from features.ai_actions.services import runner
 from features.automations.services.actions.ai import ai
 
 @compiles(JSONB, 'sqlite')

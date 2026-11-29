@@ -8,7 +8,7 @@ from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
 from areas import register_blueprints
 from features.catalog.clone_topic_content import clone_topic_content
 from features.documents.services.document_marker_text import embed_ids_in_text
-from areas.production_agent.services.pending_reviews import archive_copy_of_document
+from features.change_review.pending_reviews import archive_copy_of_document
 from features.embedded_items.create_embed import create_embed_in_file
 
 

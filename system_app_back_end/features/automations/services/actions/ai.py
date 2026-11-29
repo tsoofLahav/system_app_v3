@@ -12,7 +12,7 @@ from datetime import datetime
 
 from models import AiAction, db
 from shared.run_config import DEFAULT_AUTOMATION_APPLY_MODE
-from areas.production_agent.services.runner import run_agent
+from features.ai_actions.services.runner import run_agent
 
 
 def _prompt_and_mode(params: dict) -> tuple[str, str] | dict:

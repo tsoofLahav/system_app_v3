@@ -1,6 +1,6 @@
 """Unit tests for compact undo card on direct_apply."""
 
-from areas.production_agent.services.write_tools import build_undo_card
+from features.ai_actions.services.write_tools import build_undo_card
 
 
 class _FakeTopic:
@@ -16,7 +16,7 @@ class _FakeFile:
 
 
 def test_build_undo_card_add_preview(monkeypatch):
-    from areas.production_agent.services import write_tools as wt
+    from features.ai_actions.services import write_tools as wt
 
     monkeypatch.setattr(
         wt,
@@ -49,7 +49,7 @@ def test_build_undo_card_add_preview(monkeypatch):
 
 
 def test_build_undo_card_change_and_remove(monkeypatch):
-    from areas.production_agent.services import write_tools as wt
+    from features.ai_actions.services import write_tools as wt
 
     monkeypatch.setattr(wt, "load_objects_by_id", lambda _fid: {})
     monkeypatch.setattr(

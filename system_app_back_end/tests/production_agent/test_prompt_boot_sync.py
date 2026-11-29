@@ -1,6 +1,6 @@
 """Boot-time prompt sync gating."""
 
-from areas.production_agent.services.prompt import should_sync_prompt_on_boot
+from features.ai_actions.services.prompt import should_sync_prompt_on_boot
 
 
 def test_boot_sync_default_off_locally(monkeypatch):
@@ -41,7 +41,7 @@ def test_boot_sync_opt_in_locally(monkeypatch):
 def test_create_app_does_not_sync_until_a_request(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        "areas.production_agent.services.prompt.maybe_sync_prompts_on_boot",
+        "features.ai_actions.services.prompt.maybe_sync_prompts_on_boot",
         lambda: calls.append(1),
     )
     from app import create_app

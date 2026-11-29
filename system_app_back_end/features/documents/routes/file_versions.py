@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request
 
 from models import File, FileVersion, db
 from shared.helpers import get_or_404
-from areas.production_agent.services.runner import compute_diff
+from features.ai_actions.services.runner import compute_diff
 
 file_versions_bp = Blueprint("file_versions", __name__)
 

@@ -1,6 +1,6 @@
 """Tests for the production agent connect tool."""
 
-from areas.production_agent.services.connect_tool import (
+from features.ai_actions.services.connect_tool import (
     _compose_info_text,
     _find_span,
     connect_tool,

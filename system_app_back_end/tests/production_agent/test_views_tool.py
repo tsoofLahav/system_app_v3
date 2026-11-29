@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from areas.production_agent.services.views_tool import (
+from features.ai_actions.services.views_tool import (
     _canonical_section,
     layout_sections,
     views_tool,
@@ -45,7 +45,7 @@ def test_views_rejects_unknown_action():
     assert result["error"].startswith("action must be")
 
 
-@patch("areas.production_agent.services.views_tool.active_query")
+@patch("features.ai_actions.services.views_tool.active_query")
 def test_list_views_returns_sections(mock_active):
     view = MagicMock()
     view.id = 3

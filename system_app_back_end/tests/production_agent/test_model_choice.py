@@ -7,12 +7,12 @@ model" so a deploy can change it.
 
 from unittest.mock import MagicMock, patch
 
-from areas.production_agent.services.openai_service import (
+from infrastructure.ai_provider.openai_service import (
     create_response,
     is_reasoning_model,
 )
-from areas.production_agent.services.prompt import ensure_agent_config
-from areas.production_agent.services.runner import _model_for_workspace
+from features.ai_actions.services.prompt import ensure_agent_config
+from features.ai_actions.services.runner import _model_for_workspace
 from config import OPENAI_MODEL
 
 
@@ -24,7 +24,7 @@ def _config(model: str) -> MagicMock:
 
 def test_blank_stored_model_falls_back_to_the_deployment():
     with patch(
-        "areas.production_agent.services.runner.ensure_agent_config",
+        "features.ai_actions.services.runner.ensure_agent_config",
         return_value=_config(""),
     ):
         assert _model_for_workspace(1) == OPENAI_MODEL
@@ -32,7 +32,7 @@ def test_blank_stored_model_falls_back_to_the_deployment():
 
 def test_stored_model_is_a_deliberate_override():
     with patch(
-        "areas.production_agent.services.runner.ensure_agent_config",
+        "features.ai_actions.services.runner.ensure_agent_config",
         return_value=_config("gpt-5.6-luna"),
     ):
         assert _model_for_workspace(1) == "gpt-5.6-luna"
@@ -45,8 +45,8 @@ def _ensure_with_stored_model(model: str) -> MagicMock:
     query = MagicMock()
     query.filter_by.return_value.first.return_value = config
     with (
-        patch("areas.production_agent.services.prompt.AgentConfig") as agent_config,
-        patch("areas.production_agent.services.prompt.db"),
+        patch("features.ai_actions.services.prompt.AgentConfig") as agent_config,
+        patch("features.ai_actions.services.prompt.db"),
     ):
         agent_config.query = query
         ensure_agent_config(1)
@@ -72,7 +72,7 @@ def test_is_reasoning_model():
 def _sent_kwargs(model: str) -> dict:
     client = MagicMock()
     with patch(
-        "areas.production_agent.services.openai_service._client",
+        "infrastructure.ai_provider.openai_service._client",
         return_value=client,
     ):
         create_response(

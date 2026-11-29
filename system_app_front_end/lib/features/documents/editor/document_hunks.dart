@@ -1,4 +1,4 @@
-import '../../../areas/production_agent/pending_review_service.dart';
+import '../../change_review/pending_review_service.dart';
 
 /// Opcode: (tag, i1, i2, j1, j2) — same shape as Python difflib.
 typedef TextOpcode = (String, int, int, int, int);

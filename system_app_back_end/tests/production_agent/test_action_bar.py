@@ -2,7 +2,7 @@
 
 import pytest
 
-from areas.production_agent.services.action_bar import (
+from features.ai_actions.services.action_bar import (
     AI_BAR_SLOTS,
     AI_FIXED_SLOTS,
     AI_TOPIC_EXTRA_FIRST,

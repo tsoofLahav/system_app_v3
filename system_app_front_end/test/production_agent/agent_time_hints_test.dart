@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/production_agent/agent_time_hints.dart';
+import 'package:system_app_front_end/features/ai_actions/agent_time_hints.dart';
 
 void main() {
   test('sends the local day, weekday and offset-aware time', () {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../../areas/production_agent/agent_result_ui.dart';
+import '../ai_actions/agent_result_ui.dart';
 import '../../areas/ui/adaptive_dialog.dart';
 import '../../areas/ui/app_icons.dart';
 import '../../areas/ui/app_switch.dart';

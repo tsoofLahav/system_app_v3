@@ -13,7 +13,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from app import app  # noqa: E402
 from models import Workspace, db  # noqa: E402
-from areas.production_agent.services.prompt import sync_prompt_from_file  # noqa: E402
+from features.ai_actions.services.prompt import sync_prompt_from_file  # noqa: E402
 
 
 def main() -> int:

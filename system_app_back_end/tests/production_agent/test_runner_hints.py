@@ -1,6 +1,6 @@
 """The agent has no clock — the run must hand it one."""
 
-from areas.production_agent.services.runner import _with_time_hints
+from features.ai_actions.services.runner import _with_time_hints
 
 
 def test_time_hints_added_when_client_sent_none():

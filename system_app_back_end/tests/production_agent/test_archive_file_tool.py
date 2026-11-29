@@ -9,8 +9,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from models import db, Workspace, Topic, File, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
-from areas.production_agent.services import runner
-from areas.production_agent.services.archive_file_tool import archive_file_tool
+from features.ai_actions.services import runner
+from features.ai_actions.services.archive_file_tool import archive_file_tool
 
 
 @compiles(JSONB, "sqlite")

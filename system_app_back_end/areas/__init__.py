@@ -18,8 +18,8 @@ def register_blueprints(app):
     from features.tasks.routes.task_lists import task_lists_bp
     from features.tasks.routes.tasks import tasks_bp
     from features.tasks.routes.views import views_bp
-    from areas.production_agent.routes.agent import agent_bp
-    from areas.production_agent.routes.ai_actions import ai_actions_bp
+    from features.ai_actions.routes.agent import agent_bp
+    from features.ai_actions.routes.ai_actions import ai_actions_bp
     from shared.routes.bootstrap import bootstrap_bp
     from features.catalog.tags_routes import tags_bp
     from shared.routes.upload import upload_bp

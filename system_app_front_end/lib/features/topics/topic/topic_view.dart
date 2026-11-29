@@ -1,4 +1,4 @@
-import '../../../areas/production_agent/topic_review_queue.dart';
+import '../../change_review/topic_review_queue.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';

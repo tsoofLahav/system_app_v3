@@ -6,7 +6,7 @@ import '../../documents/data/app_file.dart';
 import '../data/topic_type.dart';
 import '../../automations/automation.dart';
 import '../../automations/automation_builder_dialog.dart';
-import '../../../areas/production_agent/ai_action_edit_dialog.dart';
+import '../../ai_actions/ai_action_edit_dialog.dart';
 import '../../../areas/ui/adaptive_dialog.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_icons.dart';

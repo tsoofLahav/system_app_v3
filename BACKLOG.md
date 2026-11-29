@@ -92,7 +92,7 @@ Code: [`areas/objects/`](system_app_back_end/areas/objects/) · Frontend data/vi
 
 ## Production agent
 
-Code: [`areas/production_agent/`](system_app_back_end/areas/production_agent/)
+Code: [`areas/production_agent/`](system_app_back_end/features/ai_actions/)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -111,7 +111,7 @@ The spec says every visual constant lives in `areas/ui/`. These are the places t
 | # | Sev | Issue |
 |---|-----|-------|
 | U1 | **P3** | `app_context_menu.dart` and `details_hover_bubble.dart` keep their own visual language: local blur and tint values instead of an `AppGlassStyle` preset, and their own shadow stacks. |
-| U2 | **P3** | Unused leftover shells: `change_review_dialog.dart` and `text_diff_dialog.dart` bypass `AppGlassDialog` / `AppTypography`. The live review UI is [`lookalike_review_dialog.dart`](system_app_front_end/lib/areas/production_agent/lookalike_review_dialog.dart). Delete the leftovers (see C4). |
+| U2 | **P3** | Unused leftover shells: `change_review_dialog.dart` and `text_diff_dialog.dart` bypass `AppGlassDialog` / `AppTypography`. The live review UI is [`lookalike_review_dialog.dart`](system_app_front_end/lib/features/change_review/lookalike_review_dialog.dart). Delete the leftovers (see C4). |
 | ~~U3~~ | — | ~~Heading sizes in `block_document_editor.dart`.~~ **Obsolete** — that editor is gone. Super Editor stylesheet owns heading sizes. |
 | U4 | **P3** | Material `Icons.*` still appear among the Lucide set (`task_mark`, `task_row`, `task_view_pane`, `automation_dialog`, `ai_tool_bar`), so stroke weights do not match. |
 | ~~U5~~ | — | ~~`AppSwitch` unused.~~ **Done** — used on automations enable and the default-section switch. |

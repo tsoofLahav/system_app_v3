@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
-import 'package:system_app_front_end/areas/production_agent/lookalike_review_dialog.dart';
-import 'package:system_app_front_end/areas/production_agent/pending_review_service.dart';
+import 'package:system_app_front_end/features/change_review/lookalike_review_dialog.dart';
+import 'package:system_app_front_end/features/change_review/pending_review_service.dart';
 
 void main() {
   testWidgets('a pure deletion can be accepted, then re-decided by tapping it again',

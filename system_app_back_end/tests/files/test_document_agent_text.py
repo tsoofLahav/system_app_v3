@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from areas.production_agent.services.write_tools import apply_document_text
+from features.ai_actions.services.write_tools import apply_document_text
 from features.documents.services.document_agent_text import (
     agent_text_to_editor_text,
     apply_agent_text,
@@ -785,12 +785,12 @@ def test_parse_agent_text_bullet_list_and_table():
     assert table["rows"][1][1]["text"] == "V2"
 
 
-@patch("areas.production_agent.services.write_tools.purge_unreferenced_embeds_for_file")
-@patch("areas.production_agent.services.write_tools.promote_legacy_embeds")
-@patch("areas.production_agent.services.write_tools.apply_object_updates", return_value=[])
-@patch("areas.production_agent.services.write_tools.save_file_version")
-@patch("areas.production_agent.services.write_tools.db.session")
-@patch("areas.production_agent.services.write_tools.ObjectEmbed")
+@patch("features.ai_actions.services.write_tools.purge_unreferenced_embeds_for_file")
+@patch("features.ai_actions.services.write_tools.promote_legacy_embeds")
+@patch("features.ai_actions.services.write_tools.apply_object_updates", return_value=[])
+@patch("features.ai_actions.services.write_tools.save_file_version")
+@patch("features.ai_actions.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.ObjectEmbed")
 def test_apply_document_text_direct_apply(
     mock_embed_model,
     mock_session,
@@ -823,9 +823,9 @@ def test_apply_document_text_direct_apply(
     mock_purge.assert_called_once()
 
 
-@patch("areas.production_agent.services.write_tools.promote_legacy_embeds")
-@patch("areas.production_agent.services.write_tools.db.session")
-@patch("areas.production_agent.services.write_tools.ObjectEmbed")
+@patch("features.ai_actions.services.write_tools.promote_legacy_embeds")
+@patch("features.ai_actions.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.ObjectEmbed")
 def test_apply_document_text_review_returns_agent_text_diff(
     mock_embed_model, mock_session, mock_promote
 ):
@@ -948,13 +948,13 @@ def test_idless_table_rejected_on_apply():
     assert any("id=" in e for e in errors)
 
 
-@patch("areas.production_agent.services.write_tools.purge_unreferenced_embeds_for_file")
-@patch("areas.production_agent.services.write_tools.promote_legacy_embeds")
+@patch("features.ai_actions.services.write_tools.purge_unreferenced_embeds_for_file")
+@patch("features.ai_actions.services.write_tools.promote_legacy_embeds")
 @patch(
-    "areas.production_agent.services.write_tools.apply_object_updates", return_value=[]
+    "features.ai_actions.services.write_tools.apply_object_updates", return_value=[]
 )
-@patch("areas.production_agent.services.write_tools.db.session")
-@patch("areas.production_agent.services.write_tools.ObjectEmbed")
+@patch("features.ai_actions.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.ObjectEmbed")
 def test_apply_document_text_review_includes_object_updates(
     mock_embed_model,
     mock_session,

@@ -57,7 +57,7 @@ def create_app():
 
 
 def _sync_agent_prompt(flask_app: Flask) -> None:
-    from areas.production_agent.services.prompt import maybe_sync_prompts_on_boot
+    from features.ai_actions.services.prompt import maybe_sync_prompts_on_boot
 
     maybe_sync_prompts_on_boot()
     flask_app.config["_PROMPT_BOOT_DONE"] = True

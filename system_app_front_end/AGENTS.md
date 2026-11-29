@@ -7,7 +7,7 @@ Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status and the area m
 | Area | Doc |
 |------|-----|
 | File structure & functionality | [`lib/areas/files/AREA.md`](lib/features/documents/AREA.md) |
-| Production agent | [`lib/areas/production_agent/AREA.md`](lib/areas/production_agent/AREA.md) |
+| Production agent | [`lib/areas/production_agent/AREA.md`](lib/features/ai_actions/AREA.md) |
 | Automations | [`lib/areas/automations/AREA.md`](lib/areas/automations/AREA.md) |
 | Objects (incl. tasks) | [`lib/areas/objects/AREA.md`](lib/features/embedded_items/AREA.md) |
 | UI — visual style | [`lib/areas/ui/AREA.md`](lib/areas/ui/AREA.md) |

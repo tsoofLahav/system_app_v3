@@ -12,12 +12,12 @@ from sqlalchemy.dialects.postgresql import JSONB
 from models import db, Workspace, Topic, File, Task, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
 from features.embedded_items.create_embed import create_embed_in_file
-from areas.production_agent.services.pending_reviews import (
+from features.change_review.pending_reviews import (
     build_hunks,
     finish_pending,
     upsert_pending_from_proposals,
 )
-from areas.production_agent.services.write_tools import apply_document_text
+from features.ai_actions.services.write_tools import apply_document_text
 
 
 @compiles(JSONB, "sqlite")

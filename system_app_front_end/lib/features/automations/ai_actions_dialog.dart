@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../../areas/production_agent/agent_result_ui.dart';
-import '../../areas/production_agent/ai_action.dart';
-import '../../areas/production_agent/ai_action_bar.dart';
-import '../../areas/production_agent/ai_action_edit_dialog.dart';
+import '../ai_actions/agent_result_ui.dart';
+import '../ai_actions/ai_action.dart';
+import '../ai_actions/ai_action_bar.dart';
+import '../ai_actions/ai_action_edit_dialog.dart';
 import '../../areas/ui/action_icons.dart';
 import '../../areas/ui/adaptive_dialog.dart';
 import '../../areas/ui/app_colors.dart';

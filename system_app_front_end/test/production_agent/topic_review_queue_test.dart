@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/production_agent/topic_review_queue.dart';
+import 'package:system_app_front_end/features/change_review/topic_review_queue.dart';
 import 'complimentary_review_queue_test.dart' show ReviewState;
 
 class TopicState extends ReviewState {

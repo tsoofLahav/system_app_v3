@@ -19,8 +19,8 @@ import '../layout/file_layout_picker.dart';
 import '../../../features/home_workspace/bring_file_picker_dialog.dart';
 import '../create_topic/add_file_dialog.dart';
 import '../sidebar/sidebar_create_menu.dart';
-import '../../production_agent/agent_prompt_dialog.dart';
-import '../../production_agent/agent_result_ui.dart';
+import '../../../features/ai_actions/agent_prompt_dialog.dart';
+import '../../../features/ai_actions/agent_result_ui.dart';
 import './main_file_cycle.dart';
 import './shortcut_catalog.dart';
 

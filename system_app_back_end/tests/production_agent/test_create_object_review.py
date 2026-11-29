@@ -10,9 +10,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from models import db, Workspace, Topic, File, ObjectEmbed, InformationPiece, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
-from areas.production_agent.services import runner
-from areas.production_agent.services.create_object_tool import create_object
-from areas.production_agent.services.pending_reviews import (
+from features.ai_actions.services import runner
+from features.ai_actions.services.create_object_tool import create_object
+from features.change_review.pending_reviews import (
     build_hunks,
     finish_pending,
     upsert_pending_from_proposals,

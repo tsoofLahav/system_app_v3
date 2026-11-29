@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from areas.production_agent.services.pending_reviews import (
+from features.change_review.pending_reviews import (
     _coalesce_opcodes,
     archive_copy_name,
     build_hunks,

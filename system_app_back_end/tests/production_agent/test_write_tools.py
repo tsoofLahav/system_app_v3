@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 from features.documents.services.document_v3 import serialize_document
-from areas.production_agent.services.write_tools import (
+from features.ai_actions.services.write_tools import (
     apply_document_text,
     apply_line_edits,
     apply_replacements,
@@ -52,12 +52,12 @@ def test_insert_agent_text_after_text():
     assert new.index("[/TABLE]") < new.index("## Note")
 
 
-@patch("areas.production_agent.services.write_tools.purge_unreferenced_embeds_for_file")
-@patch("areas.production_agent.services.write_tools.promote_legacy_embeds")
-@patch("areas.production_agent.services.write_tools.apply_object_updates", return_value=[])
-@patch("areas.production_agent.services.write_tools.save_file_version")
-@patch("areas.production_agent.services.write_tools.db.session")
-@patch("areas.production_agent.services.write_tools.ObjectEmbed")
+@patch("features.ai_actions.services.write_tools.purge_unreferenced_embeds_for_file")
+@patch("features.ai_actions.services.write_tools.promote_legacy_embeds")
+@patch("features.ai_actions.services.write_tools.apply_object_updates", return_value=[])
+@patch("features.ai_actions.services.write_tools.save_file_version")
+@patch("features.ai_actions.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.ObjectEmbed")
 def test_apply_document_text_direct(
     mock_embed_model,
     mock_session,
@@ -89,9 +89,9 @@ def test_apply_document_text_direct(
     mock_purge.assert_called_once()
 
 
-@patch("areas.production_agent.services.write_tools.apply_document_text")
-@patch("areas.production_agent.services.write_tools._current_agent_text")
-@patch("areas.production_agent.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.apply_document_text")
+@patch("features.ai_actions.services.write_tools._current_agent_text")
+@patch("features.ai_actions.services.write_tools.db.session")
 def test_move_text_helper_still_inserts(
     mock_session, mock_current, mock_apply
 ):
@@ -195,9 +195,9 @@ def test_apply_replacements_not_found():
     assert "not found" in (err or "")
 
 
-@patch("areas.production_agent.services.write_tools.apply_document_text")
-@patch("areas.production_agent.services.write_tools._current_agent_text")
-@patch("areas.production_agent.services.write_tools.db.session")
+@patch("features.ai_actions.services.write_tools.apply_document_text")
+@patch("features.ai_actions.services.write_tools._current_agent_text")
+@patch("features.ai_actions.services.write_tools.db.session")
 def test_patch_file_uses_line_edits(
     mock_session, mock_current, mock_apply
 ):

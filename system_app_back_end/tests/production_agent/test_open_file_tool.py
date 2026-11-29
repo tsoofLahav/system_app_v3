@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from areas.production_agent.services.open_file_tool import (
+from features.ai_actions.services.open_file_tool import (
     _info_extra,
     build_open_file_payload,
 )
@@ -11,7 +11,7 @@ from areas.production_agent.services.open_file_tool import (
 def test_info_extra_includes_title_and_links():
     obj = {"type": "info", "information": {"title": "Lens notes", "body": "…"}}
     with patch(
-        "areas.production_agent.services.open_file_tool._info_links",
+        "features.ai_actions.services.open_file_tool._info_links",
         return_value=[
             {"id": 22, "type": "info", "title": "Related", "file_id": 9},
             {"id": 11, "type": "file", "title": "Text", "kind": "description"},
@@ -31,7 +31,7 @@ def test_info_extra_includes_title_and_links():
 
 def test_info_extra_omitted_when_empty():
     with patch(
-        "areas.production_agent.services.open_file_tool._info_links",
+        "features.ai_actions.services.open_file_tool._info_links",
         return_value=[],
     ):
         assert _info_extra(17, {"type": "info", "information": {}}) is None
@@ -47,7 +47,7 @@ def test_build_open_file_payload_shape():
 
     with (
         patch(
-            "areas.production_agent.services.open_file_tool.load_objects_by_id",
+            "features.ai_actions.services.open_file_tool.load_objects_by_id",
             return_value={
                 17: {
                     "type": "info",
@@ -57,15 +57,15 @@ def test_build_open_file_payload_shape():
             },
         ),
         patch(
-            "areas.production_agent.services.open_file_tool.document_to_agent_text",
+            "features.ai_actions.services.open_file_tool.document_to_agent_text",
             return_value='[INFO id="17"]\nPractice daily\n[/INFO]',
         ),
         patch(
-            "areas.production_agent.services.open_file_tool._info_links",
+            "features.ai_actions.services.open_file_tool._info_links",
             return_value=[{"id": 22, "type": "info", "title": "Peer"}],
         ),
         patch(
-            "areas.production_agent.services.open_file_tool._topic_name",
+            "features.ai_actions.services.open_file_tool._topic_name",
             return_value="vision",
         ),
     ):
@@ -104,15 +104,15 @@ def test_build_open_file_marks_archived():
 
     with (
         patch(
-            "areas.production_agent.services.open_file_tool.load_objects_by_id",
+            "features.ai_actions.services.open_file_tool.load_objects_by_id",
             return_value={},
         ),
         patch(
-            "areas.production_agent.services.open_file_tool.document_to_agent_text",
+            "features.ai_actions.services.open_file_tool.document_to_agent_text",
             return_value="",
         ),
         patch(
-            "areas.production_agent.services.open_file_tool._topic_name",
+            "features.ai_actions.services.open_file_tool._topic_name",
             return_value="vision",
         ),
     ):
