@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/files/rich_text/formatted_text_field.dart';
-import '../../../areas/files/rich_text/span_text_editing_controller.dart';
+import '../../documents/rich_text/formatted_text_field.dart';
+import '../../documents/rich_text/span_text_editing_controller.dart';
 import '../data/task.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_typography.dart';

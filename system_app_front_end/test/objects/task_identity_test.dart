@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
-import 'package:system_app_front_end/areas/files/rich_text/connect_info.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/rich_text/connect_info.dart';
 import 'package:system_app_front_end/features/tasks/data/task.dart';
 
 void main() {

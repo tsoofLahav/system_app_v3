@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/model/line_range.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/model/line_range.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 
 void main() {
   test('caret line does not include the trailing newline', () {

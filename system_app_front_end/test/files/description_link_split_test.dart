@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/connect_info.dart';
+import 'package:system_app_front_end/features/documents/rich_text/connect_info.dart';
 
 void main() {
   test('cutting the middle of a connected span keeps both sides', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/model/document_model.dart';
-import 'package:system_app_front_end/areas/files/rich_text/list_editor.dart';
+import 'package:system_app_front_end/features/documents/model/document_model.dart';
+import 'package:system_app_front_end/features/documents/rich_text/list_editor.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 
 /// The parent applies list edits without rebuilding, so `node` stays at the

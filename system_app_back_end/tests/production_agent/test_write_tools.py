@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from areas.files.services.document_v3 import serialize_document
+from features.documents.services.document_v3 import serialize_document
 from areas.production_agent.services.write_tools import (
     apply_document_text,
     apply_line_edits,

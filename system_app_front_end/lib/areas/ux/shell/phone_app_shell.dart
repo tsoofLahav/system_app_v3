@@ -16,8 +16,8 @@ import '../widgets/main_pane_loader.dart';
 import './app_bottom_bar.dart';
 import './phone_edge_ombre.dart';
 import './phone_top_bar.dart';
-import '../../files/editor/document_editor_controller.dart';
-import '../../files/rich_text/block_text_focus.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
+import '../../../features/documents/rich_text/block_text_focus.dart';
 
 class PhoneAppShell extends StatefulWidget {
   const PhoneAppShell({super.key, required this.state});

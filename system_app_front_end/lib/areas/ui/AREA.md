@@ -148,7 +148,7 @@ Glass is the app's signature surface: a blurred, translucent panel for anything 
 |--------|------|------|-----|
 | `dialog` | 24 | `glassTint` 0.78, elevation 7 | Modals via `AppGlassDialog` |
 | `floating` | 24 | `glassTint` 0.78, elevation 4 | Floating pills, layout tiles |
-| `dragMode` | 14 | `glassTint` 0.38, hairline white border | Document Move / task Reorder mode frames ([`../files/editor/drag_mode_frame.dart`](../files/editor/drag_mode_frame.dart)) |
+| `dragMode` | 14 | `glassTint` 0.38, hairline white border | Document Move / task Reorder mode frames ([`../files/editor/drag_mode_frame.dart`](../../features/documents/editor/drag_mode_frame.dart)) |
 | `opaqueChrome` | 0 | Solid white + lift shadow | Bottom bar segments, view chrome menu, `+` buttons |
 | `aiAccent` | 0 | Solid, `aiCyan` border | Desktop AI segment, with `AI` on the outline |
 | `phoneFloating` | 22 | `glassTint` 0.52 | Phone tool pills (top, bottom, insert, view chrome) |

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/services/api_service.dart';
-import '../../../areas/files/data/app_file.dart';
+import '../../documents/data/app_file.dart';
 import '../data/topic_type.dart';
 import '../../automations/automation.dart';
 import '../../automations/automation_builder_dialog.dart';

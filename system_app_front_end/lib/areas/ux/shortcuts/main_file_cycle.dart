@@ -1,4 +1,4 @@
-import '../../files/data/app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 
 List<AppFile> rotateMainFilesLeft(List<AppFile> main) {
   if (main.length < 2) return List<AppFile>.from(main);

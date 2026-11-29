@@ -6,7 +6,7 @@ from features.embedded_items import inner_tasks
 from features.tasks.services import task_ops
 from features.embedded_items import information_routes
 from features.tasks.services.task_list_order import move_task_to_list
-from areas.files.services import document_agent_text
+from features.documents.services import document_agent_text
 
 
 def test_parse_and_unanimous():

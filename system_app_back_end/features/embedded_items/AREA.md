@@ -21,7 +21,7 @@ An object is a **piece of information with special qualities** — something tha
 
 Plain sentences live in the document body. Anything the system needs to *reason about* becomes an object.
 
-Objects live in the `objects` table and appear inside a file through an `embed` block that points at `objects.id`. The [files area](../../areas/files/AREA.md) owns **placement and in-file presentation**; this unit owns **embedded content, type-specific payloads, links and item deletion**. [Tasks](../../areas/objects/AREA.md) own task rows, lists and view memberships.
+Objects live in the `objects` table and appear inside a file through an `embed` block that points at `objects.id`. The [files area](../documents/AREA.md) owns **placement and in-file presentation**; this unit owns **embedded content, type-specific payloads, links and item deletion**. [Tasks](../../areas/objects/AREA.md) own task rows, lists and view memberships.
 
 | Type | Backing storage | Special quality |
 |------|-----------------|-----------------|

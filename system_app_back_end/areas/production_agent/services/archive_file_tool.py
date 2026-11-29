@@ -11,7 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from models import File, db
-from areas.files.services import file_ops
+from features.documents.services import file_ops
 from areas.production_agent.services.browse_tools import file_allowed
 
 

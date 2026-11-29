@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/remote_selection.dart';
+import 'package:system_app_front_end/features/documents/editor/remote_selection.dart';
 
 MutableDocument doc(List<String> lines) => MutableDocument(
   nodes: [

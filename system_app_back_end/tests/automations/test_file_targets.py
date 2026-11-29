@@ -34,7 +34,7 @@ def test_archive_matches_independently_and_reports_missing(database):
 
 def test_legacy_slot_resolves_name_and_replacement_without_slot(database):
     scope = setup_topics()
-    with patch('areas.files.services.file_snapshot.apply_snippet_to_file') as apply:
+    with patch('features.documents.services.file_snapshot.apply_snippet_to_file') as apply:
         result = fill_file(workspace_id=1, resolved_scope=scope,
                            params={'template_slot':'old-slot', 'document_json':'note'}, now=datetime.utcnow())
     assert [call.args[0].id for call in apply.call_args_list] == [10,20]

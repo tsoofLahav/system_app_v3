@@ -11,8 +11,8 @@ from models import (
     TaskList,
     db,
 )
-from areas.files.services.document_promote import promote_legacy_embeds
-from areas.files.services.document_v3 import insert_embed_block, sync_object_anchors
+from features.documents.services.document_promote import promote_legacy_embeds
+from features.documents.services.document_v3 import insert_embed_block, sync_object_anchors
 from features.embedded_items.table_payload import (
     chart_enabled,
     empty_chart_table_payload,
@@ -107,7 +107,7 @@ def create_embed_in_file(
         block_index=block_index,
         object_type=pointer_type,
     )
-    from areas.files.services.file_ops import bump_content_revision
+    from features.documents.services.file_ops import bump_content_revision
 
     bump_content_revision(file)
     embed.anchor = {"kind": "embed", "object_id": embed.id}

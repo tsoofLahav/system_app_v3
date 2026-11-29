@@ -1,7 +1,7 @@
 """Delete embedded items and reconcile their document pointers."""
 
-from areas.files.services.document_marker_text import embed_ids_in_text
-from areas.files.services.document_v3 import remove_object_embeds
+from features.documents.services.document_marker_text import embed_ids_in_text
+from features.documents.services.document_v3 import remove_object_embeds
 from models import EntityTag, File, InformationPiece, Link, ObjectEmbed, db
 from .object_graph import delete_links_for_object
 
@@ -10,7 +10,7 @@ def delete_object_embed_cascade(embed: ObjectEmbed, *, remove_from_document: boo
     file = db.session.get(File, embed.file_id)
     if file and remove_from_document:
         file.document_json = remove_object_embeds(file.document_json or "", embed.id)
-        from areas.files.services.file_ops import bump_content_revision
+        from features.documents.services.file_ops import bump_content_revision
 
         bump_content_revision(file)
 

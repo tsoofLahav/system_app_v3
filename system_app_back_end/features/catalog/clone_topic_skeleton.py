@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from models import File, ObjectEmbed, Topic, db
-from areas.files.services.document_marker_text import (
+from features.documents.services.document_marker_text import (
     empty_editor_text,
     iter_embed_pointers,
 )
-from areas.files.services import file_ops
+from features.documents.services import file_ops
 from features.catalog.template_slots import stamp_template_slots
 from features.embedded_items.create_embed import create_embed_in_file
 from features.embedded_items.table_payload import (

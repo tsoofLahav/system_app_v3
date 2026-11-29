@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/model/marker_super_editor_bridge.dart';
+import 'package:system_app_front_end/features/documents/model/marker_super_editor_bridge.dart';
 
 void main() {
   test(

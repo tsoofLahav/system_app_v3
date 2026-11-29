@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/description_anchor.dart';
-import 'package:system_app_front_end/areas/files/editor/document_mark.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
-import 'package:system_app_front_end/areas/files/rich_text/span_text_editing_controller.dart';
+import 'package:system_app_front_end/features/documents/editor/description_anchor.dart';
+import 'package:system_app_front_end/features/documents/editor/document_mark.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/rich_text/span_text_editing_controller.dart';
 
 class _Segment {
   _Segment(this.controller, this.node);

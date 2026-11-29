@@ -538,7 +538,7 @@ def missed_report_snippet(
     section_name: str,
     titles: list[str],
 ) -> str:
-    from areas.files.services.document_marker_text import wrap_editor_text
+    from features.documents.services.document_marker_text import wrap_editor_text
 
     stamp = _israel_wall(when).strftime("%d %b %Y, %H:%M")
     if stamp.startswith("0"):
@@ -553,7 +553,7 @@ def missed_report_snippet(
 
 
 def _standing_report_file(workspace_id: int, kind: str, name: str) -> File | None:
-    from areas.files.services import file_ops
+    from features.documents.services import file_ops
     from features.catalog.system_topics import ensure_system_reports_topic
 
     topic = ensure_system_reports_topic(workspace_id)
@@ -601,7 +601,7 @@ def _one_time_archive_file(workspace_id: int) -> File | None:
 
 
 def _prepend_editor_text(dest: str | None, snippet: str | None) -> str:
-    from areas.files.services.document_marker_text import (
+    from features.documents.services.document_marker_text import (
         editor_text_body,
         wrap_editor_text,
     )
@@ -649,7 +649,7 @@ def _archive_one_time_section(automation: Automation, view: View) -> int:
     file = _one_time_archive_file(automation.workspace_id) if titles else None
     if file is not None:
         file.document_json = _prepend_editor_text(file.document_json, snippet)
-        from areas.files.services.file_ops import bump_content_revision
+        from features.documents.services.file_ops import bump_content_revision
 
         bump_content_revision(file)
         db.session.add(file)

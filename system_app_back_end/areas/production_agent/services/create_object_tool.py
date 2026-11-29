@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from models import File, ObjectEmbed, db
-from areas.files.services.document_agent_text import load_objects_by_id
+from features.documents.services.document_agent_text import load_objects_by_id
 from features.embedded_items.create_embed import (
     create_embed_in_file,
     normalize_create_type,

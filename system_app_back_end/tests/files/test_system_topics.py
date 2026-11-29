@@ -2,7 +2,7 @@
 
 import inspect
 
-from areas.files.routes import files as files_routes
+from features.documents.routes import files as files_routes
 from features.catalog import topics_routes as topics_routes
 from features.catalog import system_topics
 from models import Topic

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/files/data/app_file.dart';
+import '../../documents/data/app_file.dart';
 import '../data/topic.dart';
-import '../../../areas/files/editor/document_pane.dart';
+import '../../documents/editor/document_pane.dart';
 import '../../../areas/ui/app_typography.dart';
 import '../../../areas/ux/shell/app_bottom_bar.dart';
 import '../../../areas/ux/shell/phone_visible_file.dart';

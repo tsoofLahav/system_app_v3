@@ -2,12 +2,12 @@
 
 import inspect
 
-from areas.files.routes import files as files_routes
+from features.documents.routes import files as files_routes
 from features.catalog.archive_files import (
     archived_file_matches_query,
     heading_texts_from_body,
 )
-from areas.files.services import file_ops
+from features.documents.services import file_ops
 
 
 def test_headings_come_from_hash_lines_not_pointers():

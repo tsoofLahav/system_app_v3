@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/platform/app_form_factor.dart';
-import '../../../areas/files/data/app_file.dart';
+import '../../documents/data/app_file.dart';
 import '../data/topic.dart';
 import 'topic_appearance.dart';
 import 'topic_header.dart';

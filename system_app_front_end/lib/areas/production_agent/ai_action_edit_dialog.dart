@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../files/rich_text/dialog_formatted_field.dart';
+import '../../features/documents/rich_text/dialog_formatted_field.dart';
 import '../ui/action_icon_picker.dart';
 import '../ui/action_icons.dart';
 import '../ui/adaptive_dialog.dart';

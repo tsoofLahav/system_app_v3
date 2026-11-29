@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/app_strings.dart';
-import '../files/editor/editor_key_handoff.dart';
-import '../files/model/agent_text_blocks.dart';
+import '../../features/documents/editor/editor_key_handoff.dart';
+import '../../features/documents/model/agent_text_blocks.dart';
 import 'pending_review_service.dart';
 
 /// Only visible text is editable; object fences and table/chart structure stay

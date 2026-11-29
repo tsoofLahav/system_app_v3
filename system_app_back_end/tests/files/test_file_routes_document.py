@@ -13,7 +13,7 @@ import ast
 import inspect
 import textwrap
 
-from areas.files.routes import files as files_routes
+from features.documents.routes import files as files_routes
 from models import File
 
 

@@ -1,5 +1,5 @@
 from models import File, Topic, Workspace, db
-from areas.files.services.document_v3 import empty_document_json
+from features.documents.services.document_v3 import empty_document_json
 from areas.production_agent.services.prompt import ensure_agent_config
 
 

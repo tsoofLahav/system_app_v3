@@ -6,14 +6,14 @@ Backend twin: [`system_app_back_end/areas/objects/AREA.md`](../../../../system_a
 
 An object is a **piece of information with special qualities** — trackable, toggleable, orderable, filterable, or linkable — not plain prose.
 
-This area owns **data, services, and type logic**. How an object is *presented inside a file* (caret, mark, frames, Move Mode, right-click) lives in [files](../files/AREA.md) under `editor/embeds/`.
+This area owns **data, services, and type logic**. How an object is *presented inside a file* (caret, mark, frames, Move Mode, right-click) lives in [files](../../features/documents/AREA.md) under `editor/embeds/`.
 
 | Type | Special quality (this area) | In-file presentation (files) |
 |------|-----------------------------|------------------------------|
-| `task_list` | Tasks as rows; order; done/active; **views** | List-like embed ([`../files/editor/embeds/inline_task_list.dart`](../files/editor/embeds/inline_task_list.dart)) |
-| `info` | Knowledge piece; **links / object graph**; optional `payload.look` | One-text embed; first line = title ([`../files/editor/embeds/object_embed_widgets.dart`](../files/editor/embeds/object_embed_widgets.dart)); chrome **Design…** |
+| `task_list` | Tasks as rows; order; done/active; **views** | List-like embed ([`../files/editor/embeds/inline_task_list.dart`](../../features/documents/editor/embeds/inline_task_list.dart)) |
+| `info` | Knowledge piece; **links / object graph**; optional `payload.look` | One-text embed; first line = title ([`../files/editor/embeds/object_embed_widgets.dart`](../../features/documents/editor/embeds/object_embed_widgets.dart)); chrome **Design…** |
 | `image` | Asset + caption payload; `width` 0–1 of the pane; optional `payload.look`; optional `images[]` row | Image embed (same file); right-click size + **Design…** + **Merge with next** |
-| `table` | Grid (`payload.rows`); optional **chart** quality; optional `payload.look` | [`../files/editor/embeds/table_embed.dart`](../files/editor/embeds/table_embed.dart) (`RichTableEditor` + chart chrome); chrome **Design…** |
+| `table` | Grid (`payload.rows`); optional **chart** quality; optional `payload.look` | [`../files/editor/embeds/table_embed.dart`](../../features/documents/editor/embeds/table_embed.dart) (`RichTableEditor` + chart chrome); chrome **Design…** |
 
 Payload helpers: [`data/table_payload.dart`](data/table_payload.dart), [`data/image_payload.dart`](data/image_payload.dart). Insert “graph” creates a table with `chart.enabled`.
 
@@ -76,7 +76,7 @@ In-file editing of the unified info text is presentation (files). Info Enter / p
 
 Each object remembers its own look (chrome right-click **Design…**). Omitted `look` is today’s default. Task lists have no look picker. Table normalize must keep `look`. Legacy ids (`none` / `frame` / `greyscale` / `open`) still load.
 
-Graph/table cells and info title/body live on the object row, not in marker text. Concurrent user + agent edits are resolved in files ([`../files/editor/edit_conflict.dart`](../files/editor/edit_conflict.dart)): inbound wins unless that embed is dirty **and** inbound changed it, then the user chooses. A dirty object does not block inbound for a different object in the same file.
+Graph/table cells and info title/body live on the object row, not in marker text. Concurrent user + agent edits are resolved in files ([`../files/editor/edit_conflict.dart`](../../features/documents/editor/edit_conflict.dart)): inbound wins unless that embed is dirty **and** inbound changed it, then the user chooses. A dirty object does not block inbound for a different object in the same file.
 
 Agent text and API shapes: backend objects `AREA.md` + production agent prompt. “Object graph” (links map) is separate from chart tables.
 
@@ -91,7 +91,7 @@ Agent text and API shapes: backend objects `AREA.md` + production agent prompt. 
 | [`links/`](links/) | Connection picker + description hover bubble |
 | [`diagram/`](diagram/) | Objects map pane (`interactive_graph_view`) |
 
-In-file embed widgets: [`../files/editor/embeds/`](../files/editor/embeds/).
+In-file embed widgets: [`../files/editor/embeds/`](../../features/documents/editor/embeds/).
 
 ## Rules
 
@@ -122,8 +122,8 @@ Mounted info, task, table/chart, and caption editors register with EditorSaveReg
 
 Info, task, and table rich fields persist an optional whole-field `direction`
 (`rtl`/`ltr`) in existing span metadata; empty fields retain a zero-length
-metadata record. See [rich text](../files/rich_text/RICH_TEXT.md) for inheritance
-and [RTL](../files/rich_text/rtl/RTL.md) for layout. This does not change task or
+metadata record. See [rich text](../../features/documents/rich_text/RICH_TEXT.md) for inheritance
+and [RTL](../../features/documents/rich_text/rtl/RTL.md) for layout. This does not change task or
 object identity. `promoteBareStarToCheckbox` ignores a caret at/before the body
 start or beyond the body; Enter at the title/body boundary must not call
 `lastIndexOf` with a negative index. Covered by `inner_tasks_test.dart`.

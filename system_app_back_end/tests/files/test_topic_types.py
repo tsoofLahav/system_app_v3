@@ -7,7 +7,7 @@ import textwrap
 from features.catalog import topic_type_routes as type_routes
 from features.catalog import topics_routes as topics_routes
 from features.catalog import type_templates
-from areas.files.services.document_marker_text import (
+from features.documents.services.document_marker_text import (
     iter_embed_pointers,
     wrap_editor_text,
 )

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_sync.dart';
+import 'package:system_app_front_end/features/documents/editor/document_sync.dart';
 
 void main() {
   test('older reads do not replace the acknowledged version', () async {

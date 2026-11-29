@@ -141,7 +141,7 @@ def create_object(file_id):
 
 @objects_bp.route("/files/<int:file_id>/objects/clone", methods=["POST"])
 def clone_object(file_id):
-    from areas.files.services.file_ops import check_base_revision
+    from features.documents.services.file_ops import check_base_revision
     from features.embedded_items.clone_embed import clone_embed_in_file
 
     file = get_or_404(File, file_id)

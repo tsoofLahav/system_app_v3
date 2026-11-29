@@ -1,6 +1,6 @@
 """File body membership must delete orphan object rows."""
 
-from areas.files.services.document_marker_text import (
+from features.documents.services.document_marker_text import (
     embed_ids_in_text,
     pointer_line,
     wrap_editor_text,

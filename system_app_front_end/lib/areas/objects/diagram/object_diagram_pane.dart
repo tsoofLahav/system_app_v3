@@ -15,7 +15,7 @@ import '../../ui/glass_surface.dart';
 import '../../ux/shell/app_bottom_bar.dart';
 import '../../../features/topics/topic/topic_appearance.dart';
 import '../../ux/widgets/app_context_menu.dart';
-import '../../files/rich_text/rtl/rtl.dart';
+import '../../../features/documents/rich_text/rtl/rtl.dart';
 import '../data/object_embed.dart';
 import '../data/object_service.dart';
 import '../links/add_connection_dialog.dart';

@@ -1,4 +1,4 @@
-import '../../areas/files/data/app_file.dart';
+import '../documents/data/app_file.dart';
 import '../../core/models/block.dart';
 import '../tasks/data/task.dart';
 import '../topics/data/topic.dart';

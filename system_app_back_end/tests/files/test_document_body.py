@@ -1,6 +1,6 @@
 """Tests for JSON document body codec — re-exports v3 tests."""
 
-from areas.files.services.document_v3 import (
+from features.documents.services.document_v3 import (
     empty_document_json,
     insert_embed_block,
     migrate_v1_nodes_to_v3,
@@ -28,7 +28,7 @@ def test_paragraph_round_trip():
 
 
 def test_insert_object_embed():
-    from areas.files.services.document_marker_text import (
+    from features.documents.services.document_marker_text import (
         DOCUMENT_TEXT_HEADER,
         embed_ids_in_text,
         strip_header,
@@ -50,6 +50,6 @@ def test_migrate_v1_nodes():
 
 
 def test_new_file_default_is_v4_editor_text():
-    from areas.files.services.document_marker_text import DOCUMENT_TEXT_HEADER
+    from features.documents.services.document_marker_text import DOCUMENT_TEXT_HEADER
 
     assert empty_document_json().startswith(DOCUMENT_TEXT_HEADER)

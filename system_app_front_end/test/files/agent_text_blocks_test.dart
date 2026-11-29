@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/model/agent_text_blocks.dart';
+import 'package:system_app_front_end/features/documents/model/agent_text_blocks.dart';
 
 void main() {
   test('headings, paragraphs and blank runs keep their line numbers', () {

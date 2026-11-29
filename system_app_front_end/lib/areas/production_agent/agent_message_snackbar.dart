@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_strings.dart';
-import '../files/editor/document_editor_controller.dart';
+import '../../features/documents/editor/document_editor_controller.dart';
 
 /// How long an agent summary / error stays up. Longer than a default
 /// Material snackbar so a "I cannot …" reply is readable; X dismisses early.

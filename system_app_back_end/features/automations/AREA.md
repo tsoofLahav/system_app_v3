@@ -87,7 +87,7 @@ A new `daily 08:00` saved at 10:00 is **armed**, not run — "daily at eight" me
 | [`services/automation_schedule.py`](services/automation_schedule.py) | `next_run_after()` / `plan_tick()` |
 | [`../../scripts/run_automations.py`](../../scripts/run_automations.py) | Cron entry point |
 
-File and task mutations used by the actions live next to their HTTP routes: [`areas/files/services/file_ops.py`](../../areas/files/services/file_ops.py), [`areas/objects/services/task_ops.py`](../tasks/services/task_ops.py) (including daily pending → active).
+File and task mutations used by the actions live next to their HTTP routes: [`areas/files/services/file_ops.py`](../documents/services/file_ops.py), [`areas/objects/services/task_ops.py`](../tasks/services/task_ops.py) (including daily pending → active).
 
 ## Rules
 

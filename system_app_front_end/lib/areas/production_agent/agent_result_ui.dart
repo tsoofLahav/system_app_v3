@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../files/editor/document_editor_controller.dart';
+import '../../features/documents/editor/document_editor_controller.dart';
 import '../production_agent/ai_action.dart';
 import './agent_message_snackbar.dart';
 import './compact_undo_toast.dart';

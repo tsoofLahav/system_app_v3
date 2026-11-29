@@ -2,8 +2,8 @@
 
 import json
 
-from areas.files.services.document_marker_text import is_editor_text
-from areas.files.services.document_v3 import (
+from features.documents.services.document_marker_text import is_editor_text
+from features.documents.services.document_v3 import (
     empty_document_json,
     insert_embed_block,
     migrate_v1_nodes_to_v3,
@@ -47,7 +47,7 @@ def test_paragraph_round_trip():
 
 
 def test_insert_embed_block():
-    from areas.files.services.document_marker_text import (
+    from features.documents.services.document_marker_text import (
         DOCUMENT_TEXT_HEADER,
         embed_ids_in_text,
         strip_header,
@@ -61,7 +61,7 @@ def test_insert_embed_block():
 
 
 def test_remove_object_embeds():
-    from areas.files.services.document_marker_text import (
+    from features.documents.services.document_marker_text import (
         embed_ids_in_text,
         migrate_v3_json_to_editor_text,
         strip_header,
@@ -172,7 +172,7 @@ def test_migrate_v2_inline():
 
 
 def test_new_file_default_is_v4_editor_text():
-    from areas.files.services.document_marker_text import DOCUMENT_TEXT_HEADER
+    from features.documents.services.document_marker_text import DOCUMENT_TEXT_HEADER
 
     body = empty_document_json()
     assert body.startswith(DOCUMENT_TEXT_HEADER)

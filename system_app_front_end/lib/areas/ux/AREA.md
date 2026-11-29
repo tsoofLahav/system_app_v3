@@ -122,7 +122,7 @@ Listeners sit as low as they need to. The open document is not remounted because
 | Language (theme / direction) or document text size | [`app.dart`](../../app.dart) rebuilds `MaterialApp` only |
 | Sidebar, mode, canvas wash, bottom bar | Shell `ListenableBuilder` — chrome only. [`TopicView`](../../features/topics/topic/topic_view.dart) is a **stable child**, not rebuilt by that listen |
 | Open topic, file list / names / order, layout | `TopicView` listens itself |
-| Document body or embeds (this device or another) | [`SuperDocumentEditor`](../files/editor/super_document_editor.dart) listens itself and applies into the open editor. If a key is down, the apply waits |
+| Document body or embeds (this device or another) | [`SuperDocumentEditor`](../../features/documents/editor/super_document_editor.dart) listens itself and applies into the open editor. If a key is down, the apply waits |
 | Launch | Disk snapshot of the last topic + sidebar paints first (`appReady`). Network then refreshes; a dirty editor keeps its body |
 
 Do not wrap `MaterialApp` or the topic canvas in `Consumer<AppState>` / a shell listen that rebuilds the files on every notify.

@@ -9,11 +9,11 @@ Canonical checklists that this file consolidates:
 | Topic | Source of truth |
 |-------|-----------------|
 | Remount / notify / IME desync | [`NOTES.md` § Editor keyboard safety](NOTES.md#editor-keyboard-safety) |
-| Fluent body + objects | [`FLUENT_TEXT.md`](system_app_front_end/lib/areas/files/editor/FLUENT_TEXT.md) |
-| Files area (mark, multi-file caret, objects) | [files `AREA.md`](system_app_front_end/lib/areas/files/AREA.md) |
+| Fluent body + objects | [`FLUENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/FLUENT_TEXT.md) |
+| Files area (mark, multi-file caret, objects) | [files `AREA.md`](system_app_front_end/lib/features/documents/AREA.md) |
 | Who rebuilds chrome vs the open document | [UX `AREA.md` § Who rebuilds](system_app_front_end/lib/areas/ux/AREA.md#who-rebuilds) |
-| Hebrew caret / arrows | [`RTL.md`](system_app_front_end/lib/areas/files/rich_text/rtl/RTL.md) |
-| Keystroke timing helpers | [`editor_key_handoff.dart`](system_app_front_end/lib/areas/files/editor/editor_key_handoff.dart) |
+| Hebrew caret / arrows | [`RTL.md`](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md) |
+| Keystroke timing helpers | [`editor_key_handoff.dart`](system_app_front_end/lib/features/documents/editor/editor_key_handoff.dart) |
 
 ---
 
@@ -33,12 +33,12 @@ A tap **on glyphs** in a table cell, task, or info stays on that glyph. Padding 
 
 ## 2. Writing in objects
 
-Super Editor is a package. Almost all of **our** writing work is inside objects: a Material [`FormattedTextField`](system_app_front_end/lib/areas/files/rich_text/formatted_text_field.dart). Flutter paints the caret. Do not imitate Super Editor’s caret painter.
+Super Editor is a package. Almost all of **our** writing work is inside objects: a Material [`FormattedTextField`](system_app_front_end/lib/features/documents/rich_text/formatted_text_field.dart). Flutter paints the caret. Do not imitate Super Editor’s caret painter.
 
 | Surface | What it is | Who owns the caret |
 |---------|------------|--------------------|
-| File body | Super Editor (`SuperDocumentEditor`) — package | Super Editor composer + [`DocumentCaretSession`](system_app_front_end/lib/areas/files/editor/document_caret_session.dart) |
-| Inside an object | `FormattedTextField` (info, tasks, cells, captions) | That field’s `FocusNode`, via [`BlockTextFocusRegistry`](system_app_front_end/lib/areas/files/rich_text/block_text_focus.dart) |
+| File body | Super Editor (`SuperDocumentEditor`) — package | Super Editor composer + [`DocumentCaretSession`](system_app_front_end/lib/features/documents/editor/document_caret_session.dart) |
+| Inside an object | `FormattedTextField` (info, tasks, cells, captions) | That field’s `FocusNode`, via [`BlockTextFocusRegistry`](system_app_front_end/lib/features/documents/rich_text/block_text_focus.dart) |
 
 Only **one** of those owns typing at a time (`DocumentCaretOwner.document` vs `embed`). While an inner field is focused:
 
@@ -51,13 +51,13 @@ Only **one** of those owns typing at a time (`DocumentCaretOwner.document` vs `e
 | Do | Don't |
 |----|--------|
 | Leave the native caret (`showCursor` on) | Hide the cursor and overlay-paint a bar |
-| Place the caret on a **click** with [`embedCaretForTap`](system_app_front_end/lib/areas/files/rich_text/rtl/embed_caret_hit.dart) in the same turn | Write `controller.selection` on keystrokes, inbound refresh, or mouse-up after a drag that was already a mark |
+| Place the caret on a **click** with [`embedCaretForTap`](system_app_front_end/lib/features/documents/rich_text/rtl/embed_caret_hit.dart) in the same turn | Write `controller.selection` on keystrokes, inbound refresh, or mouse-up after a drag that was already a mark |
 | Hebrew: tap **on glyphs** stays; empty padding beside the line → logical end **only for a collapsed click**; drag / Shift+click use nearer visual edge / nearest run | Apply padding→line-end on a drag, an existing mark, or Shift+click (that is the Hebrew “whole line immediately” bug). Let a number in Hebrew steal the mark start |
 | Expand to the caret line only when resolving an **unmarked action** (right-click / format / AI) | Expand-to-line while the user is marking |
 | `maxLines: null` even for one visual line; strip newlines where a single line is required | `maxLines: 1` (vertical intents mark the whole field) |
 | Silent saves (`notify: false`); stable widget keys; skip reseed while the field is focused | Remount or `setRichState` a focused field (caret jumps to the end) |
 | `TextField.style` at least as large as the largest painted run | Body-sized field style under a larger title run (Hebrew hit-test treats glyphs as padding) |
-| One [`DocumentTextFlow`](system_app_front_end/lib/areas/files/editor/document_text_flow.dart) per **multi-field** object | A flow on a single-field object (info); marks across objects or into the file body |
+| One [`DocumentTextFlow`](system_app_front_end/lib/features/documents/editor/document_text_flow.dart) per **multi-field** object | A flow on a single-field object (info); marks across objects or into the file body |
 | File pane owns scrolling; object fields never call `ensureVisible` and never propagate `showOnScreen`. Desktop local typing may reveal only caret overflow below the viewport via `typing_caret_reveal.dart` | `ensureVisible` / `showOnScreen` on focus or Shift+arrows (the text hops up then down) |
 | Install `onKeyEvent` **once**; visual ←/→ via `Actions` | Re-wrap `onKeyEvent` on rebuild; reimplement arrows in `onKeyEvent` |
 | Keyboard safety in [`NOTES.md`](NOTES.md#editor-keyboard-safety) | `notifyListeners` from a keystroke |
@@ -90,7 +90,7 @@ Enter inside info inserts a newline (continues an inner checklist when applicabl
 |--------|--------------|------|--------|
 | Info | One field (first line = title, rest = body) | None | Do not reseed while focused. Freeze the **mark or caret line** for the field menu — not the whole object. |
 | Task list | List title + one field per task | One `DocumentTextFlow` | Stable row keys when a pending id arrives. Shift+arrows / Shift+click mark across tasks in that list only. |
-| Table / chart | One field per cell | One `DocumentTextFlow` | Do not reseed a focused cell. Grid ←/→ is [`table_grid_nav.dart`](system_app_front_end/lib/areas/files/rich_text/table_grid_nav.dart). |
+| Table / chart | One field per cell | One `DocumentTextFlow` | Do not reseed a focused cell. Grid ←/→ is [`table_grid_nav.dart`](system_app_front_end/lib/features/documents/rich_text/table_grid_nav.dart). |
 | Image | Optional captions | None | Same field rules; `stripNewlines`. Picture is block-only. |
 | Map open card | Title + body | None | Title: `maxLines: null` + strip newlines (not `maxLines: 1`). |
 
@@ -165,14 +165,14 @@ While a menu is open there is never a second wash (native selection + line-at-ca
 
 ## 6. Where typing must not die (keyboard safety)
 
-Document synchronization is owned by the per-file `DocumentSync`, not by focus callbacks. After any asynchronous wait, it rechecks the draft generation before adopting a result; editor replacement occurs only for a changed displayed snapshot and after keyboard idle. See [DOCUMENT_FLOW.md](system_app_front_end/lib/areas/files/editor/DOCUMENT_FLOW.md).
+Document synchronization is owned by the per-file `DocumentSync`, not by focus callbacks. After any asynchronous wait, it rechecks the draft generation before adopting a result; editor replacement occurs only for a changed displayed snapshot and after keyboard idle. See [DOCUMENT_FLOW.md](system_app_front_end/lib/features/documents/editor/DOCUMENT_FLOW.md).
 
 
 Flutter desyncs when a `TextField` / `FocusNode` is disposed or the editor remounts **while a physical key is still down**.
 
 Symptom: looping `KeyDownEvent is dispatched, but the state shows that the physical key is already pressed` or `KeyUpEvent … physical key is not pressed`.
 
-**The gate:** [`runWhenKeyboardIdle`](system_app_front_end/lib/areas/files/editor/editor_key_handoff.dart). Every remount / unfocus / `requestFocus` / dispose / notify of a focused editor must use it. Do not check `physicalKeysPressed` ad hoc. `runAfterKeystroke` is an alias. `runNextFrame` is layout/IME only after keys are idle. Cycle-files chrome is the exception.
+**The gate:** [`runWhenKeyboardIdle`](system_app_front_end/lib/features/documents/editor/editor_key_handoff.dart). Every remount / unfocus / `requestFocus` / dispose / notify of a focused editor must use it. Do not check `physicalKeysPressed` ad hoc. `runAfterKeystroke` is an alias. `runNextFrame` is layout/IME only after keys are idle. Cycle-files chrome is the exception.
 
 **Structure:** chrome may rebuild; the **open document stays mounted**. Incoming body / embed updates apply **into** the open editor. Do not wrap `DocumentEditor` / `SuperDocumentEditor` in `ListenableBuilder(listenable: appState)`. Do not rebuild `MaterialApp` or the topic canvas on every `AppState` notify.
 
@@ -244,7 +244,7 @@ A newly inserted list or table gets the caret in its first bullet or top-left ce
 
 **Shortcuts:** non-text shortcuts are taken at the hardware keyboard (work without a caret; the editor cannot swallow them). Text shortcuts still need a caret. A press fires once: ignore a second delivery until KeyUp (size up/down may repeat).
 
-**RTL:** only [`rich_text/rtl/`](system_app_front_end/lib/areas/files/rich_text/rtl/). Do not add competing caret math in `DocumentTextFlow` or embed widgets.
+**RTL:** only [`rich_text/rtl/`](system_app_front_end/lib/features/documents/rich_text/rtl/). Do not add competing caret math in `DocumentTextFlow` or embed widgets.
 
 - Base direction = explicit text override, else the Writing direction preference (first strong character or app language). SE resolves per text node; objects resolve per whole field. Direction changes keep controllers and focus nodes stable and wait for keyboard idle. No automatic spaces or hidden Unicode markers.
 - Visual ←/→ inside a field: flip intents, do not reimplement arrows.
@@ -252,7 +252,7 @@ A newly inserted list or table gets the caret in its first bullet or top-left ce
 - Empty space under the file (the leftover pane below the last block) → logical end of the last part. That area is a `SliverFillRemaining` so it stays tappable; it is not tap-outside.
 - Cmd+arrow / Home / End in Hebrew are a known gap (shared intents; flipping would break Home/End).
 
-Table grid ←/→ is only [`table_grid_nav.dart`](system_app_front_end/lib/areas/files/rich_text/table_grid_nav.dart): physical pad → visual cell. In-cell caret follows the text direction policy/override independently of grid RTL.
+Table grid ←/→ is only [`table_grid_nav.dart`](system_app_front_end/lib/features/documents/rich_text/table_grid_nav.dart): physical pad → visual cell. In-cell caret follows the text direction policy/override independently of grid RTL.
 
 ---
 

@@ -47,7 +47,7 @@ def ensure_system_reports_topic(workspace_id: int) -> Topic:
 
 def _adopt_stray_report_files(workspace_id: int, reports: Topic) -> None:
     """Move leftover live Reports files off Home into Archive."""
-    from areas.files.services import file_ops
+    from features.documents.services import file_ops
 
     stray = (
         File.query.join(Topic, File.topic_id == Topic.id)

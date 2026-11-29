@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
 import 'package:system_app_front_end/core/app_state.dart';
-import 'package:system_app_front_end/areas/files/data/app_file.dart';
-import 'package:system_app_front_end/areas/files/editor/document_sync.dart';
-import 'package:system_app_front_end/areas/files/editor/document_editor_controller.dart';
-import 'package:system_app_front_end/areas/files/editor/super_document_editor.dart';
+import 'package:system_app_front_end/features/documents/data/app_file.dart';
+import 'package:system_app_front_end/features/documents/editor/document_sync.dart';
+import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';
+import 'package:system_app_front_end/features/documents/editor/super_document_editor.dart';
 import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
 
 const body = '%%system_app_document v4\n\nFirst paragraph\n\nLast paragraph';

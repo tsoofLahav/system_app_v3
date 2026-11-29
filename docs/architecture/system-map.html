@@ -43,7 +43,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <div class="signal"><b>↓</b> שירותי תחום בלקוח · <b>⇄</b> בקשות HTTP לשרת</div>
 <div class="lanes">
 <div class="lane"><h3>Flutter</h3>
-<a class="node" href="../../system_app_front_end/lib/areas/files/">files · מסמכים ונושאים</a>
+<a class="node" href="../../system_app_front_end/lib/features/documents/">features · מסמכים</a>
 <a class="node" href="../../system_app_front_end/lib/areas/objects/">objects · תוכן ומשימות</a>
 <a class="node" href="../../system_app_front_end/lib/features/automations/">features · אוטומציות</a>
 <a class="node" href="../../system_app_front_end/lib/features/automations/input/">input · קלט לאוטומציה</a>
@@ -51,7 +51,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <a class="node" href="../../system_app_front_end/lib/areas/ux/">ux / ui · ניווט, מסכים ועיצוב</a>
 </div>
 <div class="lane"><h3>Flask</h3>
-<a class="node" href="../../system_app_back_end/areas/files/">files · נושאים, קבצים ובית</a>
+<a class="node" href="../../system_app_back_end/features/documents/">features · מסמכים</a>
 <a class="node" href="../../system_app_back_end/areas/objects/">objects · משימות ותצוגות</a>
 <a class="node" href="../../system_app_back_end/features/embedded_items/">features · ניהול פריטים מוטמעים</a>
 <a class="node" href="../../system_app_back_end/features/automations/">features · אוטומציות</a>
@@ -74,7 +74,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <p>פעולת AI שמורה מגדירה אם היא צריכה קלט ומה לשאול. גם שלב AI שמוגדר ישירות באוטומציה יכול לדרוש קלט. יחידת האוטומציות בשרת משלבת את ההגדרות האלה, מחליטה אילו תשובות נדרשות להרצה, ופותחת משימת ליווי. Flutter מציג ואוסף את התשובות כחלק מתהליך האוטומציה. יחידות המשימות מטפלות במשימה עצמה ובאופן שבו פותחים ממנה את הפעולה.</p>
 <p>מנגנון אישור היציאה שייך לתשתית UI. טופס הקלט קובע אם התשובות השתנו ומה פירוש אישור היציאה. תשתית UI מטפלת בבקשת הסגירה ובחלון האישור. חלון אישור משותף כבר קיים; ריכוז מנגנון הגנת היציאה הוא שינוי עתידי.</p>
 <p><a href="units/automation_input/AREA.md">תיעוד הפיילוט כפי שמומש</a> · <a href="#fl_automations">הבעלות המוצעת ב־Flutter</a> · <a href="#be_automations">הבעלות המוצעת ב־Flask</a></p></div>
-<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות ומשימות הועברו בשני הצדדים. מסמכים, AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
+<p class="intro"><strong>כבר הועברו:</strong> ב־Flutter — <a href="#fl_home">מסך הבית</a>, <a href="#fl_archive">ארכיון</a> ו<a href="#fl_topics">נושאים</a>. ב־Flask — <a href="#be_home">מסך הבית</a>, <a href="#be_embeds">ניהול פריטים מוטמעים</a> וליבת ה<a href="#be_catalog">קטלוג</a>. אוטומציות, משימות ומסמכים הועברו בשני הצדדים. AI, סקירה ותשתיות מופיעים גם כמבנה יעד.</p>
 <div id="unit-list"></div>
 <details id="inventory"><summary>מיפוי תיקיות הקוד הקיימות ליעד</summary><div class="detail" id="inventory-content"></div></details>
 </section>
@@ -113,8 +113,8 @@ const be = path => BE + path;
 const unit = (id, name, kind, role, entry, acceptance, paths) => ({id,name,kind,role,entry,acceptance,paths});
 const flutter = [
 unit('fl_topics','נושאים','product','יצירה וסידור נושאים, עריכת תגיות, סוגים ותבניות, ופעולות העברה מתוך מסך נושא.','קורא לקטלוג השרת; פתיחה ועריכה של מסמך עוברות לעורך.','שינוי סוג או תבנית נבדק ממסך נושא ובנתוני התצוגה שהתקבלו.',[fe('features/topics/'),fe('features/topics/AREA.md'),fe('areas/objects/tags/'),fe('features/topics/data/topic_service.dart')]),
-unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('areas/files/editor/'),fe('areas/files/rich_text/'),fe('areas/files/model/'),fe('areas/files/data/file_service.dart')]),
-unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('areas/files/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
+unit('fl_editor','עריכת מסמכים','product','בעלות על טיוטה, סמן, עריכה עשירה, מיקום פריטים, מיזוג גרסאות ותזמון שמירה.','שומר גוף מסמך דרך חוזה הגרסאות; מארח עורכי תוכן מוטמע ומשימות, שכל אחד שומר את הנתונים שבאחריותו.','עריכה בזמן שמירה וחזרה מ־409 שומרות שינויים מקומיים ואת הסמן.',[fe('features/documents/AREA.md'),fe('features/documents/editor/'),fe('features/documents/rich_text/'),fe('features/documents/model/'),fe('features/documents/data/file_service.dart')]),
+unit('fl_embeds','פריטים מוטמעים','product','עריכת מידע, תמונות, טבלאות ותרשימים, וקישור בין פריטים.','העורך מספק מיקום במסמך; הפעולה מגיעה לשירות התוכן המוטמע בשרת.','עריכת פריט ושמירתו מעדכנות את התוכן ואת התצוגה המשובצת.',[fe('features/documents/editor/embeds/'),fe('areas/objects/diagram/'),fe('areas/objects/links/'),fe('areas/objects/data/object_service.dart')]),
 unit('fl_tasks','משימות','product','תצוגה ועריכה של משימות ורשימות, שיבוץ בתצוגות ובמקטעים, ופתיחת פעולה מכותרת משימת ליווי.','כאשר סוג המשימה דורש קלט או סקירה, מעביר את הפתיחה למסך המתאים.','שינוי מצב או שיבוץ בעורך ובתצוגה משקף את אותה משימה.',[fe('features/tasks/'),fe('features/tasks/AREA.md'),fe('features/tasks/data/task_service.dart')]),
 unit('fl_home','מסך הבית','product','בחירה, סידור והסרה של מסמכים שמוצגים בבית ללא העברת בעלות.','קורא ומעדכן את סדר הבית בשרת, ופותח תוכן לקריאה דרך יכולת המסמכים.','סדר הבית משוחזר, והמיקום של המסמך בנושא המקורי נשמר.',[fe('features/home_workspace/'),fe('features/home_workspace/AREA.md'),fe('areas/ux/layout/')]),
 unit('fl_archive','ארכיון','product','חיפוש, עיון ושחזור דרך ממשק הארכיון.','משתמש בפעולות קטלוג בשרת ובתצוגת מסמך לקריאה.','שחזור מסמך מחזיר אותו לנושא ומעדכן את תוצאות הארכיון.',[fe('features/archive/'),fe('features/archive/AREA.md')]),
@@ -130,8 +130,8 @@ unit('fl_notifications','הודעות במכשיר','infra','רישום להתר
 unit('fl_app','הרכבת Flutter','assembly','אתחול סשן, ניווט, חיבור שירותים והרכבת מסכים. AppState משמש נקודת מעבר ללוגיקה שעדיין משותפת.','מחבר בין יחידות דרך פעולות מתועדות; לא מחזיק את כללי הקלט, העריכה או ההרצה.','מעבר מסך וטעינת פרופיל עובדים עם שירותי יחידות חלופיים.',[fe('main.dart'),fe('app.dart'),fe('core/app_state.dart'),fe('areas/ux/shell/')])
 ];
 const flask = [
-unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('features/catalog/AREA.md'),be('features/catalog/topics_routes.py'),be('features/catalog/type_templates.py'),be('areas/files/services/file_ops.py'),be('features/catalog/archive_files.py'),be('features/catalog/tags_routes.py')]),
-unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/document_marker_text.py'),be('areas/files/services/file_versions.py')]),
+unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('features/catalog/AREA.md'),be('features/catalog/topics_routes.py'),be('features/catalog/type_templates.py'),be('features/documents/services/file_ops.py'),be('features/catalog/archive_files.py'),be('features/catalog/tags_routes.py')]),
+unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('features/documents/AREA.md'),be('features/documents/routes/files.py'),be('features/documents/routes/file_versions.py'),be('features/documents/services/document_marker_text.py'),be('features/documents/services/file_versions.py')]),
 unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה של שכפול נושא וסקירת AI נמצאת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
 unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('features/tasks/AREA.md'),be('features/tasks/routes/tasks.py'),be('features/tasks/routes/task_lists.py'),be('features/tasks/routes/views.py'),be('features/tasks/services/task_ops.py')]),
 unit('be_home','מסך הבית','product','שמירת תצוגה זמנית וסדר משותף בבית, תוך שמירת בעלות הנושא.', 'קורא לממשק הקטלוג לבדיקת השייכות ולמסמכים כדי לקבל תוכן לתצוגה.', 'הוספה או הסרה מהבית מעדכנות את משטח הבית ואת סדרו.',[be('features/home_workspace/home_visits.py'),be('features/home_workspace/routes.py'),be('features/home_workspace/AREA.md')]),
@@ -149,7 +149,7 @@ const layers = [['product','מוצר'],['infra','תשתית'],['assembly','הר�
 const contracts = [
 ['fl_automations','be_automations','שדות → תשובות → הרצה','הלקוח קורא שדות עם גרסת שלבים ושולח תשובות ומזהה שליחה. השרת מאמת, שומר ומחזיר הרצה בתור.',be('features/automations/input/routes.py')],
 ['fl_ai','be_ai','הגדרת פעולת AI','הלקוח עורך פעולה שמורה, כולל דרישת קלט ושאלה. אוטומציות משתמשות בהגדרה כששלב מצביע על אותה פעולה.',be('areas/production_agent/routes/ai_actions.py')],
-['fl_editor','be_documents','קריאה וכתיבה לפי גרסה','הלקוח עורך וממזג; השרת בודק גרסת בסיס ומחזיר התנגשות בעת הצורך.',be('areas/files/routes/files.py')],
+['fl_editor','be_documents','קריאה וכתיבה לפי גרסה','הלקוח עורך וממזג; השרת בודק גרסת בסיס ומחזיר התנגשות בעת הצורך.',be('features/documents/routes/files.py')],
 ['fl_embeds','be_embeds','העתקת פריט','הלקוח שולח מזהה מקור ומיקום יעד. השרת בודק שייכות וגרסת בסיס ושומר את ההעתקה.',be('features/embedded_items/routes.py')],
 ['fl_tasks','be_tasks','ניהול משימה אחת בכמה משטחים','הלקוח משנה מצב ושיבוץ. השרת שומר משימה אחת וקשרי חברות בתצוגות.',be('features/tasks/routes/tasks.py')]
 ];
@@ -157,10 +157,10 @@ const inventory = [
 ['Flutter · תחומי מוצר',[
 ['features/automations/','אוטומציות, בניית שלבים, חלונות וקלט להרצה.'],
 ['areas/automations/','מסירת Push. עורכי חלונות ושאריות של הרצה שייכים לאוטומציות.'],
-['areas/files/data/','נתוני מסמך ושירותי קבצים → מסמכים. נושאים וסוגים → ארגון סביבת העבודה. תמונת אתחול → הרכבת האפליקציה.'],
-['areas/files/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
-['areas/files/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
-['areas/files/rich_text/','עריכה וטקסט עשיר, כולל rtl → מסמכים. זרימת קישור מידע → תוכן מוטמע.'],
+['features/documents/data/','נתוני מסמך ושירותי קבצים. תמונת האתחול נשארת בשכבת ההרכבה הקיימת.'],
+['features/documents/editor/','עורך וסנכרון → מסמכים. רכיבי embeds → תוכן מוטמע או משימות לפי סוג הפריט. העורך שומר על מיקום והקשר.'],
+['features/documents/model/','פורמט מסמך, מצביעים, המרה ומודל → מסמכים.'],
+['features/documents/rich_text/','עריכה וטקסט עשיר, כולל rtl → מסמכים. זרימת קישור מידע → תוכן מוטמע.'],
 ['areas/objects/data/','מודלים ושירותים של פריטים → תוכן מוטמע. מודלי משימות ותצוגות עברו לניהול משימות.'],
 ['areas/objects/diagram/','ייצוג ועריכת תרשימים → תוכן מוטמע.'],
 ['areas/objects/links/','קשרים בין פריטי מידע → תוכן מוטמע.'],
@@ -197,8 +197,8 @@ const inventory = [
 ['areas/automations/services/','מסירת Push.'],
 ['features/automations/services/actions/','מתאמי שלבים → הרצות. שינוי משימות, קבצים ו־AI דרך ממשקי היחידות.'],
 ['features/catalog/','נושאים, סוגים, תבניות, תגיות וחיפוש ארכיון.'],
-['areas/files/routes/','נתיבי גוף מסמך, גרסאות ומחזור חיים. דפי ארכיון משתמשים בחיפוש של הקטלוג.'],
-['areas/files/services/','קידוד, גרסאות וכתיבה → מסמכים. שינויי גוף וגרסה נשארים בשירותי הקבצים. תבניות ושכפול נושא נמצאים בקטלוג.'],
+['features/documents/routes/','נתיבי גוף מסמך, גרסאות ומחזור חיים. דפי ארכיון משתמשים בחיפוש של הקטלוג.'],
+['features/documents/services/','קידוד, גרסאות וכתיבה → מסמכים. שינויי גוף וגרסה נשארים בשירותי הקבצים. תבניות ושכפול נושא נמצאים בקטלוג.'],
 ['features/home_workspace/','זהות דף הבית, מסמכים מוצגים וסדר משטח הבית.'],
 ['features/embedded_items/','פריטים מוטמעים, פריטי מידע, קישורים, מטענים והעתקה.'],
 ['features/tasks/','רשימות, משימות, תצוגות וסדר.'],
@@ -224,14 +224,14 @@ const flows = [
 ['עובד התור מעביר הרצה לביצוע ומעדכן את מצבה.','be_automations',be('features/automations/services/input_queue.py'),'drain_input_queue',be('features/automations/services/run_automation.py'),'execute_run'],
 ]],
 ['עריכת מסמך ושמירתו',[
-['העורך ממיר את השינוי לטקסט סמנים ומעדכן טיוטה. תוכן של פריטים נשמר בערוץ נפרד.','fl_editor',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor',fe('areas/files/editor/DOCUMENT_FLOW.md'),'Document flow'],
-['מתאם לכל קובץ קורא גרסת שרת, משווה לבסיס ולטיוטה, ומבקש הכרעה בחפיפה.','fl_editor',fe('areas/files/editor/document_sync.dart'),'DocumentSync · synchronize'],
-['AppState ושירות הקבצים מעבירים את גוף המסמך וגרסת הבסיס לשרת.','fl_editor → fl_transport',fe('core/app_state.dart'),'readDocumentVersion / writeDocumentVersion',fe('areas/files/data/file_service.dart'),'FileService'],
-['Flask בודק גרסה ושומר. התנגשות מחזירה 409, והמתאם חוזר לקריאה ומיזוג במקום לדרוס.','be_documents → be_persistence',be('areas/files/routes/files.py'),'Update file',be('areas/files/services/file_ops.py'),'check_base_revision'],
+['העורך ממיר את השינוי לטקסט סמנים ומעדכן טיוטה. תוכן של פריטים נשמר בערוץ נפרד.','fl_editor',fe('features/documents/editor/super_document_editor.dart'),'SuperDocumentEditor',fe('features/documents/editor/DOCUMENT_FLOW.md'),'Document flow'],
+['מתאם לכל קובץ קורא גרסת שרת, משווה לבסיס ולטיוטה, ומבקש הכרעה בחפיפה.','fl_editor',fe('features/documents/editor/document_sync.dart'),'DocumentSync · synchronize'],
+['AppState ושירות הקבצים מעבירים את גוף המסמך וגרסת הבסיס לשרת.','fl_editor → fl_transport',fe('core/app_state.dart'),'readDocumentVersion / writeDocumentVersion',fe('features/documents/data/file_service.dart'),'FileService'],
+['Flask בודק גרסה ושומר. התנגשות מחזירה 409, והמתאם חוזר לקריאה ומיזוג במקום לדרוס.','be_documents → be_persistence',be('features/documents/routes/files.py'),'Update file',be('features/documents/services/file_ops.py'),'check_base_revision'],
 ]],
 ['העתקת פריט מוטמע במסמך',[
-['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','fl_editor → fl_platform',fe('areas/files/editor/object_clipboard.dart'),'copyObjectPointer'],
-['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','fl_editor',fe('areas/files/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
+['פעולת ההעתקה שמה בלוח מצביע הכולל מזהה וסוג של הפריט.','fl_editor → fl_platform',fe('features/documents/editor/object_clipboard.dart'),'copyObjectPointer'],
+['העורך שומר את המסמך לפני הדבקה כדי שהכנסה לפי אינדקס תתבסס על גוף המסמך העדכני.','fl_editor',fe('features/documents/editor/super_document_editor.dart'),'SuperDocumentEditor · cloneObjectInDocument'],
 ['AppState ושירות האובייקטים מוסרים לשרת את המצביע ואת מיקום היעד.','fl_embeds',fe('core/app_state.dart'),'AppState · cloneObjectInDocument',fe('areas/objects/data/object_service.dart'),'ObjectService · cloneObject'],
 ['השרת בודק Workspace וגרסת מסמך. השירות יוצר פריט ורשומות חדשות לפי סוג הפריט, והנתיב שומר את העדכון בטרנזקציה.','be_embeds → be_documents',be('features/embedded_items/routes.py'),'POST /files/:id/objects/clone',be('features/embedded_items/clone_embed.py'),'clone_embed_in_file'],
 ]],

@@ -8,7 +8,7 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 
 from models import db, Workspace, Topic, File, AgentPendingReview
-from areas.files.services.document_v3 import empty_document_json
+from features.documents.services.document_v3 import empty_document_json
 from areas.production_agent.services import runner
 from areas.production_agent.services.archive_file_tool import archive_file_tool
 

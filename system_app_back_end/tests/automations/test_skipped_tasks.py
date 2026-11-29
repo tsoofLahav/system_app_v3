@@ -131,7 +131,7 @@ def test_skip_preserves_home_list_and_topic_snapshot(database):
 
 
 def test_skipped_agent_text_roundtrip_preserves_status():
-    from areas.files.services.document_agent_text import _task_list_section, parse_agent_text
+    from features.documents.services.document_agent_text import _task_list_section, parse_agent_text
     text = _task_list_section(1, {'tasks': [
         {'id': 1, 'title': 'Not today', 'status': 'skipped'},
         {'id': 2, 'title': 'Finished', 'status': 'done'},

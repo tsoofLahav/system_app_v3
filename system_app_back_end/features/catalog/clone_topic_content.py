@@ -14,12 +14,12 @@ from models import (
     Topic,
     db,
 )
-from areas.files.services import file_ops
-from areas.files.services.document_marker_text import (
+from features.documents.services import file_ops
+from features.documents.services.document_marker_text import (
     embed_ids_in_text,
     rewrite_pointer_ids,
 )
-from areas.files.services.document_v3 import sync_object_anchors
+from features.documents.services.document_v3 import sync_object_anchors
 from features.catalog.template_slots import stamp_template_slots
 from features.embedded_items.clone_embed import clone_embed_for_document_copy
 from features.embedded_items.object_graph import OBJECT_LINK_TYPES, tag_ids_for_object

@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../automation.dart';
 import '../../topics/data/topic.dart';
-import '../../../areas/files/editor/editor_key_handoff.dart';
-import '../../../areas/files/rich_text/dialog_formatted_field.dart';
+import '../../documents/editor/editor_key_handoff.dart';
+import '../../documents/rich_text/dialog_formatted_field.dart';
 import '../../../areas/ui/adaptive_dialog.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/confirm_dialog.dart';

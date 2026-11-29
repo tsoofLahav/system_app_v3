@@ -3,10 +3,10 @@ import 'dart:async';
 
 import '../../core/app_state.dart';
 import '../../core/l10n/app_strings.dart';
-import '../../areas/files/data/app_file.dart';
+import '../documents/data/app_file.dart';
 import '../topics/data/topic.dart';
 import '../topics/data/topic_type.dart';
-import '../../areas/files/rich_text/dialog_formatted_field.dart';
+import '../documents/rich_text/dialog_formatted_field.dart';
 import '../tasks/data/app_view.dart';
 import '../tasks/data/view_layout.dart';
 import '../../areas/production_agent/agent_run_defaults.dart';

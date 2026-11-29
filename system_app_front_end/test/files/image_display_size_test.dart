@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/embeds/image_display_size.dart';
+import 'package:system_app_front_end/features/documents/editor/embeds/image_display_size.dart';
 
 void main() {
   test('missing width is full size', () {

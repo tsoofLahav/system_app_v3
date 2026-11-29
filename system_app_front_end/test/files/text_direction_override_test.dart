@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:system_app_front_end/areas/files/editor/embeds/object_embed_widgets.dart';
-import 'package:system_app_front_end/areas/files/model/document_model.dart'
+import 'package:system_app_front_end/features/documents/editor/embeds/object_embed_widgets.dart';
+import 'package:system_app_front_end/features/documents/model/document_model.dart'
     show DocumentTableCell;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/model/marker_super_editor_bridge.dart';
-import 'package:system_app_front_end/areas/files/model/agent_text_blocks.dart';
-import 'package:system_app_front_end/areas/files/editor/read_only_document_view.dart';
-import 'package:system_app_front_end/areas/files/rich_text/span_text_editing_controller.dart';
-import 'package:system_app_front_end/areas/files/rich_text/format_range.dart';
-import 'package:system_app_front_end/areas/files/rich_text/rtl/rtl.dart';
+import 'package:system_app_front_end/features/documents/model/marker_super_editor_bridge.dart';
+import 'package:system_app_front_end/features/documents/model/agent_text_blocks.dart';
+import 'package:system_app_front_end/features/documents/editor/read_only_document_view.dart';
+import 'package:system_app_front_end/features/documents/rich_text/span_text_editing_controller.dart';
+import 'package:system_app_front_end/features/documents/rich_text/format_range.dart';
+import 'package:system_app_front_end/features/documents/rich_text/rtl/rtl.dart';
 
 void main() {
   for (final body in [

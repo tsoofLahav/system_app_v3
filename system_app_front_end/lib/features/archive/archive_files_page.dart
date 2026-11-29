@@ -1,4 +1,4 @@
-import '../../areas/files/data/app_file.dart';
+import '../documents/data/app_file.dart';
 
 class ArchiveFilesPage {
   const ArchiveFilesPage({

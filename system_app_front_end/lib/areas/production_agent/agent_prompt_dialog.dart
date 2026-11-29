@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/l10n/app_strings.dart';
-import '../files/editor/document_editor_controller.dart';
+import '../../features/documents/editor/document_editor_controller.dart';
 import '../ui/action_icon_picker.dart';
 import '../ui/action_icons.dart';
 import '../ui/adaptive_dialog.dart';
@@ -10,7 +10,7 @@ import '../ui/app_colors.dart';
 import '../ui/app_icons.dart';
 import '../ui/app_segmented_toggle.dart';
 import '../ui/app_typography.dart';
-import '../files/rich_text/dialog_formatted_field.dart';
+import '../../features/documents/rich_text/dialog_formatted_field.dart';
 import '../ui/dialog_field_style.dart';
 import '../ux/shortcuts/shortcut_catalog.dart';
 import './agent_result_ui.dart';

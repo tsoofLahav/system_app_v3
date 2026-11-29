@@ -14,9 +14,9 @@ from models import (
     Topic,
     db,
 )
-from areas.files.services.document_agent_text import apply_agent_text_to_file
-from areas.files.services.document_marker_text import embed_ids_in_text, rewrite_pointer_ids
-from areas.files.services.document_v3 import sync_object_anchors
+from features.documents.services.document_agent_text import apply_agent_text_to_file
+from features.documents.services.document_marker_text import embed_ids_in_text, rewrite_pointer_ids
+from features.documents.services.document_v3 import sync_object_anchors
 from areas.production_agent.services.write_tools import (
     _known_object_ids,
     _object_updates_from_json,

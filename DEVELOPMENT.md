@@ -42,7 +42,7 @@ The code is physically split by area. Each area owns its folder and an `AREA.md`
 
 | Area | Backend | Frontend |
 |------|---------|----------|
-| **File structure & functionality** | [`areas/files/AREA.md`](system_app_back_end/areas/files/AREA.md) | [`areas/files/AREA.md`](system_app_front_end/lib/areas/files/AREA.md) |
+| **File structure & functionality** | [`areas/files/AREA.md`](system_app_back_end/features/documents/AREA.md) | [`areas/files/AREA.md`](system_app_front_end/lib/features/documents/AREA.md) |
 | **Production agent** | [`areas/production_agent/AREA.md`](system_app_back_end/areas/production_agent/AREA.md) | [`areas/production_agent/AREA.md`](system_app_front_end/lib/areas/production_agent/AREA.md) |
 | **Automations** | [`areas/automations/AREA.md`](system_app_back_end/features/automations/AREA.md) | [`areas/automations/AREA.md`](system_app_front_end/lib/features/automations/AREA.md) |
 | **Objects** (incl. **tasks**) | [`areas/objects/AREA.md`](system_app_back_end/areas/objects/AREA.md) | [`areas/objects/AREA.md`](system_app_front_end/lib/areas/objects/AREA.md) |
@@ -92,10 +92,10 @@ Area maps: [backend](system_app_back_end/areas/README.md) · [frontend](system_a
 
 | Doc | Purpose |
 |-----|---------|
-| [`DOCUMENT_TEXT.md`](system_app_front_end/lib/areas/files/editor/DOCUMENT_TEXT.md) | v4 marker text as the file source of truth |
-| [`FLUENT_TEXT.md`](system_app_front_end/lib/areas/files/editor/FLUENT_TEXT.md) | One continuous text with embedded objects — caret, move, delete |
-| [`RICH_TEXT.md`](system_app_front_end/lib/areas/files/rich_text/RICH_TEXT.md) | Inline formatting (bold, italic, underline, size) |
-| [`RTL.md`](system_app_front_end/lib/areas/files/rich_text/rtl/RTL.md) | Caret and direction policy for Hebrew text |
+| [`DOCUMENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/DOCUMENT_TEXT.md) | v4 marker text as the file source of truth |
+| [`FLUENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/FLUENT_TEXT.md) | One continuous text with embedded objects — caret, move, delete |
+| [`RICH_TEXT.md`](system_app_front_end/lib/features/documents/rich_text/RICH_TEXT.md) | Inline formatting (bold, italic, underline, size) |
+| [`RTL.md`](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md) | Caret and direction policy for Hebrew text |
 | [`BILINGUAL.md`](system_app_front_end/lib/core/l10n/BILINGUAL.md) | Building UI that works in both English and Hebrew |
 | [`l10n/README.md`](system_app_front_end/lib/core/l10n/README.md) | Where user-facing strings live |
 

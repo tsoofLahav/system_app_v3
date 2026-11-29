@@ -1,4 +1,4 @@
-import '../../files/data/app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 import './file_layouts.dart';
 
 /// Which of a topic's files are on screen.

@@ -2,12 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_secondary_tap.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
-import 'package:system_app_front_end/areas/files/rich_text/block_text_actions.dart';
-import 'package:system_app_front_end/areas/files/rich_text/block_text_focus.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/files/rich_text/span_text_editing_controller.dart';
+import 'package:system_app_front_end/features/documents/editor/document_secondary_tap.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/rich_text/block_text_actions.dart';
+import 'package:system_app_front_end/features/documents/rich_text/block_text_focus.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/rich_text/span_text_editing_controller.dart';
 
 /// Mirrors how the editor hosts a paragraph, list bullets and table cells:
 /// separate text fields sharing one document text flow.

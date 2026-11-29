@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../files/editor/document_editor_controller.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
 
 /// Marks a region where a tap must not steal editor focus — the bottom bar,
 /// and an object while its inner field is focused (so insert tools still work).

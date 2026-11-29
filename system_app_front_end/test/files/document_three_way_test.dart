@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_hunks.dart';
-import 'package:system_app_front_end/areas/files/editor/document_three_way.dart';
-import 'package:system_app_front_end/areas/files/model/document_text_codec.dart';
+import 'package:system_app_front_end/features/documents/editor/document_hunks.dart';
+import 'package:system_app_front_end/features/documents/editor/document_three_way.dart';
+import 'package:system_app_front_end/features/documents/model/document_text_codec.dart';
 
 String _doc(String body) => DocumentTextCodec.wrap(body);
 

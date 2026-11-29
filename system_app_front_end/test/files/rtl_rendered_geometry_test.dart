@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_text_layout/super_text_layout.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/files/rich_text/rtl/rtl.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/rich_text/rtl/rtl.dart';
 
 void main() {
   const fontPath = String.fromEnvironment('RTL_TEST_FONT');

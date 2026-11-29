@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 from areas.production_agent.services.write_tools import apply_document_text
-from areas.files.services.document_agent_text import (
+from features.documents.services.document_agent_text import (
     agent_text_to_editor_text,
     apply_agent_text,
     apply_agent_text_to_file,
@@ -12,7 +12,7 @@ from areas.files.services.document_agent_text import (
     parse_agent_text,
     _sync_task_list,
 )
-from areas.files.services.document_v3 import serialize_document
+from features.documents.services.document_v3 import serialize_document
 
 
 def _sample_doc_with_embed():
@@ -167,7 +167,7 @@ def test_pair_task_list_updates_extra_line_creates_and_missing_line_deletes():
 
 
 def test_sync_task_list_updates_in_place(monkeypatch):
-    from areas.files.services import document_agent_text as dat
+    from features.documents.services import document_agent_text as dat
 
     keep = _Row("Call clinic", task_id=11, status="pending", due_date="2026-09-10")
     drop = _Row("Find phone", task_id=12)
@@ -281,8 +281,8 @@ def test_empty_paragraphs_round_trip_as_spacer_markers():
 
 def test_editor_text_identity_apply_keeps_consecutive_spacers():
     """open_file → apply unchanged must not rewrite two n=1 into n=2."""
-    from areas.files.services import document_marker_text as marker_text
-    from areas.files.services.document_agent_text import editor_text_to_agent_text
+    from features.documents.services import document_marker_text as marker_text
+    from features.documents.services.document_agent_text import editor_text_to_agent_text
 
     editor = marker_text.wrap_editor_text(
         'A\n\n[SPACER n="1"]\n\n[SPACER n="1"]\n\nB'
@@ -385,7 +385,7 @@ def test_single_blank_line_between_paragraphs_survives_apply():
     Models often drop ``[SPACER]`` and write ``A\\n\\n\\nB`` instead. That must
     become an empty paragraph / spacer — not densify to ``A\\n\\nB``.
     """
-    from areas.files.services import document_marker_text as marker_text
+    from features.documents.services import document_marker_text as marker_text
 
     agent = "Intro\n\n\nEdited line\n\n\nOutro"
     editor, _, errors = agent_text_to_editor_text(
@@ -405,7 +405,7 @@ def test_single_blank_line_between_paragraphs_survives_apply():
 
 
 def test_legacy_spacer_type_normalizes_to_empty_paragraphs():
-    from areas.files.services.document_v3 import _normalize_v3
+    from features.documents.services.document_v3 import _normalize_v3
 
     norm = _normalize_v3(
         {
@@ -617,7 +617,7 @@ def test_info_title_body_round_trip():
 
 
 def test_table_object_pointer_round_trip():
-    from areas.files.services import document_marker_text as marker_text
+    from features.documents.services import document_marker_text as marker_text
 
     objects = {
         11: {
@@ -871,13 +871,13 @@ def test_apply_agent_text_to_file_no_embeds():
 
 
 def _v4_body(*parts: str) -> str:
-    from areas.files.services import document_marker_text as marker_text
+    from features.documents.services import document_marker_text as marker_text
 
     return marker_text.wrap_editor_text("\n\n".join(parts))
 
 
 def test_v4_pointer_round_trip_info_and_tasks():
-    from areas.files.services import document_marker_text as marker_text
+    from features.documents.services import document_marker_text as marker_text
 
     body = _v4_body("Intro", '[INFO id="7"]', '[TASK_LIST id="42"]')
     objects = {

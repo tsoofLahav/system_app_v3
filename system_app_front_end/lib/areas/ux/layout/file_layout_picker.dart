@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/app_state.dart';
 import '../../../features/topics/data/topic.dart';
-import '../../files/editor/document_editor_controller.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
 import '../../ui/glass_surface.dart';
 import '../arrange/file_arrange_keyboard.dart';
 import '../shell/app_bottom_bar.dart';

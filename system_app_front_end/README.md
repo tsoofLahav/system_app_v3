@@ -15,7 +15,7 @@ Flutter client for `system_app` (macOS desktop + iOS).
 |-----|---------|
 | [`lib/areas/README.md`](lib/areas/README.md) | Area map and the UI/UX split |
 | [`lib/README.md`](lib/README.md) | Folder layout and placement rules |
-| [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/areas/files/rich_text/RICH_TEXT.md) | Span invariants |
+| [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) | Span invariants |
 | [`lib/core/l10n/BILINGUAL.md`](lib/core/l10n/BILINGUAL.md) | English/Hebrew and RTL |
 | [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) | REST endpoints |
 

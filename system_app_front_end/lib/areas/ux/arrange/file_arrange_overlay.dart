@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../../core/app_state.dart';
 import '../../../core/l10n/app_strings.dart';
-import '../../files/data/app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 import '../../../features/topics/data/topic.dart';
-import '../../files/editor/document_editor_controller.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';

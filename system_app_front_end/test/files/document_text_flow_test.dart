@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
 
 /// Builds a flow whose segments are attached with the given texts, in order.
 DocumentTextFlow _flowWith(Map<String, String> segments) {

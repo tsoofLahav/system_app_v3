@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/app_strings.dart';
-import '../../files/data/app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 import '../../../features/topics/data/topic.dart';
-import '../../files/editor/file_preview.dart';
+import '../../../features/documents/editor/file_preview.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_typography.dart';
 import '../../ui/overlay_file_preview_card.dart';

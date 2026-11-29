@@ -2,7 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
-from areas.files.services.document_marker_text import wrap_editor_text
+from features.documents.services.document_marker_text import wrap_editor_text
 from areas.production_agent.services.browse_tools import (
     block_index_after_agent_line,
     file_allowed,

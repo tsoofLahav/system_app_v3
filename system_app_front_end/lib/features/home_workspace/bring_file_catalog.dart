@@ -1,4 +1,4 @@
-import '../../areas/files/data/app_file.dart';
+import '../documents/data/app_file.dart';
 import '../topics/data/topic.dart';
 
 class BrowseFileEntry {

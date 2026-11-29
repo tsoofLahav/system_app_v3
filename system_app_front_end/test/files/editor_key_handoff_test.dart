@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/editor_key_handoff.dart';
+import 'package:system_app_front_end/features/documents/editor/editor_key_handoff.dart';
 
 void main() {
   testWidgets('runWhenKeyboardIdle runs now when no key is down', (tester) async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/rich_text/rtl/text_direction_policy.dart';
+import '../../../features/documents/rich_text/rtl/text_direction_policy.dart';
 import '../../../core/document_text_size.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/platform/app_form_factor.dart';

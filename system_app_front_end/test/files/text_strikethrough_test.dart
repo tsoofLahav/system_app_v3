@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/text_formatting.dart';
+import 'package:system_app_front_end/features/documents/rich_text/text_formatting.dart';
 import 'package:system_app_front_end/areas/ui/app_colors.dart';
 
 void main() {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../files/editor/document_editor_controller.dart';
+import '../../../features/documents/data/app_file.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
 import '../../ui/app_colors.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_typography.dart';

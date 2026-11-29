@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/areas/objects/data/inner_tasks.dart';
-import 'package:system_app_front_end/areas/files/rich_text/text_formatting.dart';
+import 'package:system_app_front_end/features/documents/rich_text/text_formatting.dart';
 
 /// A connected span living after a legacy `- [ ] ` checkbox line must not
 /// drift when that line is toggled to done (it shortens to `☑ `). AppState's

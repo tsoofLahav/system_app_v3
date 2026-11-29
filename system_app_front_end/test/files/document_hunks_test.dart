@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_hunks.dart';
+import 'package:system_app_front_end/features/documents/editor/document_hunks.dart';
 
 void main() {
   test('single line edit is one change hunk', () {

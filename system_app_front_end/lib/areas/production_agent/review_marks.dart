@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../files/editor/read_only_document_view.dart';
+import '../../features/documents/editor/read_only_document_view.dart';
 import '../ui/app_colors.dart';
 import '../ui/app_icons.dart';
 import './pending_review_service.dart';

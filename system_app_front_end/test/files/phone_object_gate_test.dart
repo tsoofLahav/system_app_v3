@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/document_editor_controller.dart';
-import 'package:system_app_front_end/areas/files/editor/super_document_editor.dart';
+import 'package:system_app_front_end/features/documents/editor/document_editor_controller.dart';
+import 'package:system_app_front_end/features/documents/editor/super_document_editor.dart';
 
 void main() {
   test('phone object-gate notifies only when enter/leave change', () {

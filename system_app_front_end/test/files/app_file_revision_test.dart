@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/data/app_file.dart';
+import 'package:system_app_front_end/features/documents/data/app_file.dart';
 
 void main() {
   test('parses content_revision from json', () {

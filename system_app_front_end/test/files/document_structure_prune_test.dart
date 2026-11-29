@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_structure_prune.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
-import 'package:system_app_front_end/areas/files/model/document_model.dart';
+import 'package:system_app_front_end/features/documents/editor/document_structure_prune.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/model/document_model.dart';
 
 ListNode _list(String id, int items) => ListNode(
       id: id,

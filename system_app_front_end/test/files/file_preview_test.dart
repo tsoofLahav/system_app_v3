@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/file_preview.dart';
+import 'package:system_app_front_end/features/documents/editor/file_preview.dart';
 
 void main() {
   testWidgets('file preview draws the document, not marker fences', (tester) async {

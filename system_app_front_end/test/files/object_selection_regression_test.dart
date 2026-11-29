@@ -1,13 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:system_app_front_end/areas/files/rich_text/rtl/editable_selection_controls.dart';
+import 'package:system_app_front_end/features/documents/rich_text/rtl/editable_selection_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
-import 'package:system_app_front_end/areas/files/rich_text/span_text_editing_controller.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/rich_text/span_text_editing_controller.dart';
 
 void main() {
   const fontPath = String.fromEnvironment(

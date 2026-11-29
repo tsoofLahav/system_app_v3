@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../../areas/files/editor/drag_mode_frame.dart';
+import '../../documents/editor/drag_mode_frame.dart';
 import '../../../areas/ui/app_colors.dart';
 import '../../../areas/ui/app_icons.dart';
 import '../../../areas/ui/app_typography.dart';

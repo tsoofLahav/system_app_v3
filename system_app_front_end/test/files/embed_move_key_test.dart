@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/embed_move_bubble.dart';
+import 'package:system_app_front_end/features/documents/editor/embed_move_bubble.dart';
 
 void main() {
   test('arrows nudge and may repeat', () {

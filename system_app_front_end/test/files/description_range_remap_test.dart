@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/text_formatting.dart';
+import 'package:system_app_front_end/features/documents/rich_text/text_formatting.dart';
 
 void main() {
   test('typing before a connected span moves the underline with the text', () {

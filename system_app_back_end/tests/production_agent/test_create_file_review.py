@@ -10,7 +10,7 @@ from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.dialects.postgresql import JSONB
 
 from models import db, Workspace, Topic, File, AgentPendingReview
-from areas.files.services.document_v3 import empty_document_json
+from features.documents.services.document_v3 import empty_document_json
 from areas.production_agent.services import runner
 from areas.production_agent.services.pending_reviews import (
     build_hunks,

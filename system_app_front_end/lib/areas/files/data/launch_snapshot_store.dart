@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../objects/data/object_embed.dart';
 import '../../../features/tasks/data/task.dart';
 import '../../../core/models/tag.dart';
-import './app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 import '../../../features/topics/data/topic.dart';
 
 /// Last open topic + sidebar chrome, written under app documents for first paint.

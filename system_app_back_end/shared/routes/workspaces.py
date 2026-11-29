@@ -28,7 +28,7 @@ def create_workspace():
     db.session.add(workspace)
     db.session.flush()
     from models import Topic, File
-    from areas.files.services.document_v3 import empty_document_json
+    from features.documents.services.document_v3 import empty_document_json
     from areas.production_agent.services.prompt import ensure_agent_config
     home = Topic(workspace_id=workspace.id, name="Home", icon="🏠", color=None, order_index=0)
     db.session.add(home)

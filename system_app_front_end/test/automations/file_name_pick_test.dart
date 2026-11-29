@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/features/automations/file_name_pick.dart';
-import 'package:system_app_front_end/areas/files/data/app_file.dart';
+import 'package:system_app_front_end/features/documents/data/app_file.dart';
 
 void main() {
   test('unique names keep the first spelling', () {

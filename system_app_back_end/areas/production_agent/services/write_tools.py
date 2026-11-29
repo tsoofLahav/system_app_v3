@@ -13,15 +13,15 @@ import difflib
 from typing import Any, Literal
 
 from models import File, ObjectEmbed, Topic, db
-from areas.files.services.document_agent_text import (
+from features.documents.services.document_agent_text import (
     apply_agent_text_to_file,
     apply_object_updates,
     document_to_agent_text,
     load_objects_by_id,
     objects_by_id_with_proposed_updates,
 )
-from areas.files.services.document_promote import promote_legacy_embeds
-from areas.files.services.file_versions import save_file_version
+from features.documents.services.document_promote import promote_legacy_embeds
+from features.documents.services.file_versions import save_file_version
 from features.embedded_items.delete_embed import purge_unreferenced_embeds_for_file
 from areas.production_agent.services.browse_tools import file_allowed
 from shared.run_config import DEFAULT_MANUAL_APPLY_MODE
@@ -180,7 +180,7 @@ def commit_agent_file_apply(
     promote_legacy_embeds(file)
     save_file_version(file, source=source)
     file.document_json = new_document_json
-    from areas.files.services.file_ops import bump_content_revision
+    from features.documents.services.file_ops import bump_content_revision
 
     bump_content_revision(file)
     update_errors = apply_object_updates(file.id, object_updates)

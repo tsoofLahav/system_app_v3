@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/editor/document_editor_controller.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
 import './shortcut_bindings_store.dart';
 import './shortcut_catalog.dart';
 import './shortcut_dispatcher.dart';

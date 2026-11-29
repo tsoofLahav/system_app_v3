@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/embed_exit_scope.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/editor/embed_exit_scope.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 import 'package:system_app_front_end/areas/ui/app_icons.dart';
 
 void main() {

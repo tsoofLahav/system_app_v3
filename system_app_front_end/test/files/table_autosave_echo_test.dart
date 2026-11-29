@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/core/app_state.dart';
 import 'package:system_app_front_end/areas/objects/data/object_embed.dart';
-import 'package:system_app_front_end/areas/files/editor/embeds/table_embed.dart';
+import 'package:system_app_front_end/features/documents/editor/embeds/table_embed.dart';
 
 class DelayedState extends AppState {
   final gates = <Completer<void>>[];

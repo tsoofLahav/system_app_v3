@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/app_state.dart';
-import '../../files/data/app_file.dart';
-import '../../files/editor/document_editor_controller.dart';
-import '../../files/editor/editor_key_handoff.dart';
-import '../../files/editor/embeds/object_embed_widgets.dart';
-import '../../files/rich_text/block_text_actions.dart';
-import '../../files/rich_text/block_text_focus.dart';
-import '../../files/rich_text/text_emoji_picker.dart';
-import '../../files/rich_text/rich_table_editor.dart';
+import '../../../features/documents/data/app_file.dart';
+import '../../../features/documents/editor/document_editor_controller.dart';
+import '../../../features/documents/editor/editor_key_handoff.dart';
+import '../../../features/documents/editor/embeds/object_embed_widgets.dart';
+import '../../../features/documents/rich_text/block_text_actions.dart';
+import '../../../features/documents/rich_text/block_text_focus.dart';
+import '../../../features/documents/rich_text/text_emoji_picker.dart';
+import '../../../features/documents/rich_text/rich_table_editor.dart';
 import '../../../features/tasks/tasks/task_list_surface.dart';
 import '../../../features/tasks/views/assign_task_view_dialog.dart';
 import '../../../features/tasks/views/view_chrome_menu.dart';

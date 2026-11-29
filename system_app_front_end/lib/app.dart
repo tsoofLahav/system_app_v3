@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import './areas/ui/app_theme.dart';
 import './core/app_state.dart';
-import './areas/files/editor/editor_key_handoff.dart';
+import 'features/documents/editor/editor_key_handoff.dart';
 import 'dart:async';
 import './core/document_text_size.dart';
 import './core/l10n/app_language.dart';

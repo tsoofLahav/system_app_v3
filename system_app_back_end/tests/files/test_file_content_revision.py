@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from areas.files.services.document_v3 import empty_document_json
-from areas.files.services.file_ops import bump_content_revision, check_base_revision
+from features.documents.services.document_v3 import empty_document_json
+from features.documents.services.file_ops import bump_content_revision, check_base_revision
 from models import File
 
 

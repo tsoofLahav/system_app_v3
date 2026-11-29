@@ -1,11 +1,11 @@
 """Tests for v4 editor-text (pointer markers) storage."""
 
-from areas.files.services.document_agent_text import (
+from features.documents.services.document_agent_text import (
     apply_agent_text_to_file,
     document_to_agent_text,
     editor_text_to_agent_text,
 )
-from areas.files.services.document_marker_text import (
+from features.documents.services.document_marker_text import (
     DOCUMENT_TEXT_HEADER,
     embed_ids_in_text,
     ensure_editor_text,
@@ -18,7 +18,7 @@ from areas.files.services.document_marker_text import (
     rewrite_pointer_ids,
     wrap_editor_text,
 )
-from areas.files.services.document_v3 import serialize_document
+from features.documents.services.document_v3 import serialize_document
 
 
 def test_migrate_v3_embeds_become_pointers_only():

@@ -13,18 +13,18 @@ from models import (
     TopicType,
     db,
 )
-from areas.files.services.document_agent_text import (
+from features.documents.services.document_agent_text import (
     document_to_agent_text,
     load_objects_by_id,
 )
-from areas.files.services.document_marker_text import (
+from features.documents.services.document_marker_text import (
     editor_text_body,
     wrap_editor_text,
 )
 from features.embedded_items.table_payload import chart_enabled
 
 # Re-use private splitter — same contract as insert_embed_pointer.
-from areas.files.services import document_marker_text as marker_text
+from features.documents.services import document_marker_text as marker_text
 
 
 def file_in_workspace(file: File, workspace_id: int) -> bool:

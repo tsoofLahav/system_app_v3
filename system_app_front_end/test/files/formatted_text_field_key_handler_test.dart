@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 
 void main() {
   testWidgets('arrow up after a rebuild does not stack-overflow', (

@@ -1,7 +1,7 @@
 """Appending a saved snippet onto an existing file body."""
 
-from areas.files.services.document_marker_text import wrap_editor_text
-from areas.files.services.file_snapshot import append_editor_text
+from features.documents.services.document_marker_text import wrap_editor_text
+from features.documents.services.file_snapshot import append_editor_text
 
 
 def test_append_joins_two_bodies():

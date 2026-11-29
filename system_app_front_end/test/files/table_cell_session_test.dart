@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/document_text_flow.dart';
-import 'package:system_app_front_end/areas/files/model/document_model.dart';
-import 'package:system_app_front_end/areas/files/rich_text/rich_table_editor.dart';
-import 'package:system_app_front_end/areas/files/rich_text/rtl/rtl.dart';
+import 'package:system_app_front_end/features/documents/editor/document_text_flow.dart';
+import 'package:system_app_front_end/features/documents/model/document_model.dart';
+import 'package:system_app_front_end/features/documents/rich_text/rich_table_editor.dart';
+import 'package:system_app_front_end/features/documents/rich_text/rtl/rtl.dart';
 import 'package:system_app_front_end/core/l10n/app_strings.dart';
 
 TableNode _grid(List<List<String>> cells) {

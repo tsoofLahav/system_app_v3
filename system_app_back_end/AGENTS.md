@@ -8,7 +8,7 @@ Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status, the deploy lo
 
 | Area | Doc |
 |------|-----|
-| File structure & functionality | [`areas/files/AREA.md`](areas/files/AREA.md) |
+| File structure & functionality | [`areas/files/AREA.md`](features/documents/AREA.md) |
 | Production agent | [`areas/production_agent/AREA.md`](areas/production_agent/AREA.md) |
 | Automations | [`areas/automations/AREA.md`](areas/automations/AREA.md) |
 | Objects (incl. tasks) | [`areas/objects/AREA.md`](areas/objects/AREA.md) |

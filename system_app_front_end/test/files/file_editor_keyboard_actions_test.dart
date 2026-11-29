@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/file_editor_keyboard_actions.dart';
+import 'package:system_app_front_end/features/documents/editor/file_editor_keyboard_actions.dart';
 
 void main() {
   test('file editor IME keys omit Super Editor Cmd+B, Cmd+I and Cmd+V', () {

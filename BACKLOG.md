@@ -12,7 +12,7 @@ Severity key: **P1** breaks or corrupts data · **P2** wrong behavior the user w
 
 ## Files — backend (agent text)
 
-Spec: [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) · Code: [`areas/files/services/document_agent_text.py`](system_app_back_end/areas/files/services/document_agent_text.py)
+Spec: [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) · Code: [`areas/files/services/document_agent_text.py`](system_app_back_end/features/documents/services/document_agent_text.py)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -45,14 +45,14 @@ Spec: [`content/production_agent/system_prompt.md`](content/production_agent/sys
 at number/English endings in RTL lines. Not optimal; revisit consistency later.
 For now retain object improvements and native SE glyph-click/selection handling,
 with SE correction limited to single taps in empty line padding. Details:
-[RTL.md](system_app_front_end/lib/areas/files/rich_text/rtl/RTL.md).
+[RTL.md](system_app_front_end/lib/features/documents/rich_text/rtl/RTL.md).
 
-Code: [`areas/files/`](system_app_front_end/lib/areas/files/)
+Code: [`areas/files/`](system_app_front_end/lib/features/documents/)
 
 | # | Sev | Issue |
 |---|-----|-------|
-| ~~E1~~ | — | ~~Text is not continuous.~~ **Done.** `DocumentTextFlow` gives the file one caret and one selection across paragraphs, bullets, and cells. See the files [`AREA.md`](system_app_front_end/lib/areas/files/AREA.md). Remaining pieces are E4–E6 below. |
-| ~~E4~~ | — | ~~Deleting across parts keeps the bullets and rows it passed through.~~ **Done.** A part marked end to end is removed, and a list or table whose every part was marked goes with it. Rules and their single implementation: [`document_structure_prune.dart`](system_app_front_end/lib/areas/files/editor/document_structure_prune.dart). Merging the first and last part is still open, as E8. |
+| ~~E1~~ | — | ~~Text is not continuous.~~ **Done.** `DocumentTextFlow` gives the file one caret and one selection across paragraphs, bullets, and cells. See the files [`AREA.md`](system_app_front_end/lib/features/documents/AREA.md). Remaining pieces are E4–E6 below. |
+| ~~E4~~ | — | ~~Deleting across parts keeps the bullets and rows it passed through.~~ **Done.** A part marked end to end is removed, and a list or table whose every part was marked goes with it. Rules and their single implementation: [`document_structure_prune.dart`](system_app_front_end/lib/features/documents/editor/document_structure_prune.dart). Merging the first and last part is still open, as E8. |
 | E5 | **P2** | Undo/redo is per document mutation and is not a single stack shared with cross-part edits. |
 | E6 | **P3** | Embeds are not segments in the flow, so the caret jumps over an object instead of stepping into it. Expected — objects are a later section. |
 | ~~E7~~ | — | ~~Two kinds of marking: actions hit only the right-clicked part.~~ **Done.** `DocumentMark` is the single target for every action — the marking when there is one, else the caret's line. |
@@ -77,7 +77,7 @@ Code: [`areas/automations/`](system_app_back_end/areas/automations/) · Cron: [`
 
 ## Objects
 
-Code: [`areas/objects/`](system_app_back_end/areas/objects/) · Frontend data/views: [`lib/areas/objects/`](system_app_front_end/lib/areas/objects/) · In-file embeds: [`lib/areas/files/editor/embeds/`](system_app_front_end/lib/areas/files/editor/embeds/)
+Code: [`areas/objects/`](system_app_back_end/areas/objects/) · Frontend data/views: [`lib/areas/objects/`](system_app_front_end/lib/areas/objects/) · In-file embeds: [`lib/areas/files/editor/embeds/`](system_app_front_end/lib/features/documents/editor/embeds/)
 
 | # | Sev | Issue |
 |---|-----|-------|
@@ -140,7 +140,7 @@ Do **not** start these as drive-by refactors. Pick one when that area is the tas
 | God-object `AppState` | [`app_state.dart`](system_app_front_end/lib/core/app_state.dart) (~3500 lines) | Central coordination; splitting it remounts the editor if notify paths go wrong |
 | Dual writing stacks | Super Editor body vs `FormattedTextField` in objects | Product design, not a leftover. Glue: `document_text_flow.dart`, `block_text_focus.dart`, embed caret files |
 | Caret / keyboard modules | `document_caret_session`, `embed_caret_bridge`, `editor_key_handoff`, `hardware_keyboard_guard` (in `shared/` though it is editor-domain) | Many files, one job. NOTES § Editor keyboard safety is the checklist |
-| v4 disk vs v3 in-memory | `document_json` marker text vs `RichDocument` / [`document_v3.py`](system_app_back_end/areas/files/services/document_v3.py) | Session SoT vs persist SoT; unifying is a project |
+| v4 disk vs v3 in-memory | `document_json` marker text vs `RichDocument` / [`document_v3.py`](system_app_back_end/features/documents/services/document_v3.py) | Session SoT vs persist SoT; unifying is a project |
 | Two shortcut paths | Catalog in `ux/shortcuts/` plus local `Shortcuts` widgets in menus, pickers, embeds | Catalog owns app actions; local widgets own in-widget arrows |
 | Domain in `lib/core/` | `tag.dart`, archive pages, leftover `block.dart` | Belongs in objects / files / ux; move with the feature that next touches them |
 | One SQLAlchemy file | [`models.py`](system_app_back_end/models.py) | Areas own routes/services; schema stays shared until a real split |
@@ -154,5 +154,5 @@ Do **not** start these as drive-by refactors. Pick one when that area is the tas
 | Doc | Purpose |
 |-----|---------|
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | Working memory, area map, deploy loop |
-| [`system_app_back_end/areas/files/AREA.md`](system_app_back_end/areas/files/AREA.md) | Agent-text gaps in context |
+| [`system_app_back_end/areas/files/AREA.md`](system_app_back_end/features/documents/AREA.md) | Agent-text gaps in context |
 | [`system_app_back_end/areas/automations/AREA.md`](system_app_back_end/areas/automations/AREA.md) | Automation gaps in context |

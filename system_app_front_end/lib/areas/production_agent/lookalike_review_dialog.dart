@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/platform/app_form_factor.dart';
-import '../files/editor/file_preview.dart';
-import '../files/editor/editor_key_handoff.dart';
-import '../files/editor/read_only_document_view.dart';
-import '../files/model/agent_text_blocks.dart';
+import '../../features/documents/editor/file_preview.dart';
+import '../../features/documents/editor/editor_key_handoff.dart';
+import '../../features/documents/editor/read_only_document_view.dart';
+import '../../features/documents/model/agent_text_blocks.dart';
 import '../ui/app_colors.dart';
 import '../ui/app_icons.dart';
 import '../ui/app_typography.dart';

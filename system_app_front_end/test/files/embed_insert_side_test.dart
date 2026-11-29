@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/embed_caret_bridge.dart';
+import 'package:system_app_front_end/features/documents/editor/embed_caret_bridge.dart';
 
 void main() {
   DocumentSelection onEmbed(UpstreamDownstreamNodePosition position) {

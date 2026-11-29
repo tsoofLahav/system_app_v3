@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/block_text_focus.dart';
-import 'package:system_app_front_end/areas/files/rich_text/text_emoji_insert.dart';
+import 'package:system_app_front_end/features/documents/rich_text/block_text_focus.dart';
+import 'package:system_app_front_end/features/documents/rich_text/text_emoji_insert.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

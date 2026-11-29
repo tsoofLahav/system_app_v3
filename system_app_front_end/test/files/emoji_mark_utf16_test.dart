@@ -1,8 +1,8 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/super_editor_mark.dart';
-import 'package:system_app_front_end/areas/files/rich_text/text_formatting.dart';
+import 'package:system_app_front_end/features/documents/editor/super_editor_mark.dart';
+import 'package:system_app_front_end/features/documents/rich_text/text_formatting.dart';
 
 void main() {
   test('snapDocumentSelection expands a mark that splits an emoji', () {

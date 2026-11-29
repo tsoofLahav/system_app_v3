@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/rich_text/block_text_focus.dart';
-import 'package:system_app_front_end/areas/files/rich_text/connect_info.dart';
-import 'package:system_app_front_end/areas/files/rich_text/formatted_text_field.dart';
+import 'package:system_app_front_end/features/documents/rich_text/block_text_focus.dart';
+import 'package:system_app_front_end/features/documents/rich_text/connect_info.dart';
+import 'package:system_app_front_end/features/documents/rich_text/formatted_text_field.dart';
 import 'package:system_app_front_end/areas/objects/data/object_service.dart';
 import 'package:system_app_front_end/areas/objects/links/add_connection_dialog.dart';
 

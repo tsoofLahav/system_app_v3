@@ -22,7 +22,7 @@ While a run is in flight, the bottom bar keeps the spinner and **Cancel**. On de
 
 ### Keeping an ask
 
-The prompt dialog opens small. Once its prompt reaches eight visible lines, the field scrolls internally and follows the typing caret; this is a display height, not a text limit. The prompt field is the same editor as object text ([`dialog_formatted_field.dart`](../files/rich_text/dialog_formatted_field.dart) → [`FormattedTextField`](../files/rich_text/formatted_text_field.dart)): click places the caret, drag and Shift+arrows mark, RTL motion matches info/task fields. **Save as action…** grows it into English and Hebrew names, **Needs user input**, an icon, **Shown on** (every topic / a type / a topic), a seat choice, and the footer becomes Cancel / Save and run / Save — naming and placing something is only interesting once the user has decided to keep it. Saving writes an `ai_actions` row ([`ai_action.dart`](ai_action.dart)); it is not an automation. Create defaults to the current topic when that topic still has an extra seat. Yes on user input stores `requires_user_input` so an automation that uses the action places complimentary input/review tasks.
+The prompt dialog opens small. Once its prompt reaches eight visible lines, the field scrolls internally and follows the typing caret; this is a display height, not a text limit. The prompt field is the same editor as object text ([`dialog_formatted_field.dart`](../../features/documents/rich_text/dialog_formatted_field.dart) → [`FormattedTextField`](../../features/documents/rich_text/formatted_text_field.dart)): click places the caret, drag and Shift+arrows mark, RTL motion matches info/task fields. **Save as action…** grows it into English and Hebrew names, **Needs user input**, an icon, **Shown on** (every topic / a type / a topic), a seat choice, and the footer becomes Cancel / Save and run / Save — naming and placing something is only interesting once the user has decided to keep it. Saving writes an `ai_actions` row ([`ai_action.dart`](ai_action.dart)); it is not an automation. Create defaults to the current topic when that topic still has an extra seat. Yes on user input stores `requires_user_input` so an automation that uses the action places complimentary input/review tasks.
 
 A saved action runs through `runSavedAgentAction` and ends the same way a typed prompt does — review dialog, undo toast, or summary — unless the user cancelled, in which case that ending is skipped.
 
@@ -67,7 +67,7 @@ Pending opens once when entering a topic (`TopicView` → `topic_review_queue.da
 
 Two file panes on `AppGlassStyle.dialog` glass, each a `NoteCard` in the topic's tint: **Current** on the left, **Suggested** on the right, both showing the whole file.
 
-- Panes render the shared read-only file ([`file_preview.dart`](../files/editor/file_preview.dart)) — headings, lists, tables, tasks, graphs — never marker text. Agent text is parsed by [`agent_text_blocks.dart`](../files/model/agent_text_blocks.dart).
+- Panes render the shared read-only file ([`file_preview.dart`](../../features/documents/editor/file_preview.dart)) — headings, lists, tables, tasks, graphs — never marker text. Agent text is parsed by [`agent_text_blocks.dart`](../../features/documents/model/agent_text_blocks.dart).
 - A hunk is mapped to the lines it touches ([`review_marks.dart`](review_marks.dart)). One table row, task or list item is one agent-text line, so a change inside an embed tints that row alone. Consecutive adds are one hunk per line.
 - States: pending (faint op tint), active (stronger tint plus a left rule), accepted (teal with a check), rejected (grey, dimmed, with a cross **and strikethrough on Suggested only** — Current stays unmarked because that is the line that remains). Word marks stay for changed text lines.
 - **Edit** on an added/changed text line opens a text field seeded with the suggestion. Accept updates the Suggested preview and accepts that hunk; Finish submits its `replacement_text` through the existing approval endpoint. Cancel preserves the previous decision; Reject keeps the original even after editing. Headings, list/task text and info content preserve their leading markers. Editing is one logical line (which can wrap); removals, object fences and table/chart structure remain Accept/Reject. The edit dialog has its own route, so review navigation shortcuts do not intercept typing.
@@ -101,7 +101,7 @@ Two file panes on `AppGlassStyle.dialog` glass, each a `NoteCard` in the topic's
 - Never apply a review proposal without Finish (or Discard) on the lookalike dialog.
 - Never present a cancelled run — wait for the return, discard pending / undo direct-apply, and skip the result UI.
 - Never hardcode a silent consult `apply_mode` — the dialog chooses and sends it.
-- Never show raw JSON or marker/editor text to the user — visual [`FilePreview`](../files/editor/file_preview.dart) only.
+- Never show raw JSON or marker/editor text to the user — visual [`FilePreview`](../../features/documents/editor/file_preview.dart) only.
 - Refresh touched files after Finish (`reloadAgentTouchedFiles`) so those editors and Archive update — do not `selectTopic` (that remounts every pane).
 - Pass `hints.selected_text` from the active mark so “delete this line” can resolve correctly (marked span, or the caret line when unmarked).
 

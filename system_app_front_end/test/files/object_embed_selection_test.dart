@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/object_embed_component.dart';
+import 'package:system_app_front_end/features/documents/editor/object_embed_component.dart';
 
 void main() {
   test('ObjectEmbedComponentViewModel equality includes selection', () {

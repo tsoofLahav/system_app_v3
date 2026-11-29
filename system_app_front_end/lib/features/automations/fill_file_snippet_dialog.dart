@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
-import '../../areas/files/data/app_file.dart';
+import '../documents/data/app_file.dart';
 import '../topics/data/topic.dart';
-import '../../areas/files/editor/document_insert_bar.dart';
-import '../../areas/files/editor/document_pane.dart';
+import '../documents/editor/document_insert_bar.dart';
+import '../documents/editor/document_pane.dart';
 import '../../areas/ui/adaptive_dialog.dart';
 import '../../areas/ui/app_typography.dart';
 import '../../areas/ui/dialog_metrics.dart';

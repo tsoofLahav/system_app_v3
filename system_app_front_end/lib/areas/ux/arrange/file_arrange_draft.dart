@@ -1,4 +1,4 @@
-import '../../files/data/app_file.dart';
+import '../../../features/documents/data/app_file.dart';
 import '../layout/topic_file_slots.dart';
 
 /// The uncommitted arrangement of a topic: one ordered list of files and the

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from models import Topic, db
-from areas.files.services import file_ops
+from features.documents.services import file_ops
 from areas.production_agent.services.write_tools import WriteMode
 
 

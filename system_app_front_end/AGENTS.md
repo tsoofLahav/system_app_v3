@@ -6,7 +6,7 @@ Read [`../DEVELOPMENT.md`](../DEVELOPMENT.md) first for v3 status and the area m
 
 | Area | Doc |
 |------|-----|
-| File structure & functionality | [`lib/areas/files/AREA.md`](lib/areas/files/AREA.md) |
+| File structure & functionality | [`lib/areas/files/AREA.md`](lib/features/documents/AREA.md) |
 | Production agent | [`lib/areas/production_agent/AREA.md`](lib/areas/production_agent/AREA.md) |
 | Automations | [`lib/areas/automations/AREA.md`](lib/areas/automations/AREA.md) |
 | Objects (incl. tasks) | [`lib/areas/objects/AREA.md`](lib/areas/objects/AREA.md) |
@@ -29,7 +29,7 @@ Keep exactly one source of truth per behavior. Replace stale lines rather than a
 
 | Topic | Doc |
 |-------|-----|
-| Rich text span invariants | [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/areas/files/rich_text/RICH_TEXT.md) |
+| Rich text span invariants | [`lib/areas/files/rich_text/RICH_TEXT.md`](lib/features/documents/rich_text/RICH_TEXT.md) |
 | Bilingual / RTL | [`lib/core/l10n/BILINGUAL.md`](lib/core/l10n/BILINGUAL.md) |
 | Backend API | [`../system_app_back_end/docs/API.md`](../system_app_back_end/docs/API.md) |
 | Product principles (read-only) | [`../CONSTITUTION.md`](../CONSTITUTION.md) |

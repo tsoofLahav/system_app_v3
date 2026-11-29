@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_app_front_end/areas/files/editor/editor_save_registry.dart';
+import 'package:system_app_front_end/features/documents/editor/editor_save_registry.dart';
 
 void main() {
   test('barrier awaits an object write and propagates its failure', () async {

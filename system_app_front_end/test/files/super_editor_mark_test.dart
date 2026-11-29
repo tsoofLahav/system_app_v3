@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
-import 'package:system_app_front_end/areas/files/editor/super_editor_mark.dart';
-import 'package:system_app_front_end/areas/files/model/object_embed_node.dart';
+import 'package:system_app_front_end/features/documents/editor/super_editor_mark.dart';
+import 'package:system_app_front_end/features/documents/model/object_embed_node.dart';
 
 void main() {
   DocumentSelection collapsed(String nodeId, int offset) =>

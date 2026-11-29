@@ -118,7 +118,7 @@ class File(db.Model):
         if include_document:
             # Serve editor text (v4). Legacy v3 JSON is migrated in the response
             # (spans dropped); next save persists the text form.
-            from areas.files.services.document_marker_text import (
+            from features.documents.services.document_marker_text import (
                 ensure_editor_text,
                 is_editor_text,
             )

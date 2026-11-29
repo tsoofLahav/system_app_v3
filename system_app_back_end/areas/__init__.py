@@ -9,8 +9,8 @@ def register_blueprints(app):
     from features.automations.input.routes import automation_input_bp
     from features.automations.routes.automations import automations_bp
     from areas.automations.routes.push_devices import push_devices_bp
-    from areas.files.routes.file_versions import file_versions_bp
-    from areas.files.routes.files import files_bp
+    from features.documents.routes.file_versions import file_versions_bp
+    from features.documents.routes.files import files_bp
     from features.catalog.topic_type_routes import topic_types_bp
     from features.catalog.topics_routes import topics_bp
     from features.embedded_items.information_routes import information_bp
