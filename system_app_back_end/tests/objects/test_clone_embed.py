@@ -6,6 +6,9 @@ from sqlalchemy.ext.compiler import compiles
 from models import (db, Workspace, Topic, File, ObjectEmbed, InformationPiece,
                     TaskList, Task, View, ViewTaskMembership, Tag, EntityTag, Link)
 from areas import register_blueprints
+from areas.files.services.clone_topic_content import clone_topic_content
+from areas.files.services.document_marker_text import embed_ids_in_text
+from areas.production_agent.services.pending_reviews import archive_copy_of_document
 from features.embedded_items.create_embed import create_embed_in_file
 
 
@@ -114,3 +117,29 @@ def test_invalid_requests_create_nothing(client):
     db.session.commit()
     assert paste(client, source.id).status_code == 400
     assert ObjectEmbed.query.count() == before
+
+
+def test_document_copies_keep_the_callers_diagram_and_tag_policy(client):
+    live = db.session.get(File, 1)
+    source = create_embed_in_file(live, type_="info", title="Source", body="Content")
+    source.diagram_x, source.diagram_y = 12.5, 42.0
+    db.session.get(InformationPiece, source.information_id).metadata_ = {"format": ["bold"]}
+    db.session.add(Tag(id=1, workspace_id=1, name="Tagged"))
+    db.session.add(EntityTag(tag_id=1, entity_type="object", entity_id=source.id))
+
+    clone_topic_content(db.session.get(Topic, 2), db.session.get(Topic, 1))
+    copied = File.query.filter_by(topic_id=2, name=live.name).one()
+    archived = archive_copy_of_document(
+        live_file=live, old_document_json=live.document_json, archive_name="Before review",
+    )
+
+    copies = [ObjectEmbed.query.filter_by(file_id=file.id).one() for file in (copied, archived)]
+    assert len({source.id, *(item.id for item in copies)}) == 3
+    assert len({source.information_id, *(item.information_id for item in copies)}) == 3
+    for file, item in zip((copied, archived), copies):
+        assert embed_ids_in_text(file.document_json) == {item.id}
+        assert db.session.get(InformationPiece, item.information_id).metadata_ == {"format": ["bold"]}
+    assert (copies[0].diagram_x, copies[0].diagram_y) == (12.5, 42.0)
+    assert (copies[1].diagram_x, copies[1].diagram_y) == (None, None)
+    assert EntityTag.query.filter_by(entity_type="object", entity_id=copies[0].id).count() == 1
+    assert EntityTag.query.filter_by(entity_type="object", entity_id=copies[1].id).count() == 0

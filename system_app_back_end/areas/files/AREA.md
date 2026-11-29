@@ -108,7 +108,7 @@ Home is a built-in working topic, distinct from `is_system` Reports (which is hi
 | [`services/type_templates.py`](services/type_templates.py) | Hidden per-type template topic (`is_template`); detach a live topic into that shell |
 | [`services/system_topics.py`](services/system_topics.py) | Built-in **Reports** topic (`is_system`); Archive only, not user-editable |
 | [`services/clone_topic_skeleton.py`](services/clone_topic_skeleton.py) | Copy file structure (names, layout, empty objects) onto a new topic — automations' `template_slot` clone |
-| [`services/clone_topic_content.py`](services/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content |
+| [`services/clone_topic_content.py`](services/clone_topic_content.py) | Duplicate a topic, or copy a type template's files with content using the [shared embed-copy service](../../features/embedded_items/clone_embed.py) |
 
 ## Topic types
 

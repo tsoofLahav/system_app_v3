@@ -9,11 +9,8 @@ from sqlalchemy import or_
 from models import (
     EntityTag,
     File,
-    InformationPiece,
     Link,
     ObjectEmbed,
-    Task,
-    TaskList,
     Topic,
     db,
 )
@@ -24,6 +21,7 @@ from areas.files.services.document_marker_text import (
 )
 from areas.files.services.document_v3 import sync_object_anchors
 from areas.files.services.template_slots import stamp_template_slots
+from features.embedded_items.clone_embed import clone_embed_for_document_copy
 from features.embedded_items.object_graph import OBJECT_LINK_TYPES, tag_ids_for_object
 
 
@@ -62,7 +60,9 @@ def clone_topic_content(
             src = db.session.get(ObjectEmbed, old_id)
             if src is None:
                 continue
-            clone = _clone_embed_to_file(src, new_file.id)
+            clone = clone_embed_for_document_copy(
+                src, new_file.id, preserve_diagram_position=True
+            )
             id_map[old_id] = clone.id
             _copy_object_tags(old_id, clone.id)
         rewritten = rewrite_pointer_ids(body, id_map)
@@ -102,56 +102,6 @@ def _copy_object_tags(old_object_id: int, new_object_id: int) -> None:
                 entity_id=new_object_id,
             )
         )
-
-
-def _clone_embed_to_file(src: ObjectEmbed, dest_file_id: int) -> ObjectEmbed:
-    task_list_id = None
-    information_id = None
-    if src.type == "task_list" and src.task_list_id:
-        src_list = db.session.get(TaskList, src.task_list_id)
-        title = src_list.title if src_list else ""
-        new_list = TaskList(title=title or "")
-        db.session.add(new_list)
-        db.session.flush()
-        task_list_id = new_list.id
-        tasks = Task.query.filter_by(task_list_id=src.task_list_id).all()
-        for t in tasks:
-            db.session.add(
-                Task(
-                    task_list_id=new_list.id,
-                    title=t.title,
-                    status=t.status,
-                    due_date=t.due_date,
-                    list_order_index=t.list_order_index,
-                    archived_at=t.archived_at,
-                )
-            )
-    elif src.type == "info" and src.information_id:
-        src_info = db.session.get(InformationPiece, src.information_id)
-        info = InformationPiece(
-            title=(src_info.title if src_info else "") or "",
-            body=(src_info.body if src_info else "") or "",
-            metadata_=copy.deepcopy(src_info.metadata_) if src_info else {},
-        )
-        db.session.add(info)
-        db.session.flush()
-        information_id = info.id
-
-    clone = ObjectEmbed(
-        file_id=dest_file_id,
-        type=src.type,
-        task_list_id=task_list_id,
-        information_id=information_id,
-        payload=copy.deepcopy(src.payload) if src.payload is not None else {},
-        anchor={},
-        sort_key=src.sort_key,
-        diagram_x=src.diagram_x,
-        diagram_y=src.diagram_y,
-    )
-    db.session.add(clone)
-    db.session.flush()
-    clone.anchor = {"kind": "embed", "object_id": clone.id}
-    return clone
 
 
 def _clone_in_topic_links(

@@ -1,7 +1,7 @@
-"""Independent object copies, resolved from a clipboard pointer at paste time."""
+"""Create independent embedded items for clipboard and document copies."""
 from copy import deepcopy
 
-from models import EntityTag, InformationPiece, Task, TaskList, ViewTaskMembership, db
+from models import EntityTag, InformationPiece, ObjectEmbed, Task, TaskList, ViewTaskMembership, db
 from features.embedded_items.create_embed import create_embed_in_file
 
 
@@ -44,4 +44,57 @@ def clone_embed_in_file(source, file, *, block_index=None):
     for tag in EntityTag.query.filter_by(entity_type="object", entity_id=source.id).all():
         db.session.add(EntityTag(entity_type="object", entity_id=clone.id, tag_id=tag.tag_id))
     db.session.flush()
+    return clone
+
+
+def clone_embed_for_document_copy(
+    src: ObjectEmbed, dest_file_id: int, *, preserve_diagram_position: bool
+) -> ObjectEmbed:
+    """Copy backing rows for a document copy. The caller rewrites its pointers."""
+    task_list_id = None
+    information_id = None
+    if src.type == "task_list" and src.task_list_id:
+        src_list = db.session.get(TaskList, src.task_list_id)
+        title = src_list.title if src_list else ""
+        new_list = TaskList(title=title or "")
+        db.session.add(new_list)
+        db.session.flush()
+        task_list_id = new_list.id
+        tasks = Task.query.filter_by(task_list_id=src.task_list_id).all()
+        for t in tasks:
+            db.session.add(
+                Task(
+                    task_list_id=new_list.id,
+                    title=t.title,
+                    status=t.status,
+                    due_date=t.due_date,
+                    list_order_index=t.list_order_index,
+                    archived_at=t.archived_at,
+                )
+            )
+    elif src.type == "info" and src.information_id:
+        src_info = db.session.get(InformationPiece, src.information_id)
+        info = InformationPiece(
+            title=(src_info.title if src_info else "") or "",
+            body=(src_info.body if src_info else "") or "",
+            metadata_=deepcopy(src_info.metadata_) if src_info else {},
+        )
+        db.session.add(info)
+        db.session.flush()
+        information_id = info.id
+
+    clone = ObjectEmbed(
+        file_id=dest_file_id,
+        type=src.type,
+        task_list_id=task_list_id,
+        information_id=information_id,
+        payload=deepcopy(src.payload) if src.payload is not None else {},
+        anchor={},
+        sort_key=src.sort_key,
+        diagram_x=src.diagram_x if preserve_diagram_position else None,
+        diagram_y=src.diagram_y if preserve_diagram_position else None,
+    )
+    db.session.add(clone)
+    db.session.flush()
+    clone.anchor = {"kind": "embed", "object_id": clone.id}
     return clone

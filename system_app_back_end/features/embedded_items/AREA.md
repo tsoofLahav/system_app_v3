@@ -9,7 +9,7 @@ This Flask unit owns creation, editing, copying and deletion of embedded items, 
 - [Object routes](routes.py) keep the existing file-object, clone, link, tag, and graph endpoints. [Information routes](information_routes.py) serve and edit the backing info rows.
 - [Create](create_embed.py), [copy](clone_embed.py), and [delete](delete_embed.py) are internal service entry points. The caller owns the transaction. Object mutations that insert or remove pointers use the file area's marker and revision operations.
 - A task-list embed references task data. Deleting it delegates task-list cleanup to the task service. [Inner checkbox synchronization](inner_tasks.py) handles linked info and task titles through the existing task rules.
-- [The object graph](object_graph.py) exposes connections to the agent, file routes, and task routes. Topic duplication and review still own their existing copy policies. Merging the duplicate copy code is a follow-up.
+- [The object graph](object_graph.py) exposes connections to the agent, file routes, and task routes. Topic duplication and review share `clone_embed_for_document_copy`. Topic duplication preserves diagram position and copies tags and internal links. Review archive copies omit diagram position and leave tags and links with the original. Each caller rewrites its own document pointers. Clipboard paste follows its separate copy policy.
 
 ## Verification
 

@@ -148,7 +148,7 @@ The same `compute_diff` backs `POST /files/:id/diff`.
 | Module | Role |
 |--------|------|
 | [`services/runner.py`](services/runner.py) | Conversation lifecycle, tool dispatch, pending upsert after review rollback |
-| [`services/pending_reviews.py`](services/pending_reviews.py) | Hunks, merge, archive copy, finish/discard |
+| [`services/pending_reviews.py`](services/pending_reviews.py) | Hunks, merge, archive copy via the [shared embed-copy service](../../features/embedded_items/clone_embed.py), finish/discard |
 | [`services/write_tools.py`](services/write_tools.py) | `patch_file` / `rewrite_file`, `commit_agent_file_apply`, diff, mode resolution |
 | [`services/open_file_tool.py`](services/open_file_tool.py) | `open_file` payload (agent text + extras) |
 | [`services/create_file_tool.py`](services/create_file_tool.py) | Empty file in a topic, placed first |

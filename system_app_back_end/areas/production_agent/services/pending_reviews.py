@@ -10,10 +10,7 @@ from typing import Any
 from models import (
     AgentPendingReview,
     File,
-    InformationPiece,
     ObjectEmbed,
-    Task,
-    TaskList,
     Topic,
     db,
 )
@@ -25,6 +22,9 @@ from areas.production_agent.services.write_tools import (
     _object_updates_from_json,
     commit_agent_file_apply,
 )
+
+from features.embedded_items.clone_embed import clone_embed_for_document_copy
+
 
 # Opcode tuple: (tag, i1, i2, j1, j2) — same shape as SequenceMatcher.
 _Opcode = tuple[str, int, int, int, int]
@@ -248,54 +248,6 @@ def discard_pending(file_id: int) -> bool:
     return True
 
 
-def _clone_embed_to_file(src: ObjectEmbed, dest_file_id: int) -> ObjectEmbed:
-    task_list_id = None
-    information_id = None
-    if src.type == "task_list" and src.task_list_id:
-        src_list = db.session.get(TaskList, src.task_list_id)
-        title = src_list.title if src_list else ""
-        new_list = TaskList(title=title or "")
-        db.session.add(new_list)
-        db.session.flush()
-        task_list_id = new_list.id
-        tasks = Task.query.filter_by(task_list_id=src.task_list_id).all()
-        for t in tasks:
-            db.session.add(
-                Task(
-                    task_list_id=new_list.id,
-                    title=t.title,
-                    status=t.status,
-                    due_date=t.due_date,
-                    list_order_index=t.list_order_index,
-                    archived_at=t.archived_at,
-                )
-            )
-    elif src.type == "info" and src.information_id:
-        src_info = db.session.get(InformationPiece, src.information_id)
-        info = InformationPiece(
-            title=(src_info.title if src_info else "") or "",
-            body=(src_info.body if src_info else "") or "",
-            metadata_=copy.deepcopy(src_info.metadata_) if src_info else {},
-        )
-        db.session.add(info)
-        db.session.flush()
-        information_id = info.id
-
-    clone = ObjectEmbed(
-        file_id=dest_file_id,
-        type=src.type,
-        task_list_id=task_list_id,
-        information_id=information_id,
-        payload=copy.deepcopy(src.payload) if src.payload is not None else {},
-        anchor={},
-        sort_key=src.sort_key,
-    )
-    db.session.add(clone)
-    db.session.flush()
-    clone.anchor = {"kind": "embed", "object_id": clone.id}
-    return clone
-
-
 def archive_copy_name(file_name: str, created_at: datetime | None) -> str:
     """Archived pre-AI copy: live file name plus its creation date."""
     created = created_at or datetime.utcnow()
@@ -326,7 +278,9 @@ def archive_copy_of_document(
         src = db.session.get(ObjectEmbed, old_id)
         if src is None:
             continue
-        clone = _clone_embed_to_file(src, archived.id)
+        clone = clone_embed_for_document_copy(
+            src, archived.id, preserve_diagram_position=False
+        )
         id_map[old_id] = clone.id
 
     rewritten = rewrite_pointer_ids(old_document_json or "", id_map)

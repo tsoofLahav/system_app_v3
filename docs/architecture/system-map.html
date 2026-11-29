@@ -81,9 +81,9 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <section id="flows"><h2>שלוש זרימות בקוד</h2><p class="intro">כל צעד מפנה למימוש הנוכחי ומציין איזו יחידה תהיה אחראית לו ביעד.</p><div id="flow-list"></div></section>
 <section id="findings"><h2>כפילויות ונקודות להמשך</h2>
 <div class="findings">
-<article class="panel"><h3>אומת בקוד · העתקת תוכן מוטמע</h3>
-<p>שכפול נושא ויצירת עותק ארכיון בסקירת AI כוללים כל אחד <code>_clone_embed_to_file</code>. שניהם מעתיקים רשימת משימות או פריט מידע, מעתיקים את נתוני הפריט ומקצים לו עוגן חדש.</p>
-<p>שכפול נושא משמר גם את <code>diagram_x</code> ו־<code>diagram_y</code>. מסלול הסקירה מעתיק את <code>sort_key</code> בלי להעתיק את קואורדינטות התרשים. באיחוד, יחידת התוכן המוטמע תחזיק את ליבת ההעתקה, וכל מסלול יבחר את מדיניות המיקום שלו.</p>
+<article class="panel"><h3>אוחד בקוד · העתקת תוכן מוטמע</h3>
+<p>שכפול נושא ויצירת עותק ארכיון בסקירת AI משתמשים עכשיו ב־<code>clone_embed_for_document_copy</code>. השירות מעתיק את הפריט ואת הרשומות שלו ומקצה עוגן חדש.</p>
+<p>שכפול נושא משמר גם את <code>diagram_x</code> ו־<code>diagram_y</code>. מסלול הסקירה מעתיק את <code>sort_key</code> בלי להעתיק את קואורדינטות התרשים. כל מסלול מעביר במפורש לשירות המשותף אם יש לשמר מיקום בתרשים. מדיניות התגיות והקישורים נשארת אצל הקוראים.</p>
 <ul class="paths"><li><a href="../../system_app_back_end/areas/files/services/clone_topic_content.py">שכפול תוכן נושא</a></li><li><a href="../../system_app_back_end/areas/production_agent/services/pending_reviews.py">עותק ארכיון בסקירת AI</a></li></ul>
 </article>
 <article class="panel"><h3>מועמדים לבדיקה</h3>
@@ -95,7 +95,7 @@ code,.path{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Monaco,mo
 <div class="panel rationale">
 <p>זו יחידה עם כללים שאפשר לבדוק יחד: יצירה והעתקה מקצות זהות חדשה, בודקות את השייכות למסמך ומעדכנות את העוגן. הנתיבים והשירותים שלה נמצאים ב־<code>system_app_back_end/features/embedded_items/</code>. מסמכים, משימות והסוכן קוראים לפעולות היחידה במידת הצורך.</p>
 <p><strong>מדד הצלחה.</strong> הדבקת פריט דרך כתובת ה־API הקיימת עובדת אחרי המעבר. הבדיקות מאמתות זהות עצמאית, שימור תוכן ושיוכים לפי המדיניות הקיימת, ודחיית בקשה לא תקינה. בתיקיית היחידה יהיו מסמך אחריות ותרשים אחד.</p>
-<p>השלב הבא הוא לאחד ביחידה את כפילות ההעתקה משכפול נושא ומסקירת AI.</p>
+<p>שני המסלולים להעתקת פריטים כחלק משכפול נושא או מסקירת AI כבר משתמשים בליבה משותפת.</p>
 <p><a href="#be_embeds">גבולות היחידה</a> · <a href="../../system_app_back_end/features/embedded_items/AREA.md">מסמך ותרשים של היחידה</a> · <a href="../../system_app_back_end/tests/objects/test_clone_embed.py">בדיקות ההעתקה הקיימות</a></p>
 </div></section>
 <section id="tests"><h2>מצב בסיס לבדיקות</h2><div class="panel tests">
@@ -131,7 +131,7 @@ unit('fl_app','הרכבת Flutter','assembly','אתחול סשן, ניווט, ח
 const flask = [
 unit('be_catalog','קטלוג','product','יחסי Workspace–Topic–File, תגיות, סוגים ותבניות, ארכוב ושחזור וסדר מסמכים.','שומר בעלות ומחזור חיים. יצירת תוכן מתבנית קוראת למסמכים ולתוכן מוטמע לפעולות שלהם.', 'העברה, ארכוב ושחזור שומרים שיוך תקין ומסננים תוצאות לפי סביבת העבודה.',[be('areas/files/routes/topics.py'),be('areas/files/services/type_templates.py'),be('areas/files/services/file_ops.py'),be('areas/files/services/archive_files.py'),be('shared/routes/tags.py')]),
 unit('be_documents','מסמכים','product','פורמט סמנים, קריאה וכתיבה של גוף מסמך, גרסת בסיס, ותיעוד גרסאות.','קטלוג מנהל את מחזור החיים; פעולת הכנסת תוכן עורכת את גוף המסמך דרך ממשק הגרסאות.', 'גרסת בסיס ישנה מחזירה 409 וכתיבה מוצלחת משמרת את פורמט הסמנים.',[be('areas/files/routes/files.py'),be('areas/files/routes/file_versions.py'),be('areas/files/services/document_marker_text.py'),be('areas/files/services/file_versions.py')]),
-unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה בשלב 3 שייכת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
+unit('be_embeds','ניהול פריטים מוטמעים','product','יצירה, העתקה ומחיקה של פריטים, payload, עוגנים וקישורים.','פונה למשימות להעתקת רשימות ומשימות, ולמסמכים לעדכון הגוף. ליבת ההעתקה של שכפול נושא וסקירת AI נמצאת כאן.', 'העתקה מקצה זהויות חדשות ושומרת על מדיניות קישורים, מיקום ושיוכים של כל מסלול.',[be('features/embedded_items/routes.py'),be('features/embedded_items/information_routes.py'),be('features/embedded_items/clone_embed.py'),be('features/embedded_items/create_embed.py')]),
 unit('be_tasks','משימות','product','יצירה, שינוי מצב וסדר, רשימות, חברות בתצוגות ושיוך למקטע.', 'האוטומציה קובעת מתי דרושה משימת ליווי. יחידת המשימות שומרת ומעדכנת את הרשומה.', 'שינוי מצב ושיוך פועל על המשימה המקורית ובודק שייכות ומגבלות סדר.',[be('areas/objects/routes/tasks.py'),be('areas/objects/routes/task_lists.py'),be('areas/objects/routes/views.py'),be('areas/objects/services/task_ops.py')]),
 unit('be_home','מסך הבית','product','שמירת תצוגה זמנית וסדר משותף בבית, תוך שמירת בעלות הנושא.', 'קורא לממשק הקטלוג לבדיקת השייכות ולמסמכים כדי לקבל תוכן לתצוגה.', 'הוספה או הסרה מהבית מעדכנות את משטח הבית ואת סדרו.',[be('areas/files/services/home_visits.py'),be('areas/files/routes/files.py')]),
 unit('be_automations','אוטומציות','product','תזמון, חלונות, שלבים, משימות ליווי, דרישות קלט לפי הרצה, אימות, מניעת כפילות ותור ביצוע. הקלט והעובד הם תתי־מודולים של אותו מחזור הרצה.', 'קורא להגדרת AI שמורה ולדרישות השלב, מבקש ליצור משימת ליווי ומעביר תשובות מאומתות להרצה. מדיניות חלון שומרת על מחזור ההרצה והמטלות הקשורות אליו.', 'גרסת שלבים ישנה נדחית, מזהה שליחה חוזר מחזיר את אותה הרצה, והרצה נפתחת רק כשהקלט התקבל.',[be('areas/automations/'),be('features/automation_input/'),be('tests/automations/test_input_queue.py')]),
