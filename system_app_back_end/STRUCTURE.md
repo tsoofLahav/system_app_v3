@@ -13,6 +13,6 @@
 ## Infrastructure
 
 - [Persistence](infrastructure/persistence/AREA.md), [HTTP](infrastructure/http/AREA.md), and [media](infrastructure/media/AREA.md)
-- [AI provider](infrastructure/ai_provider/AREA.md) and [notifications](infrastructure/notifications/AREA.md)
+- [AI provider](infrastructure/ai_provider/AREA.md), [notifications](infrastructure/notifications/AREA.md), and the [local MCP pilot](infrastructure/mcp_adapter/AREA.md)
 
 Call a unit's services for its business operations. The remaining [cross-area cascade coordinator](areas/objects/AREA.md) coordinates deletion across product units. The [architecture map](../docs/architecture/system-map.html) shows how Flask units connect to Flutter.

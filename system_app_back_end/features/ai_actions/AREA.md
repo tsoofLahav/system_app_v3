@@ -165,3 +165,5 @@ Topic review API: GET `/topics/:id/pending-reviews` lists pending files across t
 ## Workspace navigation and adapter interface
 
 The [workspace tools](services/catalog_tools.py) find and open topics, list types, create topics and types, assign a type, and move a document. The executor takes a trusted workspace ID and apply mode separately from model arguments. The caller owns transaction and review persistence. The [review staging service](../change_review/lifecycle.py) captures document drafts and persists lifecycle proposals through the shared review pipeline. A future MCP adapter can reuse these services after establishing workspace authorization.
+
+The [local MCP pilot](../../infrastructure/mcp_adapter/AREA.md) invokes a subset of the shared tool catalog against a dedicated fixture workspace. The internal agent uses its production prompt independently of the MCP pilot.

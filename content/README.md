@@ -11,3 +11,5 @@ Files here are **not developer documentation**. They are edited in git and **syn
 - Shared v3 work: [`DEVELOPMENT.md`](../DEVELOPMENT.md)
 - Backend API/code: [`system_app_back_end/docs/`](../system_app_back_end/docs/)
 - Frontend editor: [`system_app_front_end/lib/features/documents/AREA.md`](../system_app_front_end/lib/features/documents/AREA.md)
+
+[ChatGPT MCP instructions](production_agent/mcp_instructions.md) are loaded by the local adapter at startup.

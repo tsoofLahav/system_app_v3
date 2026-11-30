@@ -1,0 +1,185 @@
+"""Serve the fixture MCP locally or through an authenticated hosted endpoint."""
+
+import argparse
+import json
+import logging
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from uuid import uuid4
+from urllib.parse import urlsplit
+
+import uvicorn
+from anyio import to_thread
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.applications import Starlette
+from starlette.routing import Route
+from starlette.datastructures import Headers
+from starlette.responses import JSONResponse
+
+from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
+from features.change_review.pending_reviews import upsert_pending_from_proposals
+from infrastructure.persistence.models import AgentPendingReview, File, Topic, db
+
+from .oauth import METADATA_PATH, SCOPE, OAuthResource
+from .pilot import database_app, pilot_workspace
+
+_READ = frozenset({
+    "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
+    "find_file", "open_file", "find_object", "reference",
+})
+_WRITE = frozenset({"patch_file"})
+_PROMPT = Path(__file__).resolve().parents[3] / "content/production_agent/mcp_instructions.md"
+logger = logging.getLogger(__name__)
+
+
+def _invoke(app, workspace_id, name, args):
+    with app.app_context():
+        workspace = pilot_workspace()
+        if workspace is None or workspace.id != workspace_id:
+            return {"error": "MCP fixture workspace is unavailable"}
+        if name == "patch_file":
+            args = dict(args)
+            base_revision = args.pop("base_revision")
+            file = db.session.query(File).join(Topic, File.topic_id == Topic.id).filter(
+                File.id == args["file_id"], Topic.workspace_id == workspace_id,
+                Topic.archived_at.is_(None), File.archived_at.is_(None),
+            ).with_for_update(of=File).one_or_none()
+            if file is None:
+                return {"error": "Live file not found in the fixture workspace"}
+            if file.content_revision != base_revision:
+                return {"error": "Document changed. Call open_file again before writing."}
+            if AgentPendingReview.query.filter_by(file_id=file.id).first() is not None:
+                return {"error": "This document already has a pending review"}
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="review")
+            if result.get("error"):
+                return {"error": result["error"]}
+            review_ids = upsert_pending_from_proposals(
+                workspace_id=workspace_id, run_key=f"mcp:{uuid4()}", proposed_changes=[result],
+            )
+            if not review_ids:
+                return {"status": "no_changes"}
+            db.session.commit()
+            return {"status": "pending_review", "review_id": review_ids[0], "file_id": file.id}
+        if name not in _READ:
+            return {"error": "Tool is unavailable in the local pilot"}
+        result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="notify_only")
+        if name == "open_file" and not result.get("error"):
+            result["base_revision"] = db.session.get(File, result["id"]).content_revision
+        return result
+
+
+def create_server(app, workspace_id, *, port, oauth=None):
+    server = Server("System App MCP Pilot", instructions=_PROMPT.read_text(encoding="utf8"))
+
+    @server.list_tools()
+    async def list_tools():
+        tools = []
+        for schema in TOOL_DEFS:
+            name = schema["name"]
+            if name not in _READ | _WRITE:
+                continue
+            parameters = schema["parameters"]
+            description = schema["description"]
+            if name == "patch_file":
+                parameters = {
+                    **parameters,
+                    "properties": {**parameters["properties"], "base_revision": {"type": "integer", "minimum": 1}},
+                    "required": [*parameters["required"], "base_revision"],
+                }
+                description += " Use base_revision from open_file. This submits a proposal for review."
+            metadata = None if oauth is None else {
+                "securitySchemes": [{"type": "oauth2", "scopes": [SCOPE]}]
+            }
+            tools.append(types.Tool(
+                _meta=metadata,
+                name=name, description=description, inputSchema=parameters,
+                annotations=types.ToolAnnotations(readOnlyHint=name in _READ, openWorldHint=False),
+            ))
+        return tools
+
+    @server.call_tool()
+    async def call_tool(name, arguments):
+        try:
+            result = await to_thread.run_sync(_invoke, app, workspace_id, name, arguments)
+        except Exception:
+            logger.exception("Local MCP tool failed: %s", name)
+            result = {"error": "The tool could not complete"}
+        return types.CallToolResult(
+            isError="error" in result, structuredContent=result,
+            content=[types.TextContent(type="text", text=json.dumps(result, ensure_ascii=False))],
+        )
+
+    host = urlsplit(oauth.resource).netloc if oauth else None
+    manager = StreamableHTTPSessionManager(
+        app=server, stateless=True, json_response=True,
+        security_settings=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=[host, f"{host}:443"] if host else [f"127.0.0.1:{port}", f"localhost:{port}"],
+            allowed_origins=[oauth.origin] if oauth else [f"http://127.0.0.1:{port}", f"http://localhost:{port}"],
+        ),
+    )
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        async with manager.run():
+            yield
+
+    class Endpoint:
+        async def __call__(self, scope, receive, send):
+            if oauth is not None:
+                header = Headers(scope=scope).get("authorization", "")
+                scheme, _, token = header.partition(" ")
+                error = await to_thread.run_sync(oauth.verify, token) if (
+                    scheme.lower() == "bearer" and token
+                ) else "invalid_token"
+                if error is not None:
+                    status = 403 if error == "insufficient_scope" else 401
+                    response = JSONResponse({"error": error}, status_code=status,
+                                            headers={"WWW-Authenticate": oauth.challenge(error)})
+                    await response(scope, receive, send)
+                    return
+            await manager.handle_request(scope, receive, send)
+
+    routes = [
+        Route("/health", health),
+        Route("/mcp", Endpoint(), methods=["GET", "POST", "DELETE"]),
+    ]
+    if oauth is not None:
+        async def metadata(_request):
+            return JSONResponse(oauth.metadata)
+
+        routes.append(Route(METADATA_PATH, metadata))
+    return Starlette(routes=routes, lifespan=lifespan)
+
+
+async def health(_request):
+    return JSONResponse({"status": "ok"})
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("local", "health-only", "hosted"), default="local")
+    parser.add_argument("--port", type=int)
+    args = parser.parse_args(argv)
+    port = args.port if args.port is not None else int(os.environ.get("PORT", "8787"))
+    if args.mode == "health-only":
+        uvicorn.run(Starlette(routes=[Route("/health", health)]), host="0.0.0.0", port=port)
+        return
+
+    oauth = OAuthResource.from_environment() if args.mode == "hosted" else None
+    app = database_app()
+    with app.app_context():
+        workspace = pilot_workspace()
+        if workspace is None:
+            parser.error("Run python -m infrastructure.mcp_adapter.pilot to seed the fixture workspace.")
+        workspace_id = workspace.id
+    uvicorn.run(create_server(app, workspace_id, port=port, oauth=oauth),
+                host="0.0.0.0" if oauth else "127.0.0.1", port=port)
+
+
+if __name__ == "__main__":
+    main()

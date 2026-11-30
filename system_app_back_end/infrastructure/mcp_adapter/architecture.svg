@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-labelledby="title desc">
+  <title id="title">Local MCP pilot</title>
+  <desc id="desc">A local client calls the MCP adapter, which uses the shared tool catalog and writes proposals to Change Review in the test workspace.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
+  <rect width="880" height="230" rx="14" fill="#f5f5f0"/>
+  <g font-family="system-ui,sans-serif" fill="#152a30" text-anchor="middle">
+    <g fill="#fff" stroke="#adc6bc">
+      <rect x="20" y="87" width="180" height="56" rx="8"/>
+      <rect x="233" y="87" width="180" height="56" rx="8" fill="#e5f1eb"/>
+      <rect x="447" y="87" width="180" height="56" rx="8"/>
+      <rect x="681" y="29" width="179" height="56" rx="8"/>
+      <rect x="681" y="148" width="179" height="56" rx="8"/>
+    </g>
+    <g fill="none" stroke="#326b61" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M200 115H229"/><path d="M413 115H443"/>
+      <path d="M627 105H653V56H677"/><path d="M627 125H653V176H677"/>
+    </g>
+    <g font-weight="700" font-size="16">
+      <text x="110" y="112">Local client</text><text x="323" y="112">MCP adapter</text>
+      <text x="537" y="112">Shared tool catalog</text>
+      <text x="770" y="53">Fixture workspace</text><text x="770" y="172">Change Review</text>
+    </g>
+    <g font-size="12">
+      <text x="110" y="129">Streamable HTTP</text><text x="323" y="129">Loopback only</text>
+      <text x="537" y="129">Read and propose edits</text>
+      <text x="770" y="70">Synthetic documents</text><text x="770" y="189">Approve in System App</text>
+    </g>
+  </g>
+</svg>
