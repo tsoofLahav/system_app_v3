@@ -17,7 +17,7 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.routing import Route
-from starlette.datastructures import Headers
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
@@ -91,11 +91,12 @@ def create_server(app, workspace_id, *, port, oauth=None):
                     "required": [*parameters["required"], "base_revision"],
                 }
                 description += " Use base_revision from open_file. This submits a proposal for review."
-            metadata = None if oauth is None else {
-                "securitySchemes": [{"type": "oauth2", "scopes": [SCOPE]}]
-            }
+            auth_fields = {}
+            if oauth is not None:
+                schemes = [{"type": "oauth2", "scopes": [SCOPE]}]
+                auth_fields = {"securitySchemes": schemes, "_meta": {"securitySchemes": schemes}}
             tools.append(types.Tool(
-                _meta=metadata,
+                **auth_fields,
                 name=name, description=description, inputSchema=parameters,
                 annotations=types.ToolAnnotations(readOnlyHint=name in _READ, openWorldHint=False),
             ))
@@ -103,6 +104,17 @@ def create_server(app, workspace_id, *, port, oauth=None):
 
     @server.call_tool()
     async def call_tool(name, arguments):
+        if oauth is not None:
+            request = server.request_context.request
+            header = request.headers.get("authorization", "") if isinstance(request, Request) else ""
+            scheme, _, token = header.partition(" ")
+            if not header:
+                return auth_required(oauth)
+            error = await to_thread.run_sync(oauth.verify, token) if (
+                scheme.lower() == "bearer" and token
+            ) else "invalid_token"
+            if error is not None:
+                return auth_required(oauth, error)
         try:
             result = await to_thread.run_sync(_invoke, app, workspace_id, name, arguments)
         except Exception:
@@ -130,23 +142,6 @@ def create_server(app, workspace_id, *, port, oauth=None):
 
     class Endpoint:
         async def __call__(self, scope, receive, send):
-            if oauth is not None:
-                header = Headers(scope=scope).get("authorization", "")
-                scheme, _, token = header.partition(" ")
-                if not header:
-                    response = JSONResponse({}, status_code=401,
-                                            headers={"WWW-Authenticate": oauth.challenge()})
-                    await response(scope, receive, send)
-                    return
-                error = await to_thread.run_sync(oauth.verify, token) if (
-                    scheme.lower() == "bearer" and token
-                ) else "invalid_token"
-                if error is not None:
-                    status = 403 if error == "insufficient_scope" else 401
-                    response = JSONResponse({"error": error}, status_code=status,
-                                            headers={"WWW-Authenticate": oauth.challenge(error)})
-                    await response(scope, receive, send)
-                    return
             await manager.handle_request(scope, receive, send)
 
     routes = [
@@ -159,6 +154,14 @@ def create_server(app, workspace_id, *, port, oauth=None):
 
         routes.append(Route(METADATA_PATH, metadata))
     return Starlette(routes=routes, lifespan=lifespan)
+
+
+def auth_required(oauth, error=None):
+    return types.CallToolResult(
+        isError=True,
+        _meta={"mcp/www_authenticate": [oauth.challenge(error)]},
+        content=[types.TextContent(type="text", text="Connect your authorized System App account.")],
+    )
 
 
 async def health(_request):

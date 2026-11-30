@@ -44,6 +44,6 @@ Then change only the mode in the start command:
 cd system_app_back_end && python -m infrastructure.mcp_adapter.server --mode hosted
 ```
 
-Both Render modes read `PORT`. Hosted mode requires authenticated MCP requests and still resolves data only within the fixture workspace. Verify that anonymous requests receive a plain discovery challenge and a valid token for the authorized subject can list the tools.
+Both Render modes read `PORT`. Hosted mode exposes tool descriptions and schemas for discovery. Every tool invocation requires a valid token for the authorized subject and resolves data only within the fixture workspace. Verify that anonymous clients can list schemas and receive an OAuth challenge when they try to call a tool.
 
-For a hosted HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.
+For a hosted OAuth denial or transport HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.

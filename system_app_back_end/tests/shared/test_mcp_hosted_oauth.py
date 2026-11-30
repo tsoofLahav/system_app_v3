@@ -40,25 +40,40 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
 
     with TestClient(app, base_url="https://mcp.example") as client:
         assert client.get(METADATA_PATH).json() == oauth.metadata
-        response = call(client, "tools/list")
-        assert response.status_code == 401
-        assert METADATA_PATH in response.headers["www-authenticate"]
-        assert "error=" not in response.headers["www-authenticate"]
-        assert response.json() == {}
-        assert 'error="invalid_token"' in call(
-            client, "tools/list", "invalid"
-        ).headers["www-authenticate"]
-        for bad in ({"aud": "https://other.example/mcp"}, {"exp": 1}, {"iss": "https://other.example/"}):
-            assert call(client, "tools/list", signed(**bad)).status_code == 401
+        tools = call(client, "tools/list").json()["result"]["tools"]
+        assert len(tools) == 10
+        assert tools[0]["securitySchemes"][0]["scopes"] == [SCOPE]
+        assert tools[0]["_meta"]["securitySchemes"] == tools[0]["securitySchemes"]
+
+        def invoke(token=None, name="list_topic_types", arguments=None):
+            return call(client, "tools/call", token, {
+                "name": name, "arguments": arguments or {},
+            }).json()["result"]
+
+        for name, arguments in (
+            ("list_topic_types", {}),
+            ("patch_file", {"file_id": 1, "base_revision": 1, "edits": []}),
+        ):
+            result = invoke(name=name, arguments=arguments)
+            assert result["isError"]
+            challenge, = result["_meta"]["mcp/www_authenticate"]
+            assert METADATA_PATH in challenge
+            assert "error=" not in challenge
+            assert "structuredContent" not in result
+
+        for bad in ("invalid", signed(aud="https://other.example/mcp"), signed(exp=1),
+                    signed(iss="https://other.example/")):
+            result = invoke(bad)
+            assert result["isError"]
+            assert 'error="invalid_token"' in result["_meta"]["mcp/www_authenticate"][0]
         for bad in ({"sub": "other-user"}, {"scope": "openid"}):
-            assert call(client, "tools/list", signed(**bad)).status_code == 403
+            result = invoke(signed(**bad))
+            assert result["isError"]
+            assert 'error="insufficient_scope"' in result["_meta"]["mcp/www_authenticate"][0]
         assert "subject_mismatch" in caplog.text
         assert "missing_required_scope" in caplog.text
         assert "other-user" not in caplog.text
-        tools = call(client, "tools/list", signed()).json()["result"]["tools"]
-        assert tools[0]["_meta"]["securitySchemes"][0]["scopes"] == [SCOPE]
-        result = call(client, "tools/call", signed(), {"name": "list_topic_types", "arguments": {}})
-        assert result.json()["result"]["structuredContent"] == {"fixture": True}
+        assert invoke(signed())["structuredContent"] == {"fixture": True}
 
 
 def test_health_only_has_no_mcp_or_database(monkeypatch):
