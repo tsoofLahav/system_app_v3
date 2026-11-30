@@ -20,6 +20,7 @@ from starlette.routing import Route
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
 from features.change_review.pending_reviews import upsert_pending_from_proposals
 from infrastructure.persistence.models import AgentPendingReview, File, Topic, db
@@ -44,6 +45,9 @@ def _invoke(app, workspace_id, name, args):
         if name == "patch_file":
             args = dict(args)
             base_revision = args.pop("base_revision")
+            apply_mode = args.pop("apply_mode", DEFAULT_MANUAL_APPLY_MODE)
+            if apply_mode not in ("direct_apply", "review"):
+                return {"error": "Invalid patch_file apply_mode"}
             file = db.session.query(File).join(Topic, File.topic_id == Topic.id).filter(
                 File.id == args["file_id"], Topic.workspace_id == workspace_id,
                 Topic.archived_at.is_(None), File.archived_at.is_(None),
@@ -54,9 +58,13 @@ def _invoke(app, workspace_id, name, args):
                 return {"error": "Document changed. Call open_file again before writing."}
             if AgentPendingReview.query.filter_by(file_id=file.id).first() is not None:
                 return {"error": "This document already has a pending review"}
-            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="review")
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode=apply_mode)
             if result.get("error"):
                 return {"error": result["error"]}
+            if apply_mode == "direct_apply":
+                db.session.commit()
+                status = "applied" if result["applied"] else "no_changes"
+                return {"status": status, "file_id": file.id}
             review_ids = upsert_pending_from_proposals(
                 workspace_id=workspace_id, run_key=f"mcp:{uuid4()}", proposed_changes=[result],
             )
@@ -87,10 +95,22 @@ def create_server(app, workspace_id, *, port, oauth=None):
             if name == "patch_file":
                 parameters = {
                     **parameters,
-                    "properties": {**parameters["properties"], "base_revision": {"type": "integer", "minimum": 1}},
+                    "properties": {
+                        **parameters["properties"],
+                        "base_revision": {"type": "integer", "minimum": 1},
+                        "apply_mode": {
+                            "type": "string",
+                            "enum": ["direct_apply", "review"],
+                            "default": DEFAULT_MANUAL_APPLY_MODE,
+                            "description": "Use review only when the user explicitly asks to approve the edit before saving.",
+                        },
+                    },
                     "required": [*parameters["required"], "base_revision"],
                 }
-                description += " Use base_revision from open_file. This submits a proposal for review."
+                description += (
+                    " Use base_revision from open_file. Saves directly by default."
+                    " Set apply_mode to review only when the user explicitly requests review."
+                )
             auth_fields = {}
             if oauth is not None:
                 schemes = [{"type": "oauth2", "scopes": [SCOPE]}]

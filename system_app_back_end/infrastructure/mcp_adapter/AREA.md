@@ -17,7 +17,7 @@ Use MCP Inspector with Streamable HTTP and `http://127.0.0.1:8787/mcp`. The seed
 
 ## Verify
 
-Find the watering plan by topic and by file name. Open it, then submit a patch using the returned `base_revision`. Confirm the proposal appears in the existing Review for that document and its body stays unchanged until approval. Check that stale revisions, duplicate pending proposals, and reads outside the fixture workspace are rejected.
+Find the watering plan by topic and by file name. Open it and submit a patch using the returned `base_revision`. The default mode, `direct_apply`, saves immediately and returns `applied`. Reopen the document and submit another patch with `apply_mode: "review"`. Confirm the proposal appears in the existing Review and the document body stays unchanged until approval. ChatGPT selects Review only when explicitly requested for the edit. Check that stale revisions, edits on documents with pending proposals, and reads outside the fixture workspace are rejected.
 
 ## Render pilot
 
