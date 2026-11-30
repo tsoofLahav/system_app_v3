@@ -133,6 +133,11 @@ def create_server(app, workspace_id, *, port, oauth=None):
             if oauth is not None:
                 header = Headers(scope=scope).get("authorization", "")
                 scheme, _, token = header.partition(" ")
+                if not header:
+                    response = JSONResponse({}, status_code=401,
+                                            headers={"WWW-Authenticate": oauth.challenge()})
+                    await response(scope, receive, send)
+                    return
                 error = await to_thread.run_sync(oauth.verify, token) if (
                     scheme.lower() == "bearer" and token
                 ) else "invalid_token"

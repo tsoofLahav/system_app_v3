@@ -44,4 +44,4 @@ Then change only the mode in the start command:
 cd system_app_back_end && python -m infrastructure.mcp_adapter.server --mode hosted
 ```
 
-Both Render modes read `PORT`. Hosted mode requires authenticated MCP requests and still resolves data only within the fixture workspace. Verify that anonymous requests receive a discovery challenge and a valid token for the authorized subject can list the tools.
+Both Render modes read `PORT`. Hosted mode requires authenticated MCP requests and still resolves data only within the fixture workspace. Verify that anonymous requests receive a plain discovery challenge and a valid token for the authorized subject can list the tools.

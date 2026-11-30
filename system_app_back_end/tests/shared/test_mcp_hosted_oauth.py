@@ -43,6 +43,11 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch):
         response = call(client, "tools/list")
         assert response.status_code == 401
         assert METADATA_PATH in response.headers["www-authenticate"]
+        assert "error=" not in response.headers["www-authenticate"]
+        assert response.json() == {}
+        assert 'error="invalid_token"' in call(
+            client, "tools/list", "invalid"
+        ).headers["www-authenticate"]
         for bad in ({"aud": "https://other.example/mcp"}, {"exp": 1}, {"iss": "https://other.example/"}):
             assert call(client, "tools/list", signed(**bad)).status_code == 401
         for bad in ({"sub": "other-user"}, {"scope": "openid"}):
