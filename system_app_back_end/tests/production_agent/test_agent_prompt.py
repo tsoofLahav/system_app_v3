@@ -11,44 +11,33 @@ from features.ai_actions.services.prompt import (
 )
 
 
-def test_load_prompt_file_is_short_standing_instructions():
+def test_prompt_routes_navigation_by_type_topic_and_file_name():
     text = load_prompt_file()
-    assert "## App structure" in text
-    assert "## Tools" in text
-    assert "## Agent text" in text
-    assert "## Input" in text
-    assert "list" in text
-    assert "list_archived" in text
+    assert "select only topics with that type" in text
+    assert "list(kind=files, topic_id=…)" in text
     assert "find_file" in text
-    assert "find_object" in text
-    assert "create_object" in text
-    assert "create_file" in text
-    assert "views" in text
-    assert "patch_file" in text
-    assert "one `patch_file` call" in text
-    assert "[SPACER" in text
-    # A row added after the closing marker lands under the table, not in it.
-    assert "before** its closing marker" in text
-    assert "search_tasks" not in text
-    assert "Scope is hard" not in text
-    # Examples stay in reference.md — no code fences in the standing prompt.
+    assert "owning topic and type" in text
+    assert "Open the chosen document with `open_file`" in text
+    assert "including closed files" in text
+
+
+def test_prompt_explains_review_and_preserves_editing_rules():
+    text = load_prompt_file()
+    for rule in (
+        "resolves them per document",
+        "draft stays out of the live topic until accepted",
+        "type assignment are applied immediately",
+        "`notify_only`",
+        "one `patch_file` call",
+        "Preserve embed IDs and existing links",
+        "A task exists once",
+        "before the closing marker",
+        "[SPACER",
+        "reference(section=tools)",
+        "Archived files are read-only",
+    ):
+        assert rule in text
     assert "```" not in text
-
-
-def test_prompt_states_task_identity_connections_and_file_archive():
-    text = load_prompt_file()
-    assert "A **task** exists once" in text
-    assert "**Connections** stay when you edit" in text
-    assert "archived **files**" in text
-    assert "Finishes a review" in text
-
-
-def test_prompt_treats_scope_and_hints_as_context_only():
-    """Where the user stands must never read as where the edit has to happen."""
-    text = load_prompt_file()
-    assert '"this line", "this file", "this topic"' in text
-    assert "assigned workspace are available even when they are closed" in text
-    assert "Use `open_topic` to check the type and live files" in text
 
 
 def test_default_tool_allowlist():
