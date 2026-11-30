@@ -1,8 +1,8 @@
 # MCP adapter
 
-![Local MCP pilot architecture](architecture.svg)
+![MCP adapter architecture](architecture.svg)
 
-The pilot serves Streamable HTTP on `127.0.0.1:8787/mcp`. It publishes a subset of the [shared tool catalog](../../features/ai_actions/services/tool_catalog.py), binds calls to the named fixture workspace, and loads [client instructions](../../../content/production_agent/mcp_instructions.md) when it starts.
+The adapter publishes a subset of the [shared tool catalog](../../features/ai_actions/services/tool_catalog.py) over Streamable HTTP and loads [client instructions](../../../content/production_agent/mcp_instructions.md) at startup. Local mode uses the fixture workspace. Hosted mode uses the same default workspace as the application's bootstrap route.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ Use MCP Inspector with Streamable HTTP and `http://127.0.0.1:8787/mcp`. The seed
 
 Find the watering plan by topic and by file name. Open it and submit a patch using the returned `base_revision`. The default mode, `direct_apply`, saves immediately and returns `applied`. Reopen the document and submit another patch with `apply_mode: "review"`. Confirm the proposal appears in the existing Review and the document body stays unchanged until approval. ChatGPT selects Review only when explicitly requested for the edit. Check that stale revisions, edits on documents with pending proposals, and reads outside the fixture workspace are rejected.
 
-## Render pilot
+## Render service
 
 Create a Python Web Service with the repository root as its working directory. The build command is `pip install -r system_app_back_end/requirements-mcp.txt`. Set the health check path to `/health`.
 
@@ -33,10 +33,10 @@ At the OAuth provider, configure a resource whose identifier is the exact public
 
 Set these variables on the Render service before switching it to hosted mode:
 
-- `MCP_DATABASE_URL` — database connection secret used to find the existing fixture workspace.
+- `MCP_DATABASE_URL` — connection secret for the database containing the application's default workspace.
 - `MCP_PUBLIC_URL` — exact public HTTPS endpoint with `/mcp`.
 - `MCP_OAUTH_ISSUER` and `MCP_OAUTH_JWKS_URL` — issuer and key URL from the provider metadata.
-- `MCP_OAUTH_SUBJECT` — exact provider subject (`sub`) of the one user authorized for this pilot.
+- `MCP_OAUTH_SUBJECT` — exact provider subject (`sub`) of the authorized user.
 
 Then change only the mode in the start command:
 
@@ -44,6 +44,6 @@ Then change only the mode in the start command:
 cd system_app_back_end && python -m infrastructure.mcp_adapter.server --mode hosted
 ```
 
-Both Render modes read `PORT`. Hosted mode exposes tool descriptions and schemas for discovery. Every tool invocation requires a valid token for the authorized subject and resolves data only within the fixture workspace. Verify that anonymous clients can list schemas and receive an OAuth challenge when they try to call a tool.
+Both Render modes read `PORT`. Hosted mode binds to the application's default workspace at startup and requires a valid token for the authorized subject on every tool invocation. Verify that anonymous clients can list schemas, that calls without a token receive an OAuth challenge, and that an authenticated read returns data from the default workspace.
 
 For a hosted OAuth denial or transport HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.

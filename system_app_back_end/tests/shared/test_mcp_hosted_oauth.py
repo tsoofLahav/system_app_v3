@@ -8,10 +8,14 @@ pytest.importorskip("mcp")
 
 from cryptography.hazmat.primitives.asymmetric import rsa
 from flask import Flask
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.compiler import compiles
 from starlette.testclient import TestClient
 
 from infrastructure.mcp_adapter import server
 from infrastructure.mcp_adapter.oauth import METADATA_PATH, SCOPE, OAuthResource
+from infrastructure.mcp_adapter.pilot import database_app, seed
+from infrastructure.persistence.models import File, Topic, Workspace, db
 
 
 def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
@@ -90,3 +94,38 @@ def test_health_only_has_no_mcp_or_database(monkeypatch):
     monkeypatch.setattr(server, "database_app", database_called)
     monkeypatch.setattr(server.uvicorn, "run", serve)
     server.main(["--mode", "health-only"])
+
+
+def test_hosted_uses_default_workspace_and_local_uses_fixture(monkeypatch):
+    @compiles(JSONB, "sqlite")
+    def sqlite_jsonb(*_args, **_kwargs):
+        return "JSON"
+
+    monkeypatch.setenv("MCP_DATABASE_URL", "sqlite://")
+    app = database_app()
+    with app.app_context():
+        db.create_all()
+        primary = Workspace(name="Default")
+        db.session.add(primary)
+        db.session.flush()
+        primary_id = primary.id
+        fixture_id = seed()
+        fixture_file_id = db.session.query(File.id).join(Topic).filter(
+            Topic.workspace_id == fixture_id
+        ).first()[0]
+
+    monkeypatch.setattr(server, "database_app", lambda: app)
+    oauth = object()
+    monkeypatch.setattr(server.OAuthResource, "from_environment", lambda: oauth)
+    bindings = []
+    monkeypatch.setattr(server, "create_server", lambda app, workspace_id, *, port, oauth:
+                        bindings.append((workspace_id, oauth)))
+    monkeypatch.setattr(server.uvicorn, "run", lambda *_args, **_kwargs: None)
+
+    server.main(["--mode", "hosted"])
+    server.main(["--mode", "local"])
+    assert bindings == [(primary_id, oauth), (fixture_id, None)]
+    assert "error" in server._invoke(app, primary_id, "open_file", {"file_id": fixture_file_id})
+    assert "error" in server._invoke(app, primary_id, "patch_file", {
+        "file_id": fixture_file_id, "base_revision": 1, "edits": [],
+    })

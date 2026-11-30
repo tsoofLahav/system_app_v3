@@ -1,4 +1,4 @@
-"""Serve the fixture MCP locally or through an authenticated hosted endpoint."""
+"""Serve System App over local or authenticated hosted MCP."""
 
 import argparse
 import json
@@ -20,13 +20,14 @@ from starlette.routing import Route
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from application.bootstrap import default_workspace_id
 from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
 from features.change_review.pending_reviews import upsert_pending_from_proposals
-from infrastructure.persistence.models import AgentPendingReview, File, Topic, db
+from infrastructure.persistence.models import AgentPendingReview, File, Topic, Workspace, db
 
 from .oauth import METADATA_PATH, SCOPE, OAuthResource
-from .pilot import database_app, pilot_workspace
+from .pilot import PILOT_NAME, database_app, pilot_workspace
 
 _READ = frozenset({
     "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
@@ -39,9 +40,8 @@ logger = logging.getLogger(__name__)
 
 def _invoke(app, workspace_id, name, args):
     with app.app_context():
-        workspace = pilot_workspace()
-        if workspace is None or workspace.id != workspace_id:
-            return {"error": "MCP fixture workspace is unavailable"}
+        if db.session.get(Workspace, workspace_id) is None:
+            return {"error": "MCP workspace is unavailable"}
         if name == "patch_file":
             args = dict(args)
             base_revision = args.pop("base_revision")
@@ -53,7 +53,7 @@ def _invoke(app, workspace_id, name, args):
                 Topic.archived_at.is_(None), File.archived_at.is_(None),
             ).with_for_update(of=File).one_or_none()
             if file is None:
-                return {"error": "Live file not found in the fixture workspace"}
+                return {"error": "Live file not found in the connected workspace"}
             if file.content_revision != base_revision:
                 return {"error": "Document changed. Call open_file again before writing."}
             if AgentPendingReview.query.filter_by(file_id=file.id).first() is not None:
@@ -73,7 +73,7 @@ def _invoke(app, workspace_id, name, args):
             db.session.commit()
             return {"status": "pending_review", "review_id": review_ids[0], "file_id": file.id}
         if name not in _READ:
-            return {"error": "Tool is unavailable in the local pilot"}
+            return {"error": "Tool is unavailable over MCP"}
         result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="notify_only")
         if name == "open_file" and not result.get("error"):
             result["base_revision"] = db.session.get(File, result["id"]).content_revision
@@ -81,7 +81,10 @@ def _invoke(app, workspace_id, name, args):
 
 
 def create_server(app, workspace_id, *, port, oauth=None):
-    server = Server("System App MCP Pilot", instructions=_PROMPT.read_text(encoding="utf8"))
+    instructions = _PROMPT.read_text(encoding="utf8")
+    if oauth is None:
+        instructions += "\nThis local connection uses synthetic test data.\n"
+    server = Server("System App MCP", instructions=instructions)
 
     @server.list_tools()
     async def list_tools():
@@ -201,9 +204,15 @@ def main(argv=None):
     oauth = OAuthResource.from_environment() if args.mode == "hosted" else None
     app = database_app()
     with app.app_context():
-        workspace = pilot_workspace()
-        if workspace is None:
-            parser.error("Run python -m infrastructure.mcp_adapter.pilot to seed the fixture workspace.")
+        if args.mode == "hosted":
+            default_id = default_workspace_id()
+            workspace = db.session.get(Workspace, default_id) if default_id is not None else None
+            if workspace is None or workspace.name == PILOT_NAME:
+                parser.error("The application default workspace must exist and cannot be the MCP fixture.")
+        else:
+            workspace = pilot_workspace()
+            if workspace is None:
+                parser.error("Run python -m infrastructure.mcp_adapter.pilot to seed the fixture workspace.")
         workspace_id = workspace.id
     uvicorn.run(create_server(app, workspace_id, port=port, oauth=oauth),
                 host="0.0.0.0" if oauth else "127.0.0.1", port=port)
