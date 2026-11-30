@@ -14,7 +14,7 @@ from infrastructure.mcp_adapter import server
 from infrastructure.mcp_adapter.oauth import METADATA_PATH, SCOPE, OAuthResource
 
 
-def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch):
+def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
     issuer = "https://issuer.example/"
     resource = "https://mcp.example/mcp"
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -52,6 +52,9 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch):
             assert call(client, "tools/list", signed(**bad)).status_code == 401
         for bad in ({"sub": "other-user"}, {"scope": "openid"}):
             assert call(client, "tools/list", signed(**bad)).status_code == 403
+        assert "subject_mismatch" in caplog.text
+        assert "missing_required_scope" in caplog.text
+        assert "other-user" not in caplog.text
         tools = call(client, "tools/list", signed()).json()["result"]["tools"]
         assert tools[0]["_meta"]["securitySchemes"][0]["scopes"] == [SCOPE]
         result = call(client, "tools/call", signed(), {"name": "list_topic_types", "arguments": {}})

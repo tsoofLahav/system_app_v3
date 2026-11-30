@@ -45,3 +45,5 @@ cd system_app_back_end && python -m infrastructure.mcp_adapter.server --mode hos
 ```
 
 Both Render modes read `PORT`. Hosted mode requires authenticated MCP requests and still resolves data only within the fixture workspace. Verify that anonymous requests receive a plain discovery challenge and a valid token for the authorized subject can list the tools.
+
+For a hosted HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.

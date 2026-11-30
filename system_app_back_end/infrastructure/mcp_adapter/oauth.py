@@ -1,10 +1,13 @@
 """OAuth resource settings for a hosted, single-user MCP pilot."""
 
 from dataclasses import dataclass
+import logging
 import os
 from urllib.parse import urlsplit
 
 import jwt
+
+logger = logging.getLogger(__name__)
 
 SCOPE = "system-app:mcp"
 METADATA_PATH = "/.well-known/oauth-protected-resource/mcp"
@@ -68,8 +71,10 @@ class OAuthResource:
         except (jwt.PyJWTError, ValueError):
             return "invalid_token"
         if claims["sub"] != self.subject:
+            logger.warning("MCP authorization denied: subject_mismatch")
             return "insufficient_scope"
         scopes = claims.get("scope", "")
         if not isinstance(scopes, str) or SCOPE not in scopes.split():
+            logger.warning("MCP authorization denied: missing_required_scope")
             return "insufficient_scope"
         return None
