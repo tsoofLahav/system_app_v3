@@ -1,4 +1,4 @@
-"""archive_file tool — always applies immediately, even under review mode."""
+"""Archive applies directly or becomes a document lifecycle proposal."""
 
 from unittest.mock import patch
 
@@ -61,9 +61,7 @@ def test_archive_file_tool_notify_only_does_nothing(database):
     assert db.session.get(File, 1).archived_at is None
 
 
-def test_review_mode_run_still_archives_immediately(database):
-    """Regression: archiving must not be held back or rolled back just
-    because the run's apply_mode is 'review' — it is not a content edit."""
+def test_review_mode_run_proposes_archive_until_approved(database):
     with (
         patch.object(runner, "system_prompt_for_workspace", return_value="test"),
         patch.object(runner, "_model_for_workspace", return_value="test"),
@@ -97,4 +95,10 @@ def test_review_mode_run_still_archives_immediately(database):
     assert result["status"] == "ok"
     db.session.commit()
     db.session.expire_all()
+    assert db.session.get(File, 1).archived_at is None
+    from features.change_review.lifecycle import finish_lifecycle
+    review_id, = result["lifecycle_review_ids"]
+    outcome, status = finish_lifecycle(review_id, 1, [])
+    assert status == 200 and outcome["ok"]
+    db.session.commit()
     assert db.session.get(File, 1).archived_at is not None

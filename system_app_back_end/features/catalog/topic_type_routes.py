@@ -4,6 +4,8 @@ from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import Automation, Topic, TopicType, db
 from application.bootstrap import default_workspace_id
+from features.catalog import topic_operations
+from features.catalog.topic_operations import clean_name as _clean_name, name_clash as _name_clash, workspace_types as _workspace_types
 from infrastructure.http.helpers import apply_updates, get_or_404
 from features.catalog.template_slots import stamp_template_slots
 from features.catalog.type_templates import (
@@ -13,31 +15,6 @@ from features.catalog.type_templates import (
 from areas.objects.services.delete_cascade import delete_topic_cascade
 
 topic_types_bp = Blueprint("topic_types", __name__)
-
-
-def _clean_name(value) -> str:
-    return str(value or "").strip()
-
-
-def _name_clash(workspace_id: int, name: str, name_he: str, *, skip_id: int | None = None):
-    query = TopicType.query.filter_by(workspace_id=workspace_id)
-    if skip_id is not None:
-        query = query.filter(TopicType.id != skip_id)
-    for row in query.all():
-        if name and row.name == name:
-            return True
-        he = (row.name_he or "").strip()
-        if name_he and he and he == name_he:
-            return True
-    return False
-
-
-def _workspace_types(workspace_id: int) -> list[TopicType]:
-    return (
-        TopicType.query.filter_by(workspace_id=workspace_id)
-        .order_by(TopicType.order_index, TopicType.id)
-        .all()
-    )
 
 
 @topic_types_bp.route("/topic-types", methods=["GET"])
@@ -53,29 +30,14 @@ def list_topic_types():
 @topic_types_bp.route("/topic-types", methods=["POST"])
 def create_topic_type():
     data = request.get_json(silent=True) or {}
-    name = _clean_name(data.get("name"))
-    name_he = _clean_name(data.get("name_he"))
-    if not name or not name_he:
-        return jsonify({"error": "english and hebrew names are required"}), 400
     workspace_id = data.get("workspace_id") or default_workspace_id()
     if not workspace_id:
         return jsonify({"error": "workspace_id is required"}), 400
-
-    if _name_clash(workspace_id, name, name_he):
-        return jsonify({"error": "a type with that name already exists"}), 409
-
-    siblings = _workspace_types(workspace_id)
-    order = data.get("order_index")
-    if order is None:
-        order = (siblings[-1].order_index + 1) if siblings else 0
-
-    row = TopicType(
-        workspace_id=workspace_id,
-        name=name,
-        name_he=name_he,
-        order_index=int(order),
-    )
-    db.session.add(row)
+    try:
+        row = topic_operations.create_topic_type(int(workspace_id), data)
+    except (ValueError, TypeError) as error:
+        db.session.rollback()
+        return jsonify({"error": str(error)}), getattr(error, "status", 400)
     db.session.commit()
     return jsonify(row.to_dict()), 201
 

@@ -4,6 +4,7 @@ import ast
 import inspect
 import textwrap
 
+from features.catalog import topic_operations
 from features.catalog import topic_type_routes as type_routes
 from features.catalog import topics_routes as topics_routes
 from features.catalog import type_templates
@@ -38,7 +39,7 @@ def test_topic_carries_its_type():
 
 
 def test_create_topic_accepts_a_type_and_a_clone():
-    source = inspect.getsource(topics_routes.create_topic)
+    source = inspect.getsource(topic_operations.create_topic)
     assert "topic_type_id" in source
     assert "clone_from_topic_id" in source
     assert "clone_topic_content" in source
@@ -46,9 +47,9 @@ def test_create_topic_accepts_a_type_and_a_clone():
 
 
 def test_duplicate_and_type_create_copy_content():
-    source = inspect.getsource(topics_routes.create_topic)
+    source = inspect.getsource(topic_operations.create_topic)
     clone_branch = source.split("clone_from_topic_id", 1)[1]
-    assert "clone_topic_content" in clone_branch.split("elif type_row", 1)[0]
+    assert "db.session.get(Topic, int(clone_from))" in clone_branch.split("elif type_row", 1)[0]
     template_branch = source.split("template_topic_id", 1)[1]
     assert "clone_topic_content" in template_branch
     assert "clone_topic_skeleton" not in template_branch
@@ -81,7 +82,7 @@ def test_hidden_template_is_not_a_live_topic():
 
 
 def test_create_type_requires_english_and_hebrew_names():
-    source = inspect.getsource(type_routes.create_topic_type)
+    source = inspect.getsource(topic_operations.create_topic_type)
     assert "name_he" in source
     assert "english and hebrew names are required" in source
 

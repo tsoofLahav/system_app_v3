@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from infrastructure.persistence.models import AgentConfig, Workspace, db
+from features.ai_actions.services.tool_catalog import TOOL_DEFS
 
 DEFAULT_CONFIG_NAME = "default"
 # `agent_configs.model` once defaulted to a mini model, so rows carry a value
@@ -15,20 +16,7 @@ DEFAULT_CONFIG_NAME = "default"
 # whole app to it. Seeing one of these means "never chosen", so it is cleared
 # and the deployment's model applies. A real override survives.
 LEGACY_DEFAULT_MODELS = frozenset({"gpt-4o-mini", "gpt-4o"})
-DEFAULT_TOOL_ALLOWLIST = [
-    "list",
-    "list_archived",
-    "find_file",
-    "find_object",
-    "open_file",
-    "reference",
-    "patch_file",
-    "rewrite_file",
-    "create_object",
-    "create_file",
-    "views",
-    "connect",
-]
+DEFAULT_TOOL_ALLOWLIST = [tool["name"] for tool in TOOL_DEFS]
 _HERE = Path(__file__).resolve()
 # Monorepo root (…/system_app) when services live under system_app_back_end/areas/…
 REPO_ROOT = _HERE.parents[4]

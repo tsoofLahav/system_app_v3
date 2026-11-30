@@ -734,40 +734,39 @@ def review_status(automation: Automation) -> dict:
                 more = agent.get("pending_review_ids") or []
                 review_ids.extend(int(i) for i in more if i is not None)
     review_ids = list(dict.fromkeys(review_ids))
-    pending = []
-    if review_ids:
-        rows = AgentPendingReview.query.filter(
-            AgentPendingReview.id.in_(review_ids),
-            AgentPendingReview.workspace_id == automation.workspace_id
-        ).all()
-        by_id = {row.id: row.file_id for row in rows}
-        pending = list(dict.fromkeys(by_id[i] for i in review_ids if i in by_id))
+    from .review_tracking import pending_for_run, review_queue_entry
+
+    rows = []
     if latest and "review_refs" in (latest.result or {}):
-        from .review_tracking import pending_for_run
-        pending = [row.file_id for row in pending_for_run(latest)]
-    # A file archived by another step in the same (or a later) run has no
-    # business staying in the walkthrough — it can never finish review.
-    files_by_id = {
-        f.id: f
-        for f in File.query.filter(
-            File.id.in_(pending), File.archived_at.is_(None)
-        ).all()
-    } if pending else {}
-    pending = [fid for fid in pending if fid in files_by_id]
+        rows = pending_for_run(latest)
+    elif review_ids:
+        by_id = {row.id: row for row in AgentPendingReview.query.filter(
+            AgentPendingReview.id.in_(review_ids),
+            AgentPendingReview.workspace_id == automation.workspace_id,
+        ).all()}
+        rows = [by_id[review_id] for review_id in review_ids if review_id in by_id]
+
+    file_ids = [row.file_id for row in rows if row.file_id is not None]
+    files_by_id = {file.id: file for file in File.query.filter(
+        File.id.in_(file_ids), File.archived_at.is_(None)
+    ).all()} if file_ids else {}
+    entries = [row for row in rows if row.file_id in files_by_id
+               or (row.file_id is None and row.lifecycle)]
+    pending = list(dict.fromkeys(row.file_id for row in entries if row.file_id is not None))
     context = (latest.event_context or {}) if latest else {}
     handled = set(context.get("reviewed_topic_ids", []))
-    topics = [t for t in input_topics(automation) if t["id"] not in handled]
+    topics = [topic for topic in input_topics(automation) if topic["id"] not in handled]
     known_topics = {topic["id"] for topic in topics}
-    for file in files_by_id.values():
-        if file.topic_id not in known_topics:
-            topic = db.session.get(Topic, file.topic_id)
+    for row in entries:
+        if row.topic_id not in known_topics:
+            topic = db.session.get(Topic, row.topic_id)
             if topic is not None:
                 topics.append({"id": topic.id, "name": topic.name, "color": topic.color})
                 known_topics.add(topic.id)
     groups = [
         {**topic, "files": [
-            {"id": fid, "name": files_by_id[fid].name}
-            for fid in pending if fid in files_by_id and files_by_id[fid].topic_id == topic["id"]
+            review_queue_entry(row, files_by_id.get(row.file_id))
+            for row in entries if row.topic_id == topic["id"]
         ]}
         for topic in topics
     ]
@@ -782,7 +781,7 @@ def review_status(automation: Automation) -> dict:
         "run_id": latest.id if latest else None,
         "run_completed": bool(latest and latest.status == "completed"),
         "topics": groups,
-        "has_pending_review": bool(pending),
+        "has_pending_review": bool(entries),
         "file_ids": pending,
         "input_received": received,
         "input_task_id": input_task.id if input_task else None,

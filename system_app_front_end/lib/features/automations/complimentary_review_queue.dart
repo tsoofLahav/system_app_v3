@@ -36,12 +36,10 @@ Future<void> openComplimentaryReviewQueue(
       );
       for (final file in files) {
         if (!host.mounted) return;
-        final shown = await openPendingReviewForFile(
+        final shown = await openReviewQueueEntry(
           host,
           state,
-          file['id'] as int,
-          automationQueue: true,
-          fileName: '${file['name'] ?? ''}',
+          file,
           topicName: name,
           topicAccent: accent,
         );

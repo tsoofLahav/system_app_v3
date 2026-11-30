@@ -39,3 +39,5 @@ new document_json ─┘
 Tool results still include `{ diff_hunks, old_document_text, new_document_text }` for debugging. The product path is pending DB + lookalike UI. `POST /files/:id/apply-agent-text` remains for direct apply / finish.
 
 The same `compute_diff` backs `POST /files/:id/diff`.
+
+Document lifecycle proposals use a durable review ID. Added documents store a draft snapshot with a nullable file reference and restore remapped embedded records on acceptance. Moved and archived documents retain their original file and revision. The review-ID endpoints resolve the operation and selected text changes in one transaction.

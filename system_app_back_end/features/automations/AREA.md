@@ -130,3 +130,5 @@ Schema prerequisite: manually apply [`026_skipped_tasks.sql`](../../migrations/0
 Submitted section input is drained by the existing Render automation cron after its scheduled tick. PostgreSQL holds a session advisory lock for the duration of an active run; reconciliation fails a running input job whose lock was lost, a queued job still unclaimed after 15 minutes, or a legacy HTTP input run still marked running after five minutes. These thresholds apply to unclaimed or legacy work. A failed run keeps its input and unlocks the current occurrence's input task. Clients may resend the same submission ID to retrieve its existing run.
 
 Project to Home locks the workspace before changing visit membership. Its savepoint lets the runner record a failed step if the visit flush fails.
+
+Review queues include lifecycle proposals by review ID. An added document can be queued before a live file ID exists.

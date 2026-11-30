@@ -1,10 +1,4 @@
-"""Agent archive_file tool — move a file to archive.
-
-Archiving is a file-lifecycle action, not a content edit: review mode exists
-to gate proposed *text* changes, not this. It always applies immediately,
-even on a review-mode run (only ``notify_only`` — a dry run with no side
-effects at all — holds it back).
-"""
+"""Agent archive_file tool with review and preview modes."""
 
 from __future__ import annotations
 
@@ -24,7 +18,14 @@ def archive_file_tool(*, file_id: int | None, scope: dict, write_mode: str) -> d
     if not file_allowed(file, scope):
         return {"error": "file out of scope", "tool": "archive_file"}
 
-    result = {"tool": "archive_file", "file_id": file.id}
+    if file.archived_at is not None:
+        return {"error": "file is already archived", "tool": "archive_file"}
+    result = {"tool": "archive_file", "file_id": file.id, "topic_id": file.topic_id,
+              "write_mode": write_mode}
+    if write_mode == "review":
+        return {**result, "applied": False,
+                "lifecycle": {"kind": "archived", "source_topic_id": file.topic_id,
+                              "base_revision": file.content_revision, "name": file.name}}
     if write_mode == "notify_only":
         return {**result, "applied": False}
     file_ops.archive_file(file)

@@ -1,6 +1,4 @@
-"""create_file under review mode must not be silently rolled back — same bug
-class as create_object: the file row is real, but nothing marked it as
-needing to survive a pure review-mode run's tool savepoint."""
+"""Create-file review drafts are hidden until acceptance."""
 
 from unittest.mock import patch
 
@@ -12,12 +10,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from infrastructure.persistence.models import db, Workspace, Topic, File, AgentPendingReview
 from features.documents.services.document_v3 import empty_document_json
 from features.ai_actions.services import runner
-from features.change_review.pending_reviews import (
-    build_hunks,
-    finish_pending,
-    upsert_pending_from_proposals,
-)
-from features.ai_actions.services.write_tools import apply_document_text
+from features.change_review.lifecycle import finish_lifecycle
 
 
 @compiles(JSONB, "sqlite")
@@ -41,95 +34,68 @@ def database():
         db.drop_all()
 
 
-def test_review_only_run_still_keeps_the_created_file(database):
+def test_review_draft_can_be_filled_and_accepted_once(database):
+    stage = 0
+
+    def function_calls(_):
+        nonlocal stage
+        stage += 1
+        if stage == 1:
+            return [
+                {"name": "create_topic", "arguments": {"name": "Catalog change", "topic_type_id": None}, "call_id": "topic"},
+                {"name": "create_file", "arguments": {"topic_id": 1, "name": "Split A"}, "call_id": "file"},
+            ]
+        if stage == 2:
+            draft = File.query.filter_by(name="Split A").one()
+            return [
+                {"name": "rewrite_file", "arguments": {"file_id": draft.id, "document_text": "Draft content."}, "call_id": "fill"},
+                {"name": "create_object", "arguments": {"file_id": draft.id, "type": "info", "title": "Draft card", "body": "Card content"}, "call_id": "object"},
+            ]
+        return []
+
     with (
         patch.object(runner, "system_prompt_for_workspace", return_value="test"),
         patch.object(runner, "_model_for_workspace", return_value="test"),
         patch.object(runner, "create_conversation", return_value="conv-1"),
         patch.object(runner, "delete_conversation"),
         patch.object(runner, "create_response", return_value={}),
-        patch.object(
-            runner,
-            "function_calls_from_response",
-            side_effect=[
-                [
-                    {
-                        "name": "create_file",
-                        "arguments": {"topic_id": 1, "name": "Split A"},
-                        "call_id": "1",
-                    }
-                ],
-                [],
-            ],
-        ),
+        patch.object(runner, "function_calls_from_response", side_effect=function_calls),
         patch.object(runner, "output_text_from_response", return_value="Done"),
     ):
-        result = runner.run_agent(
-            prompt="Split it out",
-            workspace_id=1,
-            scope={},
-            apply_mode="review",
-            commit=False,
-        )
+        result = runner.run_agent(prompt="Split it out", workspace_id=1, scope={}, apply_mode="review")
 
     assert result["status"] == "ok"
+    assert Topic.query.filter_by(name="Catalog change").one()
+    assert File.query.filter_by(name="Split A").count() == 0
+    review_id, = result["lifecycle_review_ids"]
+    review = db.session.get(AgentPendingReview, review_id)
+    assert review.file_id is None
+    assert "Draft content." in review.new_agent_text
+    assert "Card content" in review.new_agent_text
+
+    from features.automations.services.review_tracking import topic_review_state
+    from features.automations.services.section_windows import review_status
+    from infrastructure.persistence.models import Automation, AutomationRun
+    entry = topic_review_state(db.session.get(Topic, 1))["files"][0]
+    assert entry["review_id"] == review_id and entry["id"] is None
+    automation = Automation(workspace_id=1, name="Review drafts", scope={"kind": "topic", "topic_id": 1})
+    db.session.add(automation)
+    db.session.flush()
+    db.session.add(AutomationRun(
+        automation_id=automation.id, status="completed",
+        result={"steps": [{"pending_review_ids": [review_id]}]},
+    ))
+    db.session.flush()
+    status = review_status(automation)
+    assert status["has_pending_review"]
+    assert status["topics"][0]["files"][0] == entry
+
+    outcome, status = finish_lifecycle(review_id, 1, [])
+    assert status == 200
     db.session.commit()
-    db.session.expire_all()
-
-    new_file = File.query.filter_by(topic_id=1, name="Split A").first()
-    assert new_file is not None, "the created file must survive a pure review-mode run"
-
-
-def test_filling_the_new_file_shows_as_a_whole_new_file_diff(database):
-    new_file_result = None
-    with (
-        patch.object(runner, "system_prompt_for_workspace", return_value="test"),
-        patch.object(runner, "_model_for_workspace", return_value="test"),
-        patch.object(runner, "create_conversation", return_value="conv-1"),
-        patch.object(runner, "delete_conversation"),
-        patch.object(runner, "create_response", return_value={}),
-        patch.object(
-            runner,
-            "function_calls_from_response",
-            side_effect=[
-                [
-                    {
-                        "name": "create_file",
-                        "arguments": {"topic_id": 1, "name": "Split A"},
-                        "call_id": "1",
-                    }
-                ],
-                [],
-            ],
-        ),
-        patch.object(runner, "output_text_from_response", return_value="Done"),
-    ):
-        runner.run_agent(
-            prompt="Split it out", workspace_id=1, scope={},
-            apply_mode="review", commit=False,
-        )
-    db.session.commit()
-    new_file = File.query.filter_by(topic_id=1, name="Split A").first()
-    assert new_file is not None
-
-    result = apply_document_text(
-        new_file.id, "Split content moved here.",
-        scope={"workspace_id": 1}, write_mode="review", tool_name="patch_file",
-    )
-    assert "error" not in result
-    assert result["review"]["old_document_text"] == ""
-    assert "Split content moved here." in result["review"]["new_document_text"]
-    assert db.session.get(File, new_file.id).document_json == new_file.document_json
-
-    upsert_pending_from_proposals(
-        workspace_id=1, run_key="run-1", proposed_changes=[result]
-    )
-    pending = AgentPendingReview.query.filter_by(file_id=new_file.id).first()
-    assert pending is not None
-    hunks = build_hunks(pending.old_agent_text, pending.new_agent_text)
-    assert hunks
-
-    decisions = [{"hunk_id": h["id"], "choice": "accept"} for h in hunks]
-    outcome = finish_pending(new_file.id, decisions=decisions)
-    assert outcome.get("ok") is True
-    assert "Split content moved here." in outcome.get("chosen_agent_text", "")
+    from features.documents.services.document_agent_text import load_objects_by_id
+    file = db.session.get(File, outcome["file_id"])
+    assert "Draft content." in file.document_json
+    assert len(load_objects_by_id(file.id)) == 1
+    assert finish_lifecycle(review_id, 1, [])[1] == 404
+    assert File.query.filter_by(name="Split A").count() == 1

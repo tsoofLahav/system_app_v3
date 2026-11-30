@@ -55,6 +55,7 @@ class PendingReview {
     required this.oldAgentText,
     required this.newAgentText,
     required this.hunks,
+    this.lifecycle = const {},
   });
 
   factory PendingReview.fromJson(Map<String, dynamic> json) {
@@ -64,6 +65,7 @@ class PendingReview {
       fileId: json['file_id'] as int? ?? 0,
       oldAgentText: json['old_agent_text']?.toString() ?? '',
       newAgentText: json['new_agent_text']?.toString() ?? '',
+      lifecycle: Map<String, dynamic>.from(json['lifecycle'] as Map? ?? const {}),
       hunks: hunksRaw is List
           ? hunksRaw
               .whereType<Map>()
@@ -80,12 +82,41 @@ class PendingReview {
   final String oldAgentText;
   final String newAgentText;
   final List<PendingReviewHunk> hunks;
+  final Map<String, dynamic> lifecycle;
+
+  String? get operation => lifecycle['kind'] as String?;
 }
 
 class PendingReviewService {
   PendingReviewService(this._api);
 
   final ApiService _api;
+
+  Future<PendingReview?> getLifecycle(int reviewId) async {
+    try {
+      final data = await _api.get('/document-reviews/$reviewId') as Map;
+      final pending = data['pending'];
+      return pending is Map
+          ? PendingReview.fromJson(Map<String, dynamic>.from(pending))
+          : null;
+    } on ApiException catch (error) {
+      if (error.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  Future<void> discardLifecycle(int reviewId) async {
+    await _api.delete('/document-reviews/$reviewId');
+  }
+
+  Future<void> finishLifecycle(
+    int reviewId,
+    List<Map<String, String>> decisions,
+  ) async {
+    await _api.post('/document-reviews/$reviewId/finish', {
+      'decisions': decisions,
+    });
+  }
 
   Future<PendingReview?> getForFile(int fileId) async {
     final data =

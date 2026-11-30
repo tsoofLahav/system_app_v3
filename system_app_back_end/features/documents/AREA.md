@@ -178,3 +178,5 @@ fields and relationships.
 ## Atomic file ordering
 
 `GET /topics/<id>/file-order` returns the live file IDs and workspace revision. A versioned PUT to the same path supplies each live file ID exactly once and saves all positions with one receipt. Home uses the [combined Home write](../home_workspace/AREA.md) so owned file positions and the mixed canvas agree.
+
+Document lifecycle reviews use the file operations service to create, move, or archive the accepted document. The snapshot service restores draft content and embedded records with new IDs when the addition is accepted.

@@ -118,6 +118,11 @@ Future<void> _silentDiscardAgentResult(
   AppState state,
   Map<dynamic, dynamic> result,
 ) async {
+  for (final id in (result['lifecycle_review_ids'] as List? ?? const []).whereType<int>()) {
+    try {
+      await state.discardDocumentLifecycleReview(id);
+    } catch (_) {}
+  }
   for (final fileId in pendingFileIdsFromAgentResult(result)) {
     try {
       await state.discardPendingReview(fileId);
@@ -173,6 +178,13 @@ Future<void> presentAgentRunResult(
 
   if (hasPending || hasReview) {
     if (!context.mounted) return;
+    final lifecycleIds =
+        (result['lifecycle_review_ids'] as List? ?? const []).whereType<int>();
+    for (final id in lifecycleIds) {
+      if (!context.mounted) return;
+      await openDocumentLifecycleReview(context, state, id);
+    }
+    if (!context.mounted) return;
     final fileIds = pendingFileIdsFromAgentResult(result);
     final visible = fileIds.where(state.isFileOnScreen).toList();
     if (visible.isNotEmpty) {
@@ -183,7 +195,9 @@ Future<void> presentAgentRunResult(
       );
       return;
     }
-    showAgentMessageSnackBar(context, s['aiReviewOpenFile']);
+    if (lifecycleIds.isEmpty || fileIds.isNotEmpty) {
+      showAgentMessageSnackBar(context, s['aiReviewOpenFile']);
+    }
     return;
   }
 

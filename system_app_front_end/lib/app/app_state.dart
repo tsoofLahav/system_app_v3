@@ -4924,6 +4924,21 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _api.post('/topics/$topicId/review-complete', {'run_ids': runIds});
   }
 
+  Future<PendingReview?> documentLifecycleReview(int reviewId) =>
+      _pendingReviews.getLifecycle(reviewId);
+
+  Future<void> finishDocumentLifecycleReview(
+    int reviewId,
+    List<Map<String, String>> decisions,
+  ) async {
+    await _pendingReviews.finishLifecycle(reviewId, decisions);
+    await softRefreshOpenTopicFiles();
+    await loadArchive();
+  }
+
+  Future<void> discardDocumentLifecycleReview(int reviewId) =>
+      _pendingReviews.discardLifecycle(reviewId);
+
   Future<PendingReview?> pendingReviewForFile(int fileId) {
     return _pendingReviews.getForFile(fileId);
   }

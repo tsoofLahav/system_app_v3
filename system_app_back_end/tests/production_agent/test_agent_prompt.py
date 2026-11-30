@@ -47,8 +47,8 @@ def test_prompt_treats_scope_and_hints_as_context_only():
     """Where the user stands must never read as where the edit has to happen."""
     text = load_prompt_file()
     assert '"this line", "this file", "this topic"' in text
-    assert "yours to read and edit" in text
-    assert "The browse tools find the topic, file or object" in text
+    assert "assigned workspace are available even when they are closed" in text
+    assert "Use `open_topic` to check the type and live files" in text
 
 
 def test_default_tool_allowlist():

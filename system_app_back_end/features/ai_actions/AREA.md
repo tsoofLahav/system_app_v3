@@ -39,7 +39,7 @@ Reasoning models take `reasoning.effort` (env `OPENAI_REASONING_EFFORT`, default
 |-------|----------|
 | **instructions** | `agent_configs.system_prompt` + operational suffix (attached on each Responses turn) |
 | **First user input** | `prompt` + client `scope` (open topic/files as context) + optional tiny `hints` — **no file bodies** |
-| **Tools** | `list`, `list_archived`, `find_file`, `find_object`, `open_file`, `create_file`, `create_object`, `archive_file`, `views`, `connect`, `rename`, `reference`, `patch_file`, `rewrite_file` |
+| **Tools** | The [shared tool catalog](services/tool_catalog.py) declares 21 tools. The runner advertises them to the provider and invokes the same executor an MCP adapter can use. |
 | **Follow-up input** | Tool results only (`function_call_output` items) |
 
 Tools authorize by **workspace membership** (run `workspace_id`), not the FE allow-list. Client `scope` / `hints` are preferred context (`focused_file_id`, open topic). Archived files stay read-only on writes.
@@ -78,7 +78,7 @@ Short-term memory is the OpenAI conversation for that run only. It is dropped wh
 | `views` | `action=list` — views with named sections. `action=assign` — put a task on one view (or `view_id` 0 to remove). `section_name` `""` = Uncategorized. Task by `task_id` or `[TASK_LIST]` `object_id` + title. Membership write; typical outcome **apply**. Service: [`services/views_tool.py`](services/views_tool.py) |
 | `connect` | `action=related` — info↔info map edge (`source_object_id` + `target_object_id`). `action=description` — underline `text` on a host and point it at an info. Host is `source_task_id` (task title) or `source_object_id` (info / table / task-list title). `segment_id` when the same text appears in more than one table cell. Description does not create related. Typical outcome **apply**. Service: [`services/connect_tool.py`](services/connect_tool.py) |
 | `rename` | Rename a topic, file, or view, or set a topic's type. Directly applied rename results count as writes so the run commits the tool savepoint. Home and system topics cannot be renamed or retyped. Service: [`services/rename_tool.py`](services/rename_tool.py) |
-| `archive_file` | Move a live file to archive. A lifecycle action, not a content edit — always applies immediately regardless of the run's `apply_mode` (`notify_only` is the one exception: no side effects). Archiving a file with an open pending review discards that review — it can never finish against a now-read-only file. Service: [`services/archive_file_tool.py`](services/archive_file_tool.py) |
+| `archive_file` | Archive a live file. Review mode stages the operation alongside any text edits. Service: [`services/archive_file_tool.py`](services/archive_file_tool.py) |
 | `reference` | On-demand examples from `content/production_agent/reference.md` (`agent_text` / `tools` / `all`) |
 | `patch_file` | **Partial edits** with `op` add / remove / replace on `document_lines`; typical outcome **review** |
 | `rewrite_file` | Full new agent text for a true whole-file rewrite; typical outcome **apply** when run allows |
@@ -87,7 +87,7 @@ Short-term memory is the OpenAI conversation for that run only. It is dropped wh
 
 Browse helpers: [`services/browse_tools.py`](services/browse_tools.py). Create file: [`services/create_file_tool.py`](services/create_file_tool.py) + [`../documents/services/file_ops.py`](../documents/services/file_ops.py). Create object: [`services/create_object_tool.py`](services/create_object_tool.py) + shared [`create_embed.py`](../embedded_items/create_embed.py). Views: [`services/views_tool.py`](services/views_tool.py). Connect: [`services/connect_tool.py`](services/connect_tool.py). `open_file` payload: [`services/open_file_tool.py`](services/open_file_tool.py). Writes: [`services/write_tools.py`](services/write_tools.py).
 
-**Apply vs review:** the run’s `apply_mode` wins (`review` / `direct_apply` / `notify_only`). Defaults live in **one place**: [`../../application/run_config.py`](../../application/run_config.py) (`DEFAULT_MANUAL_APPLY_MODE`, `DEFAULT_AUTOMATION_APPLY_MODE`). Routes/runner/models import those — do not hardcode fallback strings. Manual **Consult** sends `apply_mode` from the FE toggle (default apply directly). A saved AI action stores its own mode. An automation `ai` step stores its own mode, default review — nobody is watching at 2am. The model does not choose the dialog. `archive_file` is the one deliberate exception: it is a file-lifecycle action, not a content edit, so it ignores `apply_mode` and always applies (`notify_only` still holds it back — that mode means no side effects at all).
+**Apply vs review:** the run’s `apply_mode` wins (`review` / `direct_apply` / `notify_only`). Defaults live in **one place**: [`../../application/run_config.py`](../../application/run_config.py) (`DEFAULT_MANUAL_APPLY_MODE`, `DEFAULT_AUTOMATION_APPLY_MODE`). Routes/runner/models import those — do not hardcode fallback strings. Manual **Consult** sends `apply_mode` from the FE toggle (default apply directly). A saved AI action stores its own mode. An automation `ai` step stores its own mode, default review — nobody is watching at 2am. The model does not choose the dialog. Catalog creation and type assignment apply immediately in review mode. Document creation, movement, and archiving go through Change Review.
 
 The agent never sees or writes raw JSON. It reads and writes **agent text**; the [files area](../documents/AREA.md) converts in both directions.
 
@@ -117,13 +117,13 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 
 | Module | Role |
 |--------|------|
-| [`services/runner.py`](services/runner.py) | Conversation lifecycle, tool dispatch, pending upsert after review rollback |
+| [`services/runner.py`](services/runner.py) | Conversation lifecycle and orchestration of tool outputs and pending reviews |
 | [`../change_review/pending_reviews.py`](../change_review/pending_reviews.py) | Hunks, merge, archive copy via the [shared embed-copy service](../embedded_items/clone_embed.py), finish/discard |
 | [`services/write_tools.py`](services/write_tools.py) | `patch_file` / `rewrite_file`, `commit_agent_file_apply`, diff, mode resolution |
 | [`services/open_file_tool.py`](services/open_file_tool.py) | `open_file` payload (agent text + extras) |
 | [`services/create_file_tool.py`](services/create_file_tool.py) | Empty file in a topic, placed first |
 | [`services/create_object_tool.py`](services/create_object_tool.py) | Embed + pointer; image generation |
-| [`services/archive_file_tool.py`](services/archive_file_tool.py) | Move a file to archive; ignores the run's `apply_mode` (except `notify_only`) |
+| [`services/archive_file_tool.py`](services/archive_file_tool.py) | Archive proposal, preview, or direct write |
 | [`services/views_tool.py`](services/views_tool.py) | List views/sections; assign a task to one view (or remove) |
 | [`services/connect_tool.py`](services/connect_tool.py) | Related info↔info; description text→info |
 | [`services/prompt.py`](services/prompt.py) | Load/seed/sync the system prompt from the DB |
@@ -160,3 +160,8 @@ File ORM writes participate in content_revision version checking. Concurrent sta
 Tool writes run inside a savepoint: review/notify and tool errors roll back only those writes. Pending-review persistence uses a separate savepoint; storage failure returns an error rather than an empty successful review. `run_agent(commit=False)` lets automation callers commit the window, run record and reviews together. Manual callers retain the default final commit.
 
 Topic review API: GET `/topics/:id/pending-reviews` lists pending files across the entire live topic and relevant active automation run IDs. POST `/topics/:id/review-complete` with `run_ids` acknowledges that topic only when no owned pending files remain. Ownership is tracked by review ID plus generation key; a later replacement on the same file is not deleted when an older task is dismissed.
+
+
+## Workspace navigation and adapter interface
+
+The [workspace tools](services/catalog_tools.py) find and open topics, list types, create topics and types, assign a type, and move a document. The executor takes a trusted workspace ID and apply mode separately from model arguments. The caller owns transaction and review persistence. The [review staging service](../change_review/lifecycle.py) captures document drafts and persists lifecycle proposals through the shared review pipeline. A future MCP adapter can reuse these services after establishing workspace authorization.

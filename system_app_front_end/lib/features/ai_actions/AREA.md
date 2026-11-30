@@ -110,3 +110,5 @@ Pending opens once when entering a topic (`TopicView` → `topic_review_queue.da
 Before agent dispatch, flush all mounted document and object text editors and await queued object writes. Required document conflicts show the localized resolve-before-AI instruction. A failed flush prevents dispatch. Document result refreshes enter the per-file DocumentSync coordinator.
 
 Automation walkthroughs pass explicit topic name, accent and file name, and disable automatic on-screen chaining. The dialog blocks back dismissal. Accept/Reject controls stay in a fixed footer on desktop and phone; each choice updates the shared decision map and enables Finish immediately on the last hunk. Topic-level no-change screens are explicit acknowledgements rather than empty file dialogs.
+
+Manual results open lifecycle proposals by review ID, including drafts that do not yet have a file on screen.

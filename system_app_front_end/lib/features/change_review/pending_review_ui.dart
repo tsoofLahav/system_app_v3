@@ -28,6 +28,11 @@ Future<bool> openPendingReviewForFile(
     showed = true;
     final detail = state.selectedDetail;
     final file = detail?.files.where((f) => f.id == fileId).firstOrNull;
+    if (pending.operation != null) {
+      return await openDocumentLifecycleReview(
+        context, state, pending.id, topicName: topicName, topicAccent: topicAccent,
+      );
+    }
     await LookalikeReviewDialog.show(
       context,
       pending: pending,
@@ -56,6 +61,54 @@ Future<bool> openPendingReviewForFile(
     );
   }
   return showed;
+}
+
+Future<bool> openDocumentLifecycleReview(
+  BuildContext context,
+  AppState state,
+  int reviewId, {
+  String? topicName,
+  Color? topicAccent,
+}) async {
+  // Review IDs and file IDs can overlap. Use a distinct guard for drafts.
+  final guard = -reviewId;
+  if (!state.tryBeginPendingReviewDialog(guard)) return false;
+  try {
+    final pending = await state.documentLifecycleReview(reviewId);
+    if (!context.mounted || pending == null) return false;
+    await LookalikeReviewDialog.show(
+      context,
+      pending: pending,
+      strings: state.strings,
+      fileName: pending.lifecycle['name'] as String?,
+      topicName: topicName,
+      topicAccent: topicAccent,
+      onFinish: (decisions) => state.finishDocumentLifecycleReview(reviewId, decisions),
+      onDiscard: () => state.discardDocumentLifecycleReview(reviewId),
+    );
+    return true;
+  } finally {
+    state.endPendingReviewDialog(guard);
+  }
+}
+
+Future<bool> openReviewQueueEntry(
+  BuildContext context,
+  AppState state,
+  Map entry, {
+  required String topicName,
+  required Color? topicAccent,
+}) {
+  final reviewId = entry['review_id'];
+  if (reviewId is int) {
+    return openDocumentLifecycleReview(
+      context, state, reviewId, topicName: topicName, topicAccent: topicAccent,
+    );
+  }
+  return openPendingReviewForFile(
+    context, state, entry['id'] as int, automationQueue: true,
+    fileName: '${entry['name'] ?? ''}', topicName: topicName, topicAccent: topicAccent,
+  );
 }
 
 /// Start the on-screen pending queue (agent result or multi-pane).

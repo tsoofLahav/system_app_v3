@@ -123,6 +123,17 @@ Row 1 = labels, row 2 = values, optional row 3 = colors. Same `\t` cell separato
 
 ## tools
 
+### Navigate and organize topics
+
+- `find_topic`: `{"name":"Training"}`. Read the returned IDs and types before choosing a match.
+- `open_topic`: `{"topic_id":12}`. Check the type and live files, then call `open_file` with the selected file ID.
+- `list_topic_types`: `{}`. Use the returned IDs when assigning a type.
+- `create_topic_type`: `{"name":"Training","name_he":"אימונים"}`.
+- `create_topic`: `{"name":"Weekly training","topic_type_id":5}`. Use null for no type.
+- `set_topic_type`: `{"topic_id":12,"topic_type_id":5}`. Use null to clear the assignment.
+- `move_file`: `{"file_id":7,"topic_id":12}`. The topic ID is the destination.
+- `archive_file`: `{"file_id":7}`. Review runs propose archiving, moving and adding files. Catalog changes in review runs save immediately.
+
 ### `list`
 
 ```json

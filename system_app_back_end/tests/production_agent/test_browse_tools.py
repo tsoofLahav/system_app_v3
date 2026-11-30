@@ -152,13 +152,14 @@ def test_list_archived_skips_topics_with_no_archived_files():
 
 
 def test_runner_wires_list_archived():
-    from features.ai_actions.services.runner import TOOL_DEFS, _dispatch_tool
-    import inspect
+    from features.ai_actions.services import tool_catalog
 
-    assert any(t["name"] == "list_archived" for t in TOOL_DEFS)
-    source = inspect.getsource(_dispatch_tool)
-    assert 'name == "list_archived"' in source
-    assert "list_archived_files" in source
+    assert any(tool["name"] == "list_archived" for tool in tool_catalog.TOOL_DEFS)
+    with patch.object(tool_catalog, "list_archived_files", return_value={"files": []}) as listing:
+        assert tool_catalog.execute_tool(
+            "list_archived", {"topic_id": 2}, workspace_id=1, apply_mode="review",
+        ) == {"files": []}
+    listing.assert_called_once_with(1, topic_id=2)
 
 
 def test_list_files_skips_empty_archived_topic():
@@ -458,6 +459,8 @@ def test_create_file_direct(mock_session, mock_create):
     topic.name = "fitness"
     topic.workspace_id = 1
     topic.archived_at = None
+    topic.is_template = False
+    topic.is_system = False
     mock_session.get.return_value = topic
 
     file_row = MagicMock()

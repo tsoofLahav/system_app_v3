@@ -256,3 +256,10 @@ its pointer atomically; the source remains unchanged. Same-workspace only.
 404 for a missing source, 409 for a stale destination revision. Copies content,
 formatting, tags and task view assignments, but not automation ownership or
 object connections. Images reuse the asset URL, with independent object data.
+
+## Document lifecycle reviews
+
+- `GET /document-reviews/<review_id>` returns the proposal, lifecycle metadata, and text hunks. An added draft has no live `file_id`.
+- `POST /document-reviews/<review_id>/finish` accepts the lifecycle operation with a `decisions` array using the existing hunk format. A move or archive conflicts with a changed source document or invalid destination. An addition is accepted as one document.
+- `DELETE /document-reviews/<review_id>` discards the proposal. Repeating a resolution after the row is gone returns HTTP 404.
+- Agent results include `lifecycle_review_ids`. Topic and automation queue entries for a lifecycle proposal include `review_id` and `operation`.

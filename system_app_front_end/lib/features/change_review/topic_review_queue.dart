@@ -29,8 +29,7 @@ Future<void> openTopicReviewQueue(BuildContext context, AppState state, int topi
     }
     for (final file in files) {
       if (!host.mounted) return;
-      await openPendingReviewForFile(host, state, file['id'] as int,
-        automationQueue: true, fileName: '${file['name']}',
+      await openReviewQueueEntry(host, state, file,
         topicName: '${topic['name']}', topicAccent: accent);
     }
     if (files.isNotEmpty || runIds.isNotEmpty) {

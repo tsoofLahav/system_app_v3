@@ -184,40 +184,38 @@ def upsert_pending_from_proposals(
     proposed_changes: list[dict],
 ) -> list[int]:
     """Replace open pending per file. Caller commits."""
+    from .lifecycle import lifecycle_proposals
+
     saved_ids: list[int] = []
-    for change in proposed_changes:
-        if not isinstance(change, dict):
+    for change in lifecycle_proposals(proposed_changes):
+        if change.get("tool") in {"views", "connect"} and not change.get("lifecycle"):
             continue
-        if change.get("tool") == "views":
-            continue
-        if change.get("tool") == "connect":
-            continue
-        review = change.get("review")
-        if not isinstance(review, dict):
+        lifecycle = change.get("lifecycle") or {}
+        review = change.get("review") or {}
+        if not review and not lifecycle:
             continue
         file_id = change.get("file_id")
-        if file_id is None:
-            continue
-        file = db.session.get(File, int(file_id))
-        if file is None:
-            continue
-        topic = db.session.get(Topic, file.topic_id)
-        if topic is None or int(topic.workspace_id) != int(workspace_id):
+        file = db.session.get(File, int(file_id)) if file_id is not None else None
+        topic_id = file.topic_id if file else change.get("topic_id")
+        topic = db.session.get(Topic, topic_id) if topic_id is not None else None
+        if (topic is None or int(topic.workspace_id) != int(workspace_id)
+                or (file is None and lifecycle.get("kind") != "added")):
             continue
 
         old_agent = str(review.get("old_document_text") or "")
         new_agent = str(review.get("new_document_text") or change.get("document_text") or "")
         old_doc = str(change.get("old_document_json") or "")
         new_doc = str(change.get("new_document_json") or "")
-        if not old_agent and not new_agent:
+        if not old_agent and not new_agent and not lifecycle:
             continue
 
-        existing = AgentPendingReview.query.filter_by(file_id=file.id).first()
+        existing = AgentPendingReview.query.filter_by(file_id=file.id).first() if file else None
         if existing is None:
-            existing = AgentPendingReview(file_id=file.id)
+            existing = AgentPendingReview(file_id=file.id if file else None)
             db.session.add(existing)
         existing.workspace_id = int(workspace_id)
-        existing.topic_id = file.topic_id
+        existing.topic_id = topic.id
+        existing.lifecycle = lifecycle
         existing.run_key = run_key or ""
         existing.old_agent_text = old_agent
         existing.new_agent_text = new_agent
@@ -231,13 +229,17 @@ def upsert_pending_from_proposals(
     return saved_ids
 
 
+def review_payload(row: AgentPendingReview) -> dict:
+    payload = row.to_dict()
+    lifecycle = payload.get("lifecycle") or {}
+    payload["lifecycle"] = {key: value for key, value in lifecycle.items() if key != "snapshot"}
+    payload["hunks"] = build_hunks(row.old_agent_text, row.new_agent_text)
+    return payload
+
+
 def get_pending_for_file(file_id: int) -> dict[str, Any] | None:
     row = AgentPendingReview.query.filter_by(file_id=int(file_id)).first()
-    if row is None:
-        return None
-    data = row.to_dict()
-    data["hunks"] = build_hunks(row.old_agent_text, row.new_agent_text)
-    return data
+    return review_payload(row) if row else None
 
 
 def discard_pending(file_id: int) -> bool:

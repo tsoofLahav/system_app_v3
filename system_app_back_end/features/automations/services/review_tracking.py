@@ -49,10 +49,18 @@ def dismiss_task_reviews(task):
         run.event_context = {**(run.event_context or {}), 'review_dismissed': True}
 
 
+def review_queue_entry(pending, file):
+    if pending.lifecycle:
+        return {"id": pending.file_id, "review_id": pending.id,
+                "name": pending.lifecycle.get("name") or (file.name if file else ""),
+                "operation": pending.lifecycle["kind"]}
+    return {"id": file.id, "name": file.name}
+
+
 def topic_review_state(topic):
     files = File.query.filter_by(topic_id=topic.id).filter(File.archived_at.is_(None)).all()
     pending = AgentPendingReview.query.filter_by(topic_id=topic.id, workspace_id=topic.workspace_id).all()
-    pending_ids = {p.file_id for p in pending}
+    files_by_id = {file.id: file for file in files}
     runs = []
     for run in (AutomationRun.query.join(Automation, Automation.id == AutomationRun.automation_id)
                 .filter(Automation.workspace_id == topic.workspace_id, AutomationRun.status == 'completed').all()):
@@ -66,7 +74,8 @@ def topic_review_state(topic):
         if topic.id in topic_ids and task is not None and task.status == 'active':
             runs.append(run.id)
     return {'topic': {'id': topic.id, 'name': topic.name, 'color': topic.color},
-            'files': [{'id': f.id, 'name': f.name} for f in files if f.id in pending_ids],
+            'files': [review_queue_entry(row, files_by_id.get(row.file_id)) for row in pending
+                      if row.file_id in files_by_id or (row.file_id is None and row.lifecycle)],
             'run_ids': runs}
 
 

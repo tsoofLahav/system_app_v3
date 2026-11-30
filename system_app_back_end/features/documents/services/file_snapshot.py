@@ -76,6 +76,7 @@ def _embed_from_snapshot(dest_file_id: int, row: dict) -> ObjectEmbed:
                 Task(
                     task_list_id=new_list.id,
                     title=str(task.get("title") or ""),
+                    title_spans=copy.deepcopy(task.get("title_spans") or []),
                     status=str(task.get("status") or "active"),
                     due_date=_parse_due(task.get("due_date")),
                     list_order_index=int(

@@ -114,7 +114,19 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
   /// takes over. Touching any change brings it back so a choice can be flipped.
   var _bubbleStoodDown = false;
 
-  List<PendingReviewHunk> get _hunks => widget.pending.hunks;
+  List<PendingReviewHunk> get _hunks =>
+      widget.pending.operation == 'added' ? const [] : widget.pending.hunks;
+
+  String? _operationLabel(AppStrings strings) {
+    return switch (widget.pending.operation) {
+      'added' => strings['reviewDocumentAdded'],
+      'archived' => strings['reviewDocumentArchived'],
+      'moved' => '${strings['reviewDocumentMoved']} · '
+          '${widget.pending.lifecycle['source_topic']} → '
+          '${widget.pending.lifecycle['destination_topic']}',
+      _ => null,
+    };
+  }
 
   @override
   void initState() {
@@ -430,6 +442,8 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (_operationLabel(s) case final operation?)
+                    Text(operation, style: AppTypography.metaStyle),
                   if ((widget.topicName ?? '').isNotEmpty)
                     Container(
                       padding: const EdgeInsets.all(10),
@@ -516,6 +530,10 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
   }
 
   Widget _phonePane(AppStrings s) {
+    if (widget.pending.operation == 'added') {
+      return _pane(label: s['reviewPaneSuggested'], blocks: _newBlocks,
+          controller: _newScroll, oldSide: false);
+    }
     if (_hunks.isEmpty) {
       return Center(
         child: Text(s['reviewNoChanges'], style: AppTypography.metaStyle),
@@ -585,11 +603,11 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
             color: AppColors.text.withValues(alpha: 0.94),
           ),
         ),
-        if ((widget.fileName ?? '').isNotEmpty) ...[
+        if ((widget.fileName ?? '').isNotEmpty || _operationLabel(s) != null) ...[
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              widget.fileName!,
+              [_operationLabel(s), widget.fileName].nonNulls.join(' · '),
               overflow: TextOverflow.ellipsis,
               style: AppTypography.metaStyle,
             ),
@@ -605,6 +623,10 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
   }
 
   Widget _panes(AppStrings s) {
+    if (widget.pending.operation == 'added') {
+      return _pane(label: s['reviewPaneSuggested'], blocks: _newBlocks,
+          controller: _newScroll, oldSide: false);
+    }
     if (_hunks.isEmpty) {
       return Center(
         child: Text(s['reviewNoChanges'], style: AppTypography.metaStyle),

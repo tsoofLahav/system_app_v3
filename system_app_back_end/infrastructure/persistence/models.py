@@ -615,13 +615,14 @@ class AgentPendingReview(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
     topic_id = db.Column(db.Integer, db.ForeignKey("topics.id"), nullable=False)
-    file_id = db.Column(db.Integer, db.ForeignKey("files.id"), nullable=False, unique=True)
+    file_id = db.Column(db.Integer, db.ForeignKey("files.id"), nullable=True, unique=True)
     run_key = db.Column(db.Text, nullable=False, default="")
     old_agent_text = db.Column(db.Text, nullable=False, default="")
     new_agent_text = db.Column(db.Text, nullable=False, default="")
     old_document_json = db.Column(db.Text, nullable=False, default="")
     new_document_json = db.Column(db.Text, nullable=False, default="")
     object_updates = db.Column(JSONB, nullable=False, default=dict)
+    lifecycle = db.Column(JSONB, nullable=False, default=dict)
     tool = db.Column(db.Text, nullable=False, default="patch_file")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -637,6 +638,7 @@ class AgentPendingReview(db.Model):
             "old_document_json": self.old_document_json or "",
             "new_document_json": self.new_document_json or "",
             "object_updates": self.object_updates if self.object_updates is not None else {},
+            "lifecycle": self.lifecycle or {},
             "tool": self.tool or "patch_file",
             "created_at": _iso(self.created_at),
         }

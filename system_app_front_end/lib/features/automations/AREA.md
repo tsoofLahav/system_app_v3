@@ -106,3 +106,5 @@ The scope picker offers only topic types with at least one live, non-system, non
 `push_registration.dart` registers native iOS installations against the active workspace. Registrations serialize across profile switches; enrollment survives restarts to suppress duplicate local notifications during outages. Once enrolled, `section_attention_notifications.dart` reconciles the native badge without creating local banners. Backend APNs and a separate minute cron deliver attention while the app is closed; setup lives in backend `docs/PUSH_NOTIFICATIONS.md`. AppState pauses polling while backgrounded, refreshes immediately on resume, and refreshes metadata every minute alongside the existing five-second file/task tick. View memberships refresh even when the attention signature is unchanged.
 
 Section-window tasks reset when the occurrence closes, rather than at the next start. Pending leftover choices and “I will do it” extensions defer that reset until closure. One-time sections retain their archive behavior.
+
+The companion review queue opens lifecycle proposals by review ID alongside ordinary file reviews.

@@ -11,3 +11,5 @@ Owns the shared SQLAlchemy [models](models.py), relationships and version column
 Apply [migration 029](../../migrations/029_versioned_writes.sql) before deploying the backend that uses this protocol.
 
 Home visits and topic arrangement lock the workspace row with a fresh revision before using the shared snapshot receipt helper. Arrangement also locks the affected file rows before validating positions.
+
+[Migration 030](../../migrations/030_document_lifecycle_reviews.sql) adds lifecycle metadata and allows a pending review to exist before its document is created.
