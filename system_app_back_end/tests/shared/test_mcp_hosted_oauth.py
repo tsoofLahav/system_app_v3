@@ -45,7 +45,11 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
     with TestClient(app, base_url="https://mcp.example") as client:
         assert client.get(METADATA_PATH).json() == oauth.metadata
         tools = call(client, "tools/list").json()["result"]["tools"]
-        assert len(tools) == 10
+        assert {t["name"] for t in tools} == {t["name"] for t in server.TOOL_DEFS}
+        for tool in tools:
+            assert tool["annotations"]["readOnlyHint"] == (tool["name"] in server._READ)
+            if tool["name"] in server._FILE_WRITES:
+                assert "base_revision" in tool["inputSchema"]["required"]
         assert tools[0]["securitySchemes"][0]["scopes"] == [SCOPE]
         assert tools[0]["_meta"]["securitySchemes"] == tools[0]["securitySchemes"]
 
@@ -56,6 +60,7 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
 
         for name, arguments in (
             ("list_topic_types", {}),
+            ("create_file", {"topic_id": 1, "name": "Test"}),
             ("patch_file", {"file_id": 1, "base_revision": 1, "edits": []}),
         ):
             result = invoke(name=name, arguments=arguments)
@@ -129,3 +134,39 @@ def test_hosted_uses_default_workspace_and_local_uses_fixture(monkeypatch):
     assert "error" in server._invoke(app, primary_id, "patch_file", {
         "file_id": fixture_file_id, "base_revision": 1, "edits": [],
     })
+
+
+def test_mcp_document_lifecycle(monkeypatch):
+    @compiles(JSONB, "sqlite")
+    def sqlite_jsonb(*_args, **_kwargs):
+        return "JSON"
+
+    monkeypatch.setenv("MCP_DATABASE_URL", "sqlite://")
+    app = database_app()
+    with app.app_context():
+        db.create_all()
+        wid = seed()
+        other = Workspace(name="Other")
+        db.session.add(other)
+        db.session.commit()
+        other_id = other.id
+
+    def run(tool, **args):
+        return server._invoke(app, wid, tool, args)
+
+    topic = run("create_topic", name="בדיקה", topic_type_id=None)["topic"]["id"]
+    args = {"topic_id": topic, "name": "מסמך חדש"}
+    assert "error" in server._invoke(app, other_id, "create_file", args)
+    assert "error" in run("create_file", topic_id=topic, name=" ")
+    proposal = run("create_file", **args, apply_mode="review")
+    assert proposal["status"] == "pending_review"
+    assert not run("open_topic", topic_id=topic)["files"]
+    fid = run("create_file", **args)["file_id"]
+    assert run("open_topic", topic_id=topic)["files"] == [{"id": fid, "name": args["name"]}]
+    rev = run("open_file", file_id=fid)["base_revision"]
+    assert run("rewrite_file", file_id=fid, base_revision=rev, document_text="שלום")["status"] == "applied"
+    assert "error" in run("archive_file", file_id=fid, base_revision=rev)
+    rev = run("open_file", file_id=fid)["base_revision"]
+    assert run("archive_file", file_id=fid, base_revision=rev)["status"] == "applied"
+    assert not run("open_topic", topic_id=topic)["files"]
+    assert "error" in run("rename", target="file", file_id=fid, name="Archived")

@@ -2,7 +2,7 @@
 
 ![MCP adapter architecture](architecture.svg)
 
-The adapter publishes a subset of the [shared tool catalog](../../features/ai_actions/services/tool_catalog.py) over Streamable HTTP and loads [client instructions](../../../content/production_agent/mcp_instructions.md) at startup. Local mode uses the fixture workspace. Hosted mode uses the same default workspace as the application's bootstrap route.
+The adapter publishes the full [shared tool catalog](../../features/ai_actions/services/tool_catalog.py) over Streamable HTTP and loads [client instructions](../../../content/production_agent/mcp_instructions.md) at startup. Local mode uses the fixture workspace. Hosted mode uses the same default workspace as the application's bootstrap route.
 
 ## Run locally
 
@@ -47,3 +47,5 @@ cd system_app_back_end && python -m infrastructure.mcp_adapter.server --mode hos
 Both Render modes read `PORT`. Hosted mode binds to the application's default workspace at startup and requires a valid token for the authorized subject on every tool invocation. Verify that anonymous clients can list schemas, that calls without a token receive an OAuth challenge, and that an authenticated read returns data from the default workspace.
 
 For a hosted OAuth denial or transport HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.
+
+The OAuth test compares the published names against TOOL_DEFS. Classify each new tool explicitly. Existing document edits, object insertion, moves and archives require the open_file revision and reject pending reviews. These operations and create_file support review. Other writes save immediately through the shared executor.

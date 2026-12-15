@@ -33,24 +33,39 @@ _READ = frozenset({
     "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
     "find_file", "open_file", "find_object", "reference",
 })
-_WRITE = frozenset({"patch_file"})
+_FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "move_file", "archive_file"})
+_WRITE = _FILE_WRITES | frozenset({
+    "create_file", "create_topic", "create_topic_type", "set_topic_type",
+    "views", "connect", "rename",
+})
 _PROMPT = Path(__file__).resolve().parents[3] / "content/production_agent/mcp_instructions.md"
 logger = logging.getLogger(__name__)
+
+
+def _save_review(workspace_id, result):
+    ids = upsert_pending_from_proposals(
+        workspace_id=workspace_id, run_key=f"mcp:{uuid4()}", proposed_changes=[result],
+    )
+    if not ids:
+        return {"status": "no_changes"}
+    db.session.commit()
+    return {"status": "pending_review", "review_id": ids[0], "file_id": result.get("file_id")}
 
 
 def _invoke(app, workspace_id, name, args):
     with app.app_context():
         if db.session.get(Workspace, workspace_id) is None:
             return {"error": "MCP workspace is unavailable"}
-        if name == "patch_file":
+        if name in _FILE_WRITES:
             args = dict(args)
-            base_revision = args.pop("base_revision")
+            base_revision = args.pop("base_revision", None)
             apply_mode = args.pop("apply_mode", DEFAULT_MANUAL_APPLY_MODE)
             if apply_mode not in ("direct_apply", "review"):
-                return {"error": "Invalid patch_file apply_mode"}
+                return {"error": "Invalid file apply_mode"}
             file = db.session.query(File).join(Topic, File.topic_id == Topic.id).filter(
                 File.id == args["file_id"], Topic.workspace_id == workspace_id,
                 Topic.archived_at.is_(None), File.archived_at.is_(None),
+                Topic.is_system.is_(False), Topic.is_template.is_(False),
             ).with_for_update(of=File).one_or_none()
             if file is None:
                 return {"error": "Live file not found in the connected workspace"}
@@ -64,14 +79,34 @@ def _invoke(app, workspace_id, name, args):
             if apply_mode == "direct_apply":
                 db.session.commit()
                 status = "applied" if result["applied"] else "no_changes"
-                return {"status": status, "file_id": file.id}
-            review_ids = upsert_pending_from_proposals(
-                workspace_id=workspace_id, run_key=f"mcp:{uuid4()}", proposed_changes=[result],
-            )
-            if not review_ids:
-                return {"status": "no_changes"}
+                response = {"status": status, "file_id": file.id}
+                if "object_id" in result:
+                    response["object_id"] = result["object_id"]
+                return response
+            return _save_review(workspace_id, result)
+        if name == "create_file" and args.get("apply_mode") == "review":
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="review")
+            return result if "error" in result else _save_review(workspace_id, result)
+        if name == "rename":
+            if args.get("target") == "file":
+                live = db.session.query(File).join(Topic).filter(
+                    File.id == args.get("file_id"), Topic.workspace_id == workspace_id,
+                    File.archived_at.is_(None), Topic.archived_at.is_(None),
+                    Topic.is_system.is_(False), Topic.is_template.is_(False),
+                ).one_or_none()
+                if live is None:
+                    return {"error": "Live file not found in the connected workspace"}
+            elif args.get("target") in ("topic", "topic_type"):
+                if not Topic.query.filter_by(id=args.get("topic_id"), workspace_id=workspace_id,
+                                             archived_at=None, is_template=False).first():
+                    return {"error": "Live topic not found in the connected workspace"}
+        if name in _WRITE:
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="direct_apply")
+            if "error" in result:
+                db.session.rollback()
+                return result
             db.session.commit()
-            return {"status": "pending_review", "review_id": review_ids[0], "file_id": file.id}
+            return result
         if name not in _READ:
             return {"error": "Tool is unavailable over MCP"}
         result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="notify_only")
@@ -95,12 +130,13 @@ def create_server(app, workspace_id, *, port, oauth=None):
                 continue
             parameters = schema["parameters"]
             description = schema["description"]
-            if name == "patch_file":
+            if name in _FILE_WRITES or name == "create_file":
+                revision = {"base_revision": {"type": "integer", "minimum": 1}} if name in _FILE_WRITES else {}
                 parameters = {
                     **parameters,
                     "properties": {
                         **parameters["properties"],
-                        "base_revision": {"type": "integer", "minimum": 1},
+                        **revision,
                         "apply_mode": {
                             "type": "string",
                             "enum": ["direct_apply", "review"],
@@ -108,12 +144,16 @@ def create_server(app, workspace_id, *, port, oauth=None):
                             "description": "Use review only when the user explicitly asks to approve the edit before saving.",
                         },
                     },
-                    "required": [*parameters["required"], "base_revision"],
+                    "required": [*parameters["required"], *revision],
                 }
+                if revision:
+                    description += " Use base_revision from open_file."
                 description += (
-                    " Use base_revision from open_file. Saves directly by default."
+                    " Saves directly by default."
                     " Set apply_mode to review only when the user explicitly requests review."
                 )
+            elif name in _WRITE:
+                description += " Changes are saved immediately."
             auth_fields = {}
             if oauth is not None:
                 schemes = [{"type": "oauth2", "scopes": [SCOPE]}]
