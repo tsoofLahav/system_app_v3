@@ -737,6 +737,10 @@ class AppStrings {
     'editConflictUseAgent': "Keep the agent's",
     'editConflictKeepYours': 'Keep yours',
     'fileMenu': 'File actions',
+    'archiveTopic': 'Archive topic',
+    'archiveTopicBody': 'Move “{name}” and all its files to Archive and remove it from the main menu?',
+    'restoreTopic': 'Restore topic',
+    'restoreTopicBody': 'Return “{name}” to the main menu? Its files will stay in Archive.',
     'archiveFile': 'Archive file',
     'archiveFileTitle': 'Archive file?',
     'archiveFileBody':
@@ -1542,6 +1546,10 @@ class AppStrings {
     'editConflictUseAgent': 'גרסת הסוכן',
     'editConflictKeepYours': 'הגרסה שלכם',
     'fileMenu': 'פעולות על הקובץ',
+    'archiveTopic': 'העבר נושא לארכיון',
+    'archiveTopicBody': 'להעביר את ״{name}״ וכל הקבצים שלו לארכיון ולהסיר אותו מהתפריט הראשי?',
+    'restoreTopic': 'שחזר נושא',
+    'restoreTopicBody': 'להחזיר את ״{name}״ לתפריט הראשי? הקבצים יישארו בארכיון.',
     'archiveFile': 'העבר לארכיון',
     'archiveFileTitle': 'להעביר לארכיון?',
     'archiveFileBody':

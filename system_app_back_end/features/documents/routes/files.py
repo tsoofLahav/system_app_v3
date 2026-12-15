@@ -138,6 +138,8 @@ def update_file(file_id):
         topic = db.session.get(Topic, file.topic_id)
         if topic is not None and getattr(topic, "is_system", False):
             return jsonify({"error": "system reports stay in archive"}), 400
+        if topic is not None:
+            topic.archived_at = None
         file_ops.unarchive_file(file)
     promote_legacy_embeds(file)
     # Pointers removed from the file body must drop the object rows too

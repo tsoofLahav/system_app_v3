@@ -23,3 +23,5 @@ A type is a row in `topic_types`, not a tag. Each type has an English `name` and
 Run `python -m pytest -q tests/files/test_topic_types.py tests/files/test_topic_file_layout.py tests/files/test_system_topics.py tests/automations/test_file_targets.py`.
 
 The [topic operations service](topic_operations.py) supplies workspace-scoped type lookup, protected-topic checks, bilingual type creation, and template-aware topic creation to HTTP and the agent.
+
+POST /topics/:id/archive timestamps an ordinary topic and its live files in one transaction. Home, templates and system topics are protected.

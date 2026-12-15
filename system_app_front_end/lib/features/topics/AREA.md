@@ -9,3 +9,5 @@ Owns the topic screen, topic creation, appearance, topic types, and template edi
 - AppState continues to coordinate session and navigation state. The catalog API and save barriers are unchanged.
 
 Run `flutter test test/files/topic_types_test.dart test/files/launch_snapshot_store_test.dart` from the frontend project.
+
+TopicService archives a topic through POST /topics/:id/archive.

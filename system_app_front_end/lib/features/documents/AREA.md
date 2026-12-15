@@ -545,3 +545,5 @@ Bounded `DialogFormattedField` editors enable internal scrolling in `FormattedTe
 ## File order persistence
 
 [FileService](data/file_service.dart) sends one complete versioned order per topic through the shared write queue. The server validates the current live file membership before applying positions. Home arrangements use the [Home workspace adapter](../home_workspace/AREA.md).
+
+Archive loads topics with include_archived=true separately from the live list. Restoring a file makes its topic visible again.

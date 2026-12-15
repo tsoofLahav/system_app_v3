@@ -1466,10 +1466,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final entries = <ArchiveTopicEntry>[];
     ArchiveTopicEntry? daily;
     try {
-      for (final topic in allTopics) {
+      final topics = await _topics.listTopics(
+        workspaceId: workspaceId,
+        includeArchived: true,
+      );
+      for (final topic in topics) {
         if (topic.isTemplate) continue;
         final page = await _archive.listArchivedForTopic(topic.id, limit: 0);
-        if (page.total == 0 && !topic.isSystem) continue;
+        if (page.total == 0 && !topic.isSystem && !topic.isArchived) continue;
         final entry = ArchiveTopicEntry(
           topic: topic,
           archivedFileCount: page.total,
@@ -1558,6 +1562,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final host = allTopics.where((t) => t.id == file.topicId).firstOrNull;
     if (host != null && host.isSystem) return;
     await _files.updateFile(file.id, {'archived_at': null});
+    if (host == null || host.isArchived) {
+      allTopics = await _topics.listTopics(workspaceId: workspaceId);
+    }
     archiveAgentTextByFileId.remove(file.id);
     final topic = selectedArchiveTopic;
     if (selectedDetail?.topic.id == file.topicId) {
@@ -1565,7 +1572,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     await loadArchive();
     if (topic != null && _archiveIndexHasTopic(topic.id)) {
-      await selectArchiveTopic(topic);
+      await selectArchiveTopic(allTopics.where((t) => t.id == topic.id).firstOrNull ?? topic);
     } else {
       _leaveArchive();
     }
@@ -1699,6 +1706,34 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       );
     }
     notifyListeners();
+  }
+
+  Future<void> archiveTopic(Topic topic) async {
+    await _flushEditors();
+    await _topics.archiveTopic(topic.id);
+    allTopics = allTopics.where((t) => t.id != topic.id).toList();
+    final wasOpen = selectedTopic?.id == topic.id;
+    if (wasOpen) {
+      selectedTopic = null;
+      selectedDetail = null;
+    }
+    for (final file in broughtFiles.where((f) => f.topicId == topic.id)) {
+      await dismissBroughtFile(file.id);
+    }
+    filesById.removeWhere((_, file) => file.topicId == topic.id);
+    notifyListeners();
+    if (wasOpen && !isArchiveMode && !isViewMode && !isDiagramMode) {
+      final home = activeTopics.where((t) => t.isMain).firstOrNull;
+      if (home != null) await selectTopic(home);
+    }
+    await loadArchive();
+  }
+
+  Future<void> restoreTopic(Topic topic) async {
+    await _topics.updateTopic(topic.id, {'archived_at': null});
+    allTopics = await _topics.listTopics(workspaceId: workspaceId);
+    await loadArchive();
+    if (selectedArchiveTopic?.id == topic.id) _leaveArchive();
   }
 
   Future<void> deleteTopic(Topic topic) async {

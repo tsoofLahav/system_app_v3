@@ -1,3 +1,6 @@
+from datetime import datetime
+
+from features.documents.services.file_ops import archive_file
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import EntityTag, File, ObjectEmbed, Tag, TaskList, Topic, db
@@ -108,6 +111,18 @@ def update_topic(topic_id):
     result = topic.to_dict()
     result["tags"] = _tags_for_topic(topic.id)
     return jsonify(result)
+
+
+@topics_bp.route("/topics/<int:topic_id>/archive", methods=["POST"])
+def archive_topic(topic_id):
+    topic = get_or_404(Topic, topic_id)
+    if is_home_topic(topic) or is_system_topic(topic) or topic.is_template:
+        return jsonify({"error": "cannot archive this topic"}), 400
+    topic.archived_at = topic.archived_at or datetime.utcnow()
+    for file in File.query.filter_by(topic_id=topic.id, archived_at=None).all():
+        archive_file(file, when=topic.archived_at)
+    db.session.commit()
+    return jsonify(topic.to_dict())
 
 
 @topics_bp.route("/topics/<int:topic_id>", methods=["DELETE"])

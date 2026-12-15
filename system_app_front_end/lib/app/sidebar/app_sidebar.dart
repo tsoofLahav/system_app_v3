@@ -893,7 +893,12 @@ class _TopicTile extends StatelessWidget {
       globalPosition: globalPosition,
       isRtl: s.isRtl,
       entries: [
-        AppContextMenuItem(value: 'edit', label: s['edit']),
+        if (topic.isArchived)
+          AppContextMenuItem(value: 'restore', label: s['restoreTopic'])
+        else
+          AppContextMenuItem(value: 'edit', label: s['edit']),
+        if (onDelete != null)
+          AppContextMenuItem(value: 'archive', label: s['archiveTopic']),
         if (onDuplicate != null)
           AppContextMenuItem(value: 'duplicate', label: s['duplicateTopic']),
         if (onDelete != null)
@@ -906,6 +911,33 @@ class _TopicTile extends StatelessWidget {
     );
 
     if (!context.mounted) return;
+    if (action == 'archive' || action == 'restore') {
+      final archive = action == 'archive';
+      final label = s[archive ? 'archiveTopic' : 'restoreTopic'];
+      final ok = await showAppConfirmDialog(
+        context: context,
+        title: label,
+        message: s[archive ? 'archiveTopicBody' : 'restoreTopicBody']
+            .replaceAll('{name}', topic.name),
+        confirmLabel: label,
+        cancelLabel: s['cancel'],
+      );
+      if (!ok || !context.mounted) return;
+      try {
+        if (archive) {
+          await state.archiveTopic(topic);
+        } else {
+          await state.restoreTopic(topic);
+        }
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())),
+          );
+        }
+      }
+      return;
+    }
     if (action == 'edit') onEdit();
     if (action == 'duplicate') await onDuplicate?.call();
     if (action == 'delete') onDelete?.call();

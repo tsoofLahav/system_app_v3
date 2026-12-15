@@ -44,6 +44,10 @@ class TopicService {
     return Topic.fromJson(data);
   }
 
+  Future<void> archiveTopic(int id) async {
+    await _api.post('/topics/$id/archive', {});
+  }
+
   Future<void> deleteTopic(int id) async {
     await _api.delete('/topics/$id');
   }
