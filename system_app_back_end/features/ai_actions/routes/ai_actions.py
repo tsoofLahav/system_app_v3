@@ -19,6 +19,7 @@ from features.ai_actions.services.action_bar import (
     slots_from_order,
     topic_extra_after_claim,
 )
+from features.ai_actions.services.model_choices import valid_model
 from features.ai_actions.services.runner import run_agent
 
 ai_actions_bp = Blueprint("ai_actions", __name__)
@@ -190,6 +191,8 @@ def reorder_ai_action_bar():
 @ai_actions_bp.route("/ai-actions", methods=["POST"])
 def create_ai_action():
     data = request.get_json(silent=True) or {}
+    if not valid_model(data.get("model", "")):
+        return jsonify({"error": "Unsupported agent model"}), 400
     name = _clean_name(data.get("name"))
     name_he = _clean_name(data.get("name_he"))
     if not name or not name_he:
@@ -201,6 +204,7 @@ def create_ai_action():
         workspace_id=workspace_id,
         name=name,
         name_he=name_he,
+        model=data.get("model", ""),
         prompt=data.get("prompt") or "",
         apply_mode=data.get("apply_mode") or DEFAULT_MANUAL_APPLY_MODE,
         icon=data.get("icon") or "",
@@ -242,6 +246,9 @@ def create_ai_action():
 def update_ai_action(action_id):
     row = get_or_404(AiAction, action_id)
     data = request.get_json(silent=True) or {}
+
+    if "model" in data and data["model"] != row.model and not valid_model(data["model"]):
+        return jsonify({"error": "Unsupported agent model"}), 400
 
     if "topic_id" in data or "topic_type_id" in data:
         will_be_topic = "topic_id" in data and data.get("topic_id") not in (None, "")
@@ -305,7 +312,7 @@ def update_ai_action(action_id):
     apply_updates(
         row,
         data,
-        {"prompt", "apply_mode", "icon", "requires_user_input", "user_input_prompt"},
+        {"prompt", "model", "apply_mode", "icon", "requires_user_input", "user_input_prompt"},
     )
     db.session.commit()
     return jsonify(row.to_dict())
@@ -325,6 +332,7 @@ def run_ai_action(action_id):
     data = request.get_json(silent=True) or {}
     result = run_agent(
         prompt=action.prompt,
+        model_override=action.model,
         workspace_id=action.workspace_id,
         scope=data.get("scope") or {},
         apply_mode=action.apply_mode,

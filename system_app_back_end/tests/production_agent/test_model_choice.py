@@ -95,3 +95,53 @@ def test_chat_model_still_gets_temperature():
     kwargs = _sent_kwargs("gpt-4o")
     assert kwargs["temperature"] == 0.2
     assert "reasoning" not in kwargs
+
+
+def test_chat_model_selection_and_default(monkeypatch):
+    from flask import Flask
+    from features.ai_actions.routes import agent
+    from features.ai_actions.services import model_choices
+
+    app = Flask(__name__)
+    app.register_blueprint(agent.agent_bp)
+    client = app.test_client()
+    monkeypatch.setattr(model_choices, "_cached", (0, ()))
+    ids = MagicMock(return_value=["gpt-5-mini", "gpt-5-mini-2026-01-01", "gpt-image-2"])
+    monkeypatch.setattr(model_choices, "available_model_ids", ids)
+    run = MagicMock(return_value={"status": "ok"})
+    monkeypatch.setattr(agent, "run_agent", run)
+    body = {"prompt": "hello", "workspace_id": 1}
+    assert client.post("/agent/run", json=body).status_code == 200
+    assert run.call_args.kwargs["model_override"] == ""
+    ids.assert_not_called()
+    assert client.get("/agent/models").json == ["gpt-5-mini"]
+    assert client.post("/agent/run", json=dict(body, model="gpt-5-mini")).status_code == 200
+    assert run.call_args.kwargs["model_override"] == "gpt-5-mini"
+    assert client.post("/agent/run", json=dict(body, model="other")).status_code == 400
+    ids.assert_called_once()
+
+
+def test_action_model_round_trip_and_automation(monkeypatch):
+    from flask import Flask
+    from features.ai_actions.routes import ai_actions
+    from features.automations.services.actions.ai import _prompt_and_mode
+    from infrastructure.persistence.models import AiAction, db
+
+    app = Flask(__name__)
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+    db.init_app(app)
+    app.register_blueprint(ai_actions.ai_actions_bp)
+    monkeypatch.setattr(ai_actions, "valid_model", lambda v: v in ("", "gpt-5-mini"))
+    with app.app_context():
+        AiAction.__table__.create(db.engine)
+        action = AiAction(workspace_id=1, name="Test", name_he="בדיקה", prompt="hi")
+        db.session.add(action)
+        db.session.commit()
+        path = f"/ai-actions/{action.id}"
+        client = app.test_client()
+        for model in ("gpt-5-mini", ""):
+            assert client.patch(path, json={"model": model}).json["model"] == model
+            assert _prompt_and_mode({"action_id": action.id})[2] == model
+            with patch.object(ai_actions, "run_agent", return_value={}) as run:
+                assert client.post(path + "/run", json={}).status_code == 200
+                assert run.call_args.kwargs["model_override"] == model

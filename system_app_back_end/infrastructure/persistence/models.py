@@ -436,6 +436,7 @@ class AiAction(db.Model):
     name = db.Column(db.Text, nullable=False)
     name_he = db.Column(db.Text)
     prompt = db.Column(db.Text, nullable=False, default="")
+    model = db.Column(db.Text, nullable=False, default="")
     apply_mode = db.Column(db.Text, nullable=False, default=DEFAULT_MANUAL_APPLY_MODE)
     icon = db.Column(db.Text, nullable=False, default="")
     # 1..7 = fixed AI-bar seat (unique among non-topic actions; keys ⌘2–⌘8).
@@ -458,6 +459,7 @@ class AiAction(db.Model):
             "name": self.name,
             "name_he": self.name_he or "",
             "prompt": self.prompt or "",
+            "model": self.model or "",
             "apply_mode": self.apply_mode,
             "icon": self.icon or "",
             "bar_slot": self.bar_slot,

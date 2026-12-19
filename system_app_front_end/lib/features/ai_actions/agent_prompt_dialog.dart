@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'agent_model_field.dart';
+
 import '../../app/app_state.dart';
 import '../../infrastructure/localization/app_strings.dart';
 import '../documents/editor/document_editor_controller.dart';
@@ -26,6 +28,7 @@ class AgentPromptRequest {
   const AgentPromptRequest({
     required this.prompt,
     required this.applyMode,
+    this.model = '',
     required this.outcome,
     this.name = '',
     this.nameHe = '',
@@ -39,6 +42,7 @@ class AgentPromptRequest {
 
   final String prompt;
   final String applyMode;
+  final String model;
   final AgentPromptOutcome outcome;
   final String name;
   final String nameHe;
@@ -82,6 +86,7 @@ Future<void> runAgentPrompt(BuildContext context, AppState state) async {
         nameHe: request.nameHe,
         prompt: request.prompt,
         applyMode: request.applyMode,
+        model: request.model,
         icon: request.iconKey,
         barSlot: request.topicId != null ? null : request.barSlot,
         topicId: request.topicId,
@@ -102,6 +107,7 @@ Future<void> runAgentPrompt(BuildContext context, AppState state) async {
     final result = await state.runAgentPrompt(
       request.prompt,
       applyMode: request.applyMode,
+      model: request.model,
       selectedText: selectedMark?.text,
     );
     if (result == null) return;
@@ -140,6 +146,7 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
   final _promptFocus = FocusNode();
   final _name = TextEditingController();
   final _nameHe = TextEditingController();
+  var _model = '';
   var _applyMode = 'direct_apply';
   var _saving = false;
   var _iconKey = defaultActionIconKey;
@@ -185,6 +192,7 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
   AgentPromptRequest _request(AgentPromptOutcome outcome) => AgentPromptRequest(
     prompt: _prompt.text.trim(),
     applyMode: _applyMode,
+    model: _model,
     outcome: outcome,
     name: _name.text.trim(),
     nameHe: _nameHe.text.trim(),
@@ -204,7 +212,9 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
     final binding = widget.state.shortcutBindings.bindingFor(
       ShortcutActionIds.aiActionSlot(slot),
     );
-    return binding.isValid ? binding.displayLabel() : '${aiFixedBarSlots.indexOf(slot) + 1}';
+    return binding.isValid
+        ? binding.displayLabel()
+        : '${aiFixedBarSlots.indexOf(slot) + 1}';
   }
 
   String? _placeHint(AppStrings s) {
@@ -261,6 +271,13 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
               minLines: 3,
               maxLines: 8,
             ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AgentModelField(
+            strings: s,
+            load: widget.state.agentModels,
+            value: _model,
+            onChanged: (value) => setState(() => _model = value),
           ),
           const SizedBox(height: DialogFieldStyle.fieldGap),
           AppDialogChoiceField<String>(

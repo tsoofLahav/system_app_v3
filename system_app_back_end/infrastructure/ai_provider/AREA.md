@@ -5,3 +5,5 @@
 ![AI provider architecture](architecture.svg)
 
 Run `python -m pytest -q tests/production_agent/test_model_choice.py` from the backend.
+
+available_model_ids lists provider IDs for the agent picker with a five-second timeout. AI Actions filters and caches the choices.

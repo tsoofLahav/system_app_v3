@@ -1,3 +1,4 @@
+from features.ai_actions.services.model_choices import valid_model, agent_models
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import File, db
@@ -13,6 +14,11 @@ from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 agent_bp = Blueprint("agent", __name__)
 
 
+@agent_bp.get("/agent/models")
+def list_agent_models():
+    return jsonify(agent_models())
+
+
 @agent_bp.route("/agent/run", methods=["POST"])
 def agent_run():
     data = request.get_json(silent=True) or {}
@@ -22,7 +28,11 @@ def agent_run():
         return jsonify({"error": "prompt and workspace_id are required"}), 400
 
     apply_mode = data.get("apply_mode") or DEFAULT_MANUAL_APPLY_MODE
+    model = data.get("model", "")
+    if not valid_model(model):
+        return jsonify({"error": "Unsupported agent model"}), 400
     result = run_agent(
+        model_override=model,
         prompt=prompt,
         workspace_id=int(workspace_id),
         scope=data.get("scope") or {},

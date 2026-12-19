@@ -160,3 +160,9 @@ def output_text_from_response(response: Any) -> str:
                 if value:
                     chunks.append(str(value))
     return "\n".join(chunks).strip()
+
+
+def available_model_ids() -> list[str]:
+    """Bound latency for the optional model picker."""
+    client = _client().with_options(timeout=5, max_retries=0)
+    return [model.id for model in client.models.list()]

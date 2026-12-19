@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'agent_model_field.dart';
+
 import '../../app/app_state.dart';
 import '../documents/rich_text/dialog_formatted_field.dart';
 import '../../infrastructure/ui/action_icon_picker.dart';
@@ -52,6 +54,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
   late final TextEditingController _name;
   late final TextEditingController _nameHe;
   late final TextEditingController _prompt;
+  late String _model;
   late String _applyMode;
   late String _iconKey;
   late bool _onBar;
@@ -75,6 +78,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
     _userInputPrompt = TextEditingController(
       text: existing?.userInputPrompt ?? '',
     );
+    _model = existing?.model ?? '';
     _applyMode = existing?.applyMode ?? defaultConsultApplyMode;
     _iconKey = (existing == null || existing.icon.isEmpty)
         ? defaultActionIconKey
@@ -131,6 +135,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
           nameHe: _nameHe.text.trim(),
           prompt: _prompt.text.trim(),
           applyMode: _applyMode,
+          model: _model,
           icon: _iconKey,
           barSlot: _scopeKind == AiActionScopeKind.topic
               ? null
@@ -151,6 +156,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
           'name_he': _nameHe.text.trim(),
           'prompt': _prompt.text.trim(),
           'apply_mode': _applyMode,
+          'model': _model,
           'icon': _iconKey,
           'topic_id': _scopeKind == AiActionScopeKind.topic ? _topicId : null,
           'topic_type_id': _scopeKind == AiActionScopeKind.type
@@ -231,6 +237,13 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
               minLines: 2,
               maxLines: 8,
             ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AgentModelField(
+            strings: s,
+            load: widget.state.agentModels,
+            value: _model,
+            onChanged: (value) => setState(() => _model = value),
           ),
           const SizedBox(height: DialogFieldStyle.fieldGap),
           AppDialogChoiceField<String>(

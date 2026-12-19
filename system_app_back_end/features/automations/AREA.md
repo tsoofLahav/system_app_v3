@@ -132,3 +132,5 @@ Submitted section input is drained by the existing Render automation cron after 
 Project to Home locks the workspace before changing visit membership. Its savepoint lets the runner record a failed step if the visit flush fails.
 
 Review queues include lifecycle proposals by review ID. An added document can be queued before a live file ID exists.
+
+Saved AI steps inherit the current action model for every topic. Inline prompts use the workspace default.

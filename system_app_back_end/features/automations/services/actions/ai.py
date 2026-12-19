@@ -15,26 +15,26 @@ from application.run_config import DEFAULT_AUTOMATION_APPLY_MODE
 from features.ai_actions.services.runner import run_agent
 
 
-def _prompt_and_mode(params: dict) -> tuple[str, str] | dict:
+def _prompt_and_mode(params: dict) -> tuple[str, str, str] | dict:
     action_id = params.get("action_id")
     if action_id is None:
         return (params.get("prompt") or "").strip(), (
             params.get("apply_mode") or DEFAULT_AUTOMATION_APPLY_MODE
-        )
+        ), ""
 
     action = db.session.get(AiAction, int(action_id))
     if action is None:
         return {"error": f"saved action {action_id} no longer exists"}
     return (action.prompt or "").strip(), (
         params.get("apply_mode") or action.apply_mode or DEFAULT_AUTOMATION_APPLY_MODE
-    )
+    ), action.model
 
 
 def ai(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
     resolved = _prompt_and_mode(params)
     if isinstance(resolved, dict):
         return resolved
-    prompt, apply_mode = resolved
+    prompt, apply_mode, model = resolved
     if not prompt:
         return {"error": "the AI step has no prompt"}
 
@@ -59,6 +59,7 @@ def ai(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
             )
         result = run_agent(
             prompt=topic_prompt,
+            model_override=model,
             workspace_id=workspace_id,
             scope=scope,
             apply_mode=apply_mode,

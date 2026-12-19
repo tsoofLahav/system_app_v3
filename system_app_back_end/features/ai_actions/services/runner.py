@@ -98,6 +98,7 @@ def run_agent(
     prompt: str,
     workspace_id: int,
     scope: dict | None,
+    model_override: str = "",
     apply_mode: str | None = None,
     context: dict | None = None,
     hints: dict | None = None,
@@ -111,7 +112,7 @@ def run_agent(
     hints = _with_time_hints(_clean_hints(merged_hints))
 
     instructions = system_prompt_for_workspace(workspace_id)
-    model = _model_for_workspace(workspace_id)
+    model = model_override or _model_for_workspace(workspace_id)
     # First message still shows topic/file context from the client; tools use workspace.
     first_input = _first_turn_input(prompt=prompt, scope=scope, hints={**hints, "apply_mode": apply_mode})
     scope["_draft_file_ids"] = set()

@@ -2008,6 +2008,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String nameHe,
     required String prompt,
     required String applyMode,
+    String model = '',
     String icon = '',
     int? barSlot,
     int? topicTypeId,
@@ -2024,6 +2025,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       nameHe: nameHe,
       prompt: prompt,
       applyMode: applyMode,
+      model: model,
       icon: icon,
       barSlot: barSlot,
       topicTypeId: topicTypeId,
@@ -4928,9 +4930,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     };
   }
 
+  Future<List<String>> agentModels() => _agent.models();
+
   Future<Map<String, dynamic>?> runAgentPrompt(
     String prompt, {
     String? applyMode,
+    String model = '',
     String? selectedText,
   }) async {
     if (workspaceId == null) return null;
@@ -4945,6 +4950,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         scope: agentRunScope(),
         hints: agentRunHints(selectedText: selectedText),
         applyMode: applyMode,
+        model: model,
       );
       return result;
     } finally {

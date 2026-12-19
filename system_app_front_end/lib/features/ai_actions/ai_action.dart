@@ -12,6 +12,7 @@ class AiAction {
     required this.name,
     required this.prompt,
     required this.applyMode,
+    this.model = '',
     this.nameHe = '',
     this.icon = '',
     this.barSlot,
@@ -27,6 +28,7 @@ class AiAction {
   final String nameHe;
   final String prompt;
   final String applyMode;
+  final String model;
 
   /// Key into the action icon vocabulary ([`action_icons.dart`]), not a code
   /// point — the set is ours to change without touching stored rows.
@@ -70,6 +72,7 @@ class AiAction {
     name: json['name'] as String,
     nameHe: json['name_he'] as String? ?? '',
     prompt: json['prompt'] as String? ?? '',
+    model: json['model'] as String? ?? '',
     applyMode: json['apply_mode'] as String? ?? defaultConsultApplyMode,
     icon: json['icon'] as String? ?? '',
     barSlot: json['bar_slot'] as int?,

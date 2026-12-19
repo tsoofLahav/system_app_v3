@@ -13,3 +13,5 @@ Apply [migration 029](../../migrations/029_versioned_writes.sql) before deployin
 Home visits and topic arrangement lock the workspace row with a fresh revision before using the shared snapshot receipt helper. Arrangement also locks the affected file rows before validating positions.
 
 [Migration 030](../../migrations/030_document_lifecycle_reviews.sql) adds lifecycle metadata and allows a pending review to exist before its document is created.
+
+Migration 031 adds ai_actions.model. Empty means inherit at run time.

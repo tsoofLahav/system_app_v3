@@ -112,3 +112,5 @@ Before agent dispatch, flush all mounted document and object text editors and aw
 Automation walkthroughs pass explicit topic name, accent and file name, and disable automatic on-screen chaining. The dialog blocks back dismissal. Accept/Reject controls stay in a fixed footer on desktop and phone; each choice updates the shared decision map and enables Finish immediately on the last hunk. Topic-level no-change screens are explicit acknowledgements rather than empty file dialogs.
 
 Manual results open lifecycle proposals by review ID, including drafts that do not yet have a file on screen.
+
+AgentModelField loads /agent/models for both dialogs. Each new prompt starts on Default. Saving a prompt as an action preserves the selection. Editing an action can clear it back to Default.
