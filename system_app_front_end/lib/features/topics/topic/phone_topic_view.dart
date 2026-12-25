@@ -1,3 +1,4 @@
+import '../../../app/layout/file_drop.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
@@ -52,6 +53,11 @@ class _PhoneTopicViewState extends State<PhoneTopicView> {
     }
     if (widget.files.isEmpty) {
       _currentPage = 0;
+      _publishVisibleName();
+      return;
+    }
+    if (state.presentation.holdPhoneSlot &&
+        _currentPage < widget.files.length) {
       _publishVisibleName();
       return;
     }
@@ -152,15 +158,19 @@ class _PhoneTopicViewState extends State<PhoneTopicView> {
         AppBottomBarMetrics.phonePeekInset,
         AppBottomBarMetrics.phoneVerticalPeek,
       ),
-      child: DocumentPane(
-        key: ValueKey(file.id),
-        topic: paneTopic,
-        file: file,
-        state: state,
-        accent: TopicAppearance.accentFor(paneTopic),
-        isBrought: state.isBroughtFileOnCanvas(widget.topic, file.id),
-        autoOpenPendingReview: isCurrent,
-        onDelete: () => state.deleteFile(file),
+      child: FileDropSlot(
+        controller: state.presentation.drops,
+        fileId: file.id,
+        child: DocumentPane(
+          key: ValueKey(file.id),
+          topic: paneTopic,
+          file: file,
+          state: state,
+          accent: TopicAppearance.accentFor(paneTopic),
+          isBrought: state.isBroughtFileOnCanvas(widget.topic, file.id),
+          autoOpenPendingReview: isCurrent,
+          onDelete: () => state.deleteFile(file),
+        ),
       ),
     );
   }

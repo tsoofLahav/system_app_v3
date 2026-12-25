@@ -1,3 +1,5 @@
+import 'visit_swipe.dart';
+import 'file_drop.dart';
 import 'file_browse_surface.dart';
 import 'package:flutter/material.dart';
 
@@ -39,18 +41,38 @@ class FileLayoutBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final layout = FileLayouts.byId(effectiveLayoutId(layoutId, files.length));
 
-    Widget pane(AppFile file, {bool browsing = false}) => SizedBox.expand(
-      child: DocumentPane(
-        key: PageStorageKey('topic-${topic.id}-file-${file.id}'),
-        topic: state.canvasTopicFor(topic, file),
-        file: file,
-        state: state,
-        autoOpenPendingReview: !browsing,
-        accent: TopicAppearance.accentFor(state.canvasTopicFor(topic, file)),
-        isBrought: state.isBroughtFileOnCanvas(topic, file.id),
-        onDelete: () => onDeleteFile(file),
-      ),
-    );
+    Widget pane(AppFile file, {bool browsing = false}) {
+      final child = SizedBox.expand(
+        child: DocumentPane(
+          key: PageStorageKey('topic-${topic.id}-file-${file.id}'),
+          topic: state.canvasTopicFor(topic, file),
+          file: file,
+          state: state,
+          autoOpenPendingReview: !browsing,
+          accent: TopicAppearance.accentFor(state.canvasTopicFor(topic, file)),
+          isBrought: state.isBroughtFileOnCanvas(topic, file.id),
+          onDelete: () => onDeleteFile(file),
+        ),
+      );
+      final visit = state.isBroughtFileOnCanvas(topic, file.id);
+      final body = browsing ? IgnorePointer(child: child) : child;
+      final content = visit
+          ? VisitSwipe(
+              state: state,
+              fileId: file.id,
+              sideways: layout.id == FileLayouts.hero,
+              enabled: state.presentation.browsing,
+              child: body,
+            )
+          : body;
+      if (browsing) return content;
+      return FileDropSlot(
+        controller: state.presentation.drops,
+        fileId: file.id,
+        child: content,
+      );
+    }
+
     final p = state.presentation;
     final detail = state.selectedDetail;
     if (p.browsing &&

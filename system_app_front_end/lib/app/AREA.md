@@ -311,3 +311,5 @@ The sidebar opens information boards separately from task views. AppState flushe
 The sidebar footer create menu is the only sidebar entry for adding task views and information boards. PhoneBottomBar hosts BoardBar for the selected board.
 
 PhoneTopBar uses the same pill as Add to toggle the topic window tray. The phone pager stays mounted below the overlay.
+
+FileDropSlot reports the document under a dragged tray preview. Arrange previews the insertion until Save. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.

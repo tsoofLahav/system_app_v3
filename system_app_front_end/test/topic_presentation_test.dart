@@ -1,3 +1,4 @@
+import 'package:system_app_front_end/features/home_workspace/home_visit_layout.dart';
 import 'package:flutter/gestures.dart';
 import 'package:system_app_front_end/infrastructure/http/api_service.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,12 @@ const work = Topic(id: 2, workspaceId: 1, name: 'Work', fileLayout: 'split');
 
 class _Api extends ApiService {
   @override
-  Future<dynamic> get(String path) async => [];
+  Future<dynamic> get(String path) async {
+    if (path == '/files/42') {
+      return <String, dynamic>{'id': 42, 'name': 'Visit', 'topic_id': 2};
+    }
+    return [];
+  }
 }
 
 class FakeState extends AppState {
@@ -38,6 +44,21 @@ class FakeState extends AppState {
   }
   List<int>? saved;
   int? brought;
+  int? destination;
+  final visits = <int>{};
+  @override
+  bool isBroughtFile(int id) => visits.contains(id);
+  @override
+  Future<void> dismissBroughtFile(int id) async {
+    visits.remove(id);
+  }
+
+  @override
+  Future<void> placeBroughtFile(BrowseFileEntry entry, int targetId) async {
+    brought = entry.file.id;
+    destination = targetId;
+  }
+
   bool fail = false;
   @override
   Future<String> loadPreviewAgentText(int fileId) async => 'sample';
@@ -306,4 +327,174 @@ void main() {
       },
     );
   }
+
+  test(
+    'placing a visit interleaves owned files and visits without copying',
+    () {
+      const layout = BroughtFileLayout(visitIds: [8], order: [1, 8, 2]);
+      final result = layout.addVisit(9, layout.order, targetId: 8);
+      expect(result.order, [1, 9, 8, 2]);
+      expect(result.visitIds, [9, 8]);
+      expect(result.removeVisit(9, result.order).order, layout.order);
+    },
+  );
+  for (final bring in [false, true]) {
+    testWidgets('drop preview on a document, bring=$bring', (tester) async {
+      final app = FakeState(
+        bring
+            ? const Topic(
+                id: 1,
+                workspaceId: 1,
+                name: 'Home',
+                fileLayout: 'split',
+              )
+            : work,
+      );
+      if (bring) {
+        app.selectedDetail = TopicDetail(
+          topic: app.selectedTopic!,
+          files: [
+            AppFile(id: 21, topicId: 1, name: 'First'),
+            AppFile(id: 22, topicId: 1, name: 'Second'),
+          ],
+        );
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: TopicView(state: app)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await app.toggleTopicMode(bring ? TopicMode.bring : TopicMode.arrange);
+      await tester.pumpAndSettle();
+      final card = find.byType(OverlayFilePreviewCard).first;
+      final rect = tester.getRect(find.byType(DocumentPane).last);
+      final target = Offset(rect.center.dx, rect.bottom - 75);
+      final start = tester.getCenter(card);
+      final gesture = await tester.startGesture(start);
+      for (var i = 1; i <= 15; i++) {
+        await gesture.moveTo(Offset.lerp(start, target, i / 15)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(app.presentation.drops.hover.value, bring ? 22 : 2);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      if (bring) {
+        expect(app.brought, 1);
+        expect(app.destination, 22);
+        expect(app.presentation.hasTray, isFalse);
+      } else {
+        expect(app.saved, isNull);
+        expect(app.agentRunScope()['file_ids'], [2, 1]);
+        await tester.tap(find.text(app.strings['save']));
+        await tester.pumpAndSettle();
+        expect(app.saved, [2, 1, 3, 4, 5, 6]);
+      }
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+    });
+  }
+  for (final layout in ['split', 'hero']) {
+    testWidgets('only visits can be dismissed across the $layout paging axis', (
+      tester,
+    ) async {
+      final topic = Topic(
+        id: 1,
+        workspaceId: 1,
+        name: 'Home',
+        fileLayout: layout,
+      );
+      final app = FakeState(topic)..visits.add(2);
+      app.selectedDetail = TopicDetail(topic: topic, files: files);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: TopicView(state: app)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await app.toggleTopicMode(TopicMode.browse);
+      await tester.pumpAndSettle();
+      final pane = find.byWidgetPredicate(
+        (w) => w is DocumentPane && w.file.id == 2,
+      );
+      final rect = tester.getRect(pane);
+      final delta = layout == 'hero'
+          ? Offset(rect.width * .65, 0)
+          : Offset(0, -rect.height * .65);
+      await tester.dragFrom(rect.center, delta * .14);
+      await tester.pumpAndSettle();
+      expect(app.visits, {2});
+      await tester.dragFrom(rect.center, delta);
+      await tester.pumpAndSettle();
+      expect(app.visits, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+    });
+  }
+
+  for (final layout in ['split', 'hero']) {
+    testWidgets(
+      'Home $layout places a live visit then removes it without touching the source',
+      (tester) async {
+        final topic = Topic(
+          id: 1,
+          workspaceId: 1,
+          name: 'Home',
+          fileLayout: layout,
+        );
+        final app = AppState(api: _Api())
+          ..allTopics = [topic, work]
+          ..selectedTopic = topic;
+        final owned = [
+          for (int i = 1; i <= 2; i++)
+            AppFile(id: i, topicId: 1, name: 'Local $i', orderIndex: i),
+        ];
+        app.selectedDetail = TopicDetail(topic: topic, files: owned);
+        final entry = BrowseFileEntry(
+          topic: work,
+          file: AppFile(id: 42, topicId: 2, name: 'Visit'),
+        );
+        final hero = layout == 'hero';
+        await app.placeBroughtFile(entry, hero ? 1 : 2);
+        expect(
+          app.orderedFilesFor(topic, owned).map((f) => f.id),
+          hero ? [42, 1, 2] : [1, 42, 2],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: TopicView(state: app)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final pane = find.byWidgetPredicate(
+          (w) => w is DocumentPane && w.file.id == 42,
+        );
+        final original = tester.state(pane);
+        expect(app.canBrowse, isTrue);
+        await app.toggleTopicMode(TopicMode.browse);
+        await tester.pumpAndSettle();
+        if (hero) expect(tester.state(pane), same(original));
+        final rect = tester.getRect(pane);
+        await tester.dragFrom(
+          rect.center,
+          hero ? Offset(-rect.width * .7, 0) : Offset(0, -rect.height * .65),
+        );
+        await tester.pumpAndSettle();
+        expect(app.broughtFiles, isEmpty);
+        expect(app.filesById[42]!.topicId, 2);
+        expect(app.orderedFilesFor(topic, owned), owned);
+        expect(app.presentation.browsing, isFalse);
+        await tester.pumpWidget(const SizedBox());
+        app.dispose();
+      },
+    );
+  }
+  test('trackpad momentum cannot remove the next visit', () {
+    final p = TopicPresentationController();
+    expect(p.shouldDismiss(1, Duration.zero, -25), isFalse);
+    expect(p.shouldDismiss(1, const Duration(milliseconds: 40), -70), isTrue);
+    expect(p.shouldDismiss(2, const Duration(milliseconds: 70), -150), isFalse);
+    expect(p.shouldDismiss(2, const Duration(milliseconds: 420), -100), isTrue);
+    p.dispose();
+  });
 }

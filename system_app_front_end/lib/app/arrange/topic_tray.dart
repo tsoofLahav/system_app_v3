@@ -35,11 +35,22 @@ class TopicTray extends StatelessWidget {
           if (!p.hasTray || p.topicId != topicId) {
             return const SizedBox.shrink();
           }
-          return TopTray(
-            key: ValueKey((topicId, p.mode)),
-            child: p.mode == TopicMode.windows
-                ? TopicWindows(state: state, topicId: topicId)
-                : FileTray(state: state, arrange: p.mode == TopicMode.arrange),
+          return ValueListenableBuilder<bool>(
+            valueListenable: p.drops.outside,
+            builder: (_, outside, child) => AnimatedOpacity(
+              opacity: outside ? 0.08 : 1,
+              duration: const Duration(milliseconds: 110),
+              child: child,
+            ),
+            child: TopTray(
+              key: ValueKey((topicId, p.mode)),
+              child: p.mode == TopicMode.windows
+                  ? TopicWindows(state: state, topicId: topicId)
+                  : FileTray(
+                      state: state,
+                      arrange: p.mode == TopicMode.arrange,
+                    ),
+            ),
           );
         },
       ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,104 @@ class _FileTrayState extends State<FileTray> {
     layoutId: effectiveLayoutId(app.layoutFor(topic), initial.length),
   );
   final scroll = ScrollController();
+  final proxyOffset = ValueNotifier<double>(0);
+  int? pointer;
+  Offset origin = Offset.zero;
+  BrowseFileEntry? dragging;
+  bool droppedOutside = false;
+  int? previewStart;
+  SliverReorderableListState? reorderList;
+
+  void begin(BrowseFileEntry row) {
+    dragging = row;
+    droppedOutside = false;
+    proxyOffset.value = 0;
+  }
+
+  void track(PointerEvent event) {
+    if (pointer != event.pointer || dragging == null) return;
+    final box = context.findRenderObject() as RenderBox;
+    final at = box.globalToLocal(event.position);
+    final drops = app.presentation.drops;
+    if (at.dy > box.size.height + 8 ||
+        event.position.dy - origin.dy > 58 ||
+        (drops.outside.value && at.dy > 56)) {
+      drops.track(event.position);
+      proxyOffset.value = event.position.dy - origin.dy;
+    } else {
+      drops.clear();
+      proxyOffset.value = 0;
+    }
+  }
+
+  void finish(PointerEvent event) {
+    if (pointer != event.pointer) return;
+    track(event);
+    final row = dragging;
+    pointer = null;
+    dragging = null;
+    if (row == null) return;
+    final drops = app.presentation.drops;
+    final target = drops.hover.value;
+    final box = context.findRenderObject() as RenderBox;
+    droppedOutside =
+        drops.outside.value ||
+        event is PointerCancelEvent ||
+        !box.size.contains(box.globalToLocal(event.position));
+    drops.clear();
+    proxyOffset.value = 0;
+    if (event is PointerCancelEvent || target == null || saving) return;
+    if (!widget.arrange) {
+      bring(row, targetId: target);
+      return;
+    }
+    // The horizontal proxy still owns the dragged element until pointer-up
+    // dispatch finishes. Release it before moving any keyed preview.
+    scheduleMicrotask(() async {
+      if (!mounted) return;
+      final list = reorderList;
+      if (list != null && list.mounted) list.cancelReorder();
+      await whenKeyboardIdle();
+      if (!mounted || saving) return;
+      final from = draft.ordered.indexWhere((f) => f.id == row.file.id);
+      final to = (previewStart == null ? initial : draft.ordered).indexWhere(
+        (f) => f.id == target,
+      );
+      if (from < 0 || to < 0 || from == to) return;
+      previewStart ??= app.presentation.start(initial, draft.layoutId);
+      setState(() {
+        draft.move(from, to);
+        index = to;
+      });
+      app.presentation.preview(draft.ordered, previewStart!);
+    });
+  }
+
+  Widget bringCard(BrowseFileEntry row, Widget child) {
+    final feedback = Material(
+      type: MaterialType.transparency,
+      child: Opacity(
+        opacity: .85,
+        child: SizedBox(width: extent, height: 180, child: child),
+      ),
+    );
+    if (isPhoneLayout) {
+      return LongPressDraggable<int>(
+        data: row.file.id,
+        onDragStarted: () => begin(row),
+        feedback: feedback,
+        child: child,
+      );
+    }
+    return Draggable<int>(
+      affinity: Axis.vertical,
+      data: row.file.id,
+      onDragStarted: () => begin(row),
+      feedback: feedback,
+      child: child,
+    );
+  }
+
   final query = TextEditingController();
   final focus = FocusNode();
   final searchFocus = FocusNode();
@@ -70,6 +169,7 @@ class _FileTrayState extends State<FileTray> {
     if (app.presentation.beforeLeave == checkLeave) {
       app.presentation.beforeLeave = null;
     }
+    proxyOffset.dispose();
     focus.dispose();
     searchFocus.dispose();
     scroll.dispose();
@@ -129,17 +229,25 @@ class _FileTrayState extends State<FileTray> {
       ).showSnackBar(SnackBar(content: Text(error)));
       return false;
     }
+    if (previewStart != null && previewStart! < draft.ordered.length) {
+      app.presentation.anchor = draft.ordered[previewStart!].id;
+    }
     if (close) await closeTray();
     return true;
   }
 
-  Future<void> bring(BrowseFileEntry row) async {
+  Future<void> bring(BrowseFileEntry row, {int? targetId}) async {
     if (saving) return;
     setState(() => saving = true);
     try {
       await whenKeyboardIdle();
       if (!mounted) return;
-      await app.setBroughtFile(row);
+      if (targetId == null) {
+        await app.setBroughtFile(row);
+      } else {
+        app.presentation.placingVisit = true;
+        await app.placeBroughtFile(row, targetId);
+      }
       await closeTray();
     } catch (e) {
       if (mounted) {
@@ -156,6 +264,9 @@ class _FileTrayState extends State<FileTray> {
       if (move) draft.move(index, i);
       index = i;
     });
+    if (move && previewStart != null) {
+      app.presentation.preview(draft.ordered, previewStart!);
+    }
     if (!scroll.hasClients) return;
     final x = i * extent;
     final pos = scroll.position;
@@ -204,7 +315,8 @@ class _FileTrayState extends State<FileTray> {
             }
             GestureBinding.instance.pointerSignalResolver.register(event, (_) {
               if (scroll.hasClients) {
-                scroll.position.pointerScroll(event.scrollDelta.dy);}
+                scroll.position.pointerScroll(event.scrollDelta.dy);
+              }
             });
           },
           child: DecoratedBox(
@@ -352,48 +464,89 @@ class _FileTrayState extends State<FileTray> {
                     ),
                   );
                 }
-                return IgnorePointer(
-                  ignoring: saving,
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(
-                      context,
-                    ).copyWith(scrollbars: false),
-                    child: Scrollbar(
-                      controller: scroll,
-                      thumbVisibility: true,
-                      child: widget.arrange
-                          ? ReorderableListView.builder(
-                              scrollController: scroll,
-                              scrollDirection: Axis.horizontal,
-                              itemExtent: extent,
-                              itemCount: rows.length,
-                              buildDefaultDragHandles: false,
-                              onReorder: (from, to) {
-                                if (to > from) to--;
-                                setState(() {
-                                  draft.move(from, to);
-                                  index = to;
-                                });
-                              },
-                              itemBuilder: (context, i) => isPhoneLayout
-                                  ? ReorderableDelayedDragStartListener(
-                                      key: ValueKey(rows[i].file.id),
-                                      index: i,
-                                      child: card(i),
-                                    )
-                                  : ReorderableDragStartListener(
-                                      key: ValueKey(rows[i].file.id),
-                                      index: i,
-                                      child: card(i),
+                return Listener(
+                  onPointerDown: (e) {
+                    if (dragging == null) {
+                      pointer = e.pointer;
+                      origin = e.position;
+                    }
+                  },
+                  onPointerMove: track,
+                  onPointerUp: finish,
+                  onPointerCancel: finish,
+                  child: IgnorePointer(
+                    ignoring: saving,
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(
+                        context,
+                      ).copyWith(scrollbars: false),
+                      child: Scrollbar(
+                        controller: scroll,
+                        thumbVisibility: true,
+                        child: widget.arrange
+                            ? ReorderableListView.builder(
+                                scrollController: scroll,
+                                scrollDirection: Axis.horizontal,
+                                itemExtent: extent,
+                                itemCount: rows.length,
+                                buildDefaultDragHandles: false,
+                                onReorderStart: (i) => begin(rows[i]),
+                                proxyDecorator: (child, _, animation) =>
+                                    ValueListenableBuilder<double>(
+                                      valueListenable: proxyOffset,
+                                      builder: (_, dy, card) =>
+                                          Transform.translate(
+                                            offset: Offset(0, dy),
+                                            child: Opacity(
+                                              opacity: .85,
+                                              child: card,
+                                            ),
+                                          ),
+                                      child: Material(
+                                        type: MaterialType.transparency,
+                                        child: child,
+                                      ),
                                     ),
-                            )
-                          : ListView.builder(
-                              controller: scroll,
-                              scrollDirection: Axis.horizontal,
-                              itemExtent: extent,
-                              itemCount: rows.length,
-                              itemBuilder: (_, i) => card(i),
-                            ),
+                                onReorder: (from, to) {
+                                  if (droppedOutside) return;
+                                  if (to > from) to--;
+                                  setState(() {
+                                    draft.move(from, to);
+                                    index = to;
+                                  });
+                                  if (previewStart != null) {
+                                    app.presentation.preview(
+                                      draft.ordered,
+                                      previewStart!,
+                                    );
+                                  }
+                                },
+                                itemBuilder: (context, i) {
+                                  reorderList = SliverReorderableList.of(
+                                    context,
+                                  );
+                                  return isPhoneLayout
+                                      ? ReorderableDelayedDragStartListener(
+                                          key: ValueKey(rows[i].file.id),
+                                          index: i,
+                                          child: card(i),
+                                        )
+                                      : ReorderableDragStartListener(
+                                          key: ValueKey(rows[i].file.id),
+                                          index: i,
+                                          child: card(i),
+                                        );
+                                },
+                              )
+                            : ListView.builder(
+                                controller: scroll,
+                                scrollDirection: Axis.horizontal,
+                                itemExtent: extent,
+                                itemCount: rows.length,
+                                itemBuilder: (_, i) =>
+                                    bringCard(rows[i], card(i)),
+                              ),
+                      ),
                     ),
                   ),
                 );

@@ -17,3 +17,5 @@ TopicService archives a topic through POST /topics/:id/archive.
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.
 
 Shared TopicPicker excludes Home. TopicTray overlays the desktop canvas or phone pager and chooses windows, bring or arrange.
+
+TopicView previews draft file order through TopicPresentationController. Desktop panes and the current phone page expose document bounds for tray drops. The phone pager stays at the drop position.

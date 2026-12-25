@@ -160,9 +160,7 @@ class _FileBrowseSurfaceState extends State<FileBrowseSurface> {
                         end: widget.vertical ? 0 : gap,
                         bottom: widget.vertical ? gap : 0,
                       ),
-                      child: ExcludeFocus(
-                        child: IgnorePointer(child: widget.builder(context, i)),
-                      ),
+                      child: ExcludeFocus(child: widget.builder(context, i)),
                     ),
                   ),
                 ),

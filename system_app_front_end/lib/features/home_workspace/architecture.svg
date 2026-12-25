@@ -8,4 +8,5 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">Shell and shortcuts</text><text x="138" y="128" text-anchor="middle" font-size="13">Search in TopTray</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Home workspace</text><text x="411" y="128" text-anchor="middle" font-size="13">Catalog · snapshots · merge</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">App session and HTTP</text><text x="684" y="128" text-anchor="middle" font-size="13">Shared file cache · /home-visits</text>
   </g>
 <desc>Home uses TopTray for file search and arrangement, with shared, lazily loaded previews.</desc>
+<desc>Dragging a Bring preview onto a file inserts a single visit at the target index in canvas_order. A normal tap still prepends. Swipe up during horizontal Browse or sideways in the hero layout to remove only the visit, preserving its source file.</desc>
 </svg>

@@ -162,10 +162,13 @@ class _TopicViewState extends State<TopicView> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          PhoneTopicView(
-            state: state,
-            topic: topic,
-            files: state.orderedFilesFor(topic, detail!.files),
+          ListenableBuilder(
+            listenable: state.presentation,
+            builder: (context, _) => PhoneTopicView(
+              state: state,
+              topic: topic,
+              files: state.presentation.previewOrder(state.orderedFilesFor(topic, detail!.files)),
+            ),
           ),
           TopicTray(state: state, topicId: topic.id, phone: true),
         ],

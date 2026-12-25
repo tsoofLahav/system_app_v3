@@ -121,8 +121,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         isDiagramMode || topicDetailStale) {
       return false;
     }
-    final count = orderedFilesFor(detail.topic, detail.files).length;
-    return shownFileCount(layoutFor(detail.topic), count) < count;
+    final files = orderedFilesFor(detail.topic, detail.files);
+    final layout = effectiveLayoutId(layoutFor(detail.topic), files.length);
+    return shownFileCount(layout, files.length) < files.length ||
+        (detail.topic.isMain && layout != FileLayouts.grid &&
+          files.any((f) => isBroughtFile(f.id)));
   }
 
   Future<void> toggleTopicMode(TopicMode mode) async {
@@ -4360,7 +4363,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
-  Future<void> setBroughtFile(BrowseFileEntry entry) async {
+  Future<void> setBroughtFile(BrowseFileEntry entry) => _bringFile(entry);
+
+  Future<void> placeBroughtFile(BrowseFileEntry entry, int targetId) =>
+      _bringFile(entry, targetId: targetId);
+
+  Future<void> _bringFile(BrowseFileEntry entry, {int? targetId}) async {
+    if (targetId != null) await _flushEditors();
     final live = await _files.getFile(entry.file.id);
     _putFile(live);
     final topic =
@@ -4372,15 +4381,24 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final canvas = home == null
         ? <AppFile>[live]
         : orderedFilesFor(home, homeFiles);
-    presentation.anchor = null;
+    if (targetId != null && (home == null || selectedDetail?.topic.id != home.id ||
+        isBroughtFile(live.id) || live.topicId == home.id ||
+        !canvas.any((file) => file.id == targetId))) {
+      throw StateError(strings['orderChanged']);
+    }
+    final layout = _currentHomeVisitLayout.addVisit(live.id,
+        canvas.map((file) => file.id), targetId: targetId);
+    if (targetId == null) {
+      presentation.anchor = null;
+    } else if (presentation.anchor == targetId) {
+      presentation.anchor = live.id;
+    }
     _homeVisitSessionOps.add(HomeVisitOp.add(live.id));
-    _applyHomeVisitLayout(
-      _currentHomeVisitLayout.addVisit(live.id, canvas.map((file) => file.id)),
-    );
+    _applyHomeVisitLayout(layout);
     broughtTopics
       ..removeWhere((id, _) => id == live.id)
       ..[live.id] = topic;
-    final saving = _persistBroughtFileLayout(send: true);
+    final saving = _persistBroughtFileLayout(send: true, reorder: targetId != null);
     await loadEmbedsForFile(live.id, notify: false);
     await whenKeyboardIdle();
     if (!_retired) notifyListeners();
@@ -4388,6 +4406,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> dismissBroughtFile(int fileId) async {
+    if (presentation.browsing) {
+      await _flushEditors();
+      if (!presentation.browsing || !isBroughtFile(fileId)) return;
+    }
     final home = allTopics.where((t) => t.isMain).firstOrNull;
     final homeFiles = home != null && selectedDetail?.topic.id == home.id
         ? selectedDetail!.files
@@ -4395,6 +4417,18 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final canvas = home == null
         ? broughtFiles
         : orderedFilesFor(home, homeFiles);
+    if (presentation.browsing && home != null && presentation.topicId == home.id) {
+      final layout = layoutFor(home);
+      final start = presentation.start(canvas, layout);
+      final remaining = canvas.where((f) => f.id != fileId).toList();
+      final visible = shownFileCount(layout, remaining.length);
+      final offset = effectiveLayoutId(layout, remaining.length) == FileLayouts.hero ? 1 : 0;
+      if (remaining.length <= visible) {
+        presentation.reset();
+      } else {
+        presentation.anchor = remaining[start.clamp(offset, remaining.length - visible + offset)].id;
+      }
+    }
     _homeVisitSessionOps.add(HomeVisitOp.remove(fileId));
     _applyHomeVisitLayout(
       _currentHomeVisitLayout.removeVisit(fileId, canvas.map((file) => file.id)),

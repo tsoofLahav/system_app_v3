@@ -14,7 +14,14 @@ class BroughtFileLayout {
   /// the default: visits first, then Home files by `order_index`.
   final List<int> order;
 
-  BroughtFileLayout addVisit(int id, Iterable<int> canvas) {
+  BroughtFileLayout addVisit(int id, Iterable<int> canvas, {int? targetId}) {
+    if (targetId != null) {
+      final ids = canvas.where((f) => f != id).toList();
+      final index = ids.indexOf(targetId);
+      if (index < 0) throw StateError('Destination file no longer on Home');
+      ids.insert(index, id);
+      return BroughtFileLayout(visitIds: [...visitIds, id]).reorder(ids);
+    }
     return BroughtFileLayout(
       visitIds: [id, ...visitIds.where((visit) => visit != id)],
       order: [id, ...canvas.where((file) => file != id)],

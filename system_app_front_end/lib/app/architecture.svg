@@ -10,4 +10,5 @@
 <desc>The sidebar opens information boards separately from task views. AppState flushes edits before navigation and passes the board and focused window to the agent.</desc>
 <desc>PhoneTopBar uses the same pill as Add to toggle the topic window tray. The phone pager stays mounted below the overlay.</desc>
 <desc>TopicPresentationController coordinates a temporary FileBrowseSurface or a single TopicTray. Only explicit order changes are persisted.</desc>
+<desc>FileDropSlot reports the document under a dragged tray preview. Arrange previews the insertion until Save. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.</desc>
 </svg>
