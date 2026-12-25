@@ -231,3 +231,21 @@ def test_multiple_topics_review_scope_archive_and_clear(database):
     )["result"]
     assert cleared["body"] == "One copy" and not cleared["topic_ids"]
     assert not InformationWindowTopic.query.all()
+
+
+def test_home_cannot_receive_window_links(database):
+    from infrastructure.persistence.models import Topic
+
+    db.session.add(Topic(id=9, workspace_id=1, name="Home"))
+    db.session.commit()
+    board = call("create_information_board", name="Test")["result"]
+    for mode in ("direct_apply", "review"):
+        assert "error" in call(
+            "create_information_window", mode, board_id=board["id"], topic_ids=[1, 9]
+        )
+    current_app.register_blueprint(board_bp)
+    client = current_app.test_client()
+    client.environ_base["HTTP_X_WORKSPACE_ID"] = "1"
+    path = f"/information-boards/{board['id']}/windows"
+    assert client.post(path, json={"topic_id": 9}).status_code == 400
+    assert client.get(path).json == []

@@ -266,4 +266,4 @@ object connections. Images reuse the asset URL, with independent object data.
 
 ## Information window topics
 
-Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.
+Window writes accept ordered, distinct topic_ids excluding Home. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.

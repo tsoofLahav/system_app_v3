@@ -257,6 +257,12 @@ class Boards:
                 raise ValueError("Duplicate topic")
             if "topic_ids" not in a and row.id and len(linked_ids(row)) > 1:
                 raise Conflict("This window has multiple links. Use topic_ids.")
+            from features.home_workspace.home_visits import home_topic_for_workspace
+
+            if ids:
+                home = home_topic_for_workspace(self.wid)
+                if home and home.id in ids:
+                    raise ValueError("Home cannot be linked to information windows")
             replace_links(row, [self.topic(t).id for t in ids])
         if "custom_color" in a:
             color = a["custom_color"]

@@ -11,3 +11,5 @@ The shared tool catalog calls the same service. Preview writes roll back in a sa
 Run `python -m pytest tests/production_agent/test_boards.py` with MCP dependencies installed.
 
 Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.
+
+Window link validation excludes the workspace Home topic for both single and multiple links, through HTTP, agent and MCP.
