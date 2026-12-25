@@ -187,3 +187,47 @@ def test_scoped_automation_and_topic_detach(database):
     )
     detach_topic(1)
     assert call("get_information_window", window_id=shared["id"])["topic_id"] is None
+
+
+def test_multiple_topics_review_scope_archive_and_clear(database):
+    from features.information_boards.service import Boards, detach_topic
+    from infrastructure.persistence.models import Topic, InformationWindowTopic
+
+    db.session.add(Topic(id=2, workspace_id=1, name="Second"))
+    db.session.commit()
+    board = call("create_information_board", name="Shared")["result"]
+    w = call(
+        "create_information_window",
+        board_id=board["id"],
+        topic_ids=[2, 1],
+        body="One copy",
+    )["result"]
+    assert w["topic_id"] == 2 and w["topic_ids"] == [2, 1]
+    for topic in (1, 2):
+        assert call("find_information_windows", topic_id=topic)["windows"] == [w]
+    args = {"window_id": w["id"], "base_revision": w["content_revision"]}
+    for bad in ([1, 1], [1, 999], [None]):
+        assert "error" in call("update_information_window", **args, topic_ids=bad)
+    assert "error" in call("update_information_window", **args, topic_id=None)
+    assert "error" in execute_tool(
+        "delete_information_window",
+        args,
+        workspace_id=1,
+        apply_mode="direct_apply",
+        scope={"_board_topics": [1]},
+    )
+    pending = call("update_information_window", "review", **args, topic_ids=[1, 2])
+    assert Boards(1).find(board_id=board["id"]) == [w]
+    Boards(1).decide(pending["board_review_id"], "accept")
+    detach_topic(1)
+    new = Boards(1).find(topic_id=2)[0]
+    assert new["topic_ids"] == [2] and new["topic_id"] == 2
+    assert not Boards(1).find(topic_id=1)
+    cleared = call(
+        "update_information_window",
+        window_id=w["id"],
+        base_revision=new["content_revision"],
+        topic_ids=[],
+    )["result"]
+    assert cleared["body"] == "One copy" and not cleared["topic_ids"]
+    assert not InformationWindowTopic.query.all()

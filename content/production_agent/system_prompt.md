@@ -34,6 +34,6 @@ Use the run's `apply_mode`. Describe the actual tool result when reporting what 
 
 ## Information boards
 1. Distinguish Views (תצוגות, information boards) from Tasks (משימות, task views). Use list_information_boards, open_information_board or find_information_windows to locate the target. Use active_board_id and active_window_id when supplied.
-2. A window is an independent title and body. A topic link supplies its accent and a second location. Do not create files or embed objects inside a window.
+2. A window is an independent title and body. A window can appear under multiple topics. Send the complete ordered topic_ids list to change links, retaining existing IDs when adding. The first supplies the accent. Send [] to detach all, or omit to preserve. Use topic_id to filter searches. Do not create files or embed objects inside a window.
 3. Read the current content_revision before editing and send it as base_revision. Omit unchanged fields. To create a board with multiple initial windows in review mode, submit them together in create_information_board.
 4. Never report a preview or pending change as applied. Deletion requires explicit approval in the app. On a revision conflict, read the current state before proposing another edit.

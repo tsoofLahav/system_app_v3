@@ -1,3 +1,5 @@
+import 'package:system_app_front_end/features/topics/data/topic.dart';
+import 'package:system_app_front_end/app/widgets/topic_emoji.dart';
 import 'package:flutter/material.dart';
 import 'package:system_app_front_end/infrastructure/ui/app_icons.dart';
 import 'package:system_app_front_end/infrastructure/ui/windows/window_bar.dart';
@@ -43,7 +45,58 @@ class _Api extends ApiService {
   }
 }
 
+class _Navigation extends AppState {
+  _Navigation(_Api api) : super(api: api);
+  int? destination;
+  @override
+  Future<void> selectTopic(Topic topic, {bool preservePainted = false}) async {
+    destination = topic.id;
+  }
+}
+
 void main() {
+  testWidgets('window links persist across filters and navigate individually', (
+    tester,
+  ) async {
+    final api = _Api();
+    final state = _Navigation(api)
+      ..allTopics = const [
+        Topic(id: 11, workspaceId: 1, name: 'Alpha', icon: '🍎'),
+        Topic(id: 12, workspaceId: 1, name: 'Beta', icon: '🌿'),
+      ];
+    await state.boards.refresh();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: BoardPage(state: state, id: 1)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(AppIcons.more));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(state.strings['windowTopic']));
+    await tester.pumpAndSettle();
+    expect(find.byType(TopicEmoji), findsNWidgets(2));
+    await tester.tap(find.text('Beta'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'ALP');
+    await tester.pumpAndSettle();
+    expect(find.text('Beta'), findsNothing);
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(state.strings['save']));
+    await tester.pumpAndSettle();
+    expect(api.row['topic_ids'], [12, 11]);
+    expect(tester.getSize(find.byType(WindowFrame)), const Size(260, 260));
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    expect(state.destination, 11);
+    await tester.tap(find.text('Beta'));
+    await tester.pumpAndSettle();
+    expect(state.destination, 12);
+    await tester.pumpWidget(const SizedBox());
+    state.dispose();
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets(
       'board aligns at start, with floating controls and context menu $direction',

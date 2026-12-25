@@ -24,11 +24,13 @@ class WindowFrame extends StatefulWidget {
     super.key,
     required this.header,
     required this.body,
+    this.footer,
     this.accent,
     this.seed,
     this.draggingTasks = false,
   });
   final Widget header, body;
+  final Widget? footer;
   final Color? accent;
   final int? seed;
   final bool draggingTasks;
@@ -96,6 +98,7 @@ class _WindowFrameState extends State<WindowFrame> {
               widget.header,
               const SizedBox(height: 8),
               Expanded(child: content),
+              if (widget.footer != null) widget.footer!,
             ],
           ),
         ),

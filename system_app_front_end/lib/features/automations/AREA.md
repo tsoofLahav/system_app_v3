@@ -108,3 +108,5 @@ The scope picker offers only topic types with at least one live, non-system, non
 Section-window tasks reset when the occurrence closes, rather than at the next start. Pending leftover choices and “I will do it” extensions defer that reset until closure. One-time sections retain their archive behavior.
 
 The companion review queue opens lifecycle proposals by review ID alongside ordinary file reviews.
+
+TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.

@@ -1,6 +1,6 @@
 """Definitions shared by Responses and the MCP adapter."""
 from infrastructure.persistence.models import db
-from .service import Boards
+from .service import Boards, linked_ids
 
 ID = {"type": "integer", "minimum": 1}
 STRING = {"type": "string"}
@@ -8,7 +8,11 @@ ORDER = {"type": "array", "items": ID}
 FIELDS = {
     "title": STRING,
     "body": STRING,
-    "topic_id": {"type": ["integer", "null"]},
+    "topic_ids": {
+        **ORDER,
+        "uniqueItems": True,
+        "description": "Ordered topic links. First sets color. Empty clears all. Omit to preserve.",
+    },
     "custom_color": {"type": ["string", "null"], "description": "#RRGGBB or null"},
 }
 BOARD = {"board_id": ID}
@@ -87,7 +91,7 @@ WRITES = [
     ),
     tool(
         "update_information_window",
-        "Use content_revision as base_revision. Omit unchanged fields. Null topic_id detaches.",
+        "Use content_revision as base_revision. Omit unchanged fields. Use topic_ids to replace links.",
         EDIT,
         FIELDS,
     ),
@@ -109,7 +113,14 @@ SCHEMAS = {t["name"]: t["parameters"] for t in READ + WRITES}
 
 def invoke(name, args, workspace_id, mode, topic_ids=None):
     svc = Boards(workspace_id)
-    schema = SCHEMAS[name]
+    if name in WRITE_NAMES and "topic_id" in args and "topic_ids" not in args:
+        # Legacy single-link commands remain valid for single-link windows.
+        schema = {
+            **SCHEMAS[name],
+            "properties": {**SCHEMAS[name]["properties"], "topic_id": ID},
+        }
+    else:
+        schema = SCHEMAS[name]
     if set(args) - schema["properties"].keys() or set(schema["required"]) - args.keys():
         return {"error": "Invalid board arguments"}
     try:
@@ -123,8 +134,17 @@ def invoke(name, args, workspace_id, mode, topic_ids=None):
                         "delete_information_window",
                     ):
                         raise ValueError("Board structure outside automation scope")
-                    if "topic_id" in args or name == "create_information_window":
-                        if args.get("topic_id") not in topic_ids:
+                    if "window_id" in args and not set(
+                        linked_ids(svc.window(args["window_id"]))
+                    ).issubset(topic_ids):
+                        raise ValueError("Shared window outside automation scope")
+                    if (
+                        "topic_ids" in args
+                        or "topic_id" in args
+                        or name == "create_information_window"
+                    ):
+                        requested = args.get("topic_ids", [args.get("topic_id")])
+                        if not requested or not set(requested).issubset(topic_ids):
                             raise ValueError("Topic outside automation scope")
             if name in READ_NAMES:
                 return svc.read(name, args)

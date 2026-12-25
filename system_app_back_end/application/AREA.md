@@ -5,3 +5,5 @@ Owns [blueprint registration](registration.py), workspace scoping and bootstrap.
 ![Application composition (Flask) architecture](architecture.svg)
 
 Register the board routes. Workspace scope resolves information through either an embedded object or an owned board window.
+
+Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.

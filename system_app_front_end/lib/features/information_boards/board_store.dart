@@ -4,6 +4,9 @@ import '../../infrastructure/http/api_service.dart';
 
 typedef BoardData = Map<String, dynamic>;
 
+List<int> linkedTopicIds(BoardData row) =>
+    (row['topic_ids'] as List? ?? [row['topic_id']]).whereType<int>().toList();
+
 class BoardStore extends ChangeNotifier {
   BoardStore(this.api);
   final ApiService api;

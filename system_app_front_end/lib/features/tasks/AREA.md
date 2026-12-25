@@ -78,3 +78,5 @@ Run `flutter test test/objects test/automations` from the frontend project.
 Task view frames use the shared 260 px WindowFrame. Keep the heading fixed while the body scrolls. Leave document task lists unconstrained.
 
 ViewChromeMenu shares WindowBar and its icon buttons with information boards.
+
+TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.

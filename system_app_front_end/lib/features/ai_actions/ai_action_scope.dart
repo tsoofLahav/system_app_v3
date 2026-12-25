@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
 import '../../infrastructure/localization/app_strings.dart';
-import '../../infrastructure/ui/dialog_choice_list.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../topics/topic_picker.dart';
 import 'ai_action_bar.dart';
 
 enum AiActionScopeKind { all, type, topic }
@@ -115,12 +116,16 @@ Future<AiActionScopeChoice?> pickAiActionScope({
       break;
     }
   }
-  return showAppChoiceDialog<AiActionScopeChoice>(
+  final topics = {for (final t in state.activeTopics) t.id: t};
+  return showAppDialog<AiActionScopeChoice>(
     context: context,
-    title: s['actionAppliesTo'],
-    cancelLabel: s['cancel'],
-    items: rows,
-    initialIndex: initial,
-    itemBuilder: (context, row, _) => DialogChoiceText(row.title(s)),
+    builder: (_) => TopicPicker<AiActionScopeChoice>(
+      state: state,
+      title: s['actionAppliesTo'],
+      items: rows,
+      initialIndex: initial,
+      topicOf: (row) => topics[row.topicId],
+      label: (row) => row.title(s),
+    ),
   );
 }

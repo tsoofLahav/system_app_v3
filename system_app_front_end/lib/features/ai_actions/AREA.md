@@ -116,3 +116,5 @@ Manual results open lifecycle proposals by review ID, including drafts that do n
 AgentModelField loads /agent/models for both dialogs. Each new prompt starts on Default. Saving a prompt as an action preserves the selection. Editing an action can clear it back to Default.
 
 Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.
+
+TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.

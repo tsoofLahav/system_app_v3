@@ -10,15 +10,16 @@ String _describe(BoardData row, AppState state) {
     return s['delete'];
   if (row.containsKey('ids')) return (row['ids'] as List).join(' → ');
   final children = row['windows'] ?? row['boards'] ?? [];
-  final topic = state.activeTopics
-      .where((t) => t.id == row['topic_id'])
-      .firstOrNull;
+  final names = {
+    for (final t in state.activeTopics) t.id: state.topicDisplayName(t),
+  };
+  final links = linkedTopicIds(row);
   return [
     if (row['id'] != null) '#${row['id']}',
     if (row['name'] != null) row['name'],
     if (row['title'] != null) row['title'],
-    if (topic != null)
-      state.topicDisplayName(topic)
+    if (links.isNotEmpty)
+      links.map((id) => names[id] ?? '#$id').join(', ')
     else if (row['custom_color'] != null)
       row['custom_color'],
     if (row['body'] != null) row['body'],

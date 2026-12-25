@@ -7,7 +7,7 @@ import '../../topics/data/topic.dart';
 import '../../../infrastructure/ui/adaptive_dialog.dart';
 import '../../../infrastructure/ui/app_colors.dart';
 import '../../../infrastructure/ui/app_icons.dart';
-import '../../../infrastructure/ui/app_typography.dart';
+import '../../topics/topic_picker.dart';
 import '../../../infrastructure/ui/confirm_dialog.dart';
 import '../../../infrastructure/ui/dialog_field_style.dart';
 import '../../../infrastructure/ui/dialog_metrics.dart';
@@ -69,7 +69,8 @@ class _PlaceTaskTopicListDialogState extends State<_PlaceTaskTopicListDialog> {
   }
 
   void _seedFromTask(Task task) {
-    final topicId = task.topicId ??
+    final topicId =
+        task.topicId ??
         (task.topicKey != null
             ? int.tryParse(task.topicKey!.replaceFirst('topic_', ''))
             : null);
@@ -232,10 +233,7 @@ class _PlaceTaskTopicListDialogState extends State<_PlaceTaskTopicListDialog> {
           onPressed: _applying ? null : () => Navigator.pop(context),
           child: Text(s['cancel']),
         ),
-        TextButton(
-          onPressed: _applying ? null : _apply,
-          child: Text(s['ok']),
-        ),
+        TextButton(onPressed: _applying ? null : _apply, child: Text(s['ok'])),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -243,7 +241,11 @@ class _PlaceTaskTopicListDialogState extends State<_PlaceTaskTopicListDialog> {
         children: [
           AppDialogPickerField(
             label: s['topicField'],
-            preview: AppIcon(AppIcons.search, size: 16, color: AppColors.textHint),
+            preview: AppIcon(
+              AppIcons.search,
+              size: 16,
+              color: AppColors.textHint,
+            ),
             valueLabel: _topicLabel,
             onTap: _pickTopic,
           ),
@@ -286,96 +288,19 @@ Future<_TopicPick?> _showSearchableTopicDialog({
   required AppState state,
   Topic? selected,
 }) {
+  final rows = [
+    const _TopicPick(),
+    for (final t in state.activeTopics) _TopicPick(topic: t),
+  ];
   return showAppDialog<_TopicPick>(
     context: context,
-    builder: (ctx) => _SearchableTopicDialog(state: state, selected: selected),
+    builder: (_) => TopicPicker<_TopicPick>(
+      state: state,
+      title: state.strings['topicField'],
+      items: rows,
+      initialIndex: rows.indexWhere((r) => r.topic?.id == selected?.id),
+      topicOf: (r) => r.topic,
+      label: (_) => state.strings['noTopic'],
+    ),
   );
-}
-
-class _SearchableTopicDialog extends StatefulWidget {
-  const _SearchableTopicDialog({required this.state, this.selected});
-
-  final AppState state;
-  final Topic? selected;
-
-  @override
-  State<_SearchableTopicDialog> createState() => _SearchableTopicDialogState();
-}
-
-class _SearchableTopicDialogState extends State<_SearchableTopicDialog> {
-  final _query = TextEditingController();
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
-
-  List<_TopicPick> get _choices {
-    final s = widget.state.strings;
-    final q = _query.text.trim().toLowerCase();
-    final topics = [
-      for (final t in widget.state.activeTopics)
-        if (q.isEmpty ||
-            widget.state.topicDisplayName(t).toLowerCase().contains(q) ||
-            t.name.toLowerCase().contains(q))
-          _TopicPick(topic: t),
-    ];
-    final noTopicLabel = s['noTopic'].toLowerCase();
-    final includeNone = q.isEmpty || noTopicLabel.contains(q);
-    return [if (includeNone) const _TopicPick(), ...topics];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = widget.state.strings;
-    final choices = _choices;
-    var initial = 0;
-    final selectedId = widget.selected?.id;
-    if (selectedId != null) {
-      final i = choices.indexWhere((c) => c.topic?.id == selectedId);
-      if (i >= 0) initial = i;
-    }
-    return AppAdaptiveDialogShell(
-      title: Text(s['topicField']),
-      width: AppDialogMetrics.wideWidth,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(s['cancel']),
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppDialogField(
-            label: s['searchTopics'],
-            child: TextField(
-              controller: _query,
-              autofocus: true,
-              style: AppTypography.noteBodyStyle.copyWith(fontSize: 12),
-              decoration: DialogFieldStyle.decoration(),
-              onChanged: (_) => setState(() {}),
-            ),
-          ),
-          const SizedBox(height: DialogFieldStyle.fieldGap),
-          if (choices.isEmpty)
-            Text(s['noTopic'], style: AppTypography.noteBodyStyle)
-          else
-            DialogChoiceList(
-              itemCount: choices.length,
-              initialIndex: initial.clamp(0, choices.length - 1),
-              maxHeight: 240,
-              onActivate: (i) => Navigator.pop(context, choices[i]),
-              itemBuilder: (context, i, _) => DialogChoiceText(
-                choices[i].topic == null
-                    ? s['noTopic']
-                    : widget.state.topicDisplayName(choices[i].topic!),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

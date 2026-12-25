@@ -4,6 +4,7 @@ from sqlalchemy import or_, and_
 from infrastructure.persistence.models import (
     InformationBoard as Board,
     InformationWindow as Window,
+    InformationWindowTopic as Membership,
     InformationPiece as Info,
     Topic,
     Workspace,
@@ -19,8 +20,38 @@ class Conflict(ValueError):
     pass
 
 
+def linked_to(ids):
+    return or_(
+        Window.topic_id.in_(ids),
+        Window.id.in_(
+            db.session.query(Membership.window_id).filter(Membership.topic_id.in_(ids))
+        ),
+    )
+
+
+def linked_ids(row):
+    links = (
+        Membership.query.filter_by(window_id=row.id)
+        .order_by(Membership.order_index)
+        .all()
+    )
+    return [link.topic_id for link in links] or ([row.topic_id] if row.topic_id else [])
+
+
+def replace_links(row, ids):
+    row.topic_id = ids[0] if ids else None
+    db.session.flush()
+    Membership.query.filter_by(window_id=row.id).delete()
+    db.session.add_all(
+        Membership(window_id=row.id, topic_id=tid, order_index=index)
+        for index, tid in enumerate(ids)
+    )
+
+
 def detach_topic(topic_id):
-    Window.query.filter_by(topic_id=topic_id).update({"topic_id": None})
+    for row in Window.query.filter(linked_to([topic_id])).with_for_update().all():
+        replace_links(row, [tid for tid in linked_ids(row) if tid != topic_id])
+        db.session.get(Info, row.information_id).content_revision += 1
 
 
 def text(data, key, required=False):
@@ -43,11 +74,9 @@ class Boards:
         )
 
     def limit_topics(self, ids):
-        self.windows = self.windows.filter(Window.topic_id.in_(ids))
+        self.windows = self.windows.filter(linked_to(ids))
         self.boards = self.boards.filter(
-            Board.id.in_(
-                db.session.query(Window.board_id).filter(Window.topic_id.in_(ids))
-            )
+            Board.id.in_(db.session.query(Window.board_id).filter(linked_to(ids)))
         )
 
     def board(self, bid):
@@ -84,6 +113,7 @@ class Boards:
             body=info.body,
             metadata=info.metadata_ or {},
             topic_id=row.topic_id,
+            topic_ids=linked_ids(row),
             custom_color=row.custom_color,
             order_index=row.order_index,
             content_revision=info.content_revision,
@@ -107,7 +137,7 @@ class Boards:
             rows = rows.filter(Window.board_id == board_id)
         if topic_id is not None:
             self.topic(topic_id)
-            rows = rows.filter(Window.topic_id == topic_id)
+            rows = rows.filter(linked_to([topic_id]))
         if query:
             rows = rows.join(Info, Window.information_id == Info.id).filter(
                 or_(
@@ -213,10 +243,21 @@ class Boards:
             if op != "update_information_window":
                 raise ValueError("Unknown operation")
             info.content_revision += 1
-        if "topic_id" in a:
-            row.topic_id = (
-                self.topic(a["topic_id"]).id if a["topic_id"] is not None else None
+        if "topic_ids" in a or "topic_id" in a:
+            if "topic_ids" in a and "topic_id" in a:
+                raise ValueError("Provide topic_ids or topic_id, not both")
+            ids = a.get(
+                "topic_ids", [] if a.get("topic_id") is None else [a.get("topic_id")]
             )
+            if not isinstance(ids, list) or any(
+                type(t) is not int or t <= 0 for t in ids
+            ):
+                raise ValueError("Expected a list of topic IDs")
+            if len(set(ids)) != len(ids):
+                raise ValueError("Duplicate topic")
+            if "topic_ids" not in a and row.id and len(linked_ids(row)) > 1:
+                raise Conflict("This window has multiple links. Use topic_ids.")
+            replace_links(row, [self.topic(t).id for t in ids])
         if "custom_color" in a:
             color = a["custom_color"]
             if color is not None and not re.fullmatch("#[0-9A-Fa-f]{6}", color):
@@ -257,6 +298,7 @@ class Boards:
         ):
             raise Conflict("Information is still referenced")
         info = db.session.get(Info, iid)
+        Membership.query.filter_by(window_id=row.id).delete()
         db.session.delete(row)
         db.session.flush()
         db.session.delete(info)
@@ -294,7 +336,19 @@ class Boards:
         if not review or decision not in ("accept", "reject"):
             raise ValueError("Invalid review or decision")
         if decision == "accept":
-            if review.previous != self.before(review.operation, review.arguments):
+            previous = self.before(review.operation, review.arguments)
+
+            # A pending single-topic proposal can predate migration 033.
+            def upgrade(snapshot):
+                if "topic_id" in snapshot and "topic_ids" not in snapshot:
+                    snapshot["topic_ids"] = (
+                        [snapshot["topic_id"]] if snapshot["topic_id"] else []
+                    )
+                for child in snapshot.get("windows", []):
+                    upgrade(child)
+
+            upgrade(review.previous)
+            if review.previous != previous:
                 raise Conflict("Information changed since the proposal")
             self.write(review.operation, review.arguments)
         db.session.delete(review)

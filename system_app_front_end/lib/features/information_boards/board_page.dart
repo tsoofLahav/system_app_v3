@@ -1,3 +1,6 @@
+import '../topics/topic_picker.dart';
+import '../topics/data/topic.dart';
+import '../../app/widgets/topic_emoji.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -578,36 +581,26 @@ class _InformationCardState extends State<_InformationCard> {
     final s = state.strings;
     final patch = <String, dynamic>{};
     switch (choice) {
-      case 'open':
-        await state.selectTopic(
-          state.activeTopics.firstWhere((t) => t.id == row['topic_id']),
-        );
-        return;
       case 'topic':
-        final tid = await showAppDialog<int>(
+        await store.flush();
+        if (!mounted) return;
+        final revision = store.revision(id);
+        final ids = await showAppDialog<List<int>>(
           context: context,
-          builder: (ctx) => AppAdaptiveDialogShell(
-            title: Text(s['windowTopic']),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final topic in state.activeTopics)
-                  ListTile(
-                    leading: CircleAvatar(
-                      radius: 6,
-                      backgroundColor: TopicAppearance.accentFor(topic),
-                    ),
-                    title: Text(state.topicDisplayName(topic)),
-                    onTap: () => Navigator.pop(ctx, topic.id),
-                  ),
-              ],
-            ),
+          builder: (_) => TopicPicker<Topic>(
+            state: state,
+            title: s['windowTopic'],
+            items: state.activeTopics,
+            topicOf: (t) => t,
+            multiple: linkedTopicIds(row),
           ),
         );
-        if (tid == null) return;
-        patch['topic_id'] = tid;
-      case 'detach':
-        patch['topic_id'] = null;
+        if (ids == null) return;
+        await store.change('/information-windows/$id', {
+          'topic_ids': ids,
+          'base_revision': revision,
+        }, method: 'PATCH');
+        return;
       case 'color':
         final hex = await showAppColorDialog(
           context: context,
@@ -634,9 +627,11 @@ class _InformationCardState extends State<_InformationCard> {
   @override
   Widget build(BuildContext context) {
     final s = state.strings;
-    final topic = state.activeTopics
-        .where((t) => t.id == row['topic_id'])
-        .firstOrNull;
+    final byId = {for (final t in state.activeTopics) t.id: t};
+    final topics = linkedTopicIds(
+      row,
+    ).map((id) => byId[id]).whereType<Topic>().toList();
+    final topic = topics.firstOrNull;
     final accent = topic == null
         ? TopicAppearance.colorFromHex(row['custom_color'])
         : TopicAppearance.accentFor(topic);
@@ -663,11 +658,6 @@ class _InformationCardState extends State<_InformationCard> {
       seed: topic?.id ?? id,
       header: Row(
         children: [
-          if (topic != null)
-            Tooltip(
-              message: state.topicDisplayName(topic),
-              child: Icon(Icons.link, color: accent, size: 16),
-            ),
           Expanded(child: field(true)),
           if (store.errors[id] != null)
             IconButton(
@@ -713,15 +703,8 @@ class _InformationCardState extends State<_InformationCard> {
                   ),
                   isRtl: s.isRtl,
                   entries: [
-                    if (topic != null)
-                      AppContextMenuItem(value: 'open', label: s['windowOpen']),
                     AppContextMenuItem(value: 'topic', label: s['windowTopic']),
-                    if (topic != null)
-                      AppContextMenuItem(
-                        value: 'detach',
-                        label: s['windowDetach'],
-                      )
-                    else
+                    if (topic == null)
                       AppContextMenuItem(
                         value: 'color',
                         label: s['windowColor'],
@@ -743,6 +726,47 @@ class _InformationCardState extends State<_InformationCard> {
         ],
       ),
       body: field(false),
+      footer: topics.isEmpty
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Divider(height: 1),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 64),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    child: Column(
+                      children: [
+                        for (final t in topics)
+                          InkWell(
+                            onTap: () =>
+                                guardBoard(context, () => state.selectTopic(t)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              child: Row(
+                                children: [
+                                  TopicEmoji(value: t.icon, size: 14),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      state.topicDisplayName(t),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.noteBodyStyle
+                                          .copyWith(fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

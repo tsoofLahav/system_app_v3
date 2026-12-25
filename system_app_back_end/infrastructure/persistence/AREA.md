@@ -17,3 +17,5 @@ Home visits and topic arrangement lock the workspace row with a fresh revision b
 Migration 031 adds ai_actions.model. Empty means inherit at run time.
 
 Migration 032 adds versioned information, standalone board windows and board proposals. Apply it before deploying both services.
+
+Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.

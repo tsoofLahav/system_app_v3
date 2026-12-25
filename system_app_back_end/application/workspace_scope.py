@@ -30,6 +30,7 @@ def scope_rules(wid):
     rules += [(m.InformationBoard, m.InformationBoard.workspace_id == wid),
               (m.BoardReview, m.BoardReview.workspace_id == wid),
               (m.InformationWindow, m.InformationWindow.board_id.in_(boards)),
+              (m.InformationWindowTopic, m.InformationWindowTopic.window_id.in_(select(windows.c.id).where(windows.c.board_id.in_(boards)))),
               (m.File, m.File.topic_id.in_(topics)),
               (m.ObjectEmbed, m.ObjectEmbed.file_id.in_(files)),
               (m.TaskList, m.TaskList.id.in_(lists)),

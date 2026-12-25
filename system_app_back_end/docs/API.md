@@ -263,3 +263,7 @@ object connections. Images reuse the asset URL, with independent object data.
 - `POST /document-reviews/<review_id>/finish` accepts the lifecycle operation with a `decisions` array using the existing hunk format. A move or archive conflicts with a changed source document or invalid destination. An addition is accepted as one document.
 - `DELETE /document-reviews/<review_id>` discards the proposal. Repeating a resolution after the row is gone returns HTTP 404.
 - Agent results include `lifecycle_review_ids`. Topic and automation queue entries for a lifecycle proposal include `review_id` and `operation`.
+
+## Information window topics
+
+Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.

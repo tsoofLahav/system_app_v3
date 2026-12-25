@@ -8,4 +8,5 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">Shell and sidebar</text><text x="138" y="128" text-anchor="middle" font-size="13">Choose a topic or template</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Topics</text><text x="411" y="128" text-anchor="middle" font-size="13">Creation · appearance · type</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Catalog API and editor</text><text x="684" y="128" text-anchor="middle" font-size="13">Persist metadata · open documents</text>
   </g>
 <desc>TopicWindows presents linked board records above the document canvas and phone pager. An empty section takes no space.</desc>
+<desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
 </svg>

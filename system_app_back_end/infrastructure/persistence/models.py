@@ -696,3 +696,10 @@ class BoardReview(db.Model):
     previous = db.Column(JSONB, nullable=False)
     proposed = db.Column(JSONB, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class InformationWindowTopic(db.Model):
+    __tablename__ = "information_window_topics"
+    window_id = db.Column(db.Integer, db.ForeignKey("information_windows.id", ondelete="CASCADE"), primary_key=True)
+    topic_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
+    order_index = db.Column(db.Integer, nullable=False)

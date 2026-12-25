@@ -24,7 +24,7 @@ import '../../infrastructure/ui/dialog_metrics.dart';
 import '../../infrastructure/ui/compact_calendar.dart';
 import '../../infrastructure/ui/time_picker_dialog.dart';
 import '../../infrastructure/ui/dialog_choice_list.dart';
-import '../../app/widgets/topic_emoji.dart';
+import '../topics/topic_picker.dart';
 import 'automation.dart';
 import '../embedded_items/links/info_pick_rank.dart';
 import 'file_name_pick.dart';
@@ -589,15 +589,14 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
         break;
       }
     }
-    final picked = await showAppChoiceDialog(
+    final picked = await showAppDialog<Topic>(
       context: context,
-      title: s['pickTopic'],
-      cancelLabel: s['cancel'],
-      items: topics,
-      initialIndex: initial,
-      itemBuilder: (context, topic, _) => DialogChoiceText(
-        state.topicDisplayName(topic),
-        leading: TopicEmoji(value: topic.icon, size: 18),
+      builder: (_) => TopicPicker<Topic>(
+        state: state,
+        title: s['pickTopic'],
+        items: topics,
+        initialIndex: initial,
+        topicOf: (topic) => topic,
       ),
     );
     return picked?.id;
