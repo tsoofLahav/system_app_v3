@@ -18,3 +18,5 @@ Two file panes on `AppGlassStyle.dialog` glass, each a `NoteCard` in the topic's
 - Finish (disabled until all decided) → `POST /files/:id/pending-review/finish` (deep-copy the **old file** into the topic Archive — same list as user-archived files — then merge-apply the live file); Discard → `DELETE /files/:id/pending-review`. Removed or rewritten tasks are not Archive entries.
 
 Document lifecycle entries appear in the same manual, topic, and automation queues. Added drafts resolve by review ID and show a whole-document preview. Archived and moved entries can combine the operation with per-hunk text decisions.
+
+Board proposals are reviewed through features/information_boards/board_reviews.dart. Accept or reject the whole command independently of file hunks.

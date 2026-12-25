@@ -1,3 +1,4 @@
+import '../../features/information_boards/board_page.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -81,7 +82,7 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
                                         ),
                                         state: state,
                                       )
-                                    : state.isViewMode && state.viewPaneReady
+                                    : state.selectedBoardId != null ? BoardPage(key:ValueKey("info-${state.selectedBoardId}"),state:state,id:state.selectedBoardId!) : state.isViewMode && state.viewPaneReady
                                     ? TaskViewPane(
                                         key: ValueKey(
                                           'view-${state.selectedViewType}',

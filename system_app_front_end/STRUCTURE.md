@@ -6,6 +6,8 @@
 
 ## Product units
 
+- [Information boards](lib/features/information_boards/AREA.md)
+
 - [Documents](lib/features/documents/AREA.md), [embedded items](lib/features/embedded_items/AREA.md), and [tasks](lib/features/tasks/AREA.md)
 - [Topics](lib/features/topics/AREA.md), [Home workspace](lib/features/home_workspace/AREA.md), and [archive](lib/features/archive/AREA.md)
 - [Automations](lib/features/automations/AREA.md), [AI actions](lib/features/ai_actions/AREA.md), and [change review](lib/features/change_review/AREA.md)

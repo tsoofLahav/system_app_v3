@@ -1,3 +1,5 @@
+from flask import abort
+from infrastructure.persistence.models import InformationWindow
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import InformationPiece, db
@@ -8,11 +10,15 @@ information_bp = Blueprint("information", __name__)
 
 @information_bp.route("/information/<int:info_id>", methods=["GET"])
 def get_information(info_id):
+    if InformationWindow.query.filter_by(information_id=info_id).first():
+        abort(404)
     return jsonify(get_or_404(InformationPiece, info_id).to_dict())
 
 
 @information_bp.route("/information/<int:info_id>", methods=["PATCH"])
 def update_information(info_id):
+    if InformationWindow.query.filter_by(information_id=info_id).first():
+        abort(404)
     info = get_or_404(InformationPiece, info_id)
     data = request.get_json(silent=True) or {}
     if "metadata" in data:

@@ -1,0 +1,670 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../app/app_state.dart';
+import '../../app/widgets/app_context_menu.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/color_dialog.dart';
+import '../../infrastructure/ui/confirm_dialog.dart';
+import '../../infrastructure/ui/windows/window_frame.dart';
+import '../documents/rich_text/span_text_editing_controller.dart';
+import '../documents/rich_text/formatted_text_field.dart';
+import '../documents/rich_text/document_context_menu.dart';
+import '../documents/rich_text/block_text_actions.dart';
+import '../topics/topic/topic_appearance.dart';
+import 'board_store.dart';
+import 'board_reviews.dart';
+
+Future<void> guardBoard(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  try {
+    await action();
+  } catch (e) {
+    if (messenger != null && messenger.mounted)
+      messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+  }
+}
+
+Future<bool> confirmRemoval(
+  BuildContext context,
+  AppState state,
+  String message,
+) {
+  final s = state.strings;
+  return showAppConfirmDialog(
+    context: context,
+    title: s['delete'],
+    message: message,
+    confirmLabel: s['delete'],
+    cancelLabel: s['cancel'],
+    destructive: true,
+  );
+}
+
+Future<String?> _name(
+  BuildContext context,
+  AppState state,
+  String title, [
+  String initial = '',
+]) async {
+  final s = state.strings;
+  String value = initial;
+  return showAppDialog<String>(
+    context: context,
+    builder: (ctx) {
+      void save() {
+        if (value.trim().isNotEmpty) Navigator.pop(ctx, value.trim());
+      }
+
+      return AppAdaptiveDialogShell(
+        title: Text(title),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(s['cancel']),
+          ),
+          FilledButton(onPressed: save, child: Text(s['save'])),
+        ],
+        child: TextFormField(
+          initialValue: initial,
+          autofocus: true,
+          onChanged: (v) => value = v,
+          onFieldSubmitted: (_) => save(),
+        ),
+      );
+    },
+  );
+}
+
+Future<void> createBoardFromDialog(
+  BuildContext context,
+  AppState state,
+  Future<void> Function(int) onSelect,
+) => guardBoard(context, () async {
+  final name = await _name(context, state, state.strings['boardNew']);
+  if (name == null) return;
+  final created = await state.boards.change('/information-boards', {
+    'name': name,
+  });
+  if (context.mounted) await onSelect(created['id']);
+});
+
+class BoardSidebar extends StatelessWidget {
+  const BoardSidebar({super.key, required this.state, required this.onSelect});
+  final AppState state;
+  final Future<void> Function(int) onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = state.boards, s = state.strings;
+    Future<void> edit(BoardData b) => guardBoard(context, () async {
+      final name = await _name(context, state, s['edit'], b['name']);
+      if (name != null)
+        await store.change('/information-boards/${b['id']}', {
+          'name': name,
+        }, method: 'PATCH');
+    });
+    Future<void> menu(BoardData b, Offset at) => guardBoard(context, () async {
+      final action = await AppContextMenu.show(
+        context: context,
+        globalPosition: at,
+        isRtl: s.isRtl,
+        entries: [
+          AppContextMenuItem(value: 'edit', label: s['edit']),
+          AppContextMenuItem(
+            value: 'delete',
+            label: s['delete'],
+            destructive: true,
+          ),
+        ],
+      );
+      if (!context.mounted) return;
+      if (action == 'edit') return edit(b);
+      if (action == 'delete' &&
+          await confirmRemoval(
+            context,
+            state,
+            "${s['boardDelete']} · ${b['window_count']}",
+          )) {
+        await store.change('/information-boards/${b['id']}', {
+          'window_count': b['window_count'],
+        }, method: 'DELETE');
+        if (state.selectedBoardId == b['id']) await state.goHome();
+      }
+    });
+    Widget tile(BoardData b, int i) => Material(
+      key: ValueKey(b['id']),
+      borderRadius: BorderRadius.circular(6),
+      color: state.selectedBoardId == b['id']
+          ? Theme.of(
+              context,
+            ).colorScheme.primaryContainer.withValues(alpha: 0.5)
+          : Colors.transparent,
+      child: InkWell(
+        onTap: () => onSelect(b['id']),
+        onSecondaryTapDown: (d) => menu(b, d.globalPosition),
+        onLongPress: () {
+          final box = context.findRenderObject() as RenderBox;
+          menu(b, box.localToGlobal(box.size.center(Offset.zero)));
+        },
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(42, 3, 4, 3),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  b['name'],
+                  style: AppTypography.sidebarItemStyle,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (state.sidebarReorderMode)
+                ReorderableDragStartListener(
+                  index: i,
+                  child: const Icon(Icons.drag_handle, size: 18),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s['views'],
+                    style: AppTypography.sidebarSectionStyle,
+                  ),
+                ),
+                if (store.loadError != null)
+                  IconButton(
+                    tooltip: s['boardLoadFailed'],
+                    icon: const Icon(Icons.refresh, size: 17),
+                    onPressed: store.refresh,
+                  ),
+                if (store.reviews.isNotEmpty)
+                  TextButton(
+                    onPressed: () => showBoardReviews(context, state),
+                    child: Text('✓ ${store.reviews.length}'),
+                  ),
+                IconButton(
+                  tooltip: s['boardNew'],
+                  icon: const Icon(Icons.add, size: 17),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () =>
+                      createBoardFromDialog(context, state, onSelect),
+                ),
+              ],
+            ),
+          ),
+          if (state.sidebarReorderMode)
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: store.boards.length,
+              itemBuilder: (_, i) => tile(store.boards[i], i),
+              onReorder: (from, to) => guardBoard(context, () async {
+                final ids = store.boards.map((b) => b['id']).toList();
+                ids.insert(from < to ? to - 1 : to, ids.removeAt(from));
+                await store.change('/information-boards/order', {
+                  'ids': ids,
+                }, method: 'PUT');
+              }),
+            )
+          else
+            for (final b in store.boards) tile(b, 0),
+        ],
+      ),
+    );
+  }
+}
+
+class BoardPage extends StatefulWidget {
+  const BoardPage({super.key, required this.state, required this.id});
+  final AppState state;
+  final int id;
+  @override
+  State<BoardPage> createState() => _BoardPageState();
+}
+
+class _BoardPageState extends State<BoardPage> {
+  bool reorder = false;
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state, store = state.boards, s = state.strings;
+    final path = '/information-boards/${widget.id}/windows';
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        child: Column(
+          children: [
+            ListenableBuilder(
+              listenable: store,
+              builder: (_, __) => Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      store.board(widget.id)?['name'] ?? s['views'],
+                      style: AppTypography.noteTitleStyle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (store.reviews.isNotEmpty)
+                    IconButton(
+                      tooltip: s['boardReviews'],
+                      onPressed: () => showBoardReviews(context, state),
+                      icon: const Icon(Icons.fact_check_outlined),
+                    ),
+                  IconButton(
+                    tooltip: s['retry'],
+                    onPressed: store.refresh,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                  IconButton(
+                    tooltip: s['boardSort'],
+                    onPressed: () => setState(() => reorder = !reorder),
+                    icon: Icon(reorder ? Icons.check : Icons.swap_horiz),
+                  ),
+                  IconButton(
+                    tooltip: s['windowNew'],
+                    onPressed: () => guardBoard(context, () async {
+                      final title = await _name(context, state, s['windowNew']);
+                      if (title != null)
+                        await store.change(path, {'title': title});
+                    }),
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _Windows(state: state, path: path, reorder: reorder),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TopicWindows extends StatelessWidget {
+  const TopicWindows({
+    super.key,
+    required this.state,
+    required this.topicId,
+    this.phone = false,
+  });
+  final AppState state;
+  final int topicId;
+  final bool phone;
+  @override
+  Widget build(BuildContext context) => _Windows(
+    key: ValueKey(topicId),
+    state: state,
+    path: '/topics/$topicId/information-windows',
+    topic: true,
+    phone: phone,
+  );
+}
+
+class _Windows extends StatefulWidget {
+  const _Windows({
+    super.key,
+    required this.state,
+    required this.path,
+    this.topic = false,
+    this.phone = false,
+    this.reorder = false,
+  });
+  final AppState state;
+  final String path;
+  final bool topic, phone, reorder;
+  @override
+  State<_Windows> createState() => _WindowsState();
+}
+
+class _WindowsState extends State<_Windows> {
+  BoardStore get store => widget.state.boards;
+  @override
+  void initState() {
+    super.initState();
+    store.watch(widget.path);
+  }
+
+  @override
+  void dispose() {
+    store.unwatch(widget.path);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: store,
+    builder: (context, _) {
+      final rows = store.rows(widget.path);
+      if (rows.isEmpty && widget.topic) return const SizedBox.shrink();
+      final grid = WindowGrid(
+        children: [
+          for (final row in rows)
+            _MovableWindow(
+              key: ValueKey(row['id']),
+              row: row,
+              state: widget.state,
+              reorder: widget.reorder,
+              move: (from) => guardBoard(context, () async {
+                final ids = rows.map((r) => r['id']).toList();
+                final index = ids.indexOf(row['id']);
+                ids.remove(from);
+                ids.insert(index, from);
+                await store.change('${widget.path}/order', {
+                  'ids': ids,
+                }, method: 'PUT');
+              }),
+            ),
+        ],
+      );
+      if (!widget.topic) return grid;
+      return ExpansionTile(
+        key: PageStorageKey(widget.path),
+        initiallyExpanded: !widget.phone,
+        title: Text(
+          '${widget.state.strings['boardWindows']} · ${rows.length}',
+          style: AppTypography.noteTitleStyle,
+        ),
+        children: [
+          if (widget.phone)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * .4,
+              ),
+              child: SingleChildScrollView(child: grid),
+            )
+          else
+            grid,
+          const SizedBox(height: 12),
+        ],
+      );
+    },
+  );
+}
+
+class _WindowDrag {
+  const _WindowDrag(this.id);
+  final int id;
+}
+
+class _MovableWindow extends StatelessWidget {
+  const _MovableWindow({
+    super.key,
+    required this.row,
+    required this.state,
+    required this.reorder,
+    required this.move,
+  });
+  final BoardData row;
+  final AppState state;
+  final bool reorder;
+  final ValueChanged<int> move;
+  @override
+  Widget build(BuildContext context) {
+    final card = _InformationCard(state: state, row: row);
+    if (!reorder) return card;
+    return DragTarget<_WindowDrag>(
+      onWillAcceptWithDetails: (d) => d.data.id != row['id'],
+      onAcceptWithDetails: (d) => move(d.data.id),
+      builder: (context, hover, _) => Draggable<_WindowDrag>(
+        data: _WindowDrag(row['id']),
+        feedback: Material(
+          elevation: 6,
+          child: SizedBox.square(
+            dimension: WindowMetrics.size,
+            child: Center(child: Text(row['title'])),
+          ),
+        ),
+        childWhenDragging: const SizedBox.square(dimension: WindowMetrics.size),
+        child: Opacity(
+          opacity: hover.isEmpty ? 1 : .6,
+          child: IgnorePointer(child: card),
+        ),
+      ),
+    );
+  }
+}
+
+class _InformationCard extends StatefulWidget {
+  const _InformationCard({required this.state, required this.row});
+  final BoardData row;
+  final AppState state;
+  @override
+  State<_InformationCard> createState() => _InformationCardState();
+}
+
+class _InformationCardState extends State<_InformationCard> {
+  BoardData get row => widget.row;
+  AppState get state => widget.state;
+  BoardStore get store => state.boards;
+  int get id => row['id'];
+  final title = SpanTextEditingController(), body = SpanTextEditingController();
+  final titleFocus = FocusNode(), bodyFocus = FocusNode();
+  bool get focused => titleFocus.hasFocus || bodyFocus.hasFocus;
+  List<BoardData> spans(String key) =>
+      ((row['metadata']?[key] as List?) ?? []).cast<BoardData>();
+  void hydrate() {
+    title.setRichState(
+      text: row['title'],
+      spans: spans('title_spans'),
+      preserveSelection: true,
+    );
+    body.setRichState(
+      text: row['body'],
+      spans: spans('spans'),
+      preserveSelection: true,
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    hydrate();
+    titleFocus.addListener(focusChanged);
+    bodyFocus.addListener(focusChanged);
+  }
+
+  void focusChanged() {
+    if (focused) {
+      store.activeWindow = id;
+    } else if (store.activeWindow == id) {
+      store.activeWindow = null;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_InformationCard old) {
+    super.didUpdateWidget(old);
+    if (old.row['content_revision'] != row['content_revision'] &&
+        (!focused || title.text != row['title'] || body.text != row['body']))
+      hydrate();
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    body.dispose();
+    titleFocus.dispose();
+    bodyFocus.dispose();
+    super.dispose();
+  }
+
+  void changed(String _) {
+    store.edit(id, {
+      'title': imeVisibleText(title.text),
+      'body': imeVisibleText(body.text),
+      'metadata': {
+        ...?(row['metadata'] as BoardData?),
+        'title_spans': title.spans,
+        'spans': body.spans,
+      },
+    });
+  }
+
+  Future<void> menu(String choice) async {
+    final s = state.strings;
+    final patch = <String, dynamic>{};
+    switch (choice) {
+      case 'open':
+        await state.selectTopic(
+          state.activeTopics.firstWhere((t) => t.id == row['topic_id']),
+        );
+        return;
+      case 'topic':
+        final tid = await showAppDialog<int>(
+          context: context,
+          builder: (ctx) => AppAdaptiveDialogShell(
+            title: Text(s['windowTopic']),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final topic in state.activeTopics)
+                  ListTile(
+                    leading: CircleAvatar(
+                      radius: 6,
+                      backgroundColor: TopicAppearance.accentFor(topic),
+                    ),
+                    title: Text(state.topicDisplayName(topic)),
+                    onTap: () => Navigator.pop(ctx, topic.id),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (tid == null) return;
+        patch['topic_id'] = tid;
+      case 'detach':
+        patch['topic_id'] = null;
+      case 'color':
+        final hex = await showAppColorDialog(
+          context: context,
+          strings: s,
+          selectedHex: row['custom_color'] ?? TopicAppearance.defaultColor,
+          presetHexes: state.activeTopics
+              .map((t) => t.color)
+              .whereType<String>()
+              .toSet()
+              .toList(),
+        );
+        if (hex == null) return;
+        patch['custom_color'] = hex;
+      case 'delete':
+        if (!await confirmRemoval(context, state, s['windowDelete'])) return;
+    }
+    await store.flush();
+    await store.change('/information-windows/$id', {
+      ...patch,
+      'base_revision': store.revision(id),
+    }, method: choice == 'delete' ? 'DELETE' : 'PATCH');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state.strings;
+    final topic = state.activeTopics
+        .where((t) => t.id == row['topic_id'])
+        .firstOrNull;
+    final accent = topic == null
+        ? TopicAppearance.colorFromHex(row['custom_color'])
+        : TopicAppearance.accentFor(topic);
+    Widget field(bool isTitle) => FormattedTextField(
+      controller: isTitle ? title : body,
+      focusNode: isTitle ? titleFocus : bodyFocus,
+      style: isTitle
+          ? AppTypography.noteTitleStyle
+          : AppTypography.noteBodyStyle,
+      maxLines: isTitle ? 1 : null,
+      minLines: isTitle ? 1 : 7,
+      hintText: isTitle ? s['windowTitle'] : s['windowHint'],
+      onChanged: changed,
+      onEnter: isTitle ? () => bodyFocus.requestFocus() : null,
+      onSecondaryTapDown: (details) => DocumentContextMenu.showTextMenu(
+        context: context,
+        globalPosition: details.globalPosition,
+        strings: s,
+        onAction: runBlockTextAction,
+      ),
+    );
+    return WindowFrame(
+      accent: accent,
+      seed: topic?.id ?? id,
+      header: Row(
+        children: [
+          if (topic != null)
+            Tooltip(
+              message: state.topicDisplayName(topic),
+              child: Icon(Icons.link, color: accent, size: 16),
+            ),
+          Expanded(child: field(true)),
+          if (store.errors[id] != null)
+            IconButton(
+              icon: const Icon(Icons.warning_amber, size: 18),
+              tooltip: s['windowConflict'],
+              onPressed: () async {
+                final useServer = await showAppDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AppAdaptiveDialogShell(
+                    title: Text(s['windowConflict']),
+                    child: SelectableText('${title.text}\n${body.text}'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Clipboard.setData(
+                          ClipboardData(text: '${title.text}\n${body.text}'),
+                        ),
+                        child: Text(s['windowCopy']),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(s['windowReload']),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(s['retry']),
+                      ),
+                    ],
+                  ),
+                );
+                if (useServer != null)
+                  await store.resolve(id, useServer: useServer);
+              },
+            ),
+          PopupMenuButton<String>(
+            padding: EdgeInsets.zero,
+            iconSize: 18,
+            icon: const Icon(Icons.more_horiz),
+            onSelected: (v) => guardBoard(context, () => menu(v)),
+            itemBuilder: (_) => [
+              if (topic != null)
+                PopupMenuItem(value: 'open', child: Text(s['windowOpen'])),
+              PopupMenuItem(value: 'topic', child: Text(s['windowTopic'])),
+              if (topic != null)
+                PopupMenuItem(value: 'detach', child: Text(s['windowDetach']))
+              else
+                PopupMenuItem(value: 'color', child: Text(s['windowColor'])),
+              PopupMenuItem(value: 'delete', child: Text(s['delete'])),
+            ],
+          ),
+        ],
+      ),
+      body: field(false),
+    );
+  }
+}

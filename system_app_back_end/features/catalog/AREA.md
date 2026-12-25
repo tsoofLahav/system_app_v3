@@ -25,3 +25,5 @@ Run `python -m pytest -q tests/files/test_topic_types.py tests/files/test_topic_
 The [topic operations service](topic_operations.py) supplies workspace-scoped type lookup, protected-topic checks, bilingual type creation, and template-aware topic creation to HTTP and the agent.
 
 POST /topics/:id/archive timestamps an ordinary topic and its live files in one transaction. Home, templates and system topics are protected.
+
+Archiving a topic detaches information windows. Their text and independent colors survive.

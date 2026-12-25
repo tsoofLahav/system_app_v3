@@ -1,3 +1,4 @@
+import '../../features/information_boards/board_page.dart';
 import '../../features/tasks/tasks/task_save_feedback.dart';
 import 'package:flutter/material.dart';
 
@@ -169,6 +170,8 @@ class _AppSidebarState extends State<AppSidebar> {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       children: [
                         _ViewSection(state: state, onSelectView: _selectView),
+                        const _SidebarDivider(),
+                        BoardSidebar(state:state,onSelect:(id)=>_navigate(()=>state.selectBoard(id))),
                         const _SidebarDivider(),
                         for (final type in state.topicTypes)
                           _TopicSection(
@@ -444,7 +447,7 @@ class _ViewSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 2),
-          child: Text(s['views'], style: AppTypography.sidebarSectionStyle),
+          child: Row(children:[Expanded(child:Text(s['taskPages'], style: AppTypography.sidebarSectionStyle)),IconButton(icon:const Icon(Icons.add,size:17),visualDensity:VisualDensity.compact,onPressed:()=>createViewFromDialog(context,state))]),
         ),
         _tilesFor(context, repeating, reorder: reorder && repeating.length > 1),
         if (repeating.isNotEmpty && oneTime.isNotEmpty)

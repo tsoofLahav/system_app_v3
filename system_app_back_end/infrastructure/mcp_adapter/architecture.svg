@@ -23,7 +23,8 @@
     <g font-size="12">
       <text x="110" y="129">Streamable HTTP</text><text x="323" y="129">OAuth when hosted</text>
       <text x="537" y="129">Default or local fixture</text>
-      <text x="770" y="70">Read and save directly</text><text x="770" y="189">Explicit Review request</text>
+      <text x="770" y="70">Read and save directly</text><text x="770" y="189">Review or board deletion</text>
     </g>
   </g>
+<desc>Board tools use the shared command service. Board writes support direct_apply, review and notify_only. Deletion always produces a proposal unless previewed. Approval is available only through the app.</desc>
 </svg>

@@ -74,3 +74,5 @@ Deploy backend migration 028 before using the new client.
 
 
 Run `flutter test test/objects test/automations` from the frontend project.
+
+Task view frames use the shared 260 px WindowFrame. Keep the heading fixed while the body scrolls. Leave document task lists unconstrained.

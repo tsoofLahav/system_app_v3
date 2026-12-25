@@ -91,6 +91,9 @@ def update_topic(topic_id):
         datetime_fields={"archived_at"},
     )
 
+    if topic.archived_at:
+        from features.information_boards.service import detach_topic
+        detach_topic(topic.id)
     if "topic_type_id" in data:
         try:
             topic_operations.set_topic_type(topic, data["topic_type_id"])
@@ -118,6 +121,8 @@ def archive_topic(topic_id):
     topic = get_or_404(Topic, topic_id)
     if is_home_topic(topic) or is_system_topic(topic) or topic.is_template:
         return jsonify({"error": "cannot archive this topic"}), 400
+    from features.information_boards.service import detach_topic
+    detach_topic(topic.id)
     topic.archived_at = topic.archived_at or datetime.utcnow()
     for file in File.query.filter_by(topic_id=topic.id, archived_at=None).all():
         archive_file(file, when=topic.archived_at)

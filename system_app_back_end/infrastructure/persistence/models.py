@@ -236,6 +236,8 @@ class SkippedTask(db.Model):
 
 class InformationPiece(db.Model):
     __tablename__ = "information_pieces"
+    content_revision = db.Column(db.Integer, nullable=False, default=1)
+    __mapper_args__ = {"version_id_col": content_revision}
 
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.Text, nullable=False, default="")
@@ -662,3 +664,35 @@ class PushDevice(db.Model):
 
     def to_dict(self):
         return {"active": self.active, "workspace_id": self.workspace_id}
+
+
+class OrderedInformation:
+    id = db.Column(db.Integer, primary_key=True)
+    order_index = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class InformationBoard(OrderedInformation, db.Model):
+    __tablename__ = "information_boards"
+    workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
+    name = db.Column(db.Text, nullable=False)
+
+
+class InformationWindow(OrderedInformation, db.Model):
+    __tablename__ = "information_windows"
+    board_id = db.Column(db.Integer, db.ForeignKey("information_boards.id"), nullable=False)
+    information_id = db.Column(db.Integer, db.ForeignKey("information_pieces.id"), unique=True, nullable=False)
+    topic_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="SET NULL"))
+    custom_color = db.Column(db.Text)
+
+
+class BoardReview(db.Model):
+    __tablename__ = "information_board_reviews"
+    id = db.Column(db.Integer, primary_key=True)
+    workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
+    operation = db.Column(db.Text, nullable=False)
+    arguments = db.Column(JSONB, nullable=False)
+    previous = db.Column(JSONB, nullable=False)
+    proposed = db.Column(JSONB, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

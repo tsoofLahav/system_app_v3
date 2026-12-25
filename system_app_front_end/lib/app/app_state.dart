@@ -1,3 +1,4 @@
+import '../features/information_boards/board_store.dart';
 import '../features/tasks/tasks/task_zones.dart';
 import '../features/tasks/tasks/task_save_queue.dart';
 import 'dart:async';
@@ -89,6 +90,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   AppState({ApiService? api, DateTime Function()? clock})
       : _api = api ?? ApiService(), _clock = clock ?? DateTime.now {
     _bootstrap = BootstrapService(_api);
+    boards = BoardStore(_api);
     _topics = TopicService(_api);
     _topicTypes = TopicTypeService(_api);
     _files = FileService(_api);
@@ -109,6 +111,27 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   final ApiService _api;
+  late final BoardStore boards;
+  int? selectedBoardId;
+
+  Future<void> selectBoard(int id) async {
+    await _flushEditors();
+    _gridLayoutPeek.forget();
+    selectedBoardId = id;
+    boards.activeWindow = null;
+    isViewMode = true;
+    isArchiveMode = false;
+    isDiagramMode = false;
+    selectedViewType = null;
+    selectedView = null;
+    viewPaneReady = false;
+    notifyListeners();
+  }
+
+  void _leaveBoard() {
+    selectedBoardId = null;
+    boards.activeWindow = null;
+  }
   final DateTime Function() _clock;
   late final PushRegistration _pushRegistration;
   static const profilePrefsKey = 'selected_workspace_profile';
@@ -149,6 +172,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _retired = true;
+    boards.dispose();
     _pushRegistration.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _archiveSearchDebounce?.cancel();
@@ -396,6 +420,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _flushEditors() async {
+    await boards.flush();
     await DocumentEditorRegistry.flushAll().timeout(const Duration(seconds: 45));
     await retryTaskSaves();
     while (_objectWrites.isNotEmpty) {
@@ -639,6 +664,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
+    if (_foreground && workspaceId != null) unawaited(boards.refresh());
+    if (!_foreground) unawaited(boards.flush().catchError((Object _) {}));
     if (_foreground) {
       _fullRefreshRequested = true;
       if (!_initializing) unawaited(refreshSectionWindows(full: true));
@@ -736,6 +763,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     topicTypes = result[1] as List<TopicType>;
     allTags = result[2] as List<AppTag>;
     userViews = result[3] as List<AppView>;
+    unawaited(boards.refresh());
     if (includeArchive) await loadArchive();
   }
 
@@ -871,6 +899,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> goHome() async {
+    await boards.flush();
+    _leaveBoard();
     isViewMode = false;
     isArchiveMode = false;
     isDiagramMode = false;
@@ -894,6 +924,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (_typeTemplateEdit != null && topic.id != _typeTemplateEdit!.topicId) {
       _typeTemplateEdit = null;
     }
+    _leaveBoard();
     isViewMode = false;
     isArchiveMode = false;
     isDiagramMode = false;
@@ -940,6 +971,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     isViewMode = true;
     isArchiveMode = false;
     isDiagramMode = false;
+    _leaveBoard();
     selectedViewType = viewType;
     final next = userViews.where((v) => v.type == viewType).firstOrNull;
     if (next?.id != selectedView?.id) viewMemberships = [];
@@ -983,6 +1015,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _flushEditors();
     _gridLayoutPeek.forget();
     isArchiveMode = true;
+    _leaveBoard();
     isViewMode = false;
     isDiagramMode = false;
     selectedArchiveTopic = topic;
@@ -1088,8 +1121,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> openDiagram() async {
+    await _flushEditors();
     _gridLayoutPeek.forget();
     isDiagramMode = true;
+    _leaveBoard();
     isViewMode = false;
     isArchiveMode = false;
     selectedViewType = null;
@@ -2101,6 +2136,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _endAiRunUnlessCanceling() {
+    unawaited(boards.refresh());
     if (!aiCancelRequested) endAiRun();
   }
 
@@ -2235,7 +2271,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       var changed = refreshAll || automationStatusUnavailable ||
           _automationAttentionSignature(next) != _automationAttentionSignature(automations);
       // Memberships also change on another device without an attention transition.
-      if (isViewMode) {
+      if (isViewMode && selectedBoardId == null) {
         await _refreshViewMemberships();
         changed = true;
       }
@@ -4906,6 +4942,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The topic and files the run should look at first.
   Map<String, dynamic> agentRunScope() {
+    if (selectedBoardId != null) return {'board_id': selectedBoardId};
     final topic = selectedTopic;
     final files = _openCanvasFiles;
     return {
@@ -4925,7 +4962,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             ?.trim();
     return {
       ...agentTimeHints(),
-      'focused_file_id': ?DocumentEditorRegistry.activeFileId,
+      'active_board_id': ?selectedBoardId,
+      'active_window_id': ?boards.activeWindow,
+      if (selectedBoardId == null && boards.activeWindow == null) 'focused_file_id': ?DocumentEditorRegistry.activeFileId,
       if (mark != null && mark.isNotEmpty) 'selected_text': mark,
     };
   }

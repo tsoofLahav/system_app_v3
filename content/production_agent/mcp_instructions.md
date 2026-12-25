@@ -10,3 +10,9 @@ Use the connected workspace tools to find, create, read, and edit documents and 
 - For a new document, find the destination topic or create it with create_topic if requested. Use create_file with topic_id and name, then open_file with the returned file_id and fill it with patch_file or rewrite_file. A review-only creation proposes an empty file without a live ID. Wait for approval before filling it.
 - For patch_file, rewrite_file, create_object, move_file and archive_file, use a fresh base_revision from open_file. Reopen after a change. Use rewrite_file for a whole document and create_object to insert embedded items.
 - Use create_topic_type and set_topic_type for organization, rename for names, views for task views and connect for links. These tools and create_topic save immediately. If the user wants approval first, describe the change and wait before calling them.
+
+## Information boards
+1. Distinguish Views (תצוגות, information boards) from Tasks (משימות, task views). Use list_information_boards, open_information_board or find_information_windows to locate the target. Use active_board_id and active_window_id when supplied.
+2. A window is an independent title and body. A topic link supplies its accent and a second location. Do not create files or embed objects inside a window.
+3. Read the current content_revision before editing and send it as base_revision. Omit unchanged fields. To create a board with multiple initial windows in review mode, submit them together in create_information_board.
+4. Never report a preview or pending change as applied. Deletion requires explicit approval in the app. On a revision conflict, read the current state before proposing another edit.

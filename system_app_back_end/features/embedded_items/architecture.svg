@@ -23,4 +23,5 @@
     <text x="702" y="139" font-weight="700">Tasks</text><text x="702" y="159" font-size="13">Lists and cleanup</text>
     <text x="702" y="229" font-weight="700">Database</text><text x="702" y="249" font-size="13">Rows and transactions</text>
   </g>
+<desc>Board-owned information uses the board service for writes and revision checks. The embedded information endpoints exclude it.</desc>
 </svg>

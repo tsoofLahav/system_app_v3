@@ -114,3 +114,5 @@ Automation walkthroughs pass explicit topic name, accent and file name, and disa
 Manual results open lifecycle proposals by review ID, including drafts that do not yet have a file on screen.
 
 AgentModelField loads /agent/models for both dialogs. Each new prompt starts on Default. Saving a prompt as an action preserves the selection. Editing an action can clear it back to Default.
+
+Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.

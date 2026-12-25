@@ -1,0 +1,133 @@
+import 'package:flutter/gestures.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../note_widgets.dart';
+
+abstract final class WindowMetrics {
+  static const size = 260.0;
+  static const gap = 12.0;
+}
+
+class WindowGrid extends StatelessWidget {
+  const WindowGrid({super.key, required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: WindowMetrics.gap,
+    runSpacing: WindowMetrics.gap,
+    children: children,
+  );
+}
+
+class WindowFrame extends StatefulWidget {
+  const WindowFrame({
+    super.key,
+    required this.header,
+    required this.body,
+    this.accent,
+    this.seed,
+    this.draggingTasks = false,
+  });
+  final Widget header, body;
+  final Color? accent;
+  final int? seed;
+  final bool draggingTasks;
+
+  @override
+  State<WindowFrame> createState() => _WindowFrameState();
+}
+
+class _WindowFrameState extends State<WindowFrame> {
+  final scroll = ScrollController();
+  Timer? timer;
+  double step = 0;
+  final viewport = GlobalKey();
+
+  void stop() {
+    timer?.cancel();
+    timer = null;
+  }
+
+  void move(Offset point) {
+    final box = viewport.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final p = box.globalToLocal(point);
+    if (!box.size.contains(p)) return stop();
+    step = p.dy < 32
+        ? -6
+        : p.dy > box.size.height - 32
+        ? 6
+        : 0;
+    if (step == 0) return stop();
+    timer ??= Timer.periodic(const Duration(milliseconds: 24), (_) {
+      if (!scroll.hasClients || !widget.draggingTasks) return stop();
+      scroll.jumpTo(
+        (scroll.offset + step).clamp(0.0, scroll.position.maxScrollExtent),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    stop();
+    if (widget.draggingTasks) _track(false);
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final content = SingleChildScrollView(
+      key: viewport,
+      controller: scroll,
+      primary: false,
+      child: widget.body,
+    );
+    return SizedBox.square(
+      dimension: WindowMetrics.size,
+      child: NoteCard(
+        topicAccent: widget.accent,
+        fileId: widget.seed,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              widget.header,
+              const SizedBox(height: 8),
+              Expanded(child: content),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _pointer(PointerEvent event) {
+    if (event is PointerMoveEvent) move(event.position);
+    if (event is PointerUpEvent || event is PointerCancelEvent) stop();
+  }
+
+  void _track(bool enabled) {
+    final router = GestureBinding.instance.pointerRouter;
+    if (enabled) {
+      router.addGlobalRoute(_pointer);
+    } else {
+      router.removeGlobalRoute(_pointer);
+      stop();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.draggingTasks) _track(true);
+  }
+
+  @override
+  void didUpdateWidget(WindowFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.draggingTasks != widget.draggingTasks)
+      _track(widget.draggingTasks);
+  }
+}

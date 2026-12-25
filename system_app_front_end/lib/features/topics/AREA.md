@@ -11,3 +11,5 @@ Owns the topic screen, topic creation, appearance, topic types, and template edi
 Run `flutter test test/files/topic_types_test.dart test/files/launch_snapshot_store_test.dart` from the frontend project.
 
 TopicService archives a topic through POST /topics/:id/archive.
+
+TopicWindows presents linked board records above the document canvas and phone pager. An empty section takes no space.

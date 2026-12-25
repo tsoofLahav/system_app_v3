@@ -29,6 +29,7 @@ from features.ai_actions.services.write_tools import WRITE_TOOL_NAMES, compute_d
 from features.change_review.pending_reviews import upsert_pending_from_proposals
 from features.change_review.lifecycle import capture_drafts
 from features.ai_actions.services.catalog_tools import CATALOG_TOOL_NAMES
+from features.information_boards.tools import WRITE_NAMES as BOARD_WRITES
 from config import OPENAI_MODEL
 from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 
@@ -116,6 +117,9 @@ def run_agent(
     # First message still shows topic/file context from the client; tools use workspace.
     first_input = _first_turn_input(prompt=prompt, scope=scope, hints={**hints, "apply_mode": apply_mode})
     scope["_draft_file_ids"] = set()
+    # Scheduled runs own the outer transaction and carry resolved restrictions.
+    if not commit and ("topic_ids" in scope or "file_ids" in scope):
+        scope["_board_topics"] = [] if scope.get("file_ids") else scope.get("topic_ids", [])
 
     conversation_id: str | None = None
     tool_trace: list[dict] = []
@@ -174,7 +178,9 @@ def run_agent(
                 if (
                     isinstance(result, dict)
                     and (
-                        result_tool in WRITE_TOOL_NAMES
+                        result.get("board_review_id")
+                        or result_tool in BOARD_WRITES
+                        or result_tool in WRITE_TOOL_NAMES
                         or name in WRITE_TOOL_NAMES
                         or name == "update_file"
                         or result_tool == "views"
@@ -184,7 +190,8 @@ def run_agent(
                         or result_tool in CATALOG_TOOL_NAMES
                     )
                     and (
-                        result.get("lifecycle")
+                        result.get("board_review_id")
+                        or result.get("lifecycle")
                         or result.get("review")
                         or result.get("applied")
                         # A brand-new file has nothing to review yet — its own
@@ -253,7 +260,8 @@ def run_agent(
         # Existing-document embed proposals still reference their allocated records.
         created_embed = any(change.get("tool") == "create_object"
                             for change in proposed_changes if isinstance(change, dict))
-        if applied or created_embed:
+        board_reviews = [c["board_review_id"] for c in proposed_changes if c.get("board_review_id")]
+        if applied or created_embed or board_reviews:
             tool_transaction.commit()
         else:
             tool_transaction.rollback()
@@ -274,7 +282,7 @@ def run_agent(
                 workspace_id=int(workspace_id),
                 run_key=str(run_key),
                 proposed_changes=[
-                    c for c in proposed_changes if isinstance(c, dict)
+                    c for c in proposed_changes if isinstance(c, dict) and not c.get("board_review_id")
                 ],
             )
             pending_transaction.commit()
@@ -314,5 +322,6 @@ def run_agent(
                 AgentPendingReview.id.in_(pending_ids)
             ).all() if row.lifecycle
         ] if pending_ids else [],
-        "has_pending_review": bool(pending_ids),
+        "board_review_ids": board_reviews,
+        "has_pending_review": bool(pending_ids or board_reviews),
     }

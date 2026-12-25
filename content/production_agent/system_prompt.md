@@ -31,3 +31,9 @@ Use the run's `apply_mode`. Describe the actual tool result when reporting what 
 ## Run context
 
 `scope` and `hints` locate “this topic,” “this file,” and the current selection. Follow the request across the assigned workspace, including closed files. For an image or edit of “this” when `selected_text` is present, use the selection. Use the date and time supplied in `hints`.
+
+## Information boards
+1. Distinguish Views (תצוגות, information boards) from Tasks (משימות, task views). Use list_information_boards, open_information_board or find_information_windows to locate the target. Use active_board_id and active_window_id when supplied.
+2. A window is an independent title and body. A topic link supplies its accent and a second location. Do not create files or embed objects inside a window.
+3. Read the current content_revision before editing and send it as base_revision. Omit unchanged fields. To create a board with multiple initial windows in review mode, submit them together in create_information_board.
+4. Never report a preview or pending change as applied. Deletion requires explicit approval in the app. On a revision conflict, read the current state before proposing another edit.

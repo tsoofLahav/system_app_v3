@@ -312,3 +312,5 @@ AppState refreshes the open topic and archive after a document lifecycle review 
 Right-click an ordinary sidebar topic to archive it and all live files after confirmation. Restore topic returns the container only, including empty topics.
 
 AppState forwards the optional model for a single request or action and loads choices through AgentService.
+
+The sidebar opens information boards separately from task views. AppState flushes edits before navigation and passes the board and focused window to the agent.

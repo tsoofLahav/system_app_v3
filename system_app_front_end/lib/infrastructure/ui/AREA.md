@@ -281,3 +281,5 @@ Desktop workspace ombré is one opaque gradient: topic colour mixed 24% into whi
 Sidebar headings, Home, map entry, and subheadings use regular weight; hierarchy comes from indentation and size. Main section dividers use sidebar-border colour at 85% opacity; view-group dividers use 65%. The canvas is slightly brighter at the same cool hue.
 
 Desktop bottom toolbars share a transparent horizontal scroll viewport. They keep their own pill surfaces and never overlap when the window narrows. Preferences stay at the start and tools center in the remaining space when they fit; mouse drag and trackpad scrolling reveal overflow.
+
+WindowGrid and WindowFrame in windows/ share dimensions, wrapping, fixed headers and scrolling across Tasks and Views.

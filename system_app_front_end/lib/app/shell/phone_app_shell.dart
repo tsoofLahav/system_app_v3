@@ -1,3 +1,4 @@
+import '../../features/information_boards/board_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -39,6 +40,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
 
   String _title() {
     final s = state.strings;
+    if (state.selectedBoardId != null) return state.boards.board(state.selectedBoardId)?['name'] as String? ?? s['views'];
     if (state.isDiagramMode) return s['diagram'];
     if (state.isArchiveMode) {
       final topic = state.selectedArchiveTopic;
@@ -157,7 +159,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
                                   ),
                                   state: state,
                                 )
-                              : state.isViewMode && state.viewPaneReady
+                              : state.selectedBoardId != null ? BoardPage(key:ValueKey("info-${state.selectedBoardId}"),state:state,id:state.selectedBoardId!) : state.isViewMode && state.viewPaneReady
                               ? TaskViewPane(
                                   key: ValueKey(
                                     'view-${state.selectedViewType}',

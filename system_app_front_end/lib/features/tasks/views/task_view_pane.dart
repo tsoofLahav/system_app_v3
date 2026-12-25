@@ -1,3 +1,4 @@
+import '../../../infrastructure/ui/windows/window_frame.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -653,14 +654,11 @@ class _FrameGrid extends StatelessWidget {
   final void Function(String fromKey, String toKey) onMoveFrame;
   final VoidCallback onExitFrameReorder;
 
-  static const frameWidth = 260.0;
-  static const gap = 12.0;
+  static const frameWidth = WindowMetrics.size;
 
   @override
   Widget build(BuildContext context) {
-    final wrap = Wrap(
-      spacing: gap,
-      runSpacing: gap,
+    final wrap = WindowGrid(
       children: [
         for (final frame in frames)
           SizedBox(

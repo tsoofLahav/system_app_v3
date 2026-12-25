@@ -7,7 +7,7 @@ import '../../documents/editor/drag_mode_frame.dart';
 import '../../../infrastructure/ui/app_colors.dart';
 import '../../../infrastructure/ui/app_icons.dart';
 import '../../../infrastructure/ui/app_typography.dart';
-import '../../../infrastructure/ui/note_widgets.dart';
+import '../../../infrastructure/ui/windows/window_frame.dart';
 import '../../../app/widgets/app_context_menu.dart';
 import '../data/task.dart';
 import '../tasks/task_drag_data.dart';
@@ -79,11 +79,7 @@ class _ViewListFrameState extends State<ViewListFrame> {
     final indexInZone = widget.tasks
         .where((t) => t.isDone == targetDone && t.id != payload.task.id)
         .length;
-    drop(
-      payload: payload,
-      targetDone: targetDone,
-      indexInZone: indexInZone,
-    );
+    drop(payload: payload, targetDone: targetDone, indexInZone: indexInZone);
   }
 
   Future<void> _addTask() async {
@@ -97,10 +93,7 @@ class _ViewListFrameState extends State<ViewListFrame> {
       globalPosition: details.globalPosition,
       isRtl: s.isRtl,
       entries: [
-        AppContextMenuItem(
-          value: 'add_task',
-          label: s['addTask'],
-        ),
+        AppContextMenuItem(value: 'add_task', label: s['addTask']),
         if (_hasSectionChrome) ...[
           const AppContextMenuDivider(),
           if (widget.onEditSection != null)
@@ -139,67 +132,59 @@ class _ViewListFrameState extends State<ViewListFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final card = NoteCard(
-      topicAccent: widget.accent,
-      fileId: widget.accent == null ? null : widget.tintSeed,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final card = WindowFrame(
+      accent: widget.accent,
+      seed: widget.accent == null ? null : widget.tintSeed,
+      draggingTasks: widget.taskReorderMode,
+      header: GestureDetector(
+        onDoubleTap: () => unawaited(_addTask()),
+        onSecondaryTapDown: (d) => unawaited(_onTitleMenu(d)),
+        child: Row(
           children: [
-            GestureDetector(
-              onDoubleTap: () => unawaited(_addTask()),
-              onSecondaryTapDown: (d) => unawaited(_onTitleMenu(d)),
-              child: Row(
-                children: [
-                  if (widget.isImportant) ...[
-                    AppIcon(
-                      AppIcons.flag,
-                      size: 14,
-                      color: AppColors.primary.withValues(alpha: 0.85),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: AppTypography.noteTitleStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            if (widget.isImportant) ...[
+              AppIcon(
+                AppIcons.flag,
+                size: 14,
+                color: AppColors.primary.withValues(alpha: 0.85),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Expanded(
+              child: Text(
+                widget.title,
+                style: AppTypography.noteTitleStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (widget.attention)
+              Tooltip(
+                message: widget.state.strings['sectionAttention'],
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.destructive,
+                    shape: BoxShape.circle,
                   ),
-                  if (widget.attention)
-                    Tooltip(
-                      message: widget.state.strings['sectionAttention'],
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppColors.destructive,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            IgnorePointer(
-              ignoring: widget.frameReorderMode,
-              child: ViewFrameTaskList(
-                key: _listKey,
-                state: widget.state,
-                tasks: widget.tasks,
-                sectionName: widget.sectionName,
-                sectionFlag: widget.sectionFlag,
-                topicKey: widget.topicKey,
-                reorderMode: widget.taskReorderMode,
-                onReorderModeChanged: widget.onTaskReorderModeChanged,
-                onForeignDrop: widget.onForeignDrop,
-                enabled: !widget.frameReorderMode,
-              ),
-            ),
           ],
+        ),
+      ),
+      body: IgnorePointer(
+        ignoring: widget.frameReorderMode,
+        child: ViewFrameTaskList(
+          key: _listKey,
+          state: widget.state,
+          tasks: widget.tasks,
+          sectionName: widget.sectionName,
+          sectionFlag: widget.sectionFlag,
+          topicKey: widget.topicKey,
+          reorderMode: widget.taskReorderMode,
+          onReorderModeChanged: widget.onTaskReorderModeChanged,
+          onForeignDrop: widget.onForeignDrop,
+          enabled: !widget.frameReorderMode,
         ),
       ),
     );
@@ -231,10 +216,7 @@ class _ViewListFrameState extends State<ViewListFrame> {
     }
 
     if (widget.frameReorderMode) {
-      return DragModeFrame(
-        padding: EdgeInsets.zero,
-        child: body,
-      );
+      return DragModeFrame(padding: EdgeInsets.zero, child: body);
     }
     return body;
   }

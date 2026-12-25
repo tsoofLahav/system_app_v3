@@ -7,4 +7,5 @@
     <g stroke="#326b61" stroke-width="2" marker-end="url(#arrow)"><path d="M253 112H290"/><path d="M526 112H563"/></g>
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">User or automation</text><text x="138" y="128" text-anchor="middle" font-size="13">Choose a saved action</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">AI actions</text><text x="411" y="128" text-anchor="middle" font-size="13">Model selection · tools</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Provider · Catalog · Review</text><text x="684" y="128" text-anchor="middle" font-size="13">Transport · workspace tools · proposals</text>
   </g>
+<desc>The shared catalog publishes board tools to both agent and MCP. A board review has a separate ID, never a document ID.</desc>
 </svg>

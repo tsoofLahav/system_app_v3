@@ -1,0 +1,301 @@
+"""Board commands. HTTP, the agent and MCP own their outer transactions."""
+import re
+from sqlalchemy import or_, and_
+from infrastructure.persistence.models import (
+    InformationBoard as Board,
+    InformationWindow as Window,
+    InformationPiece as Info,
+    Topic,
+    Workspace,
+    BoardReview,
+    ObjectEmbed,
+    EntityTag,
+    Link,
+    db,
+)
+
+
+class Conflict(ValueError):
+    pass
+
+
+def detach_topic(topic_id):
+    Window.query.filter_by(topic_id=topic_id).update({"topic_id": None})
+
+
+def text(data, key, required=False):
+    value = data.get(key, "")
+    if not isinstance(value, str) or (required and not value.strip()):
+        raise ValueError(f"Invalid {key}")
+    return value.strip() if required else value
+
+
+def ordered(query, model):
+    return query.order_by(model.order_index, model.id).all()
+
+
+class Boards:
+    def __init__(self, workspace_id):
+        self.wid = workspace_id
+        self.boards = Board.query.filter_by(workspace_id=workspace_id)
+        self.windows = Window.query.join(Board).filter(
+            Board.workspace_id == workspace_id
+        )
+
+    def limit_topics(self, ids):
+        self.windows = self.windows.filter(Window.topic_id.in_(ids))
+        self.boards = self.boards.filter(
+            Board.id.in_(
+                db.session.query(Window.board_id).filter(Window.topic_id.in_(ids))
+            )
+        )
+
+    def board(self, bid):
+        board = self.boards.filter(Board.id == bid).first()
+        if not board:
+            raise ValueError("Board not found")
+        return board
+
+    def window(self, wid):
+        row = self.windows.filter(Window.id == wid).first()
+        if not row:
+            raise ValueError("Window not found")
+        return row
+
+    def topic(self, tid):
+        topic = Topic.query.filter_by(
+            id=tid,
+            workspace_id=self.wid,
+            archived_at=None,
+            is_system=False,
+            is_template=False,
+        ).first()
+        if not topic:
+            raise ValueError("Topic unavailable")
+        return topic
+
+    def describe(self, row):
+        info = db.session.get(Info, row.information_id)
+        return dict(
+            id=row.id,
+            board_id=row.board_id,
+            information_id=info.id,
+            title=info.title,
+            body=info.body,
+            metadata=info.metadata_ or {},
+            topic_id=row.topic_id,
+            custom_color=row.custom_color,
+            order_index=row.order_index,
+            content_revision=info.content_revision,
+        )
+
+    def list_boards(self):
+        return [
+            dict(
+                id=b.id,
+                name=b.name,
+                order_index=b.order_index,
+                window_count=self.windows.filter(Window.board_id == b.id).count(),
+            )
+            for b in ordered(self.boards, Board)
+        ]
+
+    def find(self, board_id=None, topic_id=None, query=""):
+        rows = self.windows
+        if board_id is not None:
+            self.board(board_id)
+            rows = rows.filter(Window.board_id == board_id)
+        if topic_id is not None:
+            self.topic(topic_id)
+            rows = rows.filter(Window.topic_id == topic_id)
+        if query:
+            rows = rows.join(Info, Window.information_id == Info.id).filter(
+                or_(
+                    Info.title.icontains(query, autoescape=True),
+                    Info.body.icontains(query, autoescape=True),
+                )
+            )
+        rows = rows.order_by(
+            Board.order_index, Board.id, Window.order_index, Window.id
+        ).all()
+        return [self.describe(row) for row in rows]
+
+    def read(self, op, a):
+        if op == "list_information_boards":
+            return {"boards": self.list_boards()}
+        if op == "get_information_window":
+            return self.describe(self.window(a["window_id"]))
+        if op == "open_information_board":
+            b = self.board(a["board_id"])
+            return dict(id=b.id, name=b.name, windows=self.find(b.id))
+        return {
+            "windows": self.find(a.get("board_id"), a.get("topic_id"), text(a, "query"))
+        }
+
+    def before(self, op, a):
+        if op == "create_information_board":
+            return {}
+        if op == "create_information_window":
+            return {"board_id": a["board_id"], "name": self.board(a["board_id"]).name}
+        if op == "reorder_information_boards":
+            return {"boards": self.list_boards()}
+        if "window_id" in a:
+            return self.describe(self.window(a["window_id"]))
+        return self.read("open_information_board", a)
+
+    def write(self, op, a):
+        if op.startswith("reorder_"):
+            if op == "reorder_information_boards":
+                rows = ordered(self.boards, Board)
+            else:
+                b = self.board(a["board_id"])
+                rows = ordered(self.windows.filter(Window.board_id == b.id), Window)
+            ids = a["ids"]
+            if (
+                not isinstance(ids, list)
+                or any(type(i) != int for i in ids)
+                or sorted(ids) != sorted(r.id for r in rows)
+            ):
+                raise Conflict("Order must include each current item exactly once")
+            for row in rows:
+                row.order_index = ids.index(row.id)
+            db.session.flush()
+            return {"ids": ids}
+        if op == "create_information_board":
+            if not isinstance(a.get("windows", []), list):
+                raise ValueError("Invalid windows")
+            rows = ordered(self.boards, Board)
+            b = Board(
+                workspace_id=self.wid,
+                name=text(a, "name", True),
+                order_index=rows[-1].order_index + 1 if rows else 0,
+            )
+            db.session.add(b)
+            db.session.flush()
+            for item in a.get("windows", []):
+                if not isinstance(item, dict):
+                    raise ValueError("Invalid window")
+                self.write("create_information_window", {**item, "board_id": b.id})
+            return self.read("open_information_board", {"board_id": b.id})
+        if op == "update_information_board":
+            b = self.board(a["board_id"])
+            b.name = text(a, "name", True)
+            return dict(id=b.id, name=b.name)
+        if op == "delete_information_board":
+            b = self.board(a["board_id"])
+            windows = self.windows.filter(Window.board_id == b.id).all()
+            if a["window_count"] != len(windows):
+                raise Conflict("Window count changed")
+            for row in windows:
+                self.remove(row)
+            db.session.delete(b)
+            return {"deleted_board_id": b.id}
+        if op == "create_information_window":
+            b = self.board(a["board_id"])
+            rows = ordered(Window.query.filter_by(board_id=b.id), Window)
+            info = Info(title="", body="", metadata_={})
+            db.session.add(info)
+            db.session.flush()
+            row = Window(
+                board_id=b.id,
+                information_id=info.id,
+                order_index=rows[-1].order_index + 1 if rows else 0,
+            )
+            db.session.add(row)
+        else:
+            row = self.window(a["window_id"])
+            info = db.session.get(Info, row.information_id)
+            if info.content_revision != a["base_revision"]:
+                raise Conflict("Window changed. Reload before editing.")
+            if op == "delete_information_window":
+                self.remove(row)
+                return {"deleted_window_id": row.id}
+            if op != "update_information_window":
+                raise ValueError("Unknown operation")
+            info.content_revision += 1
+        if "topic_id" in a:
+            row.topic_id = (
+                self.topic(a["topic_id"]).id if a["topic_id"] is not None else None
+            )
+        if "custom_color" in a:
+            color = a["custom_color"]
+            if color is not None and not re.fullmatch("#[0-9A-Fa-f]{6}", color):
+                raise ValueError("Expected #RRGGBB")
+            row.custom_color = color
+        metadata = dict(info.metadata_ or {})
+        for key in ("title", "body"):
+            if key in a:
+                value = text(a, key)
+                if value != getattr(info, key):
+                    metadata.pop("spans" if key == "body" else "title_spans", None)
+                setattr(info, key, value)
+        if "metadata" in a:
+            if not isinstance(a["metadata"], dict):
+                raise ValueError("Invalid formatting")
+            metadata = a["metadata"]
+            for field in ("title_spans", "spans"):
+                spans = metadata.get(field, [])
+                if not isinstance(spans, list) or not all(
+                    isinstance(s, dict) for s in spans
+                ):
+                    raise ValueError("Invalid text spans")
+        info.metadata_ = metadata
+        db.session.flush()
+        return self.describe(row)
+
+    def remove(self, row):
+        iid = row.information_id
+        if (
+            ObjectEmbed.query.filter_by(information_id=iid).first()
+            or EntityTag.query.filter_by(entity_type="info", entity_id=iid).first()
+            or Link.query.filter(
+                or_(
+                    and_(Link.source_type == "info", Link.source_id == iid),
+                    and_(Link.target_type == "info", Link.target_id == iid),
+                )
+            ).first()
+        ):
+            raise Conflict("Information is still referenced")
+        info = db.session.get(Info, iid)
+        db.session.delete(row)
+        db.session.flush()
+        db.session.delete(info)
+
+    def command(self, op, args, mode):
+        # Serialize structural changes and approval checks per workspace.
+        Workspace.query.filter_by(id=self.wid).with_for_update().one()
+        if mode == "direct_apply":
+            return dict(applied=True, result=self.write(op, args))
+        previous = self.before(op, args)
+        with db.session.begin_nested() as preview:
+            proposed = self.write(op, args)
+            preview.rollback()
+        if mode == "notify_only":
+            return dict(applied=False, preview=proposed)
+        review = BoardReview(
+            workspace_id=self.wid,
+            operation=op,
+            arguments=args,
+            previous=previous,
+            proposed=proposed,
+        )
+        db.session.add(review)
+        db.session.flush()
+        return dict(
+            applied=False,
+            status="pending_review",
+            board_review_id=review.id,
+            operation=op,
+        )
+
+    def decide(self, rid, decision):
+        Workspace.query.filter_by(id=self.wid).with_for_update().one()
+        review = BoardReview.query.filter_by(workspace_id=self.wid, id=rid).first()
+        if not review or decision not in ("accept", "reject"):
+            raise ValueError("Invalid review or decision")
+        if decision == "accept":
+            if review.previous != self.before(review.operation, review.arguments):
+                raise Conflict("Information changed since the proposal")
+            self.write(review.operation, review.arguments)
+        db.session.delete(review)
+        return {"decision": decision}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app_state.dart';
+import '../information_boards/board_reviews.dart';
 import '../documents/editor/document_editor_controller.dart';
 import 'ai_action.dart';
 import 'agent_message_snackbar.dart';
@@ -118,6 +119,11 @@ Future<void> _silentDiscardAgentResult(
   AppState state,
   Map<dynamic, dynamic> result,
 ) async {
+  for (final id in (result['board_review_ids'] as List? ?? const []).whereType<int>()) {
+    try {
+      await state.boards.change('/information-board-reviews/$id', {'decision':'reject'});
+    } catch (_) {}
+  }
   for (final id in (result['lifecycle_review_ids'] as List? ?? const []).whereType<int>()) {
     try {
       await state.discardDocumentLifecycleReview(id);
@@ -176,6 +182,14 @@ Future<void> presentAgentRunResult(
   final hasReview = changes != null &&
       changes.any((c) => c is Map && c['review'] != null);
 
+  final boardIds = (result['board_review_ids'] as List? ?? const []).whereType<int>().toSet();
+  if (boardIds.isNotEmpty) {
+    await state.boards.refresh();
+    if (!context.mounted) return;
+    await showBoardReviews(context, state, ids: boardIds);
+    if (!context.mounted) return;
+    if ((result['pending_review_ids'] as List? ?? const []).isEmpty && !hasReview) return;
+  }
   if (hasPending || hasReview) {
     if (!context.mounted) return;
     final lifecycleIds =

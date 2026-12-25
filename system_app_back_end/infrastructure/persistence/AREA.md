@@ -15,3 +15,5 @@ Home visits and topic arrangement lock the workspace row with a fresh revision b
 [Migration 030](../../migrations/030_document_lifecycle_reviews.sql) adds lifecycle metadata and allows a pending review to exist before its document is created.
 
 Migration 031 adds ai_actions.model. Empty means inherit at run time.
+
+Migration 032 adds versioned information, standalone board windows and board proposals. Apply it before deploying both services.

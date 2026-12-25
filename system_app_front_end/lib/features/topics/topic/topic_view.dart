@@ -1,3 +1,4 @@
+import '../../information_boards/board_page.dart';
 import '../../change_review/topic_review_queue.dart';
 import 'package:flutter/material.dart';
 
@@ -158,11 +159,13 @@ class _TopicViewState extends State<TopicView> {
     }
 
     if (isPhoneLayout) {
-      return PhoneTopicView(
+      return Column(children:[
+        TopicWindows(state:state,topicId:topic.id,phone:true),
+        Expanded(child:PhoneTopicView(
         state: state,
         topic: topic,
         files: state.orderedFilesFor(topic, detail!.files),
-      );
+      ))]);
     }
 
     final shown = state.shownFilesFor(topic, detail!.files);
@@ -184,9 +187,9 @@ class _TopicViewState extends State<TopicView> {
           child: SingleChildScrollView(
             key: PageStorageKey('topic-scroll-${topic.id}'),
             padding: canvasPadding,
-            child: shown.isEmpty
+            child: Column(mainAxisSize:MainAxisSize.min,children:[TopicWindows(state:state,topicId:topic.id),shown.isEmpty
                 ? _EmptyTopic(state: state)
-                : _board(context, topic, shown, canvasPadding),
+                : _board(context, topic, shown, canvasPadding)]),
           ),
         ),
         Positioned(

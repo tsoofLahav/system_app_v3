@@ -7,3 +7,5 @@ Owns application language and translated strings. Document and embedded editors 
 Document lifecycle review labels are available in English and Hebrew.
 
 Agent model selection, default and retry labels are bilingual. Provider IDs stay unchanged.
+
+The sidebar calls task views Tasks and information boards Views. Keep both sets of Hebrew labels distinct.

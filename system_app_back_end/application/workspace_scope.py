@@ -16,7 +16,10 @@ def scope_rules(wid):
     files = select(f.c.id).where(f.c.topic_id.in_(topics))
     objects = select(o.c.id).where(o.c.file_id.in_(files))
     lists = select(o.c.task_list_id).where(o.c.file_id.in_(files))
-    infos = select(o.c.information_id).where(o.c.file_id.in_(files))
+    boards = select(m.InformationBoard.__table__.c.id).where(m.InformationBoard.__table__.c.workspace_id == wid)
+    windows = m.InformationWindow.__table__
+    infos = select(o.c.information_id).where(o.c.file_id.in_(files)).union(
+        select(windows.c.information_id).where(windows.c.board_id.in_(boards)))
     v, vm = m.View.__table__, m.ViewTaskMembership.__table__
     views = select(v.c.id).where(v.c.workspace_id == wid)
     view_tasks = select(vm.c.task_id).where(vm.c.view_id.in_(views))
@@ -24,7 +27,10 @@ def scope_rules(wid):
     rules = [(model, model.workspace_id == wid) for model in
              (m.Topic, m.TopicType, m.Tag, m.Link, m.View, m.AiAction,
               m.Automation, m.AgentConfig, m.AgentPendingReview, m.SkippedTask)]
-    rules += [(m.File, m.File.topic_id.in_(topics)),
+    rules += [(m.InformationBoard, m.InformationBoard.workspace_id == wid),
+              (m.BoardReview, m.BoardReview.workspace_id == wid),
+              (m.InformationWindow, m.InformationWindow.board_id.in_(boards)),
+              (m.File, m.File.topic_id.in_(topics)),
               (m.ObjectEmbed, m.ObjectEmbed.file_id.in_(files)),
               (m.TaskList, m.TaskList.id.in_(lists)),
               (m.InformationPiece, m.InformationPiece.id.in_(infos)),

@@ -7,4 +7,5 @@
     <g stroke="#326b61" stroke-width="2" marker-end="url(#arrow)"><path d="M253 112H290"/><path d="M526 112H563"/></g>
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">Document and task views</text><text x="138" y="128" text-anchor="middle" font-size="13">Shared task identities</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Tasks</text><text x="411" y="128" text-anchor="middle" font-size="13">Editor · placement · save queue</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Task API and automations</text><text x="684" y="128" text-anchor="middle" font-size="13">Persist · open companion action</text>
   </g>
+<desc>Task view frames use the shared 260 px WindowFrame. Keep the heading fixed while the body scrolls. Leave document task lists unconstrained.</desc>
 </svg>

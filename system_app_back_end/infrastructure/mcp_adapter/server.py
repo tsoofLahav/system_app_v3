@@ -29,12 +29,14 @@ from infrastructure.persistence.models import AgentPendingReview, File, Topic, W
 from .oauth import METADATA_PATH, SCOPE, OAuthResource
 from .pilot import PILOT_NAME, database_app, pilot_workspace
 
-_READ = frozenset({
+from features.information_boards.tools import READ_NAMES, WRITE_NAMES
+
+_READ = READ_NAMES | frozenset({
     "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
     "find_file", "open_file", "find_object", "reference",
 })
 _FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "move_file", "archive_file"})
-_WRITE = _FILE_WRITES | frozenset({
+_WRITE = WRITE_NAMES | _FILE_WRITES | frozenset({
     "create_file", "create_topic", "create_topic_type", "set_topic_type",
     "views", "connect", "rename",
 })
@@ -56,6 +58,15 @@ def _invoke(app, workspace_id, name, args):
     with app.app_context():
         if db.session.get(Workspace, workspace_id) is None:
             return {"error": "MCP workspace is unavailable"}
+        if name in WRITE_NAMES:
+            args = dict(args)
+            mode = args.pop("apply_mode", "direct_apply")
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode=mode)
+            if "error" in result:
+                db.session.rollback()
+            else:
+                db.session.commit()
+            return result
         if name in _FILE_WRITES:
             args = dict(args)
             base_revision = args.pop("base_revision", None)
@@ -130,7 +141,12 @@ def create_server(app, workspace_id, *, port, oauth=None):
                 continue
             parameters = schema["parameters"]
             description = schema["description"]
-            if name in _FILE_WRITES or name == "create_file":
+            if name in WRITE_NAMES:
+                parameters = {**parameters, "properties": {
+                    **parameters["properties"], "apply_mode": {
+                        "type": "string", "enum": ["direct_apply", "review", "notify_only"],
+                        "default": "direct_apply"}}}
+            elif name in _FILE_WRITES or name == "create_file":
                 revision = {"base_revision": {"type": "integer", "minimum": 1}} if name in _FILE_WRITES else {}
                 parameters = {
                     **parameters,

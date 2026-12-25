@@ -49,3 +49,5 @@ Both Render modes read `PORT`. Hosted mode binds to the application's default wo
 For a hosted OAuth denial or transport HTTP 403, check the Render logs for `subject_mismatch`, `missing_required_scope`, or the MCP transport error `Invalid Origin header`. The OAuth warnings omit tokens and claim values.
 
 The OAuth test compares the published names against TOOL_DEFS. Classify each new tool explicitly. Existing document edits, object insertion, moves and archives require the open_file revision and reject pending reviews. These operations and create_file support review. Other writes save immediately through the shared executor.
+
+Board tools use the shared command service. Board writes support direct_apply, review and notify_only. Deletion always produces a proposal unless previewed. Approval is available only through the app.

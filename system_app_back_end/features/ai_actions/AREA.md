@@ -169,3 +169,5 @@ The [workspace tools](services/catalog_tools.py) find and open topics, list type
 The [local MCP pilot](../../infrastructure/mcp_adapter/AREA.md) invokes a subset of the shared tool catalog against a dedicated fixture workspace. The internal agent uses its production prompt independently of the MCP pilot.
 
 GET /agent/models caches general GPT-5 aliases from the provider for ten minutes. A nonempty model on /agent/run or a saved action wins for that run only. Empty inherits the workspace and deployment settings.
+
+The shared catalog publishes board tools to both agent and MCP. A board review has a separate ID, never a document ID.

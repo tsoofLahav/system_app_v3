@@ -41,3 +41,5 @@ Tool results still include `{ diff_hunks, old_document_text, new_document_text }
 The same `compute_diff` backs `POST /files/:id/diff`.
 
 Document lifecycle proposals use a durable review ID. Added documents store a draft snapshot with a nullable file reference and restore remapped embedded records on acceptance. Moved and archived documents retain their original file and revision. The review-ID endpoints resolve the operation and selected text changes in one transaction.
+
+Information board proposals are stored separately by the information_boards service and returned as board_review_ids. File review queues never receive these IDs.

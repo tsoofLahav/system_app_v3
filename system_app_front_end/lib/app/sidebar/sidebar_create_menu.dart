@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../../features/information_boards/board_page.dart';
 import '../../features/topics/tags/create_tag_dialog.dart';
 import '../../features/tasks/views/create_view_dialog.dart';
 import '../../infrastructure/ui/adaptive_dialog.dart';
@@ -25,7 +26,8 @@ Future<void> showSidebarCreateMenu({
     entries: [
       AppContextMenuItem(value: 'topic', label: s['topic']),
       AppContextMenuItem(value: 'topicType', label: s['topicType']),
-      AppContextMenuItem(value: 'view', label: s['view']),
+      AppContextMenuItem(value: 'view', label: s['taskPage']),
+      AppContextMenuItem(value: 'board', label: s['view']),
       AppContextMenuItem(value: 'tag', label: s['tag']),
     ],
   );
@@ -35,6 +37,8 @@ Future<void> showSidebarCreateMenu({
       await createTopicFromDialog(context, state);
     case 'topicType':
       await createTopicTypeFromDialog(context: context, state: state);
+    case 'board':
+      await createBoardFromDialog(context, state, state.selectBoard);
     case 'view':
       await createViewFromDialog(context, state);
     case 'tag':

@@ -11,7 +11,7 @@ def call(name, mode="review", /, **args):
 
 
 def test_adapter_browses_and_writes_through_shared_catalog(database):
-    assert len({schema["name"] for schema in TOOL_DEFS}) == 21
+    assert len({schema["name"] for schema in TOOL_DEFS}) == 33
     db.session.add_all([Workspace(id=2, name="Other"),
                         Topic(id=2, workspace_id=2, name="Other notes"),
                         Topic(id=3, workspace_id=1, name="Home")])

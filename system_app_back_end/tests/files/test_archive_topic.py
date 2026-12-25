@@ -12,7 +12,7 @@ def test_archive_topic_only_processes_live_files_in_one_commit(count):
     topic = Mock(id=4, archived_at=None, is_template=False)
     topic.to_dict.return_value = {"id": 4}
     files = [SimpleNamespace(id=i) for i in range(count)]
-    with Flask(__name__).app_context(), patch.multiple(
+    with Flask(__name__).app_context(), patch("features.information_boards.service.detach_topic"), patch.multiple(
         routes, get_or_404=Mock(return_value=topic), is_home_topic=Mock(return_value=False),
         is_system_topic=Mock(return_value=False), File=Mock(), db=Mock(), archive_file=Mock(),
     ):
@@ -30,7 +30,7 @@ def test_archive_topic_only_processes_live_files_in_one_commit(count):
 @pytest.mark.parametrize("kind", ["home", "system", "template"])
 def test_protected_topics_cannot_be_archived(kind):
     topic = SimpleNamespace(is_template=kind == "template", archived_at=None)
-    with Flask(__name__).app_context(), patch.multiple(
+    with Flask(__name__).app_context(), patch("features.information_boards.service.detach_topic"), patch.multiple(
         routes, get_or_404=Mock(return_value=topic), is_home_topic=Mock(return_value=kind == "home"),
         is_system_topic=Mock(return_value=kind == "system"), db=Mock(),
     ):
