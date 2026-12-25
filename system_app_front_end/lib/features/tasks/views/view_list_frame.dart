@@ -19,6 +19,8 @@ class ViewListFrame extends StatefulWidget {
   const ViewListFrame({
     super.key,
     required this.state,
+    this.source,
+    this.onOpenSource,
     required this.title,
     required this.tasks,
     this.onForeignDrop,
@@ -38,6 +40,8 @@ class ViewListFrame extends StatefulWidget {
   });
 
   final AppState state;
+  final int? source;
+  final VoidCallback? onOpenSource;
   final String title;
   final List<Task> tasks;
   final TaskListForeignDrop? onForeignDrop;
@@ -157,6 +161,16 @@ class _ViewListFrameState extends State<ViewListFrame> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (widget.onOpenSource != null)
+              IconButton(
+                onPressed: widget.onOpenSource,
+                icon: const Icon(Icons.open_in_new, size: 15),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 24,
+                  height: 24,
+                ),
+              ),
             if (widget.attention)
               Tooltip(
                 message: widget.state.strings['sectionAttention'],
@@ -175,6 +189,7 @@ class _ViewListFrameState extends State<ViewListFrame> {
       body: IgnorePointer(
         ignoring: widget.frameReorderMode,
         child: ViewFrameTaskList(
+          source: widget.source,
           key: _listKey,
           state: widget.state,
           tasks: widget.tasks,

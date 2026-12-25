@@ -80,3 +80,7 @@ Task view frames use the shared 260 px WindowFrame. Keep the heading fixed while
 ViewChromeMenu shares WindowBar and its icon buttons with information boards.
 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.
+
+## Home work tray
+
+TaskStrip shares frame grouping with TaskViewPane. An explicit view ID routes creation, skip and ordering without changing the selected view. Tasks now uses enabled open sections with active unarchived work. Sort by closing time, then view and section. Keep focused editors through expiry. Reorder within the visible slots of a single frame.

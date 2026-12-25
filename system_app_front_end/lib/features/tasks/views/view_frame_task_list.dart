@@ -14,6 +14,7 @@ class ViewFrameTaskList extends StatefulWidget {
   const ViewFrameTaskList({
     super.key,
     required this.state,
+    this.source,
     required this.tasks,
     this.sectionName,
     this.sectionFlag,
@@ -25,6 +26,7 @@ class ViewFrameTaskList extends StatefulWidget {
   });
 
   final AppState state;
+  final int? source;
   final List<Task> tasks;
   final String? sectionName;
   final String? sectionFlag;
@@ -59,8 +61,7 @@ class ViewFrameTaskListState extends State<ViewFrameTaskList> {
         widget.tasks.isNotEmpty &&
         (oldWidget.tasks.length != widget.tasks.length ||
             !_sameTaskIds(oldWidget.tasks, widget.tasks));
-    final becameEmpty =
-        oldWidget.tasks.isNotEmpty && widget.tasks.isEmpty;
+    final becameEmpty = oldWidget.tasks.isNotEmpty && widget.tasks.isEmpty;
     if (tasksArrived || becameEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _surfaceKey.currentState?.syncFromRemote();
@@ -81,6 +82,7 @@ class ViewFrameTaskListState extends State<ViewFrameTaskList> {
 
   ViewFrameTaskListBridge _makeBridge() {
     return ViewFrameTaskListBridge(
+      source: widget.source,
       state: widget.state,
       frameTasks: widget.tasks,
       sectionName: widget.sectionName,
@@ -91,7 +93,7 @@ class ViewFrameTaskListState extends State<ViewFrameTaskList> {
   }
 
   Future<bool> _confirmDelete(Task task) async {
-    if (task.taskListId == null) return true;
+    if (widget.source == null && task.taskListId == null) return true;
     if (!mounted) return false;
     final s = widget.state.strings;
     return showAppConfirmDialog(
@@ -113,7 +115,7 @@ class ViewFrameTaskListState extends State<ViewFrameTaskList> {
     final s = widget.state.strings;
     return [
       const AppContextMenuDivider(),
-      if (widget.state.activeWindowForTask(task) != null)
+      if (widget.state.activeWindowForTask(task, source: widget.source) != null)
         AppContextMenuItem(value: 'skip_task', label: s['leftoverClearReport']),
       AppContextMenuItem(value: 'view_section', label: s['assignTaskViews']),
       AppContextMenuItem(value: 'topic_list', label: s['placeTopicList']),
@@ -127,7 +129,7 @@ class ViewFrameTaskListState extends State<ViewFrameTaskList> {
 
   Future<void> _onExtraAction(String action, Task task) async {
     if (action == 'skip_task') {
-      await widget.state.skipTaskInActiveSection(task);
+      await widget.state.skipTaskInActiveSection(task, source: widget.source);
       return;
     }
     if (action != 'view_section' && action != 'topic_list') return;

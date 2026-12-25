@@ -18,11 +18,11 @@ class TopTray extends StatelessWidget {
       ),
     ),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
       child: GlassSurface(
         style: AppGlassStyle.dialog,
         borderRadius: BorderRadius.circular(AppGlassStyle.floatingRadius),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(6),
         child: SizedBox(
           width: double.infinity,
           child: SingleChildScrollView(primary: false, child: child),

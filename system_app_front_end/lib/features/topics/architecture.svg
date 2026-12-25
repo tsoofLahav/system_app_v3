@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-labelledby="title">
   <title id="title">Topics · Flutter</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -10,4 +10,5 @@
 <desc>Shared TopicPicker excludes Home. TopicTray overlays the desktop canvas or phone pager and chooses windows, bring or arrange.</desc>
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
 <desc>TopicView previews draft file order through TopicPresentationController. Desktop panes and the current phone page expose document bounds for tray drops. The phone pager stays at the drop position.</desc>
+<g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Topic header → Tasks now · Sidebar drop → Home → editable tray</text></g>
 </svg>

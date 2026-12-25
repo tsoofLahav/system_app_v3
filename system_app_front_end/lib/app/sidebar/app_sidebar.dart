@@ -1,3 +1,5 @@
+import '../arrange/work_source.dart';
+import '../layout/topic_presentation.dart';
 import '../../features/information_boards/board_page.dart';
 import '../../features/tasks/tasks/task_save_feedback.dart';
 import 'package:flutter/material.dart';
@@ -169,9 +171,17 @@ class _AppSidebarState extends State<AppSidebar> {
                     child: ListView(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       children: [
-                        _ViewSection(state: state, onSelectView: _selectView),
+                        _ViewSection(
+                          state: state,
+                          onSelectView: _selectView,
+                          onTray: (id) => _navigate(() => state.openInTray(TopicMode.taskView, id)),
+                        ),
                         const _SidebarDivider(),
-                        BoardSidebar(state:state,onSelect:(id)=>_navigate(()=>state.selectBoard(id))),
+                        BoardSidebar(
+                          state: state,
+                          onTray: (id) => _navigate(() => state.openInTray(TopicMode.board, id)),
+                          onSelect: (id) => _navigate(() => state.selectBoard(id)),
+                        ),
                         const _SidebarDivider(),
                         for (final type in state.topicTypes)
                           _TopicSection(
@@ -331,7 +341,12 @@ class _SidebarDivider extends StatelessWidget {
 }
 
 class _ViewSection extends StatelessWidget {
-  const _ViewSection({required this.state, required this.onSelectView});
+  final ValueChanged<int> onTray;
+  const _ViewSection({
+    required this.onTray,
+    required this.state,
+    required this.onSelectView,
+  });
 
   final AppState state;
   final Future<void> Function(String viewType) onSelectView;
@@ -343,11 +358,7 @@ class _ViewSection extends StatelessWidget {
       view: view,
     );
     if (result == null) return;
-    await state.renameView(
-      view,
-      name: result.name,
-      cadence: result.cadence,
-    );
+    await state.renameView(view, name: result.name, cadence: result.cadence);
   }
 
   Future<void> _deleteView(BuildContext context, AppView view) async {
@@ -369,9 +380,12 @@ class _ViewSection extends StatelessWidget {
     next.insert(newIndex, next.removeAt(oldIndex));
     final repeating = _repeatingViews;
     final oneTime = _oneTimeViews;
-    final isRepeating = group.isNotEmpty &&
+    final isRepeating =
+        group.isNotEmpty &&
         ViewLayoutConfig.isRepeating(group.first.layoutConfig);
-    state.reorderViews(isRepeating ? [...next, ...oneTime] : [...repeating, ...next]);
+    state.reorderViews(
+      isRepeating ? [...next, ...oneTime] : [...repeating, ...next],
+    );
   }
 
   List<AppView> get _repeatingViews => [
@@ -395,15 +409,22 @@ class _ViewSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final view in views)
-            _ViewTile(
-              key: ValueKey(view.id),
-              view: view,
-              selected: state.selectedViewType == view.type,
-              onTap: () => onSelectView(view.type),
-              onEdit: () => _renameView(context, view),
-              onDelete: () => _deleteView(context, view),
-              strings: state.strings,
-              attention: state.viewHasAttention(view.id),
+            dragSource(
+              state,
+              TopicMode.taskView,
+              view.id,
+              view.name,
+              _ViewTile(
+                onTray: () => onTray(view.id),
+                key: ValueKey(view.id),
+                view: view,
+                selected: state.selectedViewType == view.type,
+                onTap: () => onSelectView(view.type),
+                onEdit: () => _renameView(context, view),
+                onDelete: () => _deleteView(context, view),
+                strings: state.strings,
+                attention: state.viewHasAttention(view.id),
+              ),
             ),
         ],
       );
@@ -440,7 +461,8 @@ class _ViewSection extends StatelessWidget {
     final s = state.strings;
     final repeating = _repeatingViews;
     final oneTime = _oneTimeViews;
-    final reorder = state.sidebarReorderMode &&
+    final reorder =
+        state.sidebarReorderMode &&
         (repeating.length > 1 || oneTime.length > 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -476,7 +498,9 @@ class _ViewTypeDivider extends StatelessWidget {
 }
 
 class _ViewTile extends StatelessWidget {
+  final VoidCallback? onTray;
   const _ViewTile({
+    this.onTray,
     super.key,
     required this.view,
     required this.selected,
@@ -506,6 +530,8 @@ class _ViewTile extends StatelessWidget {
       globalPosition: globalPosition,
       isRtl: strings.isRtl,
       entries: [
+        if (onTray != null)
+          AppContextMenuItem(value: 'tray', label: trayLabel(strings.isRtl)),
         AppContextMenuItem(value: 'edit', label: strings['edit']),
         AppContextMenuItem(
           value: 'delete',
@@ -515,6 +541,7 @@ class _ViewTile extends StatelessWidget {
       ],
     );
 
+    if (action == 'tray') onTray?.call();
     if (action == 'edit') onEdit();
     if (action == 'delete') onDelete();
   }
@@ -531,6 +558,15 @@ class _ViewTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
         onTap: onTap,
+        onLongPress: onTray == null
+            ? null
+            : () {
+                final box = context.findRenderObject() as RenderBox;
+                _showContextMenu(
+                  context,
+                  box.localToGlobal(box.size.center(Offset.zero)),
+                );
+              },
         onSecondaryTapDown: (details) =>
             _showContextMenu(context, details.globalPosition),
         child: Padding(
@@ -571,10 +607,7 @@ class _ViewTile extends StatelessWidget {
 }
 
 class _ArchiveSection extends StatefulWidget {
-  const _ArchiveSection({
-    required this.state,
-    required this.onSelect,
-  });
+  const _ArchiveSection({required this.state, required this.onSelect});
 
   final AppState state;
   final ValueChanged<Topic> onSelect;
@@ -621,7 +654,8 @@ class _ArchiveSectionState extends State<_ArchiveSection> {
             _TopicTile(
               topic: entry.topic,
               displayName: widget.state.topicDisplayName(entry.topic),
-              selected: widget.state.isArchiveMode &&
+              selected:
+                  widget.state.isArchiveMode &&
                   widget.state.selectedArchiveTopic?.id == entry.topic.id,
               state: widget.state,
               onTap: () => widget.onSelect(entry.topic),
@@ -631,8 +665,10 @@ class _ArchiveSectionState extends State<_ArchiveSection> {
             _TopicTile(
               topic: index.daily!.topic,
               displayName: widget.state.topicDisplayName(index.daily!.topic),
-              selected: widget.state.isArchiveMode &&
-                  widget.state.selectedArchiveTopic?.id == index.daily!.topic.id,
+              selected:
+                  widget.state.isArchiveMode &&
+                  widget.state.selectedArchiveTopic?.id ==
+                      index.daily!.topic.id,
               state: widget.state,
               onTap: () => widget.onSelect(index.daily!.topic),
               onEdit: () {},
@@ -720,7 +756,8 @@ class _ArchiveTopicGroup extends StatelessWidget {
             _TopicTile(
               topic: entry.topic,
               displayName: state.topicDisplayName(entry.topic),
-              selected: state.isArchiveMode &&
+              selected:
+                  state.isArchiveMode &&
                   state.selectedArchiveTopic?.id == entry.topic.id,
               state: state,
               onTap: () => onSelect(entry.topic),
@@ -783,7 +820,8 @@ class _TopicSectionState extends State<_TopicSection> {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final topic in widget.topics) _topicTile(context, topic),
+                    for (final topic in widget.topics)
+                      _topicTile(context, topic),
                   ],
                 )
               : ReorderableListView.builder(
@@ -791,8 +829,8 @@ class _TopicSectionState extends State<_TopicSection> {
                   physics: const NeverScrollableScrollPhysics(),
                   buildDefaultDragHandles: false,
                   proxyDecorator: (child, index, animation) {
-              return Material(color: Colors.transparent, child: child);
-            },
+                    return Material(color: Colors.transparent, child: child);
+                  },
                   itemCount: widget.topics.length,
                   onReorder: (oldIndex, newIndex) {
                     if (newIndex > oldIndex) newIndex -= 1;
@@ -824,9 +862,7 @@ class _TopicSectionState extends State<_TopicSection> {
       onDuplicate: topic.isMain
           ? null
           : () => widget.state.duplicateTopic(topic),
-      onDelete: topic.isMain
-          ? null
-          : () => _confirmDelete(context, topic),
+      onDelete: topic.isMain ? null : () => _confirmDelete(context, topic),
       dragIndex: dragIndex,
     );
   }
@@ -934,9 +970,9 @@ class _TopicTile extends StatelessWidget {
         }
       } catch (error) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error.toString())),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.toString())));
         }
       }
       return;

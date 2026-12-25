@@ -1,3 +1,4 @@
+import '../../../app/arrange/work_source.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
@@ -68,6 +69,17 @@ class TopicHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppTopicHeaderMetrics.headerGap),
               if (isMain) ...[
+                NowBadge(
+                  state,
+                  GlassCircleButton(
+                    size: AppTopicHeaderMetrics.addButtonSize,
+                    iconSize: 20,
+                    tooltip: nowLabel(state.strings.isRtl),
+                    icon: AppIcons.pending,
+                    onPressed: () => state.toggleTopicMode(TopicMode.tasksNow),
+                  ),
+                ),
+                const SizedBox(width: 6),
                 Opacity(
                   opacity: addEnabled ? 1 : 0.35,
                   child: GlassCircleButton(

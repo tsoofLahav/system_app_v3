@@ -75,7 +75,7 @@ TopicPresentationController permits one surface at a time. The header and shortc
 
 Browse (⌘⌥S) uses the current slot dimensions and pages one file at a time. The hero primary remains mounted while the side column pages vertically. A click commits only a visit-local anchor. Escape restores the previous anchor. Navigation, a layout change or saved order clears it. Phone keeps its normal pager.
 
-Arrange shows every file in one horizontal row. Drag, or select with arrows and move with Shift+arrows. Enter saves. Escape cancels. A switch away from a changed draft prompts before leaving. Only Save writes the full permutation through the regular order writer or Home visit queue.
+Arrange shows every file in one horizontal row. Drag, or select with arrows and move with Shift+arrows. Enter saves. Escape cancels. A switch away from a changed draft prompts before leaving. Save or a drop on a document writes the full permutation through the regular order writer or Home visit queue.
 
 ### Bring file (Home visit)
 
@@ -312,4 +312,8 @@ The sidebar footer create menu is the only sidebar entry for adding task views a
 
 PhoneTopBar uses the same pill as Add to toggle the topic window tray. The phone pager stays mounted below the overlay.
 
-FileDropSlot reports the document under a dragged tray preview. Arrange previews the insertion until Save. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.
+FileDropSlot reports the document under a dragged tray preview. Arrange saves a valid canvas drop immediately. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.
+
+## Home work tray
+
+Home accepts sidebar task views and information boards through drag or the item menu. The menu can navigate Home first. TopicPresentationController holds one temporary mode and source ID. Flush editors before leaving. Agent hints include source IDs. TaskViewStore keeps memberships per source, caps concurrent reads at four and shares task revisions and write queues with AppState.

@@ -252,7 +252,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(app.strings['boardWindows']));
+    app.toggleTopicMode(TopicMode.windows);
     await tester.pumpAndSettle();
     expect(find.text(app.strings['saveOrderQuestion']), findsOneWidget);
     await tester.tap(find.text(app.strings['discardOrder']));
@@ -310,7 +310,7 @@ void main() {
         final start = tester.getCenter(cards.first);
         final end = tester.getCenter(cards.at(2));
         final gesture = await tester.startGesture(start);
-        final drop = end + Offset(edge ? 90 : 15, 0);
+        final drop = edge ? Offset(782, end.dy) : end + const Offset(15, 0);
         for (var i = 1; i <= 24; i++) {
           await gesture.moveTo(Offset.lerp(start, drop, i / 24)!);
           await tester.pump(const Duration(milliseconds: 16));
@@ -384,10 +384,7 @@ void main() {
         expect(app.destination, 22);
         expect(app.presentation.hasTray, isFalse);
       } else {
-        expect(app.saved, isNull);
-        expect(app.agentRunScope()['file_ids'], [2, 1]);
-        await tester.tap(find.text(app.strings['save']));
-        await tester.pumpAndSettle();
+        expect(app.presentation.hasTray, isFalse);
         expect(app.saved, [2, 1, 3, 4, 5, 6]);
       }
       await tester.pumpWidget(const SizedBox());
@@ -483,7 +480,8 @@ void main() {
         expect(app.broughtFiles, isEmpty);
         expect(app.filesById[42]!.topicId, 2);
         expect(app.orderedFilesFor(topic, owned), owned);
-        expect(app.presentation.browsing, isFalse);
+        expect(app.presentation.browsing, isTrue);
+        expect(app.canBrowse, isTrue);
         await tester.pumpWidget(const SizedBox());
         app.dispose();
       },

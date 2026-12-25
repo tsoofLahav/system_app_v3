@@ -1,6 +1,8 @@
 import '../../../app/app_state.dart';
+import '../../../app/layout/topic_presentation.dart';
 import '../data/task.dart';
 import '../tasks/task_list_bridge.dart';
+import '../tasks/task_drag_data.dart';
 import '../tasks/task_zones.dart';
 
 /// Persistence for one view frame's task list (section or topic bucket).
@@ -12,10 +14,20 @@ class ViewFrameTaskListBridge extends TaskListBridge {
     required this.sectionFlag,
     required this.topicKey,
     this.confirmDeleteFn,
-  }) : viewId = state.selectedView?.id;
+    this.source,
+  }) : byTopic =
+           source != null &&
+           state.presentation.mode == TopicMode.taskView &&
+           state.taskViews.view(source) != null &&
+           state.taskViews.byTopic(state.taskViews.view(source)!),
+       viewId = source ?? state.selectedView?.id;
+  final bool byTopic;
+  final int? source;
 
   final int? viewId;
-  bool get _ownsView => viewId != null && state.selectedView?.id == viewId;
+  bool get _ownsView => source != null
+      ? state.taskViews.view(source) != null
+      : viewId != null && state.selectedView?.id == viewId;
 
   final AppState state;
   List<Task> frameTasks;
@@ -26,11 +38,17 @@ class ViewFrameTaskListBridge extends TaskListBridge {
 
   @override
   List<Task> get remoteTasks => [
-        for (final task in frameTasks) state.hydrateTask(task),
-      ];
+    for (final task in frameTasks) state.hydrateTask(task),
+  ];
 
   @override
-  int get dragGroupId => viewId ?? 0;
+  int get dragGroupId =>
+      source == null ? viewId ?? 0 : -identityHashCode(this) - 1;
+
+  @override
+  bool acceptsDrag(TaskDragPayload payload) =>
+      super.acceptsDrag(payload) &&
+      (source == null || frameTasks.any((task) => task.id == payload.task.id));
 
   @override
   bool get showListTitle => false;
@@ -45,8 +63,9 @@ class ViewFrameTaskListBridge extends TaskListBridge {
   String get listTitle => '';
 
   @override
-  Future<void> refresh() =>
-      state.refreshOpenTaskSurfaces(notify: true);
+  Future<void> refresh() => source == null
+      ? state.refreshOpenTaskSurfaces(notify: true)
+      : state.refreshTraySource(source!);
 
   @override
   Future<Task> createAfter({
@@ -57,6 +76,7 @@ class ViewFrameTaskListBridge extends TaskListBridge {
   }) {
     if (!_ownsView) throw StateError('View changed; reopen the task list.');
     return state.createTaskInView(
+      source: source,
       title: title,
       creationKey: creationKey,
       status: status,
@@ -76,8 +96,7 @@ class ViewFrameTaskListBridge extends TaskListBridge {
   }
 
   @override
-  Future<void> delete(Task task) =>
-      state.deleteTask(task, notify: false);
+  Future<void> delete(Task task) => state.deleteTask(task, notify: false);
 
   @override
   Future<bool> confirmDelete(Task task) async {
@@ -91,12 +110,7 @@ class ViewFrameTaskListBridge extends TaskListBridge {
     String title, {
     List<Map<String, dynamic>> titleSpans = const [],
   }) =>
-      state.updateTaskTitle(
-        task,
-        title,
-        titleSpans: titleSpans,
-        notify: false,
-      );
+      state.updateTaskTitle(task, title, titleSpans: titleSpans, notify: false);
 
   @override
   Future<void> moveInZone({
@@ -118,8 +132,7 @@ class ViewFrameTaskListBridge extends TaskListBridge {
   }
 
   @override
-  Future<void> reorder(List<int> orderedIds) =>
-      _persistFrameOrder(orderedIds);
+  Future<void> reorder(List<int> orderedIds) => _persistFrameOrder(orderedIds);
 
   @override
   Future<void> markAll({required bool done}) async {
@@ -132,6 +145,30 @@ class ViewFrameTaskListBridge extends TaskListBridge {
 
   Future<void> _persistFrameOrder(List<int> frameOrderedIds) async {
     if (!_ownsView) return;
+    if (source != null) {
+      final rows = state.taskViews.rows[source]!;
+      final topic = this.byTopic;
+      final slots = [
+        for (final m in rows)
+          if (frameOrderedIds.contains(m.taskId))
+            topic ? m.topicOrderIndex : m.orderIndex,
+      ]..sort();
+      if (slots.length != frameOrderedIds.length) return;
+      await state.reorderViewMemberships(
+        [
+          for (final m in rows)
+            if (frameOrderedIds.contains(m.taskId))
+              {
+                ...m.toReplaceJson(),
+                (topic ? 'topic_order_index' : 'order_index'):
+                    slots[frameOrderedIds.indexOf(m.taskId!)],
+              },
+        ],
+        source: source,
+        notify: false,
+      );
+      return;
+    }
     final byTopic = state.viewDisplayMode == ViewDisplayMode.byTopic;
     final frameIndex = {
       for (var i = 0; i < frameOrderedIds.length; i++) frameOrderedIds[i]: i,

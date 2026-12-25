@@ -103,6 +103,7 @@ class _FileTrayState extends State<FileTray> {
         index = to;
       });
       app.presentation.preview(draft.ordered, previewStart!);
+      await save();
     });
   }
 
@@ -394,52 +395,56 @@ class _FileTrayState extends State<FileTray> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: widget.arrange
-                ? [
-                    Expanded(
-                      child: Text(
-                        s['arrangeFiles'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: saving ? null : closeTray,
-                      child: Text(s['cancel']),
-                    ),
-                    TextButton(
-                      onPressed: saving ? null : () => save(),
-                      child: Text(s['save']),
-                    ),
-                  ]
-                : [
-                    Expanded(
-                      child: TextField(
-                        controller: query,
-                        focusNode: searchFocus,
-                        decoration: DialogFieldStyle.decoration(
-                          hintText: s['bringFileSearchHint'],
+          SizedBox(
+            height: 32,
+            child: Row(
+              children: widget.arrange
+                  ? [
+                      Expanded(
+                        child: Text(
+                          s['arrangeFiles'],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        onChanged: (_) {
-                          setState(() => index = 0);
-                          if (scroll.hasClients) scroll.jumpTo(0);
-                        },
-                        onSubmitted: (_) {
-                          if (rows.isNotEmpty) bring(rows[index]);
-                        },
                       ),
-                    ),
-                    IconButton(
-                      onPressed: saving ? null : closeTray,
-                      icon: const Icon(Icons.close, size: 18),
-                      tooltip: s['cancel'],
-                    ),
-                  ],
+                      IconButton(
+                        onPressed: saving ? null : closeTray,
+                        tooltip: s['cancel'],
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                      TextButton(
+                        onPressed: saving ? null : () => save(),
+                        child: Text(s['save']),
+                      ),
+                    ]
+                  : [
+                      Expanded(
+                        child: TextField(
+                          controller: query,
+                          focusNode: searchFocus,
+                          decoration: DialogFieldStyle.decoration(
+                            hintText: s['bringFileSearchHint'],
+                          ),
+                          onChanged: (_) {
+                            setState(() => index = 0);
+                            if (scroll.hasClients) scroll.jumpTo(0);
+                          },
+                          onSubmitted: (_) {
+                            if (rows.isNotEmpty) bring(rows[index]);
+                          },
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: saving ? null : closeTray,
+                        icon: const Icon(Icons.close, size: 18),
+                        tooltip: s['cancel'],
+                      ),
+                    ],
+            ),
           ),
           if (saving) const LinearProgressIndicator(),
           SizedBox(
-            height: MediaQuery.sizeOf(context).width < 500 ? 182 : 214,
+            height: MediaQuery.sizeOf(context).width < 500 ? 165 : 190,
             child: LayoutBuilder(
               builder: (context, c) {
                 extent = (c.maxWidth * .72).clamp(150.0, 228.0);

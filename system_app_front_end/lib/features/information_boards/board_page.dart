@@ -1,3 +1,5 @@
+import '../../app/arrange/work_source.dart';
+import '../../app/layout/topic_presentation.dart';
 import '../../infrastructure/ui/top_tray.dart';
 import '../topics/topic_picker.dart';
 import '../topics/data/topic.dart';
@@ -104,7 +106,13 @@ Future<void> createBoardFromDialog(
 });
 
 class BoardSidebar extends StatelessWidget {
-  const BoardSidebar({super.key, required this.state, required this.onSelect});
+  final ValueChanged<int>? onTray;
+  const BoardSidebar({
+    this.onTray,
+    super.key,
+    required this.state,
+    required this.onSelect,
+  });
   final AppState state;
   final Future<void> Function(int) onSelect;
 
@@ -124,6 +132,8 @@ class BoardSidebar extends StatelessWidget {
         globalPosition: at,
         isRtl: s.isRtl,
         entries: [
+          if (onTray != null)
+            AppContextMenuItem(value: 'tray', label: trayLabel(s.isRtl)),
           AppContextMenuItem(value: 'edit', label: s['edit']),
           AppContextMenuItem(
             value: 'delete',
@@ -133,6 +143,7 @@ class BoardSidebar extends StatelessWidget {
         ],
       );
       if (!context.mounted) return;
+      if (action == 'tray') onTray?.call(b['id']);
       if (action == 'edit') return edit(b);
       if (action == 'delete' &&
           await confirmRemoval(
@@ -227,7 +238,14 @@ class BoardSidebar extends StatelessWidget {
               }),
             )
           else
-            for (final b in store.boards) tile(b, 0),
+            for (final b in store.boards)
+              dragSource(
+                state,
+                TopicMode.board,
+                b['id'],
+                b['name'],
+                tile(b, 0),
+              ),
         ],
       ),
     );
@@ -235,7 +253,13 @@ class BoardSidebar extends StatelessWidget {
 }
 
 class BoardBar extends StatelessWidget {
-  const BoardBar({super.key, required this.state, required this.id});
+  final bool compact;
+  const BoardBar({
+    this.compact = false,
+    super.key,
+    required this.state,
+    required this.id,
+  });
   final AppState state;
   final int id;
   @override
@@ -245,7 +269,7 @@ class BoardBar extends StatelessWidget {
       listenable: Listenable.merge([store, store.arranging]),
       builder: (context, _) {
         final sorting = store.arranging.value == id;
-        return WindowBar(
+        final bar = WindowBar(
           children: [
             WindowBarButton(
               tooltip: s['windowNew'],
@@ -273,7 +297,7 @@ class BoardBar extends StatelessWidget {
               icon: AppIcons.refresh,
               onPressed: store.refresh,
             ),
-            if (store.reviews.isNotEmpty)
+            if (!compact && store.reviews.isNotEmpty)
               WindowBarButton(
                 tooltip: s['boardReviews'],
                 icon: AppIcons.review,
@@ -281,6 +305,14 @@ class BoardBar extends StatelessWidget {
               ),
           ],
         );
+        return compact
+            ? FittedBox(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: bar.children,
+                ),
+              )
+            : bar;
       },
     );
   }
@@ -358,6 +390,22 @@ class BoardPage extends StatelessWidget {
   }
 }
 
+class BoardStrip extends StatelessWidget {
+  const BoardStrip(this.app, this.id, {super.key});
+  final AppState app;
+  final int id;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
+    valueListenable: app.boards.arranging,
+    builder: (_, sort, child) => _Windows(
+      state: app,
+      path: '/information-boards/$id/windows',
+      horizontal: true,
+      reorder: sort == id,
+    ),
+  );
+}
+
 class TopicWindows extends StatelessWidget {
   const TopicWindows({super.key, required this.state, required this.topicId});
   final AppState state;
@@ -374,12 +422,13 @@ class _Windows extends StatefulWidget {
   const _Windows({
     required this.state,
     required this.path,
+    this.horizontal = false,
     this.topic = false,
     this.reorder = false,
   });
   final AppState state;
   final String path;
-  final bool topic, reorder;
+  final bool topic, reorder, horizontal;
   @override
   State<_Windows> createState() => _WindowsState();
 }
@@ -441,7 +490,7 @@ class _WindowsState extends State<_Windows> {
           ],
         );
       }
-      return WindowGrid(
+      final grid = WindowGrid(
         children: [
           for (final row in rows)
             _MovableWindow(
@@ -461,6 +510,9 @@ class _WindowsState extends State<_Windows> {
             ),
         ],
       );
+      return widget.horizontal
+          ? HorizontalStrip(children: grid.children)
+          : grid;
     },
   );
 }

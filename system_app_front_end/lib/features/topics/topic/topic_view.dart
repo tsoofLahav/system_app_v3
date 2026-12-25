@@ -1,3 +1,5 @@
+import '../../../app/arrange/work_source.dart';
+
 import '../../../app/arrange/topic_tray.dart';
 import '../../change_review/topic_review_queue.dart';
 import 'package:flutter/material.dart';
@@ -78,9 +80,12 @@ class _TopicViewState extends State<TopicView> {
       return;
     }
     final topic = state.selectedDetail?.topic;
-    if (topic == null || topic.id != state.selectedTopic?.id ||
-        state.topicDetailStale || state.reviewInteractionActive ||
-        _reviewedVisitTopicId == topic.id) return;
+    if (topic == null ||
+        topic.id != state.selectedTopic?.id ||
+        state.topicDetailStale ||
+        state.reviewInteractionActive ||
+        _reviewedVisitTopicId == topic.id)
+      return;
     _reviewedVisitTopicId = topic.id;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && state.selectedTopic?.id == topic.id && !state.isViewMode) {
@@ -110,9 +115,10 @@ class _TopicViewState extends State<TopicView> {
           Object.hash(file.id, file.name, file.orderIndex),
       ]),
       Object.hashAll([
-        for (final file in topic == null
-            ? const <AppFile>[]
-            : s.orderedFilesFor(topic, files ?? const <AppFile>[]))
+        for (final file
+            in topic == null
+                ? const <AppFile>[]
+                : s.orderedFilesFor(topic, files ?? const <AppFile>[]))
           Object.hash(file.id, file.name, file.topicId),
       ]),
     );
@@ -167,10 +173,11 @@ class _TopicViewState extends State<TopicView> {
             builder: (context, _) => PhoneTopicView(
               state: state,
               topic: topic,
-              files: state.presentation.previewOrder(state.orderedFilesFor(topic, detail!.files)),
+              files: state.presentation.previewOrder(
+                state.orderedFilesFor(topic, detail!.files),
+              ),
             ),
           ),
-          TopicTray(state: state, topicId: topic.id, phone: true),
         ],
       );
     }
@@ -183,11 +190,10 @@ class _TopicViewState extends State<TopicView> {
     // header — a topic reads from its first file down, never from the middle.
     final canvasPadding = AppSpacing.canvasPadding.copyWith(
       top: AppSpacing.canvasPadding.top + AppTopicHeaderMetrics.scrollTopInset,
-      bottom:
-          AppSpacing.canvasPadding.bottom + AppBottomBarMetrics.scrollInset,
+      bottom: AppSpacing.canvasPadding.bottom + AppBottomBarMetrics.scrollInset,
     );
 
-    return Stack(
+    final canvas = Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -198,12 +204,16 @@ class _TopicViewState extends State<TopicView> {
                 ? _EmptyTopic(state: state)
                 : ListenableBuilder(
                     listenable: state.presentation,
-                    builder: (context, _) => _board(context, topic,
-                      state.shownFilesFor(topic, detail.files), canvasPadding),
+                    builder: (context, _) => _board(
+                      context,
+                      topic,
+                      state.shownFilesFor(topic, detail.files),
+                      canvasPadding,
+                    ),
                   ),
           ),
         ),
-        TopicTray(state: state, topicId: topic.id),
+
         Positioned(
           top: 0,
           left: 0,
@@ -215,8 +225,10 @@ class _TopicViewState extends State<TopicView> {
             onAddFile: () => _addFile(context, topic),
           ),
         ),
+        TopicTray(state: state, topicId: topic.id),
       ],
     );
+    return topic.isMain ? homeTarget(state, canvas) : canvas;
   }
 
   Widget _board(

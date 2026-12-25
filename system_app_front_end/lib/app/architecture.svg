@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-labelledby="title">
   <title id="title">Application composition · Flutter</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -10,5 +10,6 @@
 <desc>The sidebar opens information boards separately from task views. AppState flushes edits before navigation and passes the board and focused window to the agent.</desc>
 <desc>PhoneTopBar uses the same pill as Add to toggle the topic window tray. The phone pager stays mounted below the overlay.</desc>
 <desc>TopicPresentationController coordinates a temporary FileBrowseSurface or a single TopicTray. Only explicit order changes are persisted.</desc>
-<desc>FileDropSlot reports the document under a dragged tray preview. Arrange previews the insertion until Save. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.</desc>
+<desc>FileDropSlot reports the document under a dragged tray preview. Arrange saves a valid canvas drop immediately. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.</desc>
+<g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Sidebar or clock → TopicPresentationController → TopicTray → source stores</text></g>
 </svg>

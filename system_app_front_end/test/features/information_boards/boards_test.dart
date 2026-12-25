@@ -1,4 +1,5 @@
 import 'package:system_app_front_end/app/arrange/topic_tray.dart';
+import 'package:system_app_front_end/app/layout/topic_presentation.dart';
 import 'package:system_app_front_end/features/topics/topic/topic_view.dart';
 import 'package:system_app_front_end/app/shell/phone_top_bar.dart';
 import 'package:system_app_front_end/infrastructure/ui/top_tray.dart';
@@ -59,6 +60,43 @@ class _Navigation extends AppState {
 }
 
 void main() {
+  testWidgets('Home board saves edits on close without navigating', (
+    tester,
+  ) async {
+    final api = _Api();
+    final app = AppState(api: api);
+    const home = Topic(id: 1, workspaceId: 1, name: 'Home');
+    app.selectedDetail = const TopicDetail(topic: home, files: []);
+    app.selectedTopic = home;
+    await app.boards.refresh();
+    await tester.binding.setSurfaceSize(const Size(350, 620));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              const SizedBox.expand(),
+              TopicTray(state: app, topicId: 1, phone: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    await app.openInTray(TopicMode.board, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Personal'), findsOneWidget);
+    expect(tester.getSize(find.byType(WindowFrame)), const Size(260, 260));
+    await tester.enterText(find.byType(EditableText).last, 'עודכן בבית');
+    await tester.tap(find.byKey(const ValueKey('close-work-tray')));
+    await tester.pumpAndSettle();
+    expect(api.row['body'], 'עודכן בבית');
+    expect(app.selectedBoardId, isNull);
+    expect(app.presentation.hasTray, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    app.dispose();
+  });
+
   for (final phone in [false, true]) {
     testWidgets(
       'header toggles tray without moving topic, horizontal links phone=$phone',
@@ -84,11 +122,6 @@ void main() {
                   ? Stack(
                       children: [
                         const SizedBox.expand(),
-                        TopicTray(
-                          state: state,
-                          topicId: topic.id,
-                          phone: true,
-                        ),
                         PhoneTopBar(
                           state: state,
                           title: topic.name,
@@ -98,6 +131,7 @@ void main() {
                           onAddFile: () {},
                           onBringFile: () {},
                         ),
+                        TopicTray(state: state, topicId: topic.id, phone: true),
                       ],
                     )
                   : TopicView(state: state),
@@ -130,7 +164,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(scroll.position.pixels, greaterThan(0));
-        await tester.tap(button);
+        await tester.tap(find.byKey(const ValueKey('close-work-tray')));
         await tester.pumpAndSettle();
         expect(find.byType(WindowFrame), findsNothing);
         await tester.pumpWidget(const SizedBox());

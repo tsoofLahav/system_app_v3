@@ -14,4 +14,8 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 
 Opening the topic tray watches the existing topic endpoint and displays a horizontal row of editable cards. Closing it releases the watch. The fixed footer scrolls horizontally, independently of vertical body scrolling.
 
-TopicWindows is the linked-window content of TopicTray on non-Home topics. Home has a bring-file action instead.
+TopicWindows is the linked-window content of TopicTray on non-Home topics. Home supports temporary board access and file search.
+
+## Home work tray
+
+Opening a board on Home watches its existing windows path and uses the same cards and writes as BoardPage. No link to Home is created. The compact BoardBar supports creation, sorting and refresh.

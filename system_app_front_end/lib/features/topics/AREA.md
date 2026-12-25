@@ -19,3 +19,7 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 Shared TopicPicker excludes Home. TopicTray overlays the desktop canvas or phone pager and chooses windows, bring or arrange.
 
 TopicView previews draft file order through TopicPresentationController. Desktop panes and the current phone page expose document bounds for tray drops. The phone pager stays at the drop position.
+
+## Home work tray
+
+Home accepts a temporary editable tray from sidebar items. Its clock reflects open task sections. Other topics keep linked windows. Render TopicTray above the header, including above PhoneTopBar in the phone shell.

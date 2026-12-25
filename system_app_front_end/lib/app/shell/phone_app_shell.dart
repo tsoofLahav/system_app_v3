@@ -1,4 +1,5 @@
 import '../../features/information_boards/board_page.dart';
+import '../arrange/topic_tray.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -235,6 +236,8 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
                     onBringFile: () => _bringFile(context),
                   ),
                 ),
+                if (_showAddFile)
+                  TopicTray(state: state, topicId: state.selectedDetail!.topic.id, phone: true),
                 if (state.isEditingTypeTemplate)
                   Positioned(
                     left: 0,

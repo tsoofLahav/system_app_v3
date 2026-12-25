@@ -71,6 +71,8 @@ import '../infrastructure/platform/app_form_factor.dart';
 import '../features/topics/topic/topic_appearance.dart';
 import '../infrastructure/ui/app_colors.dart';
 
+part 'task_view_store.dart';
+
 class TopicDetail {
   const TopicDetail({required this.topic, required this.files});
 
@@ -123,25 +125,49 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     final files = orderedFilesFor(detail.topic, detail.files);
     final layout = effectiveLayoutId(layoutFor(detail.topic), files.length);
+    if (presentation.browsing && files.isNotEmpty) return true;
     return shownFileCount(layout, files.length) < files.length ||
         (detail.topic.isMain && layout != FileLayouts.grid &&
           files.any((f) => isBroughtFile(f.id)));
   }
 
-  Future<void> toggleTopicMode(TopicMode mode) async {
+  late final taskViews = TaskViewStore(this);
+
+  Future<void> openInTray(TopicMode mode, int id) async {
+    if (selectedDetail?.topic.isMain != true || isViewMode || isDiagramMode || isArchiveMode) await goHome();
+    if (selectedDetail?.topic.isMain != true || isViewMode || isDiagramMode || isArchiveMode) return;
+    if (presentation.mode == mode && presentation.sourceId == id) return;
+    await toggleTopicMode(mode, source: id);
+  }
+
+  Future<void> toggleTopicMode(TopicMode mode, {int? source}) async {
     final topic = selectedDetail?.topic;
     if (topic == null || (mode == TopicMode.browse && !canBrowse) ||
         (mode == TopicMode.windows && topic.isMain) ||
-        (mode == TopicMode.bring && !topic.isMain)) {
+        (!topic.isMain && [TopicMode.bring,TopicMode.board,TopicMode.taskView,TopicMode.tasksNow].contains(mode))) {
       return;
     }
     await presentation.toggle(
       topic.id,
       mode,
+      source: source,
       flush: _flushEditors,
       current: () => !_retired && selectedDetail?.topic.id == topic.id &&
           !isViewMode && !isArchiveMode && !isDiagramMode,
     );
+    if (presentation.mode != mode || presentation.sourceId != source) return;
+    if (mode == TopicMode.board) boards.arranging.value = null;
+    if (mode == TopicMode.taskView || mode == TopicMode.tasksNow ||
+        mode == TopicMode.board || mode == TopicMode.windows) {
+      presentation.beforeLeave = () async {
+        await _flushEditors();
+        if (mode == TopicMode.board) boards.arranging.value = null;
+        return true;
+      };
+    }
+    if (mode == TopicMode.tasksNow || mode == TopicMode.taskView) {
+      unawaited(taskViews.refresh());
+    }
   }
 
   int? selectedBoardId;
@@ -209,6 +235,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _retired = true;
+    taskViews.dispose();
     presentation.dispose();
     boards.dispose();
     _pushRegistration.dispose();
@@ -2325,6 +2352,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         changed = true;
       }
       automations = next;
+      unawaited(taskViews.refresh(poll: true));
       _confirmAutomationStatus();
       changed = await _refreshSharedFileOrder() || changed;
       if (_retired) return;
@@ -2524,6 +2552,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> loadAutomations() async {
     if (workspaceId == null) return;
     automations = await _automations.list(workspaceId: workspaceId);
+    unawaited(taskViews.refresh());
     if (_retired) return;
     _confirmAutomationStatus();
     _syncSectionAttentionNotifications();
@@ -3329,12 +3358,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Patch only changed membership fields; never replace the whole view.
   Future<void> reorderViewMemberships(
-    List<Map<String, dynamic>> memberships, {bool notify = true}
+    List<Map<String, dynamic>> memberships, {bool notify = true, int? source}
   ) async {
-    final viewId = selectedView?.id;
+    final viewId = source ?? selectedView?.id;
     if (viewId == null) return;
     final key = 'view:$viewId';
-    final original = {for (final row in viewMemberships) row.taskId: row.toReplaceJson()};
+    final currentRows = source == null ? viewMemberships : taskViews.rows[source]!;
+    final original = {for (final row in currentRows) row.taskId: row.toReplaceJson()};
     const fields = ['section_name', 'section_flag', 'topic_key', 'order_index', 'topic_order_index'];
     final changes = <Map<String, dynamic>>[];
     for (final next in memberships) {
@@ -3373,6 +3403,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       _confirmedOrders[key] = {for (final row in saved) row.taskId: row.toReplaceJson()};
       _viewOrderVersions.update(viewId, (v) => v + 1, ifAbsent: () => 1);
       if (selectedView?.id == viewId) _applyViewMemberships(saved, taskVersions: taskVersions);
+      if (source != null) taskViews.rows[source] = saved;
     }, rebase: () { allowRebase = true; });
     if (notify) notifyInfoChecklistChanged();
   }
@@ -4243,13 +4274,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     String? sectionName,
     String? sectionFlag,
     String? topicKey,
+    int? source,
     bool notify = true,
   }) async {
-    if (selectedView == null) {
-      throw StateError('No view selected');
-    }
+    if (selectedView == null && source == null) throw StateError('No view selected');
     final task = await _views.createTaskInView(
-      selectedView!.id,
+      source ?? selectedView!.id,
       title: title,
       creationKey: creationKey,
       status: status,
@@ -4299,12 +4329,17 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _reloadEmbedsForOpenFiles(notify: true);
   }
 
-  Future<void> _reloadEmbedsForOpenFiles({bool notify = true}) async {
+  Future<void> refreshTraySource(int id) => _reloadEmbedsForOpenFiles(source: id);
+
+  Future<void> _reloadEmbedsForOpenFiles({bool notify = true, int? source}) async {
     for (final file in _openCanvasFiles) {
       await loadEmbedsForFile(file.id, notify: false);
     }
     if (isViewMode && selectedView != null) {
       await _refreshViewMemberships();
+    }
+    if (presentation.mode == TopicMode.tasksNow || presentation.mode == TopicMode.taskView) {
+      await taskViews.refresh(only: source);
     }
     if (notify) notifyListeners();
   }
@@ -4423,7 +4458,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       final remaining = canvas.where((f) => f.id != fileId).toList();
       final visible = shownFileCount(layout, remaining.length);
       final offset = effectiveLayoutId(layout, remaining.length) == FileLayouts.hero ? 1 : 0;
-      if (remaining.length <= visible) {
+      if (remaining.isEmpty) {
         presentation.reset();
       } else {
         presentation.anchor = remaining[start.clamp(offset, remaining.length - visible + offset)].id;
@@ -4718,14 +4753,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     ];
   }
 
-  List<ViewSectionDef> sectionsForSelectedView() {
-    final view = selectedView;
+  List<ViewSectionDef> sectionsForSelectedView([AppView? source]) {
+    final view = source ?? selectedView;
     if (view == null) return const [];
     final defined = ViewLayoutConfig.sections(view.layoutConfig);
     final known = {for (final s in defined) s.name};
     final extras = <ViewSectionDef>[];
     var order = defined.length;
-    for (final m in viewMemberships) {
+    final members = source == null ? viewMemberships : taskViews.rows[source.id] ?? <ViewMembership>[];
+    for (final m in members) {
       final name = m.sectionName?.trim();
       if (name == null || name.isEmpty || known.contains(name)) continue;
       known.add(name);
@@ -5049,7 +5085,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             ?.trim();
     return {
       ...agentTimeHints(),
-      'active_board_id': ?selectedBoardId,
+      'active_board_id': ?(presentation.mode == TopicMode.board ? presentation.sourceId : selectedBoardId),
+      if(presentation.hasTray) 'tray_mode':presentation.mode.name,
+      if(presentation.mode==TopicMode.taskView) 'tray_view_id':presentation.sourceId,
+      if (presentation.mode == TopicMode.tasksNow)
+        'tray_sections': [
+          for (final w in taskViews.active)
+            {'view_id': w.viewId, 'section_key': w.sectionKey},
+        ],
       'active_window_id': ?boards.activeWindow,
       if (selectedBoardId == null && boards.activeWindow == null) 'focused_file_id': ?DocumentEditorRegistry.activeFileId,
       if (mark != null && mark.isNotEmpty) 'selected_text': mark,
@@ -5190,11 +5233,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _reloadEmbedsForOpenFiles();
   }
 
-  Automation? activeWindowForTask(Task task) {
+  Automation? activeWindowForTask(Task task,{int? source}) {
     if (!task.isActive) return null;
-    final view = selectedView;
+    final view = source == null ? selectedView : taskViews.view(source);
     if (view == null) return null;
-    final membership = viewMemberships.where((m) => m.taskId == task.id && m.viewId == view.id).firstOrNull;
+    final members = source == null ? viewMemberships : taskViews.rows[source] ?? <ViewMembership>[];
+    final membership = members.where((m) => m.taskId == task.id && m.viewId == view.id).firstOrNull;
     if (membership == null) return null;
     final section = ViewLayoutConfig.sections(view.layoutConfig)
         .where((s) => s.name == membership.sectionName).firstOrNull;
@@ -5203,8 +5247,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return window?.windowOpen == true ? window : null;
   }
 
-  Future<void> skipTaskInActiveSection(Task task) async {
-    final window = activeWindowForTask(task);
+  Future<void> skipTaskInActiveSection(Task task,{int? source}) async {
+    final window = activeWindowForTask(task,source:source);
     if (window == null) return;
     final data = await _api.post('/tasks/${task.id}/skip', {
       'automation_id': window.id,

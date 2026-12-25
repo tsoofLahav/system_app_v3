@@ -23,3 +23,7 @@ Home persists a local layout immediately and sends its snapshot through the shar
 Arrange includes Home-owned file positions in the versioned canvas request. Pending visit edits carry the reorder until its matching acknowledgment or definitive rejection. Visiting files retain the positions in their source topics.
 
 Dragging a Bring preview onto a file inserts a single visit at the target index in canvas_order. A normal tap still prepends. Swipe up during horizontal Browse or sideways in the hero layout to remove only the visit, preserving its source file.
+
+## Home work tray
+
+Dropping a view opens editable source windows and leaves visits and file order intact. A valid Arrange drop on a file saves the whole draft and closes on success. Dismissing a visit keeps Browse active while files remain.

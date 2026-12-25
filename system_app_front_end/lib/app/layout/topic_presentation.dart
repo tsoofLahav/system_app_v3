@@ -5,11 +5,20 @@ import '../../features/documents/editor/editor_key_handoff.dart';
 import 'file_layouts.dart';
 import 'topic_file_slots.dart';
 
-enum TopicMode { normal, browse, windows, bring, arrange }
+enum TopicMode {
+  normal,
+  browse,
+  windows,
+  bring,
+  arrange,
+  taskView,
+  board,
+  tasksNow,
+}
 
 class TopicPresentationController extends ChangeNotifier {
   TopicMode mode = TopicMode.normal;
-  int? topicId;
+  int? topicId, sourceId;
   int? anchor;
   bool _dismissed = false;
   Duration? _lastScroll;
@@ -78,6 +87,7 @@ class TopicPresentationController extends ChangeNotifier {
       await whenKeyboardIdle();
       if (_disposed) return false;
       _clearPreview();
+      sourceId = null;
       if (browsing) anchor = _before;
       mode = TopicMode.normal;
       beforeLeave = null;
@@ -91,11 +101,12 @@ class TopicPresentationController extends ChangeNotifier {
   Future<void> toggle(
     int id,
     TopicMode next, {
+    int? source,
     Future<void> Function()? flush,
     required bool Function() current,
   }) async {
     final token = ++_generation;
-    final closing = mode == next && topicId == id;
+    final closing = mode == next && sourceId == source && topicId == id;
     if (!await leave() || closing || !current()) return;
     if (flush != null) await flush();
     await whenKeyboardIdle();
@@ -108,6 +119,7 @@ class TopicPresentationController extends ChangeNotifier {
     if (topicId != id) anchor = null;
     topicId = id;
     _before = anchor;
+    sourceId = source;
     mode = next;
     notifyListeners();
   }
@@ -122,6 +134,7 @@ class TopicPresentationController extends ChangeNotifier {
     if (_disposed) return;
     _clearPreview();
     _generation++;
+    sourceId = null;
     topicId = null;
     anchor = null;
     _before = null;
