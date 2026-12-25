@@ -317,3 +317,7 @@ FileDropSlot reports the document under a dragged tray preview. Arrange saves a 
 ## Home work tray
 
 Home accepts sidebar task views and information boards through drag or the item menu. The sidebar menu can navigate Home first. The tray header keeps only the title, icon and close button. TopicPresentationController holds one temporary mode and source ID. Flush editors before leaving. Agent hints include source IDs. TaskViewStore keeps memberships per source, caps concurrent reads at four and shares task revisions and write queues with AppState.
+
+## System guide
+
+System opens a fixed guide under Home. Switching screens preserves the normal navigation save barrier.

@@ -8,4 +8,5 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">Topic, type and tag routes</text><text x="138" y="128" text-anchor="middle" font-size="13">Workspace-aware metadata</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Catalog</text><text x="411" y="128" text-anchor="middle" font-size="13">Templates · tags · archive search</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Documents and embeds</text><text x="684" y="128" text-anchor="middle" font-size="13">Storage and copying</text>
   </g>
 <desc>Archiving a topic detaches information windows. Their text and independent colors survive.</desc>
+<desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 </svg>

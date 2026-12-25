@@ -10,4 +10,5 @@
 <desc>Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.</desc>
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
 <desc>Desktop file scope follows the current slots including the temporary browse position.</desc>
+<desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 </svg>

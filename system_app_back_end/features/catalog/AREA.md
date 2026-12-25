@@ -27,3 +27,7 @@ The [topic operations service](topic_operations.py) supplies workspace-scoped ty
 POST /topics/:id/archive timestamps an ordinary topic and its live files in one transaction. Home, templates and system topics are protected.
 
 Archiving a topic detaches information windows. Their text and independent colors survive.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

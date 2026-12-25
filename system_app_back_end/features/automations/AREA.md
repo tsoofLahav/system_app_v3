@@ -134,3 +134,7 @@ Project to Home locks the workspace before changing visit membership. Its savepo
 Review queues include lifecycle proposals by review ID. An added document can be queued before a live file ID exists.
 
 Saved AI steps inherit the current action model for every topic. Inline prompts use the workspace default.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

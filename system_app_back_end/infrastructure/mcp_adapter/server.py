@@ -31,6 +31,9 @@ from .pilot import PILOT_NAME, database_app, pilot_workspace
 
 from features.information_boards.tools import READ_NAMES, WRITE_NAMES
 
+from features.system_guide import tools as guide_tools
+READ_NAMES = READ_NAMES | guide_tools.READ_NAMES
+WRITE_NAMES = WRITE_NAMES | guide_tools.WRITE_NAMES
 _READ = READ_NAMES | frozenset({
     "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
     "find_file", "open_file", "find_object", "reference",

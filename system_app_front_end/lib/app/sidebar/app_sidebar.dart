@@ -166,6 +166,27 @@ class _AppSidebarState extends State<AppSidebar> {
                       ),
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: TextButton(
+                      onPressed: () => _navigate(state.selectGuide),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.text,
+                        backgroundColor:
+                            state.isGuide
+                            ? AppColors.noteBorder.withValues(alpha: 0.35)
+                            : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(s.isRtl ? 'מערכת' : 'System', style: AppTypography.sidebarSectionStyle, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ),
                   const _SidebarDivider(),
                   Expanded(
                     child: ListView(

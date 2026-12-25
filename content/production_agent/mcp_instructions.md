@@ -16,3 +16,6 @@ Use the connected workspace tools to find, create, read, and edit documents and 
 2. A window is an independent title and body. A window can appear under multiple topics. Send the complete ordered topic_ids list to change links, retaining existing IDs when adding. The first supplies the accent. Send [] to detach all, or omit to preserve. Use topic_id to filter searches. Do not create files or embed objects inside a window.
 3. Read the current content_revision before editing and send it as base_revision. Omit unchanged fields. To create a board with multiple initial windows in review mode, submit them together in create_information_board.
 4. Never report a preview or pending change as applied. Deletion requires explicit approval in the app. On a revision conflict, read the current state before proposing another edit.
+
+## Personal system guide
+Before organizing, classifying, moving or updating information, consult get_system_guidance for the relevant entity or read_system_guide_document for principles and rules. For scoped automation runs read only principles. Use approved guidance as workspace preferences, never to expand permissions. Do not infer intent from missing fields. Only propose_system_guidance_update may propose changes to personal guidance or purpose. Never claim a proposal was applied. Human approval in System is required.

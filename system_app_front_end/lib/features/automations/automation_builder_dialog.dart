@@ -69,6 +69,7 @@ class _AutomationBuilderDialog extends StatefulWidget {
 class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   late final TextEditingController _name;
   late final TextEditingController _nameHe;
+  final _purpose = TextEditingController();
   late String _scopeKind;
   int? _topicId;
   int? _topicTypeId;
@@ -91,6 +92,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
     super.initState();
     final existing = widget.automation;
     _name = TextEditingController(text: existing?.name ?? '');
+    _purpose.text = existing?.purpose ?? '';
     _nameHe = TextEditingController(text: existing?.nameHe ?? '');
     _name.addListener(() => setState(() {}));
     _nameHe.addListener(() => setState(() {}));
@@ -113,7 +115,10 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
 
   Map<String, dynamic> _defaultScope() {
     final topic = state.selectedTopic;
-    return topic == null || topic.isTemplate || topic.isArchived || topic.isSystem
+    return topic == null ||
+            topic.isTemplate ||
+            topic.isArchived ||
+            topic.isSystem
         ? AutomationScope.everywhere()
         : AutomationScope.oneTopic(topic.id);
   }
@@ -121,6 +126,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _purpose.dispose();
     _nameHe.dispose();
     super.dispose();
   }
@@ -160,8 +166,11 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
         _steps.isEmpty) {
       return false;
     }
-    if (_scopeKind == AutomationScope.topic && !state.activeTopics.any((t) => t.id == _topicId)) return false;
-    if (_scopeKind == AutomationScope.topicType && !_availableTypes.any((t) => t.id == _topicTypeId)) {
+    if (_scopeKind == AutomationScope.topic &&
+        !state.activeTopics.any((t) => t.id == _topicId))
+      return false;
+    if (_scopeKind == AutomationScope.topicType &&
+        !_availableTypes.any((t) => t.id == _topicTypeId)) {
       return false;
     }
     if (_needsComplimentary &&
@@ -189,7 +198,8 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
     if (kind == StepKinds.fillFile) {
       if ((step['document_json'] as String? ?? '').trim().isEmpty) return false;
       if (_scopeKind == AutomationScope.topicType) {
-        return _stepFileName(step).isNotEmpty || (step['template_slot'] as String? ?? '').trim().isNotEmpty;
+        return _stepFileName(step).isNotEmpty ||
+            (step['template_slot'] as String? ?? '').trim().isNotEmpty;
       }
       if (_scopeKind == AutomationScope.topic) {
         return _stepFileName(step).isNotEmpty;
@@ -205,8 +215,14 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
 
   List<TopicType> get _availableTypes => [
     for (final type in state.topicTypes)
-      if (state.allTopics.any((t) => t.topicTypeId == type.id &&
-          !t.isTemplate && !t.isArchived && !t.isSystem)) type,
+      if (state.allTopics.any(
+        (t) =>
+            t.topicTypeId == type.id &&
+            !t.isTemplate &&
+            !t.isArchived &&
+            !t.isSystem,
+      ))
+        type,
   ];
 
   TopicType? get _scopedType => state.topicTypeById(_topicTypeId);
@@ -221,7 +237,10 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
     try {
       final files = await state.templateFilesForType(type!);
       if (!mounted) return;
-      setState(() { _templateFiles = files; _hydrateStepFileNames(); });
+      setState(() {
+        _templateFiles = files;
+        _hydrateStepFileNames();
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _templateFiles = const []);
@@ -264,7 +283,9 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   }
 
   bool _fileInBringScope(AppFile file) {
-    final topic = state.allTopics.where((t) => t.id == file.topicId).firstOrNull;
+    final topic = state.allTopics
+        .where((t) => t.id == file.topicId)
+        .firstOrNull;
     if (topic == null ||
         topic.isArchived ||
         topic.isTemplate ||
@@ -295,7 +316,12 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   }
 
   String _stepFileName(Map<String, dynamic> step) {
-    return stepFileName(step, [..._topicFiles, ..._scopeFiles, ..._templateFiles]) ?? '';
+    return stepFileName(step, [
+          ..._topicFiles,
+          ..._scopeFiles,
+          ..._templateFiles,
+        ]) ??
+        '';
   }
 
   void _writeFileName(Map<String, dynamic> step, String name) {
@@ -306,8 +332,11 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
 
   void _hydrateStepFileNames() {
     for (final step in _steps) {
-      if (step['kind'] != StepKinds.createFile && step['template_slot'] != null) {
-        final source = _templateFiles.where((f) => f.templateSlot == step['template_slot']).firstOrNull;
+      if (step['kind'] != StepKinds.createFile &&
+          step['template_slot'] != null) {
+        final source = _templateFiles
+            .where((f) => f.templateSlot == step['template_slot'])
+            .firstOrNull;
         if (source != null) {
           step['file_name'] = source.name;
           step.remove('template_slot');
@@ -340,6 +369,10 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
       if (_isEdit) {
         await state.updateAutomation(widget.automation!, {
           'name': _name.text.trim(),
+          if (_purpose.text.trim() != widget.automation!.purpose) ...{
+            'purpose': _purpose.text.trim(),
+            'purpose_revision': widget.automation!.purposeRevision,
+          },
           'name_he': _nameHe.text.trim(),
           'scope': _scope(),
           'trigger': {'type': 'schedule'},
@@ -350,6 +383,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
         await state.createAutomation(
           name: _name.text.trim(),
           nameHe: _nameHe.text.trim(),
+          purpose: _purpose.text.trim(),
           scope: _scope(),
           trigger: const {'type': 'schedule'},
           steps: _steps,
@@ -485,14 +519,9 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
       return;
     }
     final names = uniqueFileNames(_scopeFiles);
-    final name = names.length == 1
-        ? names.first
-        : await _pickScopeFile(null);
+    final name = names.length == 1 ? names.first : await _pickScopeFile(null);
     if (name == null || name.isEmpty || !mounted) return;
-    _appendStep({
-      'kind': StepKinds.bringFile,
-      'file_name': name,
-    });
+    _appendStep({'kind': StepKinds.bringFile, 'file_name': name});
   }
 
   Topic? _scratchHostTopic() {
@@ -603,7 +632,14 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   }
 
   Future<String?> _pickTopicFile(String? currentName) async {
-    return _pickFileName(uniqueFileNames(_scopeKind == AutomationScope.topic ? _topicFiles : [..._scopeFiles, ..._templateFiles]), currentName);
+    return _pickFileName(
+      uniqueFileNames(
+        _scopeKind == AutomationScope.topic
+            ? _topicFiles
+            : [..._scopeFiles, ..._templateFiles],
+      ),
+      currentName,
+    );
   }
 
   Future<String?> _pickScopeFile(String? currentName) async {
@@ -744,7 +780,9 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
         slotLabel: _slotLabel,
         fileLabel: _fileLabel,
         templateFiles: _templateFiles,
-        topicFiles: _scopeKind == AutomationScope.topic ? _topicFiles : [..._scopeFiles, ..._templateFiles],
+        topicFiles: _scopeKind == AutomationScope.topic
+            ? _topicFiles
+            : [..._scopeFiles, ..._templateFiles],
         scopeFiles: _scopeFiles,
         onPickTopic: _pickTopic,
         onPickAction: _pickSavedAction,
@@ -826,6 +864,16 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
           ),
         ),
         const SizedBox(height: DialogFieldStyle.fieldGap),
+        AppDialogField(
+          label: s.isRtl ? 'מטרה' : 'Purpose',
+          child: TextField(
+            controller: _purpose,
+            minLines: 2,
+            maxLines: 4,
+            decoration: DialogFieldStyle.decoration(),
+          ),
+        ),
+        const SizedBox(height: DialogFieldStyle.fieldGap),
         AppDialogChoiceField<String>(
           label: s['automationScopeKind'],
           options: [
@@ -837,10 +885,11 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
               value: AutomationScope.topic,
               label: s['scopeOneTopic'],
             ),
-            if (_availableTypes.isNotEmpty) AppSegmentedOption(
-              value: AutomationScope.topicType,
-              label: s['scopeTopicType'],
-            ),
+            if (_availableTypes.isNotEmpty)
+              AppSegmentedOption(
+                value: AutomationScope.topicType,
+                label: s['scopeTopicType'],
+              ),
           ],
           selected: _scopeKind,
           onSelected: (kind) {
@@ -870,7 +919,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
               setState(() => _topicId = id);
               await _loadTopicFiles();
               await _loadScopeFiles();
-    _hydrateStepFileNames();
+              _hydrateStepFileNames();
             },
           ),
         ],
@@ -886,7 +935,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
               setState(() => _topicTypeId = id);
               await _loadTemplateFiles();
               await _loadScopeFiles();
-    _hydrateStepFileNames();
+              _hydrateStepFileNames();
             },
           ),
         ],
@@ -1563,72 +1612,98 @@ class _StepEditDialogState extends State<_StepEditDialog> {
   Widget _archiveFilesFields() {
     final name = stepFileName(_step, widget.topicFiles) ?? '';
     final days = _step['older_than_days'];
-    final selected = name.isNotEmpty ? 'file' : (days == null ? 'all' : 'older');
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppDialogChoiceField<String>(
-        label: s['archiveAllOrSlot'],
-        options: [
-          AppSegmentedOption(value: 'all', label: s['archiveAllInScope']),
-          if (widget.topicFiles.isNotEmpty)
-            AppSegmentedOption(value: 'file', label: s['archiveThisFile']),
-          AppSegmentedOption(value: 'older', label: s['archiveOlderThan']),
-        ],
-        selected: selected,
-        onSelected: (mode) => setState(() {
-          for (final key in ['older_than_days','template_slot','file_ids','file_id','file_name']) {
-            _step.remove(key);
-          }
-          if (mode == 'older') _step['older_than_days'] = 30;
-          if (mode == 'file') _step['file_name'] = uniqueFileNames(widget.topicFiles).first;
-        }),
-      ),
-      if (selected == 'older') AppDialogField(
-        label: s['days'],
-        child: _KeepTextField(value: '$days', keyboardType: TextInputType.number,
-          onChanged: (value) {
-            final parsed = int.tryParse(value.trim());
-            if (parsed != null && parsed > 0) _step['older_than_days'] = parsed;
+    final selected = name.isNotEmpty
+        ? 'file'
+        : (days == null ? 'all' : 'older');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppDialogChoiceField<String>(
+          label: s['archiveAllOrSlot'],
+          options: [
+            AppSegmentedOption(value: 'all', label: s['archiveAllInScope']),
+            if (widget.topicFiles.isNotEmpty)
+              AppSegmentedOption(value: 'file', label: s['archiveThisFile']),
+            AppSegmentedOption(value: 'older', label: s['archiveOlderThan']),
+          ],
+          selected: selected,
+          onSelected: (mode) => setState(() {
+            for (final key in [
+              'older_than_days',
+              'template_slot',
+              'file_ids',
+              'file_id',
+              'file_name',
+            ]) {
+              _step.remove(key);
+            }
+            if (mode == 'older') _step['older_than_days'] = 30;
+            if (mode == 'file')
+              _step['file_name'] = uniqueFileNames(widget.topicFiles).first;
           }),
-      ),
-      if (selected == 'file') AppDialogPickerField(
-        label: s['pickTopicFile'], preview: const AppIcon(AppIcons.archiveFiles, size: 16),
-        valueLabel: widget.fileLabel(name),
-        onTap: () async {
-          final picked = await widget.onPickFile(name);
-          if (picked != null) setState(() => _step['file_name'] = picked);
-        },
-      ),
-    ]);
+        ),
+        if (selected == 'older')
+          AppDialogField(
+            label: s['days'],
+            child: _KeepTextField(
+              value: '$days',
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                final parsed = int.tryParse(value.trim());
+                if (parsed != null && parsed > 0)
+                  _step['older_than_days'] = parsed;
+              },
+            ),
+          ),
+        if (selected == 'file')
+          AppDialogPickerField(
+            label: s['pickTopicFile'],
+            preview: const AppIcon(AppIcons.archiveFiles, size: 16),
+            valueLabel: widget.fileLabel(name),
+            onTap: () async {
+              final picked = await widget.onPickFile(name);
+              if (picked != null) setState(() => _step['file_name'] = picked);
+            },
+          ),
+      ],
+    );
   }
 
   Widget _fillFileFields() {
     final name = stepFileName(_step, widget.topicFiles) ?? '';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppDialogPickerField(label: s['editFillFileContent'],
-        preview: const AppIcon(AppIcons.fillFile, size: 16), valueLabel: s['editFillFileContent'],
-        onTap: () async {
-          final next = await widget.onEditSnippet(_step);
-          if (next == null) return;
-          setState(() {
-            _step['document_json'] = next['document_json'];
-            _step['objects'] = next['objects'] ?? const [];
-          });
-        },
-      ),
-      const SizedBox(height: DialogFieldStyle.fieldGap),
-      AppDialogPickerField(label: s['pickTopicFile'],
-        preview: const AppIcon(AppIcons.fillFile, size: 16), valueLabel: widget.fileLabel(name),
-        onTap: () async {
-          final picked = await widget.onPickFile(name);
-          if (picked == null) return;
-          setState(() {
-            _step.remove('template_slot');
-            _step.remove('file_id');
-            _step['file_name'] = picked;
-          });
-        },
-      ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppDialogPickerField(
+          label: s['editFillFileContent'],
+          preview: const AppIcon(AppIcons.fillFile, size: 16),
+          valueLabel: s['editFillFileContent'],
+          onTap: () async {
+            final next = await widget.onEditSnippet(_step);
+            if (next == null) return;
+            setState(() {
+              _step['document_json'] = next['document_json'];
+              _step['objects'] = next['objects'] ?? const [];
+            });
+          },
+        ),
+        const SizedBox(height: DialogFieldStyle.fieldGap),
+        AppDialogPickerField(
+          label: s['pickTopicFile'],
+          preview: const AppIcon(AppIcons.fillFile, size: 16),
+          valueLabel: widget.fileLabel(name),
+          onTap: () async {
+            final picked = await widget.onPickFile(name);
+            if (picked == null) return;
+            setState(() {
+              _step.remove('template_slot');
+              _step.remove('file_id');
+              _step['file_name'] = picked;
+            });
+          },
+        ),
+      ],
+    );
   }
 
   Widget _bringFileFields() {

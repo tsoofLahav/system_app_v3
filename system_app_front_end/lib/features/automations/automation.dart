@@ -16,6 +16,8 @@ class Automation {
     required this.workspaceId,
     required this.name,
     this.nameHe = '',
+    this.purpose = '',
+    this.purposeRevision = 1,
     this.running = false,
     this.inputRunFailed = false,
     this.reviewReady = false,
@@ -47,6 +49,8 @@ class Automation {
   final int workspaceId;
   final String name;
   final String nameHe;
+  final String purpose;
+  final int purposeRevision;
 
   /// `{"type": "schedule"}` today; event types arrive with phase two.
   final Map<String, dynamic> trigger;
@@ -92,6 +96,8 @@ class Automation {
       workspaceId: json['workspace_id'] as int,
       name: json['name'] as String,
       nameHe: json['name_he'] as String? ?? '',
+      purpose: json['purpose'] ?? '',
+      purposeRevision: json['purpose_revision'] ?? 1,
       trigger: trigger is Map ? Map<String, dynamic>.from(trigger) : const {},
       scope: scope is Map ? Map<String, dynamic>.from(scope) : const {},
       steps: steps is List
@@ -101,7 +107,8 @@ class Automation {
                 .toList()
           : const [],
       schedule: json['schedule'] as String?,
-      timezone: json['timezone'] as String? ?? AutomationSchedule.defaultTimezone,
+      timezone:
+          json['timezone'] as String? ?? AutomationSchedule.defaultTimezone,
       enabled: json['enabled'] as bool? ?? true,
       lastRunAt: DateTime.tryParse(json['last_run_at'] as String? ?? ''),
       nextRunAt: DateTime.tryParse(json['next_run_at'] as String? ?? ''),
@@ -109,8 +116,12 @@ class Automation {
       viewId: json['view_id'] as int?,
       sectionKey: json['section_key'] as String?,
       windowDurationMinutes: json['window_duration_minutes'] as int?,
-      windowOpenedAt: DateTime.tryParse(json['window_opened_at'] as String? ?? ''),
-      windowClosesAt: DateTime.tryParse(json['window_closes_at'] as String? ?? ''),
+      windowOpenedAt: DateTime.tryParse(
+        json['window_opened_at'] as String? ?? '',
+      ),
+      windowClosesAt: DateTime.tryParse(
+        json['window_closes_at'] as String? ?? '',
+      ),
       pendingClear: json['pending_clear'] is Map
           ? Map<String, dynamic>.from(json['pending_clear'] as Map)
           : null,
@@ -147,12 +158,17 @@ class Automation {
     bool Function(int actionId)? actionNeedsReview,
   }) {
     for (final step in steps) {
-      if (stepRequiresUserInput(step, actionRequiresInput: actionRequiresInput)) {
+      if (stepRequiresUserInput(
+        step,
+        actionRequiresInput: actionRequiresInput,
+      )) {
         return true;
       }
       if (stepNeedsReview(step)) return true;
       final actionId = step['action_id'];
-      if (actionId is int && actionNeedsReview != null && actionNeedsReview(actionId)) {
+      if (actionId is int &&
+          actionNeedsReview != null &&
+          actionNeedsReview(actionId)) {
         return true;
       }
     }

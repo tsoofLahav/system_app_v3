@@ -3,6 +3,7 @@
 from typing import Any
 
 from infrastructure.persistence.models import File, db
+from features.system_guide import tools as guide_tools
 from features.information_boards import tools as board_tools
 from features.ai_actions.services.catalog_tools import CATALOG_TOOL_DEFS, CATALOG_TOOL_NAMES, run_catalog_tool
 from features.ai_actions.services.open_file_tool import build_open_file_payload
@@ -38,6 +39,7 @@ def _open_file(file_id: int, scope: dict) -> dict:
 
 TOOL_DEFS: list[dict[str, Any]] = [
     *CATALOG_TOOL_DEFS,
+    *guide_tools.READ, *guide_tools.WRITE,
     *board_tools.READ, *board_tools.WRITES,
     {
         "type": "function",
@@ -507,6 +509,8 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
     if type(workspace_id) is not int or workspace_id < 1:
         return {"tool": name, "error": "workspace_id missing from run"}
     scope = {**(scope or {}), "workspace_id": workspace_id}
+    if name in guide_tools.READ_NAMES | guide_tools.WRITE_NAMES:
+        return guide_tools.invoke(name, args, workspace_id, apply_mode, "_board_topics" in scope)
     if name in board_tools.SCHEMAS:
         return board_tools.invoke(name, args, workspace_id, apply_mode, scope.get("_board_topics"))
     if name in CATALOG_TOOL_NAMES:

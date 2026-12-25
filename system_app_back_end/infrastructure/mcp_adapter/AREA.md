@@ -51,3 +51,7 @@ For a hosted OAuth denial or transport HTTP 403, check the Render logs for `subj
 The OAuth test compares the published names against TOOL_DEFS. Classify each new tool explicitly. Existing document edits, object insertion, moves and archives require the open_file revision and reject pending reviews. These operations and create_file support review. Other writes save immediately through the shared executor.
 
 Board tools use the shared command service. Board writes support direct_apply, review and notify_only. Deletion always produces a proposal unless previewed. Approval is available only through the app.
+
+## System guide
+
+The shared catalog publishes three guide reads and propose_system_guidance_update. Never expose review decisions to MCP. Even direct writes create pending suggestions.

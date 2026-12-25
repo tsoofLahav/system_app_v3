@@ -1,6 +1,7 @@
 import '../../features/information_boards/board_page.dart';
 import '../arrange/topic_tray.dart';
 import 'package:flutter/material.dart';
+import '../../features/system_guide/system_guide_page.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
@@ -42,6 +43,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
   String _title() {
     final s = state.strings;
     if (state.selectedBoardId != null) return state.boards.board(state.selectedBoardId)?['name'] as String? ?? s['views'];
+    if (state.isGuide) return s.isRtl ? 'מערכת' : 'System';
     if (state.isDiagramMode) return s['diagram'];
     if (state.isArchiveMode) {
       final topic = state.selectedArchiveTopic;
@@ -149,7 +151,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
                       ? const MainPaneLoader()
                       : AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          child: state.isDiagramMode
+                          child: state.isGuide ? SystemGuidePage(state, phone: true) : state.isDiagramMode
                               ? ObjectDiagramPane(
                                   key: const ValueKey('diagram'),
                                   state: state,

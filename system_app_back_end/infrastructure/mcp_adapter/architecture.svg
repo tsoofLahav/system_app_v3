@@ -27,4 +27,5 @@
     </g>
   </g>
 <desc>Board tools use the shared command service. Board writes support direct_apply, review and notify_only. Deletion always produces a proposal unless previewed. Approval is available only through the app.</desc>
+<desc>The shared catalog publishes three guide reads and propose_system_guidance_update. Never expose review decisions to MCP. Even direct writes create pending suggestions.</desc>
 </svg>

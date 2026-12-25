@@ -32,6 +32,7 @@ class AgentPromptRequest {
     required this.outcome,
     this.name = '',
     this.nameHe = '',
+    this.purpose = '',
     this.iconKey = defaultActionIconKey,
     this.barSlot,
     this.topicId,
@@ -46,6 +47,7 @@ class AgentPromptRequest {
   final AgentPromptOutcome outcome;
   final String name;
   final String nameHe;
+  final String purpose;
   final String iconKey;
 
   /// 1..7 to give the action a fixed AI-bar seat, null to leave it in the menu
@@ -84,6 +86,7 @@ Future<void> runAgentPrompt(BuildContext context, AppState state) async {
       await state.createAiAction(
         name: request.name,
         nameHe: request.nameHe,
+        purpose: request.purpose,
         prompt: request.prompt,
         applyMode: request.applyMode,
         model: request.model,
@@ -146,6 +149,7 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
   final _promptFocus = FocusNode();
   final _name = TextEditingController();
   final _nameHe = TextEditingController();
+  final _purpose = TextEditingController();
   var _model = '';
   var _applyMode = 'direct_apply';
   var _saving = false;
@@ -178,6 +182,7 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
     _prompt.dispose();
     _promptFocus.dispose();
     _name.dispose();
+    _purpose.dispose();
     _nameHe.dispose();
     _userInputPrompt.dispose();
     super.dispose();
@@ -196,6 +201,7 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
     outcome: outcome,
     name: _name.text.trim(),
     nameHe: _nameHe.text.trim(),
+    purpose: _purpose.text.trim(),
     iconKey: _iconKey,
     barSlot: _scopeKind == AiActionScopeKind.topic ? null : _barSlot,
     topicId: _topicId,
@@ -312,6 +318,16 @@ class _AgentPromptDialogState extends State<AgentPromptDialog> {
                 controller: _nameHe,
                 maxLines: 1,
                 textDirection: TextDirection.rtl,
+                decoration: DialogFieldStyle.decoration(),
+              ),
+            ),
+            const SizedBox(height: DialogFieldStyle.fieldGap),
+            AppDialogField(
+              label: s.isRtl ? 'מטרה' : 'Purpose',
+              child: TextField(
+                controller: _purpose,
+                minLines: 2,
+                maxLines: 4,
                 decoration: DialogFieldStyle.decoration(),
               ),
             ),

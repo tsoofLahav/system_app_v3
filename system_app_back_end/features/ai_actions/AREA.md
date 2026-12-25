@@ -171,3 +171,7 @@ The [local MCP pilot](../../infrastructure/mcp_adapter/AREA.md) invokes a subset
 GET /agent/models caches general GPT-5 aliases from the provider for ten minutes. A nonempty model on /agent/run or a saved action wins for that run only. Empty inherits the workspace and deployment settings.
 
 The shared catalog publishes board tools to both agent and MCP. A board review has a separate ID, never a document ID.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

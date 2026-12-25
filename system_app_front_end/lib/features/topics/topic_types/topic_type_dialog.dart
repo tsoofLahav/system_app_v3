@@ -40,7 +40,11 @@ Future<void> createTopicTypeFromDialog({
   );
   if (names == null || !context.mounted) return;
   try {
-    await state.createTopicType(name: names.name, nameHe: names.nameHe);
+    await state.createTopicType(
+      name: names.name,
+      nameHe: names.nameHe,
+      purpose: names.purpose,
+    );
     if (!context.mounted || !showConfigHint) return;
     showTopicTypeConfigHint(context, state);
   } on ApiException catch (error) {
@@ -95,10 +99,15 @@ void showTopicTypeConfigHint(BuildContext context, AppState state) {
 }
 
 class _TypeNames {
-  const _TypeNames({required this.name, required this.nameHe});
+  const _TypeNames({
+    required this.name,
+    required this.nameHe,
+    this.purpose = '',
+  });
 
   final String name;
   final String nameHe;
+  final String purpose;
 }
 
 class _TopicTypeNameDialog extends StatefulWidget {
@@ -113,6 +122,7 @@ class _TopicTypeNameDialog extends StatefulWidget {
 class _TopicTypeNameDialogState extends State<_TopicTypeNameDialog> {
   late final TextEditingController _name;
   late final TextEditingController _nameHe;
+  final _purpose = TextEditingController();
 
   @override
   void initState() {
@@ -124,6 +134,7 @@ class _TopicTypeNameDialogState extends State<_TopicTypeNameDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _purpose.dispose();
     _nameHe.dispose();
     super.dispose();
   }
@@ -135,7 +146,11 @@ class _TopicTypeNameDialogState extends State<_TopicTypeNameDialog> {
     if (!_ready) return;
     Navigator.pop(
       context,
-      _TypeNames(name: _name.text.trim(), nameHe: _nameHe.text.trim()),
+      _TypeNames(
+        name: _name.text.trim(),
+        nameHe: _nameHe.text.trim(),
+        purpose: _purpose.text.trim(),
+      ),
     );
   }
 
@@ -180,6 +195,16 @@ class _TopicTypeNameDialogState extends State<_TopicTypeNameDialog> {
               textDirection: TextDirection.rtl,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _submit(),
+              decoration: DialogFieldStyle.decoration(),
+            ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AppDialogField(
+            label: s.isRtl ? 'מטרה' : 'Purpose',
+            child: TextField(
+              controller: _purpose,
+              minLines: 2,
+              maxLines: 4,
               decoration: DialogFieldStyle.decoration(),
             ),
           ),
@@ -377,15 +402,19 @@ class _TopicTypeDialogState extends State<_TopicTypeDialog> {
   AppState get state => widget.state;
   late final TextEditingController _name;
   late final TextEditingController _nameHe;
+  final _purpose = TextEditingController();
   List<AppFile> _templateFiles = const [];
   var _loadingFiles = false;
 
+  late final TopicType? _originalType;
   TopicType? get _type => state.topicTypeById(widget.typeId);
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: _type?.name ?? '');
+    _originalType = _type;
+    _purpose.text = _originalType?.purpose ?? '';
     _nameHe = TextEditingController(text: _type?.nameHe ?? '');
     state.loadAutomations();
     state.loadAiActions();
@@ -395,6 +424,7 @@ class _TopicTypeDialogState extends State<_TopicTypeDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _purpose.dispose();
     _nameHe.dispose();
     super.dispose();
   }
@@ -423,14 +453,23 @@ class _TopicTypeDialogState extends State<_TopicTypeDialog> {
   }
 
   Future<void> _saveAndClose() async {
-    final type = _type;
+    final type = _originalType;
     final name = _name.text.trim();
     final nameHe = _nameHe.text.trim();
     if (type == null) return;
     if (name.isEmpty || nameHe.isEmpty) return;
-    if (name != type.name || nameHe != type.nameHe) {
+    if (name != type.name ||
+        nameHe != type.nameHe ||
+        _purpose.text.trim() != type.purpose) {
       try {
-        await state.updateTopicType(type, {'name': name, 'name_he': nameHe});
+        await state.updateTopicType(type, {
+          'name': name,
+          if (_purpose.text.trim() != type.purpose) ...{
+            'purpose': _purpose.text.trim(),
+            'purpose_revision': type.purposeRevision,
+          },
+          'name_he': nameHe,
+        });
       } on ApiException catch (error) {
         if (!mounted) return;
         ScaffoldMessenger.of(
@@ -568,6 +607,16 @@ class _TopicTypeDialogState extends State<_TopicTypeDialog> {
               textDirection: TextDirection.rtl,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _saveAndClose(),
+              decoration: DialogFieldStyle.decoration(),
+            ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AppDialogField(
+            label: s.isRtl ? 'מטרה' : 'Purpose',
+            child: TextField(
+              controller: _purpose,
+              minLines: 2,
+              maxLines: 4,
               decoration: DialogFieldStyle.decoration(),
             ),
           ),

@@ -21,6 +21,7 @@ class AutomationService {
     required int workspaceId,
     required String name,
     required String nameHe,
+    String purpose = '',
     required Map<String, dynamic> trigger,
     required Map<String, dynamic> scope,
     required List<Map<String, dynamic>> steps,
@@ -37,6 +38,7 @@ class AutomationService {
               'workspace_id': workspaceId,
               'name': name,
               'name_he': nameHe,
+              'purpose': purpose,
               'trigger': trigger,
               'scope': scope,
               'steps': steps,
@@ -67,10 +69,11 @@ class AutomationService {
     int id, {
     Map<String, dynamic>? userInput,
   }) async {
-    final data = await _api.post('/automations/$id/run', {
-          if (userInput != null) 'user_input': userInput,
-        })
-        as Map<String, dynamic>;
+    final data =
+        await _api.post('/automations/$id/run', {
+              if (userInput != null) 'user_input': userInput,
+            })
+            as Map<String, dynamic>;
     return Map<String, dynamic>.from(data);
   }
 
@@ -90,8 +93,8 @@ class AutomationService {
   }) async {
     final data =
         await _api.post('/automations/$id/clear-leftovers', {
-          'disposition': disposition,
-        })
+              'disposition': disposition,
+            })
             as Map<String, dynamic>;
     return Map<String, dynamic>.from(data);
   }

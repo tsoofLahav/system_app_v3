@@ -267,3 +267,10 @@ object connections. Images reuse the asset URL, with independent object data.
 ## Information window topics
 
 Window writes accept ordered, distinct topic_ids excluding Home. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.
+
+## System guide
+
+- GET /system-guide returns documents indexed by principles, types, structure, actions, views, automations and rules. GET /system-guide/<key> returns one document.
+- PATCH /system-guide/entries/<key> accepts text, base_revision and optional metadata.spans. Use returned keys and revisions. Conflicts return 409.
+- GET /system-guide/reviews lists proposals. POST /system-guide/reviews/<id> accepts decision accept or reject. Only the application exposes these decisions.
+- Topic types, AI actions and automations accept optional purpose on creation and require purpose_revision when updating purpose. Omitted fields are unchanged. Hosted services apply 034_system_guide.sql on startup.

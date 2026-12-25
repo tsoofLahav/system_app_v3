@@ -4,6 +4,7 @@ Saved AI actions are a different thing and live at `/ai-actions`. They only
 ever shared this table because both stored a prompt.
 """
 
+from features.system_guide.purpose import set_purpose
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import Automation, db
@@ -133,6 +134,7 @@ def create_automation():
     except ValueError as error:
         db.session.rollback()
         return jsonify({"error": str(error)}), 400
+    set_purpose(row, data, create=True)
     db.session.commit()
     return jsonify(enrich_automation(row)), 201
 
@@ -141,6 +143,7 @@ def create_automation():
 def update_automation(automation_id):
     row = get_or_404(Automation, automation_id)
     data = request.get_json(silent=True) or {}
+    set_purpose(row, data)
     if "steps" in data:
         try:
             data = {**data, "steps": validate_steps(data.get("steps") or [])}

@@ -12,4 +12,5 @@
 <desc>TopicPresentationController coordinates a temporary FileBrowseSurface or a single TopicTray. Only explicit order changes are persisted.</desc>
 <desc>FileDropSlot reports the document under a dragged tray preview. Arrange saves a valid canvas drop immediately. Bring inserts at that position immediately. Browse allows cross-axis dismissal of Home visits even when all files fit. The hero primary stays editable.</desc>
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Sidebar or clock → TopicPresentationController → TopicTray → source stores</text></g>
+<desc>System opens a fixed guide under Home. Switching screens preserves the normal navigation save barrier.</desc>
 </svg>

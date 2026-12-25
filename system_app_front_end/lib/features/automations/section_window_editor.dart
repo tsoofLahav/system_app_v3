@@ -36,6 +36,7 @@ class _SectionWindowEditor extends StatefulWidget {
 
 class _SectionWindowEditorState extends State<_SectionWindowEditor> {
   late AutomationSchedule _schedule;
+  late final _purpose = TextEditingController(text: widget.automation.purpose);
   late final TextEditingController _hours;
   late final TextEditingController _minutes;
   var _saving = false;
@@ -51,6 +52,7 @@ class _SectionWindowEditorState extends State<_SectionWindowEditor> {
 
   @override
   void dispose() {
+    _purpose.dispose();
     _hours.dispose();
     _minutes.dispose();
     super.dispose();
@@ -71,6 +73,10 @@ class _SectionWindowEditorState extends State<_SectionWindowEditor> {
     setState(() => _saving = true);
     try {
       await widget.state.updateAutomation(widget.automation, {
+        if (_purpose.text.trim() != widget.automation.purpose) ...{
+          'purpose': _purpose.text.trim(),
+          'purpose_revision': widget.automation.purposeRevision,
+        },
         'schedule': _schedule.toDsl(),
         'timezone': AutomationSchedule.defaultTimezone,
         'window_duration_minutes': duration,
@@ -115,6 +121,17 @@ class _SectionWindowEditorState extends State<_SectionWindowEditor> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AppDialogField(
+            label: s.isRtl ? 'מטרה' : 'Purpose',
+            child: TextField(
+              controller: _purpose,
+              minLines: 2,
+              maxLines: 4,
+              decoration: DialogFieldStyle.decoration(),
+            ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
           AutomationScheduleKindField(
             schedule: _schedule,
             strings: s,

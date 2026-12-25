@@ -36,6 +36,8 @@ def create_app():
 
     CORS(app)
     db.init_app(app)
+    from infrastructure.persistence.guide_migration import ensure_guide_schema
+    ensure_guide_schema(app)
     register_blueprints(app)
     register_error_handlers(app)
 

@@ -14,6 +14,8 @@ class AiAction {
     required this.applyMode,
     this.model = '',
     this.nameHe = '',
+    this.purpose = '',
+    this.purposeRevision = 1,
     this.icon = '',
     this.barSlot,
     this.topicTypeId,
@@ -26,6 +28,8 @@ class AiAction {
   final int workspaceId;
   final String name;
   final String nameHe;
+  final String purpose;
+  final int purposeRevision;
   final String prompt;
   final String applyMode;
   final String model;
@@ -50,8 +54,7 @@ class AiAction {
 
   bool get isGlobal => topicId == null && topicTypeId == null;
 
-  bool visibleOnTopicType(int? typeId) =>
-      isGlobal || topicTypeId == typeId;
+  bool visibleOnTopicType(int? typeId) => isGlobal || topicTypeId == typeId;
 
   bool visibleIn({
     required int? openTopicId,
@@ -71,6 +74,8 @@ class AiAction {
     workspaceId: json['workspace_id'] as int,
     name: json['name'] as String,
     nameHe: json['name_he'] as String? ?? '',
+    purpose: json['purpose'] ?? '',
+    purposeRevision: json['purpose_revision'] ?? 1,
     prompt: json['prompt'] as String? ?? '',
     model: json['model'] as String? ?? '',
     applyMode: json['apply_mode'] as String? ?? defaultConsultApplyMode,

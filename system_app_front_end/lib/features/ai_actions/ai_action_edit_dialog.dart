@@ -53,6 +53,7 @@ class _AiActionEditDialog extends StatefulWidget {
 class _AiActionEditDialogState extends State<_AiActionEditDialog> {
   late final TextEditingController _name;
   late final TextEditingController _nameHe;
+  final _purpose = TextEditingController();
   late final TextEditingController _prompt;
   late String _model;
   late String _applyMode;
@@ -72,6 +73,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
     super.initState();
     final existing = widget.action;
     _name = TextEditingController(text: existing?.name ?? '');
+    _purpose.text = existing?.purpose ?? '';
     _nameHe = TextEditingController(text: existing?.nameHe ?? '');
     _prompt = TextEditingController(text: existing?.prompt ?? '');
     _requiresUserInput = existing?.requiresUserInput ?? false;
@@ -112,6 +114,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
   @override
   void dispose() {
     _name.dispose();
+    _purpose.dispose();
     _nameHe.dispose();
     _prompt.dispose();
     _userInputPrompt.dispose();
@@ -133,6 +136,7 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
         saved = await widget.state.createAiAction(
           name: _name.text.trim(),
           nameHe: _nameHe.text.trim(),
+          purpose: _purpose.text.trim(),
           prompt: _prompt.text.trim(),
           applyMode: _applyMode,
           model: _model,
@@ -153,6 +157,10 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
             existing.topicId != null && _scopeKind != AiActionScopeKind.topic;
         await widget.state.updateAiAction(existing, {
           'name': _name.text.trim(),
+          if (_purpose.text.trim() != existing.purpose) ...{
+            'purpose': _purpose.text.trim(),
+            'purpose_revision': existing.purposeRevision,
+          },
           'name_he': _nameHe.text.trim(),
           'prompt': _prompt.text.trim(),
           'apply_mode': _applyMode,
@@ -225,6 +233,16 @@ class _AiActionEditDialogState extends State<_AiActionEditDialog> {
               controller: _nameHe,
               textDirection: TextDirection.rtl,
               textInputAction: TextInputAction.next,
+              decoration: DialogFieldStyle.decoration(),
+            ),
+          ),
+          const SizedBox(height: DialogFieldStyle.fieldGap),
+          AppDialogField(
+            label: s.isRtl ? 'מטרה' : 'Purpose',
+            child: TextField(
+              controller: _purpose,
+              minLines: 2,
+              maxLines: 4,
               decoration: DialogFieldStyle.decoration(),
             ),
           ),

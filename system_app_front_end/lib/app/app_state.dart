@@ -25,6 +25,7 @@ import '../features/automations/automation.dart';
 import '../infrastructure/notifications/push_registration.dart';
 import '../features/automations/section_attention_notices.dart';
 import '../infrastructure/notifications/section_attention_notifications.dart';
+import '../features/system_guide/guide_store.dart';
 import '../features/tasks/data/app_view.dart';
 import '../features/archive/archive_service.dart';
 import '../features/archive/archive_index.dart';
@@ -170,6 +171,33 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  late final guide = GuideStore(_api, (kind) async {
+    if (kind == 'type') await loadTopicTypes();
+    if (kind == 'automation') await loadAutomations();
+    if (kind == 'action') await loadAiActions();
+  });
+  bool isGuide = false;
+
+  Future<void> selectGuide() async {
+    if (presentation.hasTray && !await presentation.leave()) return;
+    await _flushEditors();
+    await whenKeyboardIdle();
+    if (_retired) return;
+    _gridLayoutPeek.forget();
+    _leaveBoard();
+    selectedViewType = null;
+    selectedView = null;
+    selectedDetail = null;
+    selectedTopic = null;
+    isViewMode = true;
+    viewPaneReady = false;
+    isDiagramMode = false;
+    isArchiveMode = false;
+    isGuide = true;
+    notifyListeners();
+    await guide.refresh();
+  }
+
   int? selectedBoardId;
 
   Future<void> selectBoard(int id) async {
@@ -177,6 +205,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _flushEditors();
     _gridLayoutPeek.forget();
     presentation.reset();
+    isGuide = false;
     selectedBoardId = id;
     boards.activeWindow = null;
     boards.arranging.value = null;
@@ -190,6 +219,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _leaveBoard({bool keepPosition = false}) {
+    isGuide = false;
     if (!keepPosition) presentation.reset();
     selectedBoardId = null;
     boards.activeWindow = null;
@@ -235,6 +265,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _retired = true;
+    guide.dispose();
     taskViews.dispose();
     presentation.dispose();
     boards.dispose();
@@ -1921,6 +1952,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<TopicType> createTopicType({
     required String name,
     required String nameHe,
+    String purpose = '',
   }) async {
     if (workspaceId == null) {
       throw StateError('workspace not ready');
@@ -1929,6 +1961,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       workspaceId: workspaceId!,
       name: name,
       nameHe: nameHe,
+      purpose: purpose,
     );
     topicTypes = [...topicTypes, type];
     notifyListeners();
@@ -2117,6 +2150,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<AiAction> createAiAction({
     required String name,
     required String nameHe,
+    String purpose = '',
     required String prompt,
     required String applyMode,
     String model = '',
@@ -2134,6 +2168,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       workspaceId: workspaceId!,
       name: name,
       nameHe: nameHe,
+      purpose: purpose,
       prompt: prompt,
       applyMode: applyMode,
       model: model,
@@ -2351,6 +2386,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         await _refreshViewMemberships();
         changed = true;
       }
+      if (isGuide) unawaited(guide.refresh());
       automations = next;
       unawaited(taskViews.refresh(poll: true));
       _confirmAutomationStatus();
@@ -2562,6 +2598,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Future<Automation> createAutomation({
     required String name,
     required String nameHe,
+    String purpose = '',
     required Map<String, dynamic> scope,
     required Map<String, dynamic> trigger,
     required List<Map<String, dynamic>> steps,
@@ -2580,6 +2617,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       workspaceId: workspaceId!,
       name: name,
       nameHe: nameHe,
+      purpose: purpose,
       scope: scope,
       trigger: trigger,
       steps: steps,
@@ -5085,6 +5123,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             ?.trim();
     return {
       ...agentTimeHints(),
+      if (isGuide) 'system_guide': true,
       'active_board_id': ?(presentation.mode == TopicMode.board ? presentation.sourceId : selectedBoardId),
       if(presentation.hasTray) 'tray_mode':presentation.mode.name,
       if(presentation.mode==TopicMode.taskView) 'tray_view_id':presentation.sourceId,

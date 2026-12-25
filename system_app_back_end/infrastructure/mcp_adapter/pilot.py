@@ -25,6 +25,8 @@ def database_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = url
     app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     db.init_app(app)
+    from infrastructure.persistence.guide_migration import ensure_guide_schema
+    ensure_guide_schema(app)
     return app
 
 

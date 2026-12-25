@@ -11,13 +11,16 @@ class AiActionService {
         ? '/ai-actions?workspace_id=$workspaceId'
         : '/ai-actions';
     final data = await _api.get(path) as List<dynamic>;
-    return data.map((e) => AiAction.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => AiAction.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<AiAction> create({
     required int workspaceId,
     required String name,
     required String nameHe,
+    String purpose = '',
     required String prompt,
     required String applyMode,
     String model = '',
@@ -33,6 +36,7 @@ class AiActionService {
               'workspace_id': workspaceId,
               'name': name,
               'name_he': nameHe,
+              'purpose': purpose,
               'prompt': prompt,
               'model': model,
               'apply_mode': applyMode,
@@ -64,7 +68,9 @@ class AiActionService {
               'ordered_ids': orderedIds,
             })
             as List<dynamic>;
-    return data.map((e) => AiAction.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => AiAction.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<void> delete(int id) async {

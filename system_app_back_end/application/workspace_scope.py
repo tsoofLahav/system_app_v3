@@ -19,14 +19,15 @@ def scope_rules(wid):
     boards = select(m.InformationBoard.__table__.c.id).where(m.InformationBoard.__table__.c.workspace_id == wid)
     windows = m.InformationWindow.__table__
     infos = select(o.c.information_id).where(o.c.file_id.in_(files)).union(
-        select(windows.c.information_id).where(windows.c.board_id.in_(boards)))
+        select(windows.c.information_id).where(windows.c.board_id.in_(boards)),
+        select(m.SystemGuideEntry.__table__.c.information_id).where(m.SystemGuideEntry.__table__.c.workspace_id == wid))
     v, vm = m.View.__table__, m.ViewTaskMembership.__table__
     views = select(v.c.id).where(v.c.workspace_id == wid)
     view_tasks = select(vm.c.task_id).where(vm.c.view_id.in_(views))
     tasks = select(m.Task.__table__.c.id).where(or_(m.Task.__table__.c.task_list_id.in_(lists), m.Task.__table__.c.id.in_(view_tasks)))
     rules = [(model, model.workspace_id == wid) for model in
              (m.Topic, m.TopicType, m.Tag, m.Link, m.View, m.AiAction,
-              m.Automation, m.AgentConfig, m.AgentPendingReview, m.SkippedTask)]
+              m.SystemGuideEntry, m.SystemGuideReview, m.Automation, m.AgentConfig, m.AgentPendingReview, m.SkippedTask)]
     rules += [(m.InformationBoard, m.InformationBoard.workspace_id == wid),
               (m.BoardReview, m.BoardReview.workspace_id == wid),
               (m.InformationWindow, m.InformationWindow.board_id.in_(boards)),

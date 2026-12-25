@@ -12,19 +12,23 @@ class TopicTypeService {
         ? '/topic-types?workspace_id=$workspaceId'
         : '/topic-types';
     final data = await _api.get(path) as List<dynamic>;
-    return data.map((e) => TopicType.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => TopicType.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<TopicType> create({
     required int workspaceId,
     required String name,
     required String nameHe,
+    String purpose = '',
   }) async {
     final data =
         await _api.post('/topic-types', {
               'workspace_id': workspaceId,
               'name': name,
               'name_he': nameHe,
+              'purpose': purpose,
             })
             as Map<String, dynamic>;
     return TopicType.fromJson(data);

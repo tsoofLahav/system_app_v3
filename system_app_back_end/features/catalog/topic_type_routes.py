@@ -1,5 +1,6 @@
 """User-defined topic types: name, optional hidden template topic."""
 
+from features.system_guide.purpose import set_purpose
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import Automation, Topic, TopicType, db
@@ -38,6 +39,7 @@ def create_topic_type():
     except (ValueError, TypeError) as error:
         db.session.rollback()
         return jsonify({"error": str(error)}), getattr(error, "status", 400)
+    set_purpose(row, data, create=True)
     db.session.commit()
     return jsonify(row.to_dict()), 201
 
@@ -46,6 +48,7 @@ def create_topic_type():
 def update_topic_type(type_id):
     row = get_or_404(TopicType, type_id)
     data = request.get_json(silent=True) or {}
+    set_purpose(row, data)
 
     if "name" in data or "name_he" in data:
         name = _clean_name(data["name"]) if "name" in data else row.name

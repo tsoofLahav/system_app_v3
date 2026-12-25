@@ -1,0 +1,7 @@
+# System guide · Flask
+
+![Architecture](architecture.svg)
+
+Seven virtual documents are derived at read time from workspace-owned records. Load names and template slots, never document bodies or raw prompts. Match slots only when unambiguous. Keys use document, entity kind, stable id and field. Purpose lives on its entity. Other notes use revisioned InformationPiece records with no embed. Entries without a live source stay outside the guide. PostgreSQL preserves deleted purposes under archive keys.
+
+Only the app can approve a proposal. Validate the workspace and revision on approval. Notify-only previews are transient. Scoped automation runs may read principles only. Run tests/production_agent/test_system_guide.py with MCP dependencies installed.

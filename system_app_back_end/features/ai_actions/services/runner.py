@@ -178,7 +178,7 @@ def run_agent(
                 if (
                     isinstance(result, dict)
                     and (
-                        result.get("board_review_id")
+                        result.get("guide_review_id") or result.get("board_review_id")
                         or result_tool in BOARD_WRITES
                         or result_tool in WRITE_TOOL_NAMES
                         or name in WRITE_TOOL_NAMES
@@ -190,7 +190,7 @@ def run_agent(
                         or result_tool in CATALOG_TOOL_NAMES
                     )
                     and (
-                        result.get("board_review_id")
+                        result.get("guide_review_id") or result.get("board_review_id")
                         or result.get("lifecycle")
                         or result.get("review")
                         or result.get("applied")
@@ -261,7 +261,8 @@ def run_agent(
         created_embed = any(change.get("tool") == "create_object"
                             for change in proposed_changes if isinstance(change, dict))
         board_reviews = [c["board_review_id"] for c in proposed_changes if c.get("board_review_id")]
-        if applied or created_embed or board_reviews:
+        guide_reviews = [c["guide_review_id"] for c in proposed_changes if c.get("guide_review_id")]
+        if applied or created_embed or board_reviews or guide_reviews:
             tool_transaction.commit()
         else:
             tool_transaction.rollback()
@@ -282,7 +283,7 @@ def run_agent(
                 workspace_id=int(workspace_id),
                 run_key=str(run_key),
                 proposed_changes=[
-                    c for c in proposed_changes if isinstance(c, dict) and not c.get("board_review_id")
+                    c for c in proposed_changes if isinstance(c, dict) and not c.get("board_review_id") and not c.get("guide_review_id")
                 ],
             )
             pending_transaction.commit()
@@ -323,5 +324,6 @@ def run_agent(
             ).all() if row.lifecycle
         ] if pending_ids else [],
         "board_review_ids": board_reviews,
-        "has_pending_review": bool(pending_ids or board_reviews),
+        "guide_review_ids": guide_reviews,
+        "has_pending_review": bool(pending_ids or board_reviews or guide_reviews),
     }

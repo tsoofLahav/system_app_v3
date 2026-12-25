@@ -23,3 +23,7 @@ TopicView previews draft file order through TopicPresentationController. Desktop
 ## Home work tray
 
 Home accepts a temporary editable tray from sidebar items. Its clock reflects open task sections. Other topics keep linked windows. Render TopicTray above the header, including above PhoneTopBar in the phone shell.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

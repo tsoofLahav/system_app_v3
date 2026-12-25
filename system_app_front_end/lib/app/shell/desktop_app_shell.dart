@@ -1,5 +1,6 @@
 import '../../features/information_boards/board_page.dart';
 import 'package:flutter/material.dart';
+import '../../features/system_guide/system_guide_page.dart';
 
 import '../app_state.dart';
 import '../../infrastructure/ui/app_colors.dart';
@@ -70,7 +71,7 @@ class _DesktopAppShellState extends State<DesktopAppShell> {
                                 duration: const Duration(milliseconds: 200),
                                 switchInCurve: Curves.easeOut,
                                 switchOutCurve: Curves.easeIn,
-                                child: state.isDiagramMode
+                                child: state.isGuide ? SystemGuidePage(state, phone: false) : state.isDiagramMode
                                     ? ObjectDiagramPane(
                                         key: const ValueKey('diagram'),
                                         state: state,

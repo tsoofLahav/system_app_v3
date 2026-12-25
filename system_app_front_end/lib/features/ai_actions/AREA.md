@@ -118,3 +118,7 @@ AgentModelField loads /agent/models for both dialogs. Each new prompt starts on 
 Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.
 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

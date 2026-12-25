@@ -9,4 +9,5 @@
   </g>
 <desc>Migration 032 adds versioned information, standalone board windows and board proposals. Apply it before deploying both services.</desc>
 <desc>Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.</desc>
+<desc>Migration 034 adds purpose revisions, guide entries and reviews. Hosted API and MCP boot serialize the additive migration with a PostgreSQL transaction lock. Apply the SQL manually for local installations.</desc>
 </svg>

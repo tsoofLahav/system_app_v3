@@ -118,7 +118,7 @@ class AppBottomBar extends StatelessWidget {
                 SizedBox(width: 280, child: DiagramTagFilterBar(state: state)),
                 if (center.isNotEmpty) const SizedBox(width: 8),
               ] else ...[
-                if (state.isViewMode && state.selectedBoardId == null) ...[
+                if (state.isViewMode && !state.isGuide && state.selectedBoardId == null) ...[
                   ViewEmojiInsertBar(state: state),
                   if (center.isNotEmpty) const SizedBox(width: 8),
                 ],
@@ -333,7 +333,7 @@ class PhoneBottomBar extends StatelessWidget {
       if (state.isDiagramMode)
         DiagramTagFilterBar(state: state),
       if (state.selectedBoardId case final id?) BoardBar(state: state, id: id),
-      if (state.isViewMode && state.selectedBoardId == null && viewChrome != null)
+      if (state.isViewMode && !state.isGuide && state.selectedBoardId == null && viewChrome != null)
         ViewChromeMenu(
           state: state,
           displayMode: state.viewDisplayMode,
@@ -342,7 +342,7 @@ class PhoneBottomBar extends StatelessWidget {
           onAddSection: viewChrome.onAddSection,
           onStartFrameReorder: viewChrome.onStartFrameReorder,
         ),
-      if (state.isViewMode && state.selectedBoardId == null) ViewEmojiInsertBar(state: state),
+      if (state.isViewMode && !state.isGuide && state.selectedBoardId == null) ViewEmojiInsertBar(state: state),
       if (showInsert(state)) DocumentInsertBar(state: state, embedded: true),
       if (showArchiveDeleteConfirm(state)) _archiveConfirmSegment(context, s),
       if (showAi(state)) _aiSegment(),

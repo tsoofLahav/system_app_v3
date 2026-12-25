@@ -110,3 +110,7 @@ Section-window tasks reset when the occurrence closes, rather than at the next s
 The companion review queue opens lifecycle proposals by review ID alongside ordinary file reviews.
 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.
+
+## System guide
+
+The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.

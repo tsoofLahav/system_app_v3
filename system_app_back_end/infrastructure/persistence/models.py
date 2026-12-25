@@ -87,6 +87,8 @@ class TopicType(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
     name = db.Column(db.Text, nullable=False)
+    purpose = db.Column(db.Text, nullable=False, default="")
+    purpose_revision = db.Column(db.Integer, nullable=False, default=1)
     name_he = db.Column(db.Text)
     order_index = db.Column(db.Integer, nullable=False, default=0)
     template_topic_id = db.Column(db.Integer, db.ForeignKey("topics.id"))
@@ -97,6 +99,8 @@ class TopicType(db.Model):
             "workspace_id": self.workspace_id,
             "name": self.name,
             "name_he": self.name_he or "",
+            "purpose": self.purpose or "",
+            "purpose_revision": self.purpose_revision or 1,
             "order_index": self.order_index,
             "template_topic_id": self.template_topic_id,
         }
@@ -436,6 +440,8 @@ class AiAction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
     name = db.Column(db.Text, nullable=False)
+    purpose = db.Column(db.Text, nullable=False, default="")
+    purpose_revision = db.Column(db.Integer, nullable=False, default=1)
     name_he = db.Column(db.Text)
     prompt = db.Column(db.Text, nullable=False, default="")
     model = db.Column(db.Text, nullable=False, default="")
@@ -460,6 +466,8 @@ class AiAction(db.Model):
             "workspace_id": self.workspace_id,
             "name": self.name,
             "name_he": self.name_he or "",
+            "purpose": self.purpose or "",
+            "purpose_revision": self.purpose_revision or 1,
             "prompt": self.prompt or "",
             "model": self.model or "",
             "apply_mode": self.apply_mode,
@@ -487,6 +495,8 @@ class Automation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
     name = db.Column(db.Text, nullable=False)
+    purpose = db.Column(db.Text, nullable=False, default="")
+    purpose_revision = db.Column(db.Integer, nullable=False, default=1)
     name_he = db.Column(db.Text)
     trigger = db.Column(JSONB, nullable=False, default=dict)
     scope = db.Column(JSONB, nullable=False, default=dict)
@@ -515,6 +525,8 @@ class Automation(db.Model):
             "workspace_id": self.workspace_id,
             "name": self.name,
             "name_he": self.name_he or "",
+            "purpose": self.purpose or "",
+            "purpose_revision": self.purpose_revision or 1,
             "trigger": self.trigger if self.trigger is not None else {},
             "scope": self.scope if self.scope is not None else {},
             "steps": self.steps if self.steps is not None else [],
@@ -703,3 +715,22 @@ class InformationWindowTopic(db.Model):
     window_id = db.Column(db.Integer, db.ForeignKey("information_windows.id", ondelete="CASCADE"), primary_key=True)
     topic_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="CASCADE"), primary_key=True)
     order_index = db.Column(db.Integer, nullable=False)
+
+
+class SystemGuideEntry(db.Model):
+    __tablename__ = "system_guide_entries"
+    workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), primary_key=True)
+    entry_key = db.Column(db.Text, primary_key=True)
+    information_id = db.Column(db.Integer, db.ForeignKey("information_pieces.id"), unique=True, nullable=False)
+
+
+class SystemGuideReview(db.Model):
+    __tablename__ = "system_guide_reviews"
+    id = db.Column(db.Integer, primary_key=True)
+    workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id"), nullable=False)
+    entry_key = db.Column(db.Text, nullable=False)
+    base_revision = db.Column(db.Integer, nullable=False)
+    previous = db.Column(db.Text, nullable=False)
+    proposed = db.Column(db.Text, nullable=False)
+    reason = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

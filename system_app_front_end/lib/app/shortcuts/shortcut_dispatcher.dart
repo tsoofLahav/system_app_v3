@@ -27,6 +27,11 @@ Future<void> dispatchShortcutAction(
   AppState state,
   String actionId,
 ) async {
+  if (state.isGuide && actionId == ShortcutActionIds.browseFiles) {
+    await whenKeyboardIdle();
+    state.guide.toggleBrowse?.call();
+    return;
+  }
   final action = shortcutActionById(actionId);
 
   // A slot key fires whatever action sits in that seat on the AI bar, and does

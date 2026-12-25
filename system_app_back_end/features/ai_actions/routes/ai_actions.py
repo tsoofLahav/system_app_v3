@@ -5,6 +5,7 @@ whatever they have open — the client sends live `scope` and `hints`, exactly
 like a typed prompt.
 """
 
+from features.system_guide.purpose import set_purpose
 from flask import Blueprint, jsonify, request
 
 from infrastructure.persistence.models import AiAction, Topic, TopicType, db
@@ -238,6 +239,7 @@ def create_ai_action():
             return jsonify({"error": str(error)}), 400
         _write_fixed_slots(workspace_id, slots)
 
+    set_purpose(row, data, create=True)
     db.session.commit()
     return jsonify(row.to_dict()), 201
 
@@ -246,6 +248,7 @@ def create_ai_action():
 def update_ai_action(action_id):
     row = get_or_404(AiAction, action_id)
     data = request.get_json(silent=True) or {}
+    set_purpose(row, data)
 
     if "model" in data and data["model"] != row.model and not valid_model(data["model"]):
         return jsonify({"error": "Unsupported agent model"}), 400

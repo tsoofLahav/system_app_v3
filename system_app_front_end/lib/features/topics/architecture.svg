@@ -11,4 +11,5 @@
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
 <desc>TopicView previews draft file order through TopicPresentationController. Desktop panes and the current phone page expose document bounds for tray drops. The phone pager stays at the drop position.</desc>
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Topic header → Tasks now · Sidebar drop → Home → editable tray</text></g>
+<desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 </svg>

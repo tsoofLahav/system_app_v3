@@ -1,0 +1,67 @@
+import 'package:flutter/foundation.dart';
+import '../../infrastructure/http/api_service.dart';
+
+class GuideStore extends ChangeNotifier {
+  GuideStore(this.api, this.sync);
+  final ApiService api;
+  final Future<void> Function(String) sync;
+  Map<String, dynamic> docs = {};
+  List<dynamic> reviews = [];
+  VoidCallback? toggleBrowse;
+  bool failed = false, closed = false;
+  int version = 0;
+  Future<void> refresh() async {
+    if (closed) return;
+    final token = ++version;
+    try {
+      final result = await Future.wait([
+        api.get('/system-guide'),
+        api.get('/system-guide/reviews'),
+      ]);
+      if (closed || version != token) return;
+      docs = result[0]['documents'];
+      reviews = result[1];
+      failed = false;
+    } catch (_) {
+      if (closed || token != version) return;
+      failed = true;
+    }
+    notifyListeners();
+  }
+
+  Future<void> save(Map entry, String text, List spans) async {
+    final key = entry['key'];
+    await api.patch('/system-guide/entries/$key', {
+      'text': text,
+      'base_revision': entry['revision'],
+      'metadata': {'spans': spans},
+    });
+    await after(key);
+  }
+
+  Future<void> decide(int id, String decision) async {
+    final key = reviews.firstWhere((r) => r['id'] == id)['entry_key'];
+    await api.post('/system-guide/reviews/$id', {'decision': decision});
+    await after(key);
+  }
+
+  Future<void> after(String key) async {
+    await refresh();
+    if (!closed && key.endsWith(':purpose')) {
+      try {
+        await sync(key.split(':')[1]);
+      } catch (_) {
+        if (!closed) {
+          failed = true;
+          notifyListeners();
+        }
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    closed = true;
+    super.dispose();
+  }
+}
