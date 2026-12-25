@@ -1,3 +1,6 @@
+import 'package:system_app_front_end/features/topics/topic/topic_view.dart';
+import 'package:system_app_front_end/app/shell/phone_top_bar.dart';
+import 'package:system_app_front_end/infrastructure/ui/top_tray.dart';
 import 'package:system_app_front_end/features/topics/data/topic.dart';
 import 'package:system_app_front_end/app/widgets/topic_emoji.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +58,86 @@ class _Navigation extends AppState {
 }
 
 void main() {
+  for (final phone in [false, true]) {
+    testWidgets(
+      'header toggles tray without moving topic, horizontal links phone=$phone',
+      (tester) async {
+        final api = _Api();
+        api.row['topic_ids'] = [for (int i = 1; i <= 10; i++) i];
+        final state = AppState(api: api)
+          ..allTopics = [
+            for (int i = 1; i <= 10; i++)
+              Topic(id: i, workspaceId: 1, name: 'Topic number $i'),
+          ];
+        final topic = state.allTopics.first;
+        state.selectedTopic = topic;
+        state.selectedDetail = TopicDetail(topic: topic, files: const []);
+        if (phone) {
+          await tester.binding.setSurfaceSize(const Size(350, 620));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+        }
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: phone
+                  ? Stack(
+                      children: [
+                        const SizedBox.expand(),
+                        TopicWindows(
+                          state: state,
+                          topicId: topic.id,
+                          phone: true,
+                        ),
+                        PhoneTopBar(
+                          state: state,
+                          title: topic.name,
+                          onOpenMenu: () {},
+                          showAddFile: true,
+                          showBringFile: false,
+                          onAddFile: () {},
+                          onBringFile: () {},
+                        ),
+                      ],
+                    )
+                  : TopicView(state: state),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final button = find.byTooltip(state.strings['boardWindows']);
+        final add = find.byTooltip(state.strings['addFile']);
+        expect(tester.getSize(button), tester.getSize(add));
+        final position = tester.getCenter(add);
+        expect(find.byType(WindowFrame), findsNothing);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(tester.getCenter(add), position);
+        expect(find.byType(TopTray), findsOneWidget);
+        expect(find.byType(WindowFrame), findsOneWidget);
+        final footer = find.descendant(
+          of: find.byType(WindowFrame),
+          matching: find.byType(HorizontalStrip),
+        );
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(of: footer, matching: find.byType(Scrollable)),
+        );
+        expect(scroll.position.maxScrollExtent, greaterThan(0));
+        expect(axisDirectionToAxis(scroll.axisDirection), Axis.horizontal);
+        await tester.drag(
+          footer,
+          Offset(scroll.axisDirection == AxisDirection.right ? -140 : 140, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(scroll.position.pixels, greaterThan(0));
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.byType(WindowFrame), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        state.dispose();
+      },
+    );
+  }
+
   testWidgets('window links persist across filters and navigate individually', (
     tester,
   ) async {

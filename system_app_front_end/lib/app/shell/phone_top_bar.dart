@@ -139,6 +139,14 @@ class PhoneTopBar extends StatelessWidget {
                         onPressed: onBringFile,
                       ),
                     if (showBringFile && showAddFile) const SizedBox(width: 6),
+                    if (showAddFile && currentTopic != null && state.selectedBoardId == null) ...[
+                      _TopIconPill(
+                        tooltip: state.strings['boardWindows'],
+                        icon: AppIcons.layout,
+                        onPressed: () => state.boards.toggleTray(currentTopic.id),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     if (showAddFile)
                       _TopIconPill(
                         tooltip: state.strings['addFile'],

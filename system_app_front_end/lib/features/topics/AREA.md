@@ -12,6 +12,6 @@ Run `flutter test test/files/topic_types_test.dart test/files/launch_snapshot_st
 
 TopicService archives a topic through POST /topics/:id/archive.
 
-TopicWindows presents linked board records above the document canvas and phone pager. An empty section takes no space.
+TopicHeader and PhoneTopBar toggle TopicWindows next to Add. TopTray overlays the canvas, preserving document positions.
 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.

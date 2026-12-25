@@ -159,13 +159,17 @@ class _TopicViewState extends State<TopicView> {
     }
 
     if (isPhoneLayout) {
-      return Column(children:[
-        TopicWindows(state:state,topicId:topic.id,phone:true),
-        Expanded(child:PhoneTopicView(
-        state: state,
-        topic: topic,
-        files: state.orderedFilesFor(topic, detail!.files),
-      ))]);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          PhoneTopicView(
+            state: state,
+            topic: topic,
+            files: state.orderedFilesFor(topic, detail!.files),
+          ),
+          TopicWindows(state: state, topicId: topic.id, phone: true),
+        ],
+      );
     }
 
     final shown = state.shownFilesFor(topic, detail!.files);
@@ -187,11 +191,12 @@ class _TopicViewState extends State<TopicView> {
           child: SingleChildScrollView(
             key: PageStorageKey('topic-scroll-${topic.id}'),
             padding: canvasPadding,
-            child: Column(mainAxisSize:MainAxisSize.min,children:[TopicWindows(state:state,topicId:topic.id),shown.isEmpty
+            child: shown.isEmpty
                 ? _EmptyTopic(state: state)
-                : _board(context, topic, shown, canvasPadding)]),
+                : _board(context, topic, shown, canvasPadding),
           ),
         ),
+        TopicWindows(state: state, topicId: topic.id),
         Positioned(
           top: 0,
           left: 0,

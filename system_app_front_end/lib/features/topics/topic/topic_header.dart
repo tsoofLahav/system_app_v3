@@ -10,12 +10,12 @@ import '../../../app/shell/app_bottom_bar.dart';
 import '../../../app/widgets/topic_emoji.dart';
 import '../../home_workspace/bring_file_picker_dialog.dart';
 
-/// The strip at the top of a topic: which topic this is, and the one button
+/// The strip at the top of a topic: which topic this is, and the buttons
 /// that belongs to the topic itself.
 ///
 /// It floats above the files rather than scrolling with them. The topic colour
 /// wash itself is painted by [AppShellCanvas] across the whole window (including
-/// behind the sidebar); this header only carries the name and the `+`.
+/// behind the sidebar); this header only carries the name and topic controls.
 class TopicHeader extends StatelessWidget {
   const TopicHeader({
     super.key,
@@ -85,6 +85,14 @@ class TopicHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: AppTopicHeaderMetrics.headerGap),
               ],
+              GlassCircleButton(
+                tooltip: s['boardWindows'],
+                icon: AppIcons.layout,
+                onPressed: () => state.boards.toggleTray(topic.id),
+                size: AppTopicHeaderMetrics.addButtonSize,
+                iconSize: 20,
+              ),
+              const SizedBox(width: AppTopicHeaderMetrics.headerGap),
               Opacity(
                 opacity: addEnabled ? 1 : 0.35,
                 child: GlassCircleButton(

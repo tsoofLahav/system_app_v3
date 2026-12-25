@@ -8,4 +8,5 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">main.dart</text><text x="138" y="128" text-anchor="middle" font-size="13">Launch application</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Application composition</text><text x="411" y="128" text-anchor="middle" font-size="13">State · shell · navigation</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Feature modules</text><text x="684" y="128" text-anchor="middle" font-size="13">Open and coordinate surfaces</text>
   </g>
 <desc>The sidebar opens information boards separately from task views. AppState flushes edits before navigation and passes the board and focused window to the agent.</desc>
+<desc>PhoneTopBar uses the same pill as Add to toggle the topic window tray. The phone pager stays mounted below the overlay.</desc>
 </svg>

@@ -1,3 +1,4 @@
+import '../../infrastructure/ui/top_tray.dart';
 import '../topics/topic_picker.dart';
 import '../topics/data/topic.dart';
 import '../../app/widgets/topic_emoji.dart';
@@ -368,27 +369,44 @@ class TopicWindows extends StatelessWidget {
   final int topicId;
   final bool phone;
   @override
-  Widget build(BuildContext context) => _Windows(
-    key: ValueKey(topicId),
-    state: state,
-    path: '/topics/$topicId/information-windows',
-    topic: true,
-    phone: phone,
+  Widget build(BuildContext context) => Positioned(
+    left: 0,
+    right: 0,
+    top: phone
+        ? MediaQuery.paddingOf(context).top +
+              AppBottomBarMetrics.phoneBarHeight +
+              AppBottomBarMetrics.phoneOmbreFade
+        : AppTopicHeaderMetrics.scrollTopInset,
+    bottom: phone ? AppBottomBarMetrics.phoneBarHeight : 0,
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ValueListenableBuilder<int?>(
+        valueListenable: state.boards.openTray,
+        builder: (context, open, _) => open != topicId
+            ? const SizedBox.shrink()
+            : TopTray(
+                key: ValueKey(topicId),
+                child: _Windows(
+                  state: state,
+                  path: '/topics/$topicId/information-windows',
+                  topic: true,
+                ),
+              ),
+      ),
+    ),
   );
 }
 
 class _Windows extends StatefulWidget {
   const _Windows({
-    super.key,
     required this.state,
     required this.path,
     this.topic = false,
-    this.phone = false,
     this.reorder = false,
   });
   final AppState state;
   final String path;
-  final bool topic, phone, reorder;
+  final bool topic, reorder;
   @override
   State<_Windows> createState() => _WindowsState();
 }
@@ -412,8 +430,45 @@ class _WindowsState extends State<_Windows> {
     listenable: store,
     builder: (context, _) {
       final rows = store.rows(widget.path);
-      if (rows.isEmpty && widget.topic) return const SizedBox.shrink();
-      final grid = WindowGrid(
+      if (widget.topic) {
+        if (rows.isEmpty) {
+          if (store.loadError != null) {
+            return Center(
+              child: TextButton(
+                onPressed: () => store.load(widget.path),
+                child: Text(widget.state.strings['retry']),
+              ),
+            );
+          }
+          if (!store.loaded(widget.path)) {
+            return const Center(
+              child: SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              widget.state.strings['noLinkedWindows'],
+              style: AppTypography.noteBodyStyle,
+            ),
+          );
+        }
+        return HorizontalStrip(
+          gap: WindowMetrics.gap,
+          children: [
+            for (final row in rows)
+              _InformationCard(
+                key: ValueKey(row['id']),
+                state: widget.state,
+                row: row,
+              ),
+          ],
+        );
+      }
+      return WindowGrid(
         children: [
           for (final row in rows)
             _MovableWindow(
@@ -431,27 +486,6 @@ class _WindowsState extends State<_Windows> {
                 }, method: 'PUT');
               }),
             ),
-        ],
-      );
-      if (!widget.topic) return grid;
-      return ExpansionTile(
-        key: PageStorageKey(widget.path),
-        initiallyExpanded: !widget.phone,
-        title: Text(
-          '${widget.state.strings['boardWindows']} · ${rows.length}',
-          style: AppTypography.noteTitleStyle,
-        ),
-        children: [
-          if (widget.phone)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * .4,
-              ),
-              child: SingleChildScrollView(child: grid),
-            )
-          else
-            grid,
-          const SizedBox(height: 12),
         ],
       );
     },
@@ -502,7 +536,7 @@ class _MovableWindow extends StatelessWidget {
 }
 
 class _InformationCard extends StatefulWidget {
-  const _InformationCard({required this.state, required this.row});
+  const _InformationCard({super.key, required this.state, required this.row});
   final BoardData row;
   final AppState state;
   @override
@@ -558,6 +592,7 @@ class _InformationCardState extends State<_InformationCard> {
 
   @override
   void dispose() {
+    if (store.activeWindow == id && focused) store.activeWindow = null;
     title.dispose();
     body.dispose();
     titleFocus.dispose();
@@ -732,38 +767,33 @@ class _InformationCardState extends State<_InformationCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Divider(height: 1),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 64),
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: Column(
-                      children: [
-                        for (final t in topics)
-                          InkWell(
-                            onTap: () =>
-                                guardBoard(context, () => state.selectTopic(t)),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              child: Row(
-                                children: [
-                                  TopicEmoji(value: t.icon, size: 14),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      state.topicDisplayName(t),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.noteBodyStyle
-                                          .copyWith(fontSize: 12),
-                                    ),
-                                  ),
-                                ],
+                HorizontalStrip(
+                  children: [
+                    for (final t in topics)
+                      InkWell(
+                        onTap: () => guardBoard(context, () async {
+                          state.boards.openTray.value = null;
+                          await state.selectTopic(t);
+                        }),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6, bottom: 3),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TopicEmoji(value: t.icon, size: 14),
+                              const SizedBox(width: 5),
+                              Text(
+                                state.topicDisplayName(t),
+                                maxLines: 1,
+                                style: AppTypography.noteBodyStyle.copyWith(
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),

@@ -287,3 +287,5 @@ WindowGrid and WindowFrame in windows/ share dimensions, wrapping, fixed headers
 WindowBar and WindowBarButton own the common glass capsule and action styling for task and information pages.
 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save. WindowFrame keeps linked topic names in a bounded footer. Each navigates to the same topic shown in the picker. The first selected topic sets the accent.
+
+TopTray provides a reusable animated glass surface below a header. HorizontalStrip gives each row its own horizontal scrollbar and preserves nested vertical scrolling.
