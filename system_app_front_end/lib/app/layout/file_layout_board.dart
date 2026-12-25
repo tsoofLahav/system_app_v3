@@ -1,3 +1,4 @@
+import 'file_browse_surface.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -38,23 +39,54 @@ class FileLayoutBoard extends StatelessWidget {
   Widget build(BuildContext context) {
     final layout = FileLayouts.byId(effectiveLayoutId(layoutId, files.length));
 
-    final slots = [
-      for (final file in files)
-        SizedBox.expand(
-          child: DocumentPane(
-            key: ValueKey(file.id),
-            topic: state.canvasTopicFor(topic, file),
-            file: file,
-            state: state,
-            accent: TopicAppearance.accentFor(
-              state.canvasTopicFor(topic, file),
-            ),
-            isBrought: state.isBroughtFileOnCanvas(topic, file.id),
-            onDelete: () => onDeleteFile(file),
-          ),
-        ),
-    ];
-
+    Widget pane(AppFile file, {bool browsing = false}) => SizedBox.expand(
+      child: DocumentPane(
+        key: PageStorageKey('topic-${topic.id}-file-${file.id}'),
+        topic: state.canvasTopicFor(topic, file),
+        file: file,
+        state: state,
+        autoOpenPendingReview: !browsing,
+        accent: TopicAppearance.accentFor(state.canvasTopicFor(topic, file)),
+        isBrought: state.isBroughtFileOnCanvas(topic, file.id),
+        onDelete: () => onDeleteFile(file),
+      ),
+    );
+    final p = state.presentation;
+    final detail = state.selectedDetail;
+    if (p.browsing &&
+        p.topicId == topic.id &&
+        detail != null &&
+        state.canBrowse) {
+      final ordered = state.orderedFilesFor(topic, detail.files);
+      final hero = layout.id == FileLayouts.hero;
+      final offset = hero ? 1 : 0;
+      final strip = FileBrowseSurface(
+        key: ValueKey((
+          topic.id,
+          layout.id,
+          Object.hashAll(ordered.map((f) => f.id)),
+        )),
+        capacity: hero ? 2 : layout.fixedCapacity!,
+        length: ordered.length - offset,
+        initial: p.start(ordered, layoutId) - offset,
+        vertical: hero,
+        builder: (_, i) => pane(ordered[i + offset], browsing: true),
+        onVisible: (i) {
+          if (p.browsing) p.anchor = ordered[i + offset].id;
+        },
+        onPin: (i) {
+          if (p.browsing) p.pin(ordered[i + offset].id);
+        },
+        onCancel: p.leave,
+      );
+      return SizedBox(
+        height: slotHeight,
+        child: hero
+            ? FileLayouts.heroWithSide(pane(ordered.first), strip)
+            : strip,
+      );
+    }
+    final slots = [for (final file in files) pane(file)];
     final board = layout.builder(context, slots);
     if (slotHeight == null || layout.fixedCapacity == null) return board;
     return SizedBox(height: slotHeight, child: board);

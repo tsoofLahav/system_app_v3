@@ -1,3 +1,4 @@
+import '../layout/topic_presentation.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -139,11 +140,11 @@ class PhoneTopBar extends StatelessWidget {
                         onPressed: onBringFile,
                       ),
                     if (showBringFile && showAddFile) const SizedBox(width: 6),
-                    if (showAddFile && currentTopic != null && state.selectedBoardId == null) ...[
+                    if (showAddFile && currentTopic != null && !currentTopic.isMain && state.selectedBoardId == null) ...[
                       _TopIconPill(
                         tooltip: state.strings['boardWindows'],
                         icon: AppIcons.layout,
-                        onPressed: () => state.boards.toggleTray(currentTopic.id),
+                        onPressed: () => state.toggleTopicMode(TopicMode.windows),
                       ),
                       const SizedBox(width: 6),
                     ],

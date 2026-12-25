@@ -9,4 +9,5 @@
   </g>
 <desc>Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.</desc>
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
+<desc>Desktop file scope follows the current slots including the temporary browse position.</desc>
 </svg>

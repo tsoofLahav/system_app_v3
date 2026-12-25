@@ -21,10 +21,6 @@ class BoardStore extends ChangeNotifier {
   final Set<String> _visible = {};
   Object? loadError;
   int? activeWindow;
-  final openTray = ValueNotifier<int?>(null);
-  void toggleTray(int topicId) {
-    openTray.value = openTray.value == topicId ? null : topicId;
-  }
   bool loaded(String path) => _order.containsKey(path);
   final arranging = ValueNotifier<int?>(null);
   bool _closed = false;
@@ -178,7 +174,7 @@ class BoardStore extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
-    openTray.dispose();
+
     arranging.dispose();
     for (final t in _timers.values) {
       t.cancel();

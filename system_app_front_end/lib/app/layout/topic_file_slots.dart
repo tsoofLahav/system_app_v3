@@ -7,7 +7,7 @@ import 'file_layouts.dart';
 /// three, `grid` as many as there are. Files fill those slots
 /// in order. A file past the last slot is simply not on screen: not archived,
 /// not flagged, just further down the order than the layout has room for. The
-/// user brings it back by rearranging the topic.
+/// user can reveal it through Browse or Arrange.
 ///
 /// Nothing here reads a property of the file. Prominence belongs to the topic's
 /// arrangement, so order plus layout is the whole answer.

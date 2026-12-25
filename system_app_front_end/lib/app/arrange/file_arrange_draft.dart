@@ -6,8 +6,8 @@ import '../layout/topic_file_slots.dart';
 ///
 /// There is no second list of "additional" files. The layout's slots reach a
 /// certain distance down the order, and everything past that is off screen.
-/// Dragging a chip across that cut is how a file comes on or off screen.
-/// Nothing is written until the overlay is committed.
+/// Dragging a preview across that cut is how a file comes on or off screen.
+/// Nothing is written until the tray is committed.
 class FileArrangeDraft {
   FileArrangeDraft({required List<AppFile> ordered, required this.layoutId})
       : ordered = List<AppFile>.from(ordered);

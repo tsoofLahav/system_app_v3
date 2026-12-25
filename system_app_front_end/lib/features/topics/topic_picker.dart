@@ -33,7 +33,11 @@ class TopicPicker<T> extends StatefulWidget {
 }
 
 class _PickerState<T> extends State<TopicPicker<T>> {
-  late final chosen = widget.multiple?.toSet();
+  late final chosen = widget.multiple
+      ?.where(
+        (id) => !widget.state.allTopics.any((t) => t.id == id && t.isMain),
+      )
+      .toSet();
   String query = '';
   String name(T item) {
     final t = widget.topicOf(item);
@@ -56,6 +60,7 @@ class _PickerState<T> extends State<TopicPicker<T>> {
   Widget build(BuildContext context) {
     final s = widget.state.strings;
     final rows = widget.items
+        .where((item) => widget.topicOf(item)?.isMain != true)
         .where(
           (item) =>
               name(item).toLowerCase().contains(query) ||
@@ -66,8 +71,10 @@ class _PickerState<T> extends State<TopicPicker<T>> {
     final initial =
         query.isEmpty &&
             widget.initialIndex >= 0 &&
-            widget.initialIndex < rows.length
-        ? widget.initialIndex
+            widget.initialIndex < widget.items.length
+        ? rows
+              .indexOf(widget.items[widget.initialIndex])
+              .clamp(0, widget.items.length)
         : 0;
     return AppAdaptiveDialogShell(
       title: Text(widget.title),

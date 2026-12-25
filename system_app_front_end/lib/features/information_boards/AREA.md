@@ -13,3 +13,5 @@ BoardPage uses the task canvas insets and directional start alignment. BoardBar 
 TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save. WindowFrame keeps linked topic names in a bounded footer. Each navigates to the same topic shown in the picker. The first selected topic sets the accent.
 
 Opening the topic tray watches the existing topic endpoint and displays a horizontal row of editable cards. Closing it releases the watch. The fixed footer scrolls horizontally, independently of vertical body scrolling.
+
+TopicWindows is the linked-window content of TopicTray on non-Home topics. Home has a bring-file action instead.

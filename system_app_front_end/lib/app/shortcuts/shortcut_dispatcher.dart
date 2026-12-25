@@ -13,10 +13,8 @@ import '../../features/tasks/tasks/task_list_surface.dart';
 import '../../features/tasks/views/assign_task_view_dialog.dart';
 import '../../features/tasks/views/view_chrome_menu.dart';
 import '../../infrastructure/platform/app_form_factor.dart';
-import '../arrange/file_arrange_overlay.dart';
-import '../arrange/phone_file_reorder_sheet.dart';
+import '../layout/topic_presentation.dart';
 import '../layout/file_layout_picker.dart';
-import '../../features/home_workspace/bring_file_picker_dialog.dart';
 import '../../features/documents/add_file_dialog.dart';
 import '../sidebar/sidebar_create_menu.dart';
 import '../../features/ai_actions/agent_prompt_dialog.dart';
@@ -72,6 +70,17 @@ Future<void> dispatchShortcutAction(
     return;
   }
 
+  const trayActions = {
+    ShortcutActionIds.bringFile,
+    ShortcutActionIds.openArrange,
+    ShortcutActionIds.browseFiles,
+  };
+  if (!trayActions.contains(actionId) &&
+      state.presentation.mode != TopicMode.normal &&
+      !await state.presentation.leave()) {
+    return;
+  }
+  if (!context.mounted) return;
   switch (actionId) {
     case ShortcutActionIds.goHome:
       runWhenKeyboardIdle(() {
@@ -80,15 +89,13 @@ Future<void> dispatchShortcutAction(
       });
       return;
     case ShortcutActionIds.bringFile:
-      await showBringFilePicker(context: context, state: state);
+      await state.toggleTopicMode(TopicMode.bring);
       return;
     case ShortcutActionIds.openArrange:
-      if (!context.mounted) return;
-      if (isPhoneLayout) {
-        await showPhoneFileReorderSheet(context: context, state: state);
-      } else {
-        await showFileArrangeOverlay(context, state);
-      }
+      await state.toggleTopicMode(TopicMode.arrange);
+      return;
+    case ShortcutActionIds.browseFiles:
+      await state.toggleTopicMode(TopicMode.browse);
       return;
     case ShortcutActionIds.openFileLayout:
       if (!context.mounted || isPhoneLayout) return;

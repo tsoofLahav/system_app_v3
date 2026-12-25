@@ -8,7 +8,7 @@ import '../../../infrastructure/ui/app_typography.dart';
 import '../../../infrastructure/ui/glass_surface.dart';
 import '../../../app/shell/app_bottom_bar.dart';
 import '../../../app/widgets/topic_emoji.dart';
-import '../../home_workspace/bring_file_picker_dialog.dart';
+import '../../../app/layout/topic_presentation.dart';
 
 /// The strip at the top of a topic: which topic this is, and the buttons
 /// that belongs to the topic itself.
@@ -74,10 +74,7 @@ class TopicHeader extends StatelessWidget {
                     tooltip: s['bringFile'],
                     icon: AppIcons.bringFile,
                     onPressed: addEnabled
-                        ? () => showBringFilePicker(
-                            context: context,
-                            state: state,
-                          )
+                        ? () => state.toggleTopicMode(TopicMode.bring)
                         : () {},
                     size: AppTopicHeaderMetrics.addButtonSize,
                     iconSize: 20,
@@ -85,14 +82,16 @@ class TopicHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: AppTopicHeaderMetrics.headerGap),
               ],
-              GlassCircleButton(
-                tooltip: s['boardWindows'],
-                icon: AppIcons.layout,
-                onPressed: () => state.boards.toggleTray(topic.id),
-                size: AppTopicHeaderMetrics.addButtonSize,
-                iconSize: 20,
-              ),
-              const SizedBox(width: AppTopicHeaderMetrics.headerGap),
+              if (!isMain) ...[
+                GlassCircleButton(
+                  tooltip: s['boardWindows'],
+                  icon: AppIcons.layout,
+                  onPressed: () => state.toggleTopicMode(TopicMode.windows),
+                  size: AppTopicHeaderMetrics.addButtonSize,
+                  iconSize: 20,
+                ),
+                const SizedBox(width: AppTopicHeaderMetrics.headerGap),
+              ],
               Opacity(
                 opacity: addEnabled ? 1 : 0.35,
                 child: GlassCircleButton(

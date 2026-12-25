@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import '../app_state.dart';
 import '../../infrastructure/ui/app_colors.dart';
 import '../../features/archive/archive_topic_view.dart';
-import '../../features/home_workspace/bring_file_picker_dialog.dart';
+import '../layout/topic_presentation.dart';
 import '../../features/documents/add_file_dialog.dart';
 import '../sidebar/app_sidebar.dart';
 import '../../features/embedded_items/diagram/object_diagram_pane.dart';
@@ -69,6 +69,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
   Future<void> _addFile(BuildContext context) async {
     final topic = state.selectedTopic;
     if (topic == null) return;
+    if (!await state.presentation.leave() || !context.mounted) return;
     final result = await showAddFileDialog(
       context: context,
       state: state,
@@ -79,7 +80,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
   }
 
   Future<void> _bringFile(BuildContext context) async {
-    await showBringFilePicker(context: context, state: state);
+    await state.toggleTopicMode(TopicMode.bring);
   }
 
   @override

@@ -9,11 +9,10 @@ import '../../infrastructure/ui/app_icons.dart';
 import '../../infrastructure/ui/app_typography.dart';
 import '../../infrastructure/ui/confirm_dialog.dart';
 import '../../infrastructure/ui/glass_surface.dart';
-import '../arrange/file_arrange_overlay.dart';
+import '../layout/topic_presentation.dart';
 import '../layout/file_layout_picker.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../shortcuts/shortcut_catalog.dart';
-import '../arrange/phone_file_reorder_sheet.dart';
 import '../../features/ai_actions/ai_running_status.dart';
 import '../../features/ai_actions/ai_tool_bar.dart';
 import '../../features/automations/automation_dialog.dart';
@@ -147,14 +146,20 @@ class AppBottomBar extends StatelessWidget {
             buttonKey: ChromeAnchors.preferencesButton,
             tooltip: s['preferences'],
             icon: AppIcons.preferences,
-            onPressed: () =>
-                showPreferencesDialog(context: context, state: state),
+            onPressed: () async {
+              if (await state.presentation.leave() && context.mounted) {
+                await showPreferencesDialog(context: context, state: state);
+              }
+            },
           ),
           _BarIconButton(
             tooltip: s['automations'],
             icon: AppIcons.automations,
-            onPressed: () =>
-                showAutomationDialog(context: context, state: state),
+            onPressed: () async {
+              if (await state.presentation.leave() && context.mounted) {
+                await showAutomationDialog(context: context, state: state);
+              }
+            },
           ),
           if (state.isDiagramMode)
             _BarIconButton(
@@ -164,6 +169,16 @@ class AppBottomBar extends StatelessWidget {
                   showDiagramGraphConfigDialog(context: context, state: state),
             ),
           if (_showArrange) ...[
+            if (state.canBrowse)
+              ListenableBuilder(
+                listenable: state.presentation,
+                builder: (context, _) => _BarIconButton(
+                  tooltip: _shortcutTooltip(state, s['browseFiles'], ShortcutActionIds.browseFiles),
+                  icon: AppIcons.swap,
+                  active: state.presentation.browsing,
+                  onPressed: () => state.toggleTopicMode(TopicMode.browse),
+                ),
+              ),
             _BarIconButton(
               tooltip: _shortcutTooltip(
                 state,
@@ -171,7 +186,11 @@ class AppBottomBar extends StatelessWidget {
                 ShortcutActionIds.openFileLayout,
               ),
               icon: AppIcons.layout,
-              onPressed: () => showFileLayoutPicker(context, state),
+              onPressed: () async {
+                if (await state.presentation.leave() && context.mounted) {
+                  await showFileLayoutPicker(context, state);
+                }
+              },
             ),
             _BarIconButton(
               tooltip: _shortcutTooltip(
@@ -180,7 +199,7 @@ class AppBottomBar extends StatelessWidget {
                 ShortcutActionIds.openArrange,
               ),
               icon: AppIcons.arrange,
-              onPressed: () => showFileArrangeOverlay(context, state),
+              onPressed: () => state.toggleTopicMode(TopicMode.arrange),
             ),
           ],
           if (_showArchiveDelete)
@@ -365,14 +384,20 @@ class PhoneBottomBar extends StatelessWidget {
             buttonKey: ChromeAnchors.preferencesButton,
             tooltip: s['preferences'],
             icon: AppIcons.preferences,
-            onPressed: () =>
-                showPreferencesDialog(context: context, state: state),
+            onPressed: () async {
+              if (await state.presentation.leave() && context.mounted) {
+                await showPreferencesDialog(context: context, state: state);
+              }
+            },
           ),
           _BarIconButton(
             tooltip: s['automations'],
             icon: AppIcons.automations,
-            onPressed: () =>
-                showAutomationDialog(context: context, state: state),
+            onPressed: () async {
+              if (await state.presentation.leave() && context.mounted) {
+                await showAutomationDialog(context: context, state: state);
+              }
+            },
           ),
           if (state.isDiagramMode)
             _BarIconButton(
@@ -386,7 +411,7 @@ class PhoneBottomBar extends StatelessWidget {
               tooltip: s['arrangeFiles'],
               icon: AppIcons.arrange,
               onPressed: () =>
-                  showPhoneFileReorderSheet(context: context, state: state),
+                  state.toggleTopicMode(TopicMode.arrange),
             ),
           if (state.isArchiveMode && state.archiveTotalCount > 0)
             _BarIconButton(

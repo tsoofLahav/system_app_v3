@@ -1,4 +1,4 @@
-import '../../information_boards/board_page.dart';
+import '../../../app/arrange/topic_tray.dart';
 import '../../change_review/topic_review_queue.dart';
 import 'package:flutter/material.dart';
 
@@ -167,7 +167,7 @@ class _TopicViewState extends State<TopicView> {
             topic: topic,
             files: state.orderedFilesFor(topic, detail!.files),
           ),
-          TopicWindows(state: state, topicId: topic.id, phone: true),
+          TopicTray(state: state, topicId: topic.id, phone: true),
         ],
       );
     }
@@ -193,10 +193,14 @@ class _TopicViewState extends State<TopicView> {
             padding: canvasPadding,
             child: shown.isEmpty
                 ? _EmptyTopic(state: state)
-                : _board(context, topic, shown, canvasPadding),
+                : ListenableBuilder(
+                    listenable: state.presentation,
+                    builder: (context, _) => _board(context, topic,
+                      state.shownFilesFor(topic, detail.files), canvasPadding),
+                  ),
           ),
         ),
-        TopicWindows(state: state, topicId: topic.id),
+        TopicTray(state: state, topicId: topic.id),
         Positioned(
           top: 0,
           left: 0,
@@ -233,6 +237,7 @@ class _TopicViewState extends State<TopicView> {
   }
 
   Future<void> _addFile(BuildContext context, Topic topic) async {
+    if (!await state.presentation.leave() || !context.mounted) return;
     final result = await showAddFileDialog(
       context: context,
       state: state,

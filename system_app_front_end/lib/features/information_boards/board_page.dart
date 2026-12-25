@@ -359,41 +359,14 @@ class BoardPage extends StatelessWidget {
 }
 
 class TopicWindows extends StatelessWidget {
-  const TopicWindows({
-    super.key,
-    required this.state,
-    required this.topicId,
-    this.phone = false,
-  });
+  const TopicWindows({super.key, required this.state, required this.topicId});
   final AppState state;
   final int topicId;
-  final bool phone;
   @override
-  Widget build(BuildContext context) => Positioned(
-    left: 0,
-    right: 0,
-    top: phone
-        ? MediaQuery.paddingOf(context).top +
-              AppBottomBarMetrics.phoneBarHeight +
-              AppBottomBarMetrics.phoneOmbreFade
-        : AppTopicHeaderMetrics.scrollTopInset,
-    bottom: phone ? AppBottomBarMetrics.phoneBarHeight : 0,
-    child: Align(
-      alignment: Alignment.topCenter,
-      child: ValueListenableBuilder<int?>(
-        valueListenable: state.boards.openTray,
-        builder: (context, open, _) => open != topicId
-            ? const SizedBox.shrink()
-            : TopTray(
-                key: ValueKey(topicId),
-                child: _Windows(
-                  state: state,
-                  path: '/topics/$topicId/information-windows',
-                  topic: true,
-                ),
-              ),
-      ),
-    ),
+  Widget build(BuildContext context) => _Windows(
+    state: state,
+    path: '/topics/$topicId/information-windows',
+    topic: true,
   );
 }
 
@@ -772,7 +745,7 @@ class _InformationCardState extends State<_InformationCard> {
                     for (final t in topics)
                       InkWell(
                         onTap: () => guardBoard(context, () async {
-                          state.boards.openTray.value = null;
+                          await state.presentation.leave();
                           await state.selectTopic(t);
                         }),
                         child: Padding(

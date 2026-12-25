@@ -67,22 +67,15 @@ A file being "the important one" is a fact about the topic's arrangement, not ab
 | Drawing them | [`layout/file_layout_board.dart`](layout/file_layout_board.dart) |
 | Choosing a layout | [`layout/file_layout_picker.dart`](layout/file_layout_picker.dart) — glass strip above the bottom bar, no scrim |
 | Grid peek shortcut | [`layout/grid_layout_toggle.dart`](layout/grid_layout_toggle.dart) — ⌘P; in-memory, this page only |
-| Rearranging files | [`arrange/`](arrange/) — desktop overlay (files only); phone reorder sheet |
+| Rearranging files | [`arrange/`](arrange/) — shared preview tray for desktop and phone |
 
-### Arranging
+### Browsing and arranging
 
-Arranging is a **mode**: the user opens it from the bottom bar (desktop) or the phone bottom tools, moves files, and commits. Nothing is written until Done, and Escape / Cancel leaves everything as it was.
+TopicPresentationController permits one surface at a time. The header and shortcuts open TopicTray over the canvas. Home uses Bring (⌘K), other topics use linked windows. Arrange (⌘R) uses the shared FileTray on desktop and phone. FileLayoutPicker remains separate (⌘⌥R).
 
-**Desktop** has two dialogs:
+Browse (⌘⌥S) uses the current slot dimensions and pages one file at a time. The hero primary remains mounted while the side column pages vertically. A click commits only a visit-local anchor. Escape restores the previous anchor. Navigation, a layout change or saved order clears it. Phone keeps its normal pager.
 
-| Dialog | Opens from | What it does |
-|--------|------------|--------------|
-| Layout picker | Bottom-bar layout icon, ⌘⌥R | Four tiles above the bar. No darkened scrim. Tap applies immediately |
-| Arrange files | Bottom-bar arrange icon, ⌘R | One grid of file-preview cards, cut after the layout’s slots, drag to reorder. Writes `order_index` only on Done |
-
-Desktop arrange is a wrap of the same frosted preview cards as bring-file, with the document scaled down so more of the file is visible. The cards sit in the centre of the overlay. A full-width cut after the layout’s slots (1 / 2 / 3) marks what is on screen; grid layout hides the cut because every file is on screen. Dragging within a wrap reorders; dragging across the cut is how a file comes on or off screen. Arrange stays on ⌘R.
-
-**Phone** has no layouts, so arrange is only the swipe row: a `ReorderableListView` of file names ([`arrange/phone_file_reorder_sheet.dart`](arrange/phone_file_reorder_sheet.dart)). Done writes the shared `order_index` (and Home canvas order) and does not change `file_layout`. The next poll on the other device picks that order up.
+Arrange shows every file in one horizontal row. Drag, or select with arrows and move with Shift+arrows. Enter saves. Escape cancels. A switch away from a changed draft prompts before leaving. Only Save writes the full permutation through the regular order writer or Home visit queue.
 
 ### Bring file (Home visit)
 

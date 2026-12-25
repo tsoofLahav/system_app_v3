@@ -1,3 +1,4 @@
+import 'layout/topic_presentation.dart';
 import '../features/information_boards/board_store.dart';
 import '../features/tasks/tasks/task_zones.dart';
 import '../features/tasks/tasks/task_save_queue.dart';
@@ -112,11 +113,41 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   final ApiService _api;
   late final BoardStore boards;
+  final presentation = TopicPresentationController();
+
+  bool get canBrowse {
+    final detail = selectedDetail;
+    if (detail == null || isPhoneLayout || isViewMode || isArchiveMode ||
+        isDiagramMode || topicDetailStale) {
+      return false;
+    }
+    final count = orderedFilesFor(detail.topic, detail.files).length;
+    return shownFileCount(layoutFor(detail.topic), count) < count;
+  }
+
+  Future<void> toggleTopicMode(TopicMode mode) async {
+    final topic = selectedDetail?.topic;
+    if (topic == null || (mode == TopicMode.browse && !canBrowse) ||
+        (mode == TopicMode.windows && topic.isMain) ||
+        (mode == TopicMode.bring && !topic.isMain)) {
+      return;
+    }
+    await presentation.toggle(
+      topic.id,
+      mode,
+      flush: _flushEditors,
+      current: () => !_retired && selectedDetail?.topic.id == topic.id &&
+          !isViewMode && !isArchiveMode && !isDiagramMode,
+    );
+  }
+
   int? selectedBoardId;
 
   Future<void> selectBoard(int id) async {
+    if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     _gridLayoutPeek.forget();
+    presentation.reset();
     selectedBoardId = id;
     boards.activeWindow = null;
     boards.arranging.value = null;
@@ -129,7 +160,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  void _leaveBoard() {
+  void _leaveBoard({bool keepPosition = false}) {
+    if (!keepPosition) presentation.reset();
     selectedBoardId = null;
     boards.activeWindow = null;
     boards.arranging.value = null;
@@ -174,6 +206,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _retired = true;
+    presentation.dispose();
     boards.dispose();
     _pushRegistration.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -901,6 +934,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> goHome() async {
+    if (presentation.hasTray && !await presentation.leave()) return;
     await boards.flush();
     _leaveBoard();
     isViewMode = false;
@@ -921,12 +955,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     final entering = !preservePainted &&
         (selectedDetail?.topic.id != topic.id || isViewMode || isArchiveMode || isDiagramMode);
+    if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     _gridLayoutPeek.forgetIfLeft(topic.id);
     if (_typeTemplateEdit != null && topic.id != _typeTemplateEdit!.topicId) {
       _typeTemplateEdit = null;
     }
-    _leaveBoard();
+    _leaveBoard(keepPosition: selectedTopic?.id == topic.id &&
+        presentation.topicId == topic.id && !presentation.browsing);
     isViewMode = false;
     isArchiveMode = false;
     isDiagramMode = false;
@@ -968,6 +1004,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> selectView(String viewType) async {
+    if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     _gridLayoutPeek.forget();
     isViewMode = true;
@@ -1014,6 +1051,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> selectArchiveTopic(Topic topic) async {
+    if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     _gridLayoutPeek.forget();
     isArchiveMode = true;
@@ -1123,6 +1161,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> openDiagram() async {
+    if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     _gridLayoutPeek.forget();
     isDiagramMode = true;
@@ -1628,11 +1667,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The files the topic's layout has room for.
   List<AppFile> shownFilesFor(Topic topic, List<AppFile> files) =>
-      shownFiles(orderedFilesFor(topic, files), layoutFor(topic));
+      presentation.topicId == topic.id
+          ? presentation.visible(orderedFilesFor(topic, files), layoutFor(topic))
+          : shownFiles(orderedFilesFor(topic, files), layoutFor(topic));
 
   /// The files past the last slot — off screen until the topic is rearranged.
-  List<AppFile> hiddenFilesFor(Topic topic, List<AppFile> files) =>
-      hiddenFiles(orderedFilesFor(topic, files), layoutFor(topic));
+  List<AppFile> hiddenFilesFor(Topic topic, List<AppFile> files) {
+    final visible = shownFilesFor(topic, files).map((f) => f.id).toSet();
+    return orderedFilesFor(topic, files).where((f) => !visible.contains(f.id)).toList();
+  }
 
   bool isBroughtFile(int fileId) => _broughtFileIds.contains(fileId);
 
@@ -1688,6 +1731,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     ).length;
     final stored = FileLayouts.storedLayoutId(layoutId, fileCount);
     if (topic.fileLayout == stored) return;
+    presentation.reset();
     await updateTopic(topic, fileLayout: stored);
   }
 
@@ -4295,6 +4339,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             .submit(order);
       }
       await _refreshTopicFiles(topic);
+      presentation.anchor = null;
+      notifyListeners();
       return null;
     } catch (failure) {
       return failure.toString();
@@ -4326,6 +4372,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final canvas = home == null
         ? <AppFile>[live]
         : orderedFilesFor(home, homeFiles);
+    presentation.anchor = null;
     _homeVisitSessionOps.add(HomeVisitOp.add(live.id));
     _applyHomeVisitLayout(
       _currentHomeVisitLayout.addVisit(live.id, canvas.map((file) => file.id)),
@@ -4946,7 +4993,11 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   Map<String, dynamic> agentRunScope() {
     if (selectedBoardId != null) return {'board_id': selectedBoardId};
     final topic = selectedTopic;
-    final files = _openCanvasFiles;
+    final detail = selectedDetail;
+    final files = !isPhoneLayout && detail != null && !isViewMode &&
+            !isArchiveMode && !isDiagramMode
+        ? shownFilesFor(detail.topic, detail.files)
+        : _openCanvasFiles;
     return {
       if (topic != null) 'topic_ids': [topic.id],
       if (files.isNotEmpty) 'file_ids': [for (final file in files) file.id],

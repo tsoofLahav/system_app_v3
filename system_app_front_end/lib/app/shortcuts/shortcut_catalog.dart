@@ -47,6 +47,7 @@ class ShortcutAction {
 abstract final class ShortcutActionIds {
   static const goHome = 'go_home';
   static const bringFile = 'bring_file';
+  static const browseFiles = 'browse_files';
   static const openArrange = 'open_arrange';
   static const openFileLayout = 'open_file_layout';
   static const toggleGridFileLayout = 'toggle_grid_file_layout';
@@ -135,6 +136,13 @@ final List<ShortcutAction> kShortcutCatalog = [
     labelKey: 'shortcutBringFile',
     defaultBinding: _m(LogicalKeyboardKey.keyK),
     context: ShortcutContextRequirement.mainTopic,
+  ),
+  ShortcutAction(
+    id: ShortcutActionIds.browseFiles,
+    category: ShortcutCategory.navigation,
+    labelKey: 'browseFiles',
+    defaultBinding: _m(LogicalKeyboardKey.keyS, alt: true),
+    context: ShortcutContextRequirement.topicMode,
   ),
   ShortcutAction(
     id: ShortcutActionIds.openArrange,

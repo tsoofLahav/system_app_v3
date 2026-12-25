@@ -176,7 +176,18 @@ abstract final class FileLayouts {
   }
 
   /// Big pane first in the [Row] — start edge, so left in LTR and right in RTL.
-  static Widget _hero(BuildContext context, List<Widget> slots) {
+  static Widget _hero(BuildContext context, List<Widget> slots) => heroWithSide(
+    _slot(slots, 0),
+    Column(
+      children: [
+        Expanded(child: _slot(slots, 1)),
+        const SizedBox(height: AppLayoutSpacing.gap),
+        Expanded(child: _slot(slots, 2)),
+      ],
+    ),
+  );
+
+  static Widget heroWithSide(Widget primary, Widget side) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = _slotHeightFromConstraints(constraints);
@@ -185,18 +196,9 @@ abstract final class FileLayouts {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 3, child: _slot(slots, 0)),
+              Expanded(flex: 3, child: primary),
               const SizedBox(width: AppLayoutSpacing.gap),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  children: [
-                    Expanded(child: _slot(slots, 1)),
-                    const SizedBox(height: AppLayoutSpacing.gap),
-                    Expanded(child: _slot(slots, 2)),
-                  ],
-                ),
-              ),
+              Expanded(flex: 2, child: side),
             ],
           ),
         );

@@ -1,3 +1,4 @@
+import 'package:system_app_front_end/app/arrange/topic_tray.dart';
 import 'package:system_app_front_end/features/topics/topic/topic_view.dart';
 import 'package:system_app_front_end/app/shell/phone_top_bar.dart';
 import 'package:system_app_front_end/infrastructure/ui/top_tray.dart';
@@ -83,7 +84,7 @@ void main() {
                   ? Stack(
                       children: [
                         const SizedBox.expand(),
-                        TopicWindows(
+                        TopicTray(
                           state: state,
                           topicId: topic.id,
                           phone: true,

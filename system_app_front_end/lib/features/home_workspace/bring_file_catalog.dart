@@ -68,6 +68,8 @@ List<BrowseFileEntry> filterBringFileCatalog(
         topicQuery.isEmpty || topicNames.any((name) => name.contains(topicQuery));
     final fileMatch =
         fileQuery.isEmpty || fileNames.any((name) => name.contains(fileQuery));
-    return topicMatch && fileMatch;
+    return (topicMatch && fileMatch) ||
+        fileNames.any((name) => name.contains(trimmed.toLowerCase())) ||
+        topicNames.any((name) => name.contains(trimmed.toLowerCase()));
   }).toList();
 }
