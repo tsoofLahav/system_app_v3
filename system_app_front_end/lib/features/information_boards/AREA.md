@@ -18,4 +18,4 @@ TopicWindows is the linked-window content of TopicTray on non-Home topics. Home 
 
 ## Home work tray
 
-Opening a board on Home watches its existing windows path and uses the same cards and writes as BoardPage. No link to Home is created. The compact BoardBar supports creation, sorting and refresh.
+Opening a board on Home watches its existing windows path and uses the same cards and writes as BoardPage. No link to Home is created. Only the full page exposes BoardBar and movable windows. The tray keeps editing and close controls.

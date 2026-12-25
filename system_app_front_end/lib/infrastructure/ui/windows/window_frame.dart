@@ -2,10 +2,21 @@ import 'package:flutter/gestures.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../note_widgets.dart';
+import '../top_tray.dart';
 
 abstract final class WindowMetrics {
   static const size = 260.0;
   static const gap = 12.0;
+  static const traySize = 232.0;
+  static const trayGap = 8.0;
+}
+
+class WindowStrip extends StatelessWidget {
+  const WindowStrip({super.key, required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) =>
+      HorizontalStrip(gap: WindowMetrics.trayGap, children: children);
 }
 
 class WindowGrid extends StatelessWidget {
@@ -79,6 +90,8 @@ class _WindowFrameState extends State<WindowFrame> {
 
   @override
   Widget build(BuildContext context) {
+    final compact =
+        context.findAncestorWidgetOfExactType<WindowStrip>() != null;
     final content = SingleChildScrollView(
       key: viewport,
       controller: scroll,
@@ -86,17 +99,19 @@ class _WindowFrameState extends State<WindowFrame> {
       child: widget.body,
     );
     return SizedBox.square(
-      dimension: WindowMetrics.size,
+      dimension: compact ? WindowMetrics.traySize : WindowMetrics.size,
       child: NoteCard(
         topicAccent: widget.accent,
         fileId: widget.seed,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          padding: compact
+              ? const EdgeInsets.fromLTRB(10, 8, 10, 10)
+              : const EdgeInsets.fromLTRB(14, 12, 14, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               widget.header,
-              const SizedBox(height: 8),
+              SizedBox(height: compact ? 5 : 8),
               Expanded(child: content),
               if (widget.footer != null) widget.footer!,
             ],

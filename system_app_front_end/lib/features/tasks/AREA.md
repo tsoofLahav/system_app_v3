@@ -83,4 +83,4 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 
 ## Home work tray
 
-TaskStrip shares frame grouping with TaskViewPane. An explicit view ID routes creation, skip and ordering without changing the selected view. Tasks now uses enabled open sections with active unarchived work. Sort by closing time, then view and section. Keep focused editors through expiry. Reorder within the visible slots of a single frame.
+TaskStrip shares frame grouping with TaskViewPane. An explicit view ID routes creation, skip and ordering without changing the selected view. Tasks now uses enabled open sections with active unarchived work. Sort by closing time, then view and section. Keep focused editors through expiry. Reorder tasks within the visible slots of a single frame. Window ordering stays on the full page.

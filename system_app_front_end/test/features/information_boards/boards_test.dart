@@ -86,7 +86,9 @@ void main() {
     await app.openInTray(TopicMode.board, 1);
     await tester.pumpAndSettle();
     expect(find.text('Personal'), findsOneWidget);
-    expect(tester.getSize(find.byType(WindowFrame)), const Size(260, 260));
+    expect(tester.getSize(find.byType(WindowFrame)), const Size(232, 232));
+    expect(find.byType(BoardBar), findsNothing);
+    expect(find.byIcon(Icons.open_in_new), findsNothing);
     await tester.enterText(find.byType(EditableText).last, 'עודכן בבית');
     await tester.tap(find.byKey(const ValueKey('close-work-tray')));
     await tester.pumpAndSettle();

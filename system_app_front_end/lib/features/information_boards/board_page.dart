@@ -253,13 +253,7 @@ class BoardSidebar extends StatelessWidget {
 }
 
 class BoardBar extends StatelessWidget {
-  final bool compact;
-  const BoardBar({
-    this.compact = false,
-    super.key,
-    required this.state,
-    required this.id,
-  });
+  const BoardBar({super.key, required this.state, required this.id});
   final AppState state;
   final int id;
   @override
@@ -297,7 +291,7 @@ class BoardBar extends StatelessWidget {
               icon: AppIcons.refresh,
               onPressed: store.refresh,
             ),
-            if (!compact && store.reviews.isNotEmpty)
+            if (store.reviews.isNotEmpty)
               WindowBarButton(
                 tooltip: s['boardReviews'],
                 icon: AppIcons.review,
@@ -305,14 +299,7 @@ class BoardBar extends StatelessWidget {
               ),
           ],
         );
-        return compact
-            ? FittedBox(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: bar.children,
-                ),
-              )
-            : bar;
+        return bar;
       },
     );
   }
@@ -395,14 +382,10 @@ class BoardStrip extends StatelessWidget {
   final AppState app;
   final int id;
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
-    valueListenable: app.boards.arranging,
-    builder: (_, sort, child) => _Windows(
-      state: app,
-      path: '/information-boards/$id/windows',
-      horizontal: true,
-      reorder: sort == id,
-    ),
+  Widget build(BuildContext context) => _Windows(
+    state: app,
+    path: '/information-boards/$id/windows',
+    horizontal: true,
   );
 }
 
@@ -452,7 +435,7 @@ class _WindowsState extends State<_Windows> {
     listenable: store,
     builder: (context, _) {
       final rows = store.rows(widget.path);
-      if (widget.topic) {
+      if (widget.topic || widget.horizontal) {
         if (rows.isEmpty) {
           if (store.loadError != null) {
             return Center(
@@ -473,13 +456,16 @@ class _WindowsState extends State<_Windows> {
           return Padding(
             padding: const EdgeInsets.all(8),
             child: Text(
-              widget.state.strings['noLinkedWindows'],
+              widget.topic
+                  ? widget.state.strings['noLinkedWindows']
+                  : (widget.state.strings.isRtl
+                        ? 'אין חלונות בתצוגה'
+                        : 'No windows in this view'),
               style: AppTypography.noteBodyStyle,
             ),
           );
         }
-        return HorizontalStrip(
-          gap: WindowMetrics.gap,
+        return WindowStrip(
           children: [
             for (final row in rows)
               _InformationCard(
@@ -490,7 +476,7 @@ class _WindowsState extends State<_Windows> {
           ],
         );
       }
-      final grid = WindowGrid(
+      return WindowGrid(
         children: [
           for (final row in rows)
             _MovableWindow(
@@ -510,9 +496,6 @@ class _WindowsState extends State<_Windows> {
             ),
         ],
       );
-      return widget.horizontal
-          ? HorizontalStrip(children: grid.children)
-          : grid;
     },
   );
 }

@@ -140,34 +140,6 @@ class TaskViewStore extends ChangeNotifier {
     }
   }
 
-  Future<void> order(AppView v, List<String> keys) async {
-    var config = v.layoutConfig;
-    if (byTopic(v)) {
-      config = ViewLayoutConfig.withTopicOrder(
-        config,
-        keys.map((k) => k.substring(6)).toList(),
-      );
-    } else {
-      final defs = app.sectionsForSelectedView(v);
-      final ordered = [
-        for (final key in keys)
-          for (final s in defs)
-            if ('section:${s.name}' == key) s,
-      ];
-      config = ViewLayoutConfig.withSectionOrder(config, keys);
-      config = ViewLayoutConfig.withSections(config, [
-        for (var i = 0; i < ordered.length; i++)
-          ordered[i].copyWith(orderIndex: i),
-      ]);
-    }
-    final updated = await app._views.updateView(v.id, layoutConfig: config);
-    if (app._retired) return;
-    app.userViews = [
-      for (final item in app.userViews) item.id == v.id ? updated : item,
-    ];
-    notifyListeners();
-  }
-
   @override
   void dispose() {
     for (final waiter in _waiters.values) {

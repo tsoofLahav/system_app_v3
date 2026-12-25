@@ -1,7 +1,6 @@
 import '../../documents/editor/editor_save_registry.dart';
 import '../../documents/editor/editor_key_handoff.dart';
 import '../data/app_view.dart';
-import '../../../infrastructure/ui/top_tray.dart';
 import '../../../infrastructure/ui/windows/window_frame.dart';
 import 'dart:async';
 
@@ -949,51 +948,7 @@ class _TaskStripState extends State<TaskStrip> {
       }
     } else if (source != null) {
       final list = _TrayFrames(app, source, store.byTopic(source)).frames;
-      for (final f in list) {
-        final child = card(source, f);
-        cards.add(
-          DragTarget<String>(
-            key: ValueKey(f.key),
-            onWillAcceptWithDetails: (d) =>
-                list.any((e) => e.key == d.data) && d.data != f.key,
-            onAcceptWithDetails: (d) async {
-              final keys = list.map((e) => e.key).toList();
-              final to = keys.indexOf(f.key);
-              keys.remove(d.data);
-              keys.insert(to, d.data);
-              try {
-                await store.order(source, keys);
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(app.strings['retry'])));
-                }
-              }
-            },
-            builder: (_, candidate, _) => Opacity(
-              opacity: candidate.isEmpty ? 1 : .55,
-              child: Stack(
-                children: [
-                  child,
-                  PositionedDirectional(
-                    top: 0,
-                    end: 0,
-                    child: Draggable<String>(
-                      data: f.key,
-                      feedback: Material(child: Chip(label: Text(f.title))),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.drag_indicator, size: 16),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
+      cards.addAll(list.map((f) => card(source, f)));
     }
     for (final id in ids) {
       if (store.failures.contains(id)) {
@@ -1031,7 +986,7 @@ class _TaskStripState extends State<TaskStrip> {
                           : 'No windows in this view'),
               ),
             )
-          : HorizontalStrip(children: cards),
+          : WindowStrip(children: cards),
     );
   }
 }

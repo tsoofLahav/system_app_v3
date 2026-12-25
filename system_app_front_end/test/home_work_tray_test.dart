@@ -159,6 +159,9 @@ void main() {
       await tester.drag(find.text('Drag me'), Offset(rtl ? -280 : 280, 0));
       await tester.pumpAndSettle();
       expect(app.presentation.mode, TopicMode.taskView);
+      expect(tester.getSize(find.byType(ViewListFrame)), const Size(232, 232));
+      expect(find.byIcon(Icons.drag_indicator), findsNothing);
+      expect(find.byIcon(Icons.open_in_new), findsNothing);
       expect(app.selectedView, isNull);
       expect(
         tester.widget<ViewListFrame>(find.byType(ViewListFrame)).tasks.length,

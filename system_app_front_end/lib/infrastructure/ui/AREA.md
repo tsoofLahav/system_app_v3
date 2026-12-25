@@ -292,4 +292,4 @@ TopTray provides a reusable animated glass surface below a header. HorizontalStr
 
 ## Home work tray
 
-The tray overlays the header with a four-pixel top inset and six-pixel padding. Use a 32-pixel action row and compact file previews or full-size editable WindowFrames. Keep the close control available above the content.
+The tray overlays the header with a four-pixel top inset and six-pixel padding. Use a 32-pixel action row and compact file previews or 232×232 editable WindowFrames with 8px gaps in WindowStrip. Full pages retain 260×260 frames. Keep the close control available above the content.

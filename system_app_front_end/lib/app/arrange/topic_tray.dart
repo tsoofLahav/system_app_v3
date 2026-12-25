@@ -91,15 +91,6 @@ class _WorkTray extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
-                if (board) BoardBar(state: app, id: id!, compact: true),
-                if (id != null && (board || view != null))
-                  IconButton(
-                    icon: const Icon(Icons.open_in_new, size: 17),
-                    tooltip: s.isRtl ? 'פתיחה בעמוד מלא' : 'Open full page',
-                    onPressed: () => board
-                        ? app.selectBoard(id)
-                        : app.selectView(view!.type),
-                  ),
                 IconButton(
                   key: const ValueKey('close-work-tray'),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
