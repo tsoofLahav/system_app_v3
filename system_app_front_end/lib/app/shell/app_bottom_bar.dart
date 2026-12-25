@@ -1,3 +1,4 @@
+import '../../features/information_boards/board_page.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -312,6 +313,7 @@ class PhoneBottomBar extends StatelessWidget {
       _chromeSegment(context, s),
       if (state.isDiagramMode)
         DiagramTagFilterBar(state: state),
+      if (state.selectedBoardId case final id?) BoardBar(state: state, id: id),
       if (state.isViewMode && state.selectedBoardId == null && viewChrome != null)
         ViewChromeMenu(
           state: state,

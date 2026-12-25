@@ -283,3 +283,5 @@ Sidebar headings, Home, map entry, and subheadings use regular weight; hierarchy
 Desktop bottom toolbars share a transparent horizontal scroll viewport. They keep their own pill surfaces and never overlap when the window narrows. Preferences stay at the start and tools center in the remaining space when they fit; mouse drag and trackpad scrolling reveal overflow.
 
 WindowGrid and WindowFrame in windows/ share dimensions, wrapping, fixed headers and scrolling across Tasks and Views.
+
+WindowBar and WindowBarButton own the common glass capsule and action styling for task and information pages.

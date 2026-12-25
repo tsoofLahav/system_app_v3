@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_icons.dart';
+import 'package:system_app_front_end/infrastructure/ui/windows/window_bar.dart';
+import 'package:system_app_front_end/app/widgets/app_context_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/information_boards/board_page.dart';
@@ -41,6 +44,55 @@ class _Api extends ApiService {
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'board aligns at start, with floating controls and context menu $direction',
+      (tester) async {
+        final state = AppState(api: _Api());
+        await state.boards.refresh();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Directionality(
+                textDirection: direction,
+                child: BoardPage(state: state, id: 1),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final rect = tester.getRect(find.byType(WindowFrame));
+        expect(
+          direction == TextDirection.rtl ? 800 - rect.right : rect.left,
+          12,
+        );
+        expect(rect.top, lessThan(100));
+        expect(tester.getCenter(find.byType(WindowBar)).dy, greaterThan(400));
+        expect(
+          find.descendant(
+            of: find.byType(WindowBar),
+            matching: find.byTooltip(state.strings['windowNew']),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip(state.strings['boardSort']));
+        await tester.pumpAndSettle();
+        expect(state.boards.arranging.value, 1);
+        await tester.tapAt(const Offset(400, 350));
+        await tester.pumpAndSettle();
+        expect(state.boards.arranging.value, isNull);
+        await tester.tap(find.byIcon(AppIcons.more));
+        await tester.pumpAndSettle();
+        expect(find.text(state.strings['windowColor']), findsOneWidget);
+        expect(find.text(state.strings['delete']), findsOneWidget);
+        AppContextMenu.dismissActive();
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+        state.dispose();
+      },
+    );
+  }
+
   testWidgets('task frames keep their size and header while scrolling', (
     tester,
   ) async {

@@ -447,7 +447,7 @@ class _ViewSection extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 2),
-          child: Row(children:[Expanded(child:Text(s['taskPages'], style: AppTypography.sidebarSectionStyle)),IconButton(icon:const Icon(Icons.add,size:17),visualDensity:VisualDensity.compact,onPressed:()=>createViewFromDialog(context,state))]),
+          child: Text(s['taskPages'], style: AppTypography.sidebarSectionStyle),
         ),
         _tilesFor(context, repeating, reorder: reorder && repeating.length > 1),
         if (repeating.isNotEmpty && oneTime.isNotEmpty)

@@ -314,3 +314,5 @@ Right-click an ordinary sidebar topic to archive it and all live files after con
 AppState forwards the optional model for a single request or action and loads choices through AgentService.
 
 The sidebar opens information boards separately from task views. AppState flushes edits before navigation and passes the board and focused window to the agent.
+
+The sidebar footer create menu is the only sidebar entry for adding task views and information boards. PhoneBottomBar hosts BoardBar for the selected board.

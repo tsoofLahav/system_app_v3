@@ -19,6 +19,7 @@ abstract final class AppIcons {
   static const image = LucideIcons.image200;
   static const graph = LucideIcons.chartColumn200;
   static const diagramGraphConfig = LucideIcons.network200;
+  static const refresh = LucideIcons.refreshCw200;
   static const review = LucideIcons.scanSearch200;
   static const pinToBar = LucideIcons.pin200;
   static const unpinFromBar = LucideIcons.pinOff200;

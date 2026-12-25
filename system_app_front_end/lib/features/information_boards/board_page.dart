@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_state.dart';
+import '../../app/shell/app_bottom_bar.dart';
+import '../../infrastructure/platform/app_form_factor.dart';
+import '../../infrastructure/ui/app_colors.dart';
+import '../../infrastructure/ui/app_icons.dart';
+import '../../infrastructure/ui/windows/window_bar.dart';
 import '../../app/widgets/app_context_menu.dart';
 import '../../infrastructure/ui/adaptive_dialog.dart';
 import '../../infrastructure/ui/app_typography.dart';
@@ -199,13 +204,6 @@ class BoardSidebar extends StatelessWidget {
                     onPressed: () => showBoardReviews(context, state),
                     child: Text('✓ ${store.reviews.length}'),
                   ),
-                IconButton(
-                  tooltip: s['boardNew'],
-                  icon: const Icon(Icons.add, size: 17),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () =>
-                      createBoardFromDialog(context, state, onSelect),
-                ),
               ],
             ),
           ),
@@ -232,69 +230,126 @@ class BoardSidebar extends StatelessWidget {
   }
 }
 
-class BoardPage extends StatefulWidget {
+class BoardBar extends StatelessWidget {
+  const BoardBar({super.key, required this.state, required this.id});
+  final AppState state;
+  final int id;
+  @override
+  Widget build(BuildContext context) {
+    final store = state.boards, s = state.strings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([store, store.arranging]),
+      builder: (context, _) {
+        final sorting = store.arranging.value == id;
+        return WindowBar(
+          children: [
+            WindowBarButton(
+              tooltip: s['windowNew'],
+              icon: AppIcons.add,
+              onPressed: () => guardBoard(context, () async {
+                store.arranging.value = null;
+                final title = await _name(context, state, s['windowNew']);
+                if (title != null)
+                  await store.change('/information-boards/$id/windows', {
+                    'title': title,
+                  });
+              }),
+            ),
+            WindowBarButton(
+              tooltip: s['boardSort'],
+              icon: AppIcons.arrange,
+              active: sorting,
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                store.arranging.value = sorting ? null : id;
+              },
+            ),
+            WindowBarButton(
+              tooltip: s['retry'],
+              icon: AppIcons.refresh,
+              onPressed: store.refresh,
+            ),
+            if (store.reviews.isNotEmpty)
+              WindowBarButton(
+                tooltip: s['boardReviews'],
+                icon: AppIcons.review,
+                onPressed: () => showBoardReviews(context, state),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class BoardPage extends StatelessWidget {
   const BoardPage({super.key, required this.state, required this.id});
   final AppState state;
   final int id;
   @override
-  State<BoardPage> createState() => _BoardPageState();
-}
-
-class _BoardPageState extends State<BoardPage> {
-  bool reorder = false;
-  @override
   Widget build(BuildContext context) {
-    final state = widget.state, store = state.boards, s = state.strings;
-    final path = '/information-boards/${widget.id}/windows';
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-        child: Column(
-          children: [
-            ListenableBuilder(
-              listenable: store,
-              builder: (_, __) => Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      store.board(widget.id)?['name'] ?? s['views'],
-                      style: AppTypography.noteTitleStyle,
-                      overflow: TextOverflow.ellipsis,
+    final store = state.boards;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ValueListenableBuilder<int?>(
+            valueListenable: store.arranging,
+            builder: (context, active, _) {
+              final reorder = active == id;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: reorder ? () => store.arranging.value = null : null,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.canvasPadding.left,
+                    isPhoneLayout
+                        ? MediaQuery.paddingOf(context).top +
+                              AppBottomBarMetrics.phoneBarHeight +
+                              AppSpacing.md
+                        : AppSpacing.canvasPadding.top,
+                    AppSpacing.canvasPadding.right,
+                    AppSpacing.canvasPadding.bottom +
+                        (isPhoneLayout
+                            ? AppBottomBarMetrics.phoneBarHeight +
+                                  AppBottomBarMetrics.phoneOmbreFade +
+                                  AppSpacing.md +
+                                  AppBottomBarMetrics.phoneViewEndBreath(
+                                    MediaQuery.sizeOf(context).height,
+                                  )
+                            : AppBottomBarMetrics.scrollInset + 52),
+                  ),
+
+                  children: [
+                    ListenableBuilder(
+                      listenable: store,
+                      builder: (context, _) => Text(
+                        store.board(id)?['name'] ?? state.strings['views'],
+                        style: AppTypography.pageTitleStyle,
+                        textAlign: TextAlign.start,
+                      ),
                     ),
-                  ),
-                  if (store.reviews.isNotEmpty)
-                    IconButton(
-                      tooltip: s['boardReviews'],
-                      onPressed: () => showBoardReviews(context, state),
-                      icon: const Icon(Icons.fact_check_outlined),
+                    const SizedBox(height: 16),
+                    _Windows(
+                      state: state,
+                      path: '/information-boards/$id/windows',
+                      reorder: reorder,
                     ),
-                  IconButton(
-                    tooltip: s['retry'],
-                    onPressed: store.refresh,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                  IconButton(
-                    tooltip: s['boardSort'],
-                    onPressed: () => setState(() => reorder = !reorder),
-                    icon: Icon(reorder ? Icons.check : Icons.swap_horiz),
-                  ),
-                  IconButton(
-                    tooltip: s['windowNew'],
-                    onPressed: () => guardBoard(context, () async {
-                      final title = await _name(context, state, s['windowNew']);
-                      if (title != null)
-                        await store.change(path, {'title': title});
-                    }),
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _Windows(state: state, path: path, reorder: reorder),
-          ],
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-      ),
+        if (!isPhoneLayout)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: AppBottomBarMetrics.scrollInset + 4,
+            child: Center(
+              child: BoardBar(state: state, id: id),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -646,21 +701,44 @@ class _InformationCardState extends State<_InformationCard> {
                   await store.resolve(id, useServer: useServer);
               },
             ),
-          PopupMenuButton<String>(
-            padding: EdgeInsets.zero,
-            iconSize: 18,
-            icon: const Icon(Icons.more_horiz),
-            onSelected: (v) => guardBoard(context, () => menu(v)),
-            itemBuilder: (_) => [
-              if (topic != null)
-                PopupMenuItem(value: 'open', child: Text(s['windowOpen'])),
-              PopupMenuItem(value: 'topic', child: Text(s['windowTopic'])),
-              if (topic != null)
-                PopupMenuItem(value: 'detach', child: Text(s['windowDetach']))
-              else
-                PopupMenuItem(value: 'color', child: Text(s['windowColor'])),
-              PopupMenuItem(value: 'delete', child: Text(s['delete'])),
-            ],
+          Builder(
+            builder: (anchor) => IconButton(
+              icon: const AppIcon(AppIcons.more, size: 18),
+              onPressed: () async {
+                final box = anchor.findRenderObject() as RenderBox;
+                final choice = await AppContextMenu.show(
+                  context: anchor,
+                  globalPosition: box.localToGlobal(
+                    box.size.bottomCenter(Offset.zero),
+                  ),
+                  isRtl: s.isRtl,
+                  entries: [
+                    if (topic != null)
+                      AppContextMenuItem(value: 'open', label: s['windowOpen']),
+                    AppContextMenuItem(value: 'topic', label: s['windowTopic']),
+                    if (topic != null)
+                      AppContextMenuItem(
+                        value: 'detach',
+                        label: s['windowDetach'],
+                      )
+                    else
+                      AppContextMenuItem(
+                        value: 'color',
+                        label: s['windowColor'],
+                      ),
+                    const AppContextMenuDivider(),
+                    AppContextMenuItem(
+                      value: 'delete',
+                      label: s['delete'],
+                      destructive: true,
+                    ),
+                  ],
+                );
+                if (choice != null && anchor.mounted) {
+                  await guardBoard(anchor, () => menu(choice));
+                }
+              },
+            ),
           ),
         ],
       ),

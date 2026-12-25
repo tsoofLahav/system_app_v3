@@ -18,6 +18,7 @@ class BoardStore extends ChangeNotifier {
   final Set<String> _visible = {};
   Object? loadError;
   int? activeWindow;
+  final arranging = ValueNotifier<int?>(null);
   bool _closed = false;
   int _epoch = 0;
 
@@ -169,6 +170,7 @@ class BoardStore extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
+    arranging.dispose();
     for (final t in _timers.values) {
       t.cancel();
     }

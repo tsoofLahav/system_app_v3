@@ -119,6 +119,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _gridLayoutPeek.forget();
     selectedBoardId = id;
     boards.activeWindow = null;
+    boards.arranging.value = null;
     isViewMode = true;
     isArchiveMode = false;
     isDiagramMode = false;
@@ -131,6 +132,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   void _leaveBoard() {
     selectedBoardId = null;
     boards.activeWindow = null;
+    boards.arranging.value = null;
   }
   final DateTime Function() _clock;
   late final PushRegistration _pushRegistration;
