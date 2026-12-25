@@ -46,8 +46,16 @@ def create_topic_type():
 
 @topic_types_bp.route("/topic-types/<int:type_id>", methods=["PATCH"])
 def update_topic_type(type_id):
+    result = apply_update_topic_type(type_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_topic_type(type_id, data):
     row = get_or_404(TopicType, type_id)
-    data = request.get_json(silent=True) or {}
     set_purpose(row, data)
 
     if "name" in data or "name_he" in data:
@@ -81,7 +89,7 @@ def update_topic_type(type_id):
             row.template_topic_id = topic.id
             stamp_template_slots(topic)
 
-    db.session.commit()
+    db.session.flush()
     return jsonify(row.to_dict())
 
 

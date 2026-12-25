@@ -77,6 +77,15 @@ def decide(rid):
     if not isinstance(data, dict):
         raise BadRequest()
     decision = data.get("decision")
+    if decision == "accept" and review.entry_key.startswith("operation:"):
+        from features.ai_actions.services.workspace_tools import approve
+        try:
+            result = approve(review)
+            db.session.commit()
+            return jsonify(decision=decision, result=result)
+        except (ValueError, KeyError, TypeError) as exc:
+            db.session.rollback()
+            return jsonify(error=str(exc)), 409
     if decision == "accept":
         Guide(wid).write(
             review.entry_key,

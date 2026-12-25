@@ -311,17 +311,23 @@ class _GuideState extends State<SystemGuidePage> {
       if (!mounted) return;
       final parts = (r['entry_key'] as String).split(':');
       final doc = parts.first;
-      final item = (store.docs[doc] as List)
-          .where((m) => m['kind'] == parts[1] && m['id'].toString() == parts[2])
-          .firstOrNull;
+      final operation = doc == 'operation';
+      final item = operation
+          ? null
+          : (store.docs[doc] as List)
+                .where(
+                  (m) =>
+                      m['kind'] == parts[1] && m['id'].toString() == parts[2],
+                )
+                .firstOrNull;
       final decision = await showAppDialog<String>(
         context: context,
         builder: (ctx) => AppAdaptiveDialogShell(
           title: Text(
             [
-              title(doc),
+              if (operation) parts.last.replaceAll('_', ' ') else title(doc),
               if (item != null) name(item),
-              label(parts.last),
+              if (!operation) label(parts.last),
             ].where((x) => x.isNotEmpty).join(' · '),
           ),
           actions: [
@@ -330,7 +336,7 @@ class _GuideState extends State<SystemGuidePage> {
               child: Text(t('Reject', 'דחייה')),
             ),
             TextButton(
-              onPressed: item == null
+              onPressed: !operation && item == null
                   ? null
                   : () => Navigator.pop(ctx, 'accept'),
               child: Text(t('Approve', 'אישור')),

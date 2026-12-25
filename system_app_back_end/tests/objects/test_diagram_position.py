@@ -25,7 +25,7 @@ def test_position_routes_exist():
     source = inspect.getsource(object_routes)
     assert '"/objects/graph/positions"' in source
     assert "apply_diagram_positions" in source
-    assert "diagram_x" in inspect.getsource(object_routes.update_object)
+    assert "diagram_x" in inspect.getsource(object_routes.apply_update_object)
 
 
 def test_apply_diagram_positions_skips_unknown_ids():

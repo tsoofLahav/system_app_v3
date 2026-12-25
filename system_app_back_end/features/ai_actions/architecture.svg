@@ -9,4 +9,5 @@
   </g>
 <desc>The shared catalog publishes board tools to both agent and MCP. A board review has a separate ID, never a document ID.</desc>
 <desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
+<desc>The shared workspace_tools catalog serves the runner and MCP. Management commands use product handlers inside the caller transaction. Automation runs cannot invoke workspace management. Configuration edits and manual runs always require an operation review.</desc>
 </svg>

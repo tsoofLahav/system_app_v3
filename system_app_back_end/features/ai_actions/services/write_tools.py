@@ -356,6 +356,21 @@ def apply_document_text(
 
     if write_mode == "notify_only":
         return {**base, "applied": False}
+    # Removing a checkbox deletes a real task and its links. Require the
+    # same document review even if the surrounding run applies directly.
+    if write_mode == "direct_apply" and file_id not in scope.get("_draft_file_ids", ()):
+        from features.documents.services.document_agent_text import pair_task_list_updates
+        from features.tasks.services.task_list_order import tasks_for_list
+        for oid, update in object_updates.items():
+            if update.get("type") != "task_list":
+                continue
+            obj = db.session.get(ObjectEmbed, oid)
+            if obj and obj.task_list_id and pair_task_list_updates(
+                tasks_for_list(obj.task_list_id), update.get("tasks", [])
+            )[2]:
+                write_mode = "review"
+                base.update(write_mode="review", required_review=True, status="pending_review")
+                break
     if write_mode == "review":
         objects_by_id = load_objects_by_id(file_id)
         new_objects_by_id = objects_by_id_with_proposed_updates(

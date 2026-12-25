@@ -11,3 +11,5 @@ Window writes accept ordered, distinct topic_ids. Omission preserves links, [] c
 ## System guide
 
 Register the workspace-scoped System Guide blueprint separately from Reports and virtual file routes.
+
+GET /health returns X-System-Tool-Count for live catalog verification without reading workspace data.

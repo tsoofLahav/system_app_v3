@@ -26,7 +26,7 @@ def test_prompt_explains_review_and_preserves_editing_rules():
     for rule in (
         "resolves them per document",
         "draft stays out of the live topic until accepted",
-        "type assignment are applied immediately",
+        "type assignment also require review",
         "`notify_only`",
         "one `patch_file` call",
         "Preserve embed IDs and existing links",

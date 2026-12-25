@@ -22,7 +22,7 @@ from starlette.responses import JSONResponse
 
 from application.bootstrap import default_workspace_id
 from application.run_config import DEFAULT_MANUAL_APPLY_MODE
-from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
+from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool, workspace_tools
 from features.change_review.pending_reviews import upsert_pending_from_proposals
 from infrastructure.persistence.models import AgentPendingReview, File, Topic, Workspace, db
 
@@ -33,9 +33,9 @@ from features.information_boards.tools import READ_NAMES, WRITE_NAMES
 
 from features.system_guide import tools as guide_tools
 READ_NAMES = READ_NAMES | guide_tools.READ_NAMES
-WRITE_NAMES = WRITE_NAMES | guide_tools.WRITE_NAMES
+WRITE_NAMES = WRITE_NAMES | guide_tools.WRITE_NAMES | workspace_tools.WRITES | workspace_tools.LEGACY | {"views", "connect"}
 _READ = READ_NAMES | frozenset({
-    "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
+    "get_object", "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
     "find_file", "open_file", "find_object", "reference",
 })
 _FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "move_file", "archive_file"})
@@ -61,7 +61,7 @@ def _invoke(app, workspace_id, name, args):
     with app.app_context():
         if db.session.get(Workspace, workspace_id) is None:
             return {"error": "MCP workspace is unavailable"}
-        if name in WRITE_NAMES:
+        if name in WRITE_NAMES and name != "rename":
             args = dict(args)
             mode = args.pop("apply_mode", "direct_apply")
             result = execute_tool(name, args, workspace_id=workspace_id, apply_mode=mode)
@@ -74,14 +74,14 @@ def _invoke(app, workspace_id, name, args):
             args = dict(args)
             base_revision = args.pop("base_revision", None)
             apply_mode = args.pop("apply_mode", DEFAULT_MANUAL_APPLY_MODE)
-            if apply_mode not in ("direct_apply", "review"):
+            if apply_mode not in ("direct_apply", "review", "notify_only"):
                 return {"error": "Invalid file apply_mode"}
             file = db.session.query(File).join(Topic, File.topic_id == Topic.id).filter(
                 File.id == args["file_id"], Topic.workspace_id == workspace_id,
                 Topic.archived_at.is_(None), File.archived_at.is_(None),
-                Topic.is_system.is_(False), Topic.is_template.is_(False),
+                Topic.is_system.is_(False),
             ).with_for_update(of=File).one_or_none()
-            if file is None:
+            if file is None or (db.session.get(Topic, file.topic_id).is_template and name in {"move_file", "archive_file"}):
                 return {"error": "Live file not found in the connected workspace"}
             if file.content_revision != base_revision:
                 return {"error": "Document changed. Call open_file again before writing."}
@@ -90,6 +90,11 @@ def _invoke(app, workspace_id, name, args):
             result = execute_tool(name, args, workspace_id=workspace_id, apply_mode=apply_mode)
             if result.get("error"):
                 return {"error": result["error"]}
+            if apply_mode=="notify_only":
+                db.session.rollback()
+                return {"status":"preview","file_id":args["file_id"],"proposed":args}
+            if result.get("required_review"):
+                return _save_review(workspace_id, result)
             if apply_mode == "direct_apply":
                 db.session.commit()
                 status = "applied" if result["applied"] else "no_changes"
@@ -98,6 +103,9 @@ def _invoke(app, workspace_id, name, args):
                     response["object_id"] = result["object_id"]
                 return response
             return _save_review(workspace_id, result)
+        if name == "create_file" and args.get("apply_mode") == "notify_only":
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="notify_only")
+            return result if "error" in result else {**result, "status":"preview"}
         if name == "create_file" and args.get("apply_mode") == "review":
             result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="review")
             return result if "error" in result else _save_review(workspace_id, result)
@@ -115,7 +123,8 @@ def _invoke(app, workspace_id, name, args):
                                              archived_at=None, is_template=False).first():
                     return {"error": "Live topic not found in the connected workspace"}
         if name in _WRITE:
-            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode="direct_apply")
+            mode = args.pop("apply_mode","direct_apply") if name=="rename" else "direct_apply"
+            result = execute_tool(name, args, workspace_id=workspace_id, apply_mode=mode)
             if "error" in result:
                 db.session.rollback()
                 return result
@@ -158,7 +167,7 @@ def create_server(app, workspace_id, *, port, oauth=None):
                         **revision,
                         "apply_mode": {
                             "type": "string",
-                            "enum": ["direct_apply", "review"],
+                            "enum": ["direct_apply", "review", "notify_only"],
                             "default": DEFAULT_MANUAL_APPLY_MODE,
                             "description": "Use review only when the user explicitly asks to approve the edit before saving.",
                         },
@@ -247,7 +256,7 @@ def auth_required(oauth, error=None):
 
 
 async def health(_request):
-    return JSONResponse({"status": "ok"})
+    return JSONResponse({"status": "ok"}, headers={"X-System-Tool-Count": str(len(TOOL_DEFS))})
 
 
 def main(argv=None):

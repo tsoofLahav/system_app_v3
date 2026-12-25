@@ -116,3 +116,7 @@ reads the latest source, so a deleted source cannot be pasted.
 Connect-info choices exclude archived information pieces and info whose file or topic is archived. The graph API exposes `is_archived` for this picker filter; existing links remain intact.
 
 Board-owned information uses the board service for writes and revision checks. The embedded information endpoints exclude it.
+
+## Agent workspace tools
+
+Workspace tools clone existing embeds through clone_embed_in_file and use the file revision for object writes.

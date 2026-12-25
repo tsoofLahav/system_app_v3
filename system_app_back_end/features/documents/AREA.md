@@ -182,3 +182,7 @@ fields and relationships.
 Document lifecycle reviews use the file operations service to create, move, or archive the accepted document. The snapshot service restores draft content and embedded records with new IDs when the addition is accepted.
 
 Restoring a file also restores its parent topic to the sidebar. Other archived files keep their timestamps.
+
+## Agent workspace tools
+
+Agent headings are stored as separate blocks. RGB runs use ⟦color:#rrggbb⟧ and ⟦/color⟧ in v4. Agent text projects them as color tags.

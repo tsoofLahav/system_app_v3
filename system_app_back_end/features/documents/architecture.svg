@@ -7,4 +7,5 @@
     <g stroke="#326b61" stroke-width="2" marker-end="url(#arrow)"><path d="M253 112H290"/><path d="M526 112H563"/></g>
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">HTTP, automation, AI</text><text x="138" y="128" text-anchor="middle" font-size="13">Read, write and apply document</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Documents</text><text x="411" y="128" text-anchor="middle" font-size="13">Marker body · version check</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Database and embeds</text><text x="684" y="128" text-anchor="middle" font-size="13">Persist body · reconcile pointers</text>
   </g>
+<desc>Agent headings are stored as separate blocks. RGB runs use ⟦color:#rrggbb⟧ and ⟦/color⟧ in v4. Agent text projects them as color tags.</desc>
 </svg>

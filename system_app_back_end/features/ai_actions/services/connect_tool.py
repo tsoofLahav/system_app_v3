@@ -45,12 +45,20 @@ def _embed_segment_prefix(object_id: int) -> str:
     return f"embed:{object_id}"
 
 
+class AmbiguousText(ValueError):
+    pass
+
+
 def _find_span(haystack: str, needle: str) -> tuple[int, int] | None:
     if not needle:
         return None
     start = haystack.find(needle)
     if start < 0:
         return None
+    if haystack.find(needle, start+1) >= 0:
+        import re
+        raise AmbiguousText([{"start": m.start(), "end":m.start()+len(needle)}
+                             for m in re.finditer("(?="+re.escape(needle)+")",haystack)])
     return start, start + len(needle)
 
 
@@ -477,7 +485,14 @@ def _connect_description(
     }
 
 
-def connect_tool(
+def connect_tool(**args):
+    try:
+        return _connect(**args)
+    except AmbiguousText as exc:
+        return {"tool":"connect","error":"Multiple occurrences. Select a longer unique phrase.","matches":exc.args[0]}
+
+
+def _connect(
     *,
     workspace_id: int,
     action: str,

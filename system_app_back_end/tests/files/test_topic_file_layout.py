@@ -36,7 +36,7 @@ def test_topic_serializes_its_file_layout():
 
 
 def test_layout_is_updatable_through_the_api():
-    source = inspect.getsource(topics_routes.update_topic)
+    source = inspect.getsource(topics_routes.apply_update_topic)
     assert '"file_layout"' in source, (
         "PATCH /topics/<id> must accept file_layout — it is the only way the "
         "layout picker persists which files stay on screen"

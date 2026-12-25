@@ -138,3 +138,7 @@ Saved AI steps inherit the current action model for every topic. Inline prompts 
 ## System guide
 
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
+
+## Agent workspace tools
+
+Agent settings and manual runs require System approval. Recheck the current configuration and referenced actions before consuming the proposal and starting a run.

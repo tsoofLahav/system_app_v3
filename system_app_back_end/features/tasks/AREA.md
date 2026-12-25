@@ -84,3 +84,7 @@ Explicit completion/dismissal of a complimentary review task discards its owned 
 
 ### Skipped task occurrences
 `skipped` is distinct from `done` and does not count as active work. Skipped tasks stay visible with a minus-circle mark and return to active when the routine section window closes. A task context menu in an open section offers **Skip and report** for that single task. The write atomically creates `skipped_tasks` history and settles the task, preserving title and ID snapshots even after source deletion. Skipped status never marks linked inner checkboxes completed. See migration `026_skipped_tasks.sql`; timestamps are UTC.
+
+## Agent workspace tools
+
+Workspace tools edit the source task by revision. View assignment precedes pending status. Membership patches compare matching base fields.

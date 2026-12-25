@@ -166,8 +166,16 @@ def list_ai_actions():
 
 @ai_actions_bp.route("/ai-actions/bar-order", methods=["PUT"])
 def reorder_ai_action_bar():
+    result = apply_reorder_ai_action_bar(request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_reorder_ai_action_bar(data):
     """Set the fixed AI bar: `ordered_ids` take the twelve fixed seats. Topic extras stay."""
-    data = request.get_json(silent=True) or {}
     workspace_id = data.get("workspace_id") or default_workspace_id()
     if not workspace_id:
         return jsonify({"error": "workspace_id is required"}), 400
@@ -182,7 +190,7 @@ def reorder_ai_action_bar():
         return jsonify({"error": str(error)}), 400
 
     _write_fixed_slots(workspace_id, slots)
-    db.session.commit()
+    db.session.flush()
     rows = (
         AiAction.query.filter_by(workspace_id=workspace_id).order_by(AiAction.id).all()
     )
@@ -191,7 +199,15 @@ def reorder_ai_action_bar():
 
 @ai_actions_bp.route("/ai-actions", methods=["POST"])
 def create_ai_action():
-    data = request.get_json(silent=True) or {}
+    result = apply_create_ai_action(request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_create_ai_action(data):
     if not valid_model(data.get("model", "")):
         return jsonify({"error": "Unsupported agent model"}), 400
     name = _clean_name(data.get("name"))
@@ -227,7 +243,6 @@ def create_ai_action():
     if row.topic_id is not None:
         extra_error = _seat_topic_extra(row)
         if extra_error:
-            db.session.rollback()
             return jsonify({"error": extra_error}), 400
     elif data.get("bar_slot") is not None:
         try:
@@ -235,19 +250,26 @@ def create_ai_action():
                 _fixed_pinned_slots(workspace_id), row.id, data["bar_slot"]
             )
         except (TypeError, ValueError) as error:
-            db.session.rollback()
             return jsonify({"error": str(error)}), 400
         _write_fixed_slots(workspace_id, slots)
 
     set_purpose(row, data, create=True)
-    db.session.commit()
+    db.session.flush()
     return jsonify(row.to_dict()), 201
 
 
 @ai_actions_bp.route("/ai-actions/<int:action_id>", methods=["PATCH"])
 def update_ai_action(action_id):
+    result = apply_update_ai_action(action_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_ai_action(action_id, data):
     row = get_or_404(AiAction, action_id)
-    data = request.get_json(silent=True) or {}
     set_purpose(row, data)
 
     if "model" in data and data["model"] != row.model and not valid_model(data["model"]):
@@ -317,7 +339,7 @@ def update_ai_action(action_id):
         data,
         {"prompt", "model", "apply_mode", "icon", "requires_user_input", "user_input_prompt"},
     )
-    db.session.commit()
+    db.session.flush()
     return jsonify(row.to_dict())
 
 

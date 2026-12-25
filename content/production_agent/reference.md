@@ -24,6 +24,8 @@ Next section.
 ## Goals
 ```
 
+Give headings a space after the hashes and a separate line. Paragraphs and list items use **bold**, *italic*, ~~strikethrough~~, <u>underline</u>, and <color value="#29866B">**colored text**</color>. Keep existing ¬underline¬ and ~strike~ markers on reads. Escape literal markdown punctuation with a backslash. Keep embedded object fences intact.
+
 ### Lists
 
 ```text
@@ -132,7 +134,7 @@ Row 1 = labels, row 2 = values, optional row 3 = colors. Same `\t` cell separato
 - `create_topic`: `{"name":"Weekly training","topic_type_id":5}`. Use null for no type.
 - `set_topic_type`: `{"topic_id":12,"topic_type_id":5}`. Use null to clear the assignment.
 - `move_file`: `{"file_id":7,"topic_id":12}`. The topic ID is the destination.
-- `archive_file`: `{"file_id":7}`. Review runs propose archiving, moving and adding files. Catalog changes in review runs save immediately.
+- `archive_file`: `{"file_id":7}`. Review runs propose archiving, moving and adding files. Catalog changes in review runs require approval.
 
 ### `list`
 
@@ -297,3 +299,18 @@ This help. `section`: `agent_text` | `tools` | `all`.
   "document_text": "## Plan\n\nNew body…\n"
 }
 ```
+
+### Workspace tool recipes
+
+Use IDs from current reads. Omit unchanged fields. For MCP, pass apply_mode outside settings. A pending_review is not a save. Resolve operation proposals under System. A rejected or stale proposal must not be silently retried.
+
+- Read get_system_guide or read_system_guide_document first. get_system_guidance narrows context. Send guidance or purpose edits to propose_system_guidance_update for approval.
+- update_topic `{"topic_id":12,"color":"#29866B","icon":"🌱","file_layout":"split"}`. create_topic also takes tag_ids, topic_type_id and order_index. duplicate_topic takes topic_id and optional name. reorder takes action topics or files, ordered_ids and topic_id for files. Use manage_archive with list, archive (topic_id), restore (topic_id or file_id).
+- manage_topic_types accepts list, create, update with topic_type_id. Supply name and name_he on creation. manage_templates `{"action":"list","topic_type_id":5}` returns file IDs, revisions and template_slot. Use create with name, rename or delete with file_id and base_revision, reorder with ordered_ids. Open template files before editing. Existing topics keep their content.
+- get_object `{"object_id":42}`. update_object accepts base_revision from that file and changed title/body/metadata for info, title for task lists, or payload fields for style, table/chart and image data. Preserve nested settings. duplicate_object `{"object_id":42,"file_id":8,"base_revision":3,"block_index":0}` uses the destination file revision. move_object uses the source revision and a zero-based gap in that file.
+- manage_tasks list filters by object_id, task_list_id, task_id, topic_id, view_id, section_name or status. create takes object_id and title. Example update `{"action":"update","task_id":185,"base_revision":7,"view_id":3,"section_name":"Focus","status":"pending","due_date":"2027-01-01T08:00:00"}`. Use task revision, not file revision. Status values active, done, inactive and pending follow membership rules. Use skip with task_id, base_revision and automation_id during an open window. reorder takes object_id and ordered_ids.
+- views get with view_id returns layout_config, tasks and schedules. create takes name, update takes view_id and full layout_config copied from get (preserve section keys, colors, grouping and order). order_members takes ordered_ids. patch_members accepts changes like `[{"task_id":185,"base":{"order_index":1},"patch":{"order_index":0}}]`.
+- connect list accepts source_object_id or source_task_id. update accepts link_id and label. remove takes link_id. Use a unique longer phrase or a specific segment when ambiguous.
+- Information boards use list_information_boards, open_information_board, get_information_window, find_information_windows. Use create/update/delete_information_board and reorder_information_boards for pages, create/update/delete_information_window and reorder_information_windows for windows. Send the full ordered topic_ids for links. First topic supplies color. Preserve content_revision as base_revision.
+- manage_ai_actions and manage_automations accept list, get, create, update. Pass action_id or automation_id for existing items and settings for changes. Use reason to explain impact. Actions support name, name_he, model, prompt, apply_mode, icon, bar_slot, topic_id or topic_type_id, requires_user_input and user_input_prompt. Use reorder with ordered_ids for pinned actions.
+- Automation example `{"action":"update","automation_id":4,"settings":{"enabled":false},"reason":"Pause the evening schedule"}`. Inspect existing kind, trigger, scope, steps, schedule, timezone, view_id, section_key and window_duration_minutes first. Use runs for recent results and run to request one manual activation. Approval is single use.

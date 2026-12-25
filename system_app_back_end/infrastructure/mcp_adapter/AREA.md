@@ -55,3 +55,7 @@ Board tools use the shared command service. Board writes support direct_apply, r
 ## System guide
 
 The shared catalog publishes three guide reads and propose_system_guidance_update. Never expose review decisions to MCP. Even direct writes create pending suggestions.
+
+## Agent workspace tools
+
+Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.

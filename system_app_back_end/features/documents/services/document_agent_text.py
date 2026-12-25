@@ -362,7 +362,7 @@ def editor_text_to_agent_text(
     expanded = _POINTER_LINE_RE.sub(replace_pointer, text)
     if expanded and all(_SPACER_RE.fullmatch(line.strip()) for line in expanded.split("\n\n")):
         return ""
-    return expanded
+    return re.sub(r"⟦color:(#[0-9A-Fa-f]{6})⟧(.*?)⟦/color⟧", r'<color value="\1">\2</color>', expanded)
 
 
 def document_to_agent_text(
@@ -581,6 +581,12 @@ def parse_agent_text(text: str) -> dict[str, Any]:
     return {"blocks": blocks, "object_updates": object_updates}
 
 
+def _inline_styles(text):
+    text = re.sub(r'(?<!\x5c)<color value="(#[0-9a-fA-F]{6})">(.+?)</color>', r'⟦color:\1⟧\2⟦/color⟧', text)
+    text = re.sub(r"(?<!\x5c)<u>(.+?)</u>", r"¬\1¬", text)
+    return re.sub(r"(?<!\x5c)~~([^~\n]+)~~", r"~\1~", text)
+
+
 def agent_text_to_editor_text(
     agent_text: str,
     *,
@@ -635,8 +641,16 @@ def agent_text_to_editor_text(
 
     # Rebuild editor text from parsed blocks — embeds as pointers only.
     lines: list[str] = []
+    existing_parts = set(marker_text.editor_text_body(current_body).split("\n\n"))
     for block in parsed["blocks"]:
         block_type = block.get("type")
+        if block_type in {"paragraph", "heading"}:
+            value = block.get("text") or ""
+            if _block_plain_text(block) not in existing_parts:
+                block["text"] = _inline_styles(value)
+        elif block_type in {"list", "bullet_list", "ordered_list"}:
+            for item in block.get("items", []):
+                item["text"] = _inline_styles(item.get("text") or "")
         if block_type == "paragraph":
             _append_paragraph_agent_parts(lines, str(block.get("text") or ""))
             continue
@@ -880,6 +894,10 @@ def _text_to_blocks(text: str) -> list[dict[str, Any]]:
             blocks.append(_empty_paragraph())
         pending_empty = 0
 
+    # A heading must occupy its own marker block, even when the agent
+    # supplied a single newline before the following body line.
+    text = re.sub(r"(?<!\n)\n(?=#{1,6}[^#\n])", "\n\n", text)
+    text = re.sub(r"(?m)^(#{1,6}[^#\n][^\n]*)\n(?!\n)", r"\1\n\n", text)
     for part in text.split("\n\n"):
         # Odd newline counts leave a leading ``\\n`` on the next slice.
         while part.startswith("\n"):

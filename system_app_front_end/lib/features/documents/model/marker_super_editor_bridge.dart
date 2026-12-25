@@ -3,6 +3,7 @@
 /// Disk SoT stays marker text; Super Editor is the runtime editing surface.
 library;
 
+import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:super_editor/super_editor.dart';
@@ -355,8 +356,7 @@ String listItemClipboardLine(
 /// Encode style + link attributions for a paragraph / list / heading line.
 ///
 /// Bold / italic / underline / strikethrough / links use Super Editor markdown
-/// (`**` / `*` / `¬` / `~` / `[text](url)`). Font size and colour still drop
-/// (no compact encoding yet).
+/// (`**` / `*` / `¬` / `~` / `[text](url)`). Colour is stored in explicit RGB runs.
 String attributedTextToMarkerLine(AttributedText text) {
   final plain = text.toPlainText();
   if (plain.isEmpty) return plain;
@@ -369,11 +369,77 @@ String attributedTextToMarkerLine(AttributedText text) {
       .map((line) {
         final encoded = line.isEmpty
             ? ''
-            : text.copyText(offset, offset + line.length).toMarkdown();
+            : _styledLine(text.copyText(offset, offset + line.length));
         offset += line.length + 1;
         return encoded;
       })
       .join('\n');
+}
+
+String _styledLine(AttributedText text) {
+  final output = StringBuffer();
+  int start = 0;
+  ColorAttribution? active;
+  void emit(int end) {
+    if (end <= start) return;
+    final value = text.copyText(start, end).toMarkdown();
+    final color = active?.color;
+    if (color == null) {
+      output.write(value);
+    } else {
+      final hex = (color.toARGB32() & 0xffffff)
+          .toRadixString(16)
+          .padLeft(6, '0');
+      output.write('⟦color:#$hex⟧$value⟦/color⟧');
+    }
+  }
+
+  for (int i = 0; i < text.length; i++) {
+    final next = text
+        .getAllAttributionsAt(i)
+        .whereType<ColorAttribution>()
+        .firstOrNull;
+    if (next == active) continue;
+    emit(i);
+    active = next;
+    start = i;
+  }
+  emit(text.length);
+  return output.toString();
+}
+
+final _colorRun = RegExp(r'⟦color:#([0-9a-fA-F]{6})⟧(.+?)⟦/color⟧');
+
+AttributedText _parseStyledLine(String line) {
+  AttributedText parse(String value) => parseInlineMarkdown(
+    value,
+    inlineMarkdownSyntaxes: [
+      _SpacedStrikethroughSyntax(),
+      ...defaultSuperEditorInlineSyntaxes,
+    ],
+  );
+  final matches = _colorRun.allMatches(line);
+  if (matches.isEmpty) return parse(line);
+  var result = AttributedText();
+  int start = 0;
+  for (final match in matches) {
+    if (match.start > start) {
+      result = result.copyAndAppend(parse(line.substring(start, match.start)));
+    }
+    final run = parse(match[2]!);
+    if (run.length > 0) {
+      run.addAttribution(
+        ColorAttribution(Color(int.parse('ff${match[1]}', radix: 16))),
+        SpanRange(0, run.length - 1),
+      );
+      result = result.copyAndAppend(run);
+    }
+    start = match.end;
+  }
+  if (start < line.length) {
+    result = result.copyAndAppend(parse(line.substring(start)));
+  }
+  return result;
 }
 
 /// Parse marker-line styles back into [AttributedText].
@@ -383,15 +449,7 @@ AttributedText markerLineToAttributedText(String line) {
   final lines = line.split('\n');
   for (var i = 0; i < lines.length; i++) {
     if (i > 0) result = result.copyAndAppend(AttributedText('\n'));
-    result = result.copyAndAppend(
-      parseInlineMarkdown(
-        lines[i],
-        inlineMarkdownSyntaxes: [
-          _SpacedStrikethroughSyntax(),
-          ...defaultSuperEditorInlineSyntaxes,
-        ],
-      ),
-    );
+    result = result.copyAndAppend(_parseStyledLine(lines[i]));
   }
   return result;
 }

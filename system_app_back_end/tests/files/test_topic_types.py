@@ -61,7 +61,7 @@ def test_ai_action_can_be_typed():
 
 
 def test_changing_type_does_not_reapply_the_template():
-    source = inspect.getsource(topics_routes.update_topic)
+    source = inspect.getsource(topics_routes.apply_update_topic)
     assert "clone_topic_skeleton" not in source
     assert "topic_type_id" in source
 

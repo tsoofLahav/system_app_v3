@@ -5,6 +5,37 @@ import 'package:system_app_front_end/features/documents/model/marker_super_edito
 import 'package:system_app_front_end/features/documents/model/object_embed_node.dart';
 
 void main() {
+  test('agent headings and combined color survive editor saves', () {
+    var raw = DocumentTextCodec.wrap(
+      '## כותרת\n\n⟦color:#29866B⟧**😀שלום**⟦/color⟧ ¬word¬ ~cut~',
+    );
+    for (var i = 0; i < 2; i++) {
+      final doc = markerTextToMutableDocument(raw);
+      expect(
+        doc.getNodeAt(0)!.getMetadataValue('blockType'),
+        header2Attribution,
+      );
+      final body = (doc.getNodeAt(1) as ParagraphNode).text;
+      expect(body.toPlainText(), '😀שלום word cut');
+      expect(body.getAllAttributionsAt(0), contains(boldAttribution));
+      expect(
+        body
+            .getAllAttributionsAt(2)
+            .whereType<ColorAttribution>()
+            .single
+            .color
+            .toARGB32(),
+        0xff29866b,
+      );
+      expect(body.getAllAttributionsAt(8), contains(underlineAttribution));
+      expect(
+        body.getAllAttributionsAt(body.length - 1),
+        contains(strikethroughAttribution),
+      );
+      raw = mutableDocumentToMarkerText(doc);
+    }
+  });
+
   group('marker_super_editor_bridge', () {
     test('round-trips paragraphs and info pointer', () {
       final stored =
@@ -28,29 +59,33 @@ void main() {
       expect(out, isNot(contains('[/INFO]')));
     });
 
-    test('round-trips markdown links on paragraphs and leaves pointers alone', () {
-      final stored = '${DocumentTextCodec.header}\n'
-          'See [docs](https://example.com) please\n\n'
-          '[INFO id="42"]';
-      final doc = markerTextToMutableDocument(stored);
-      expect(doc.getNodeAt(0), isA<ParagraphNode>());
-      final para = doc.getNodeAt(0) as ParagraphNode;
-      expect(para.text.toPlainText(), 'See docs please');
-      final linkSpans = para.text
-          .getAttributionSpansByFilter((a) => a is LinkAttribution)
-          .toList();
-      expect(linkSpans, hasLength(1));
-      expect(
-        (linkSpans.first.attribution as LinkAttribution).plainTextUri,
-        'https://example.com',
-      );
-      expect(doc.getNodeAt(1), isA<ObjectEmbedNode>());
+    test(
+      'round-trips markdown links on paragraphs and leaves pointers alone',
+      () {
+        final stored =
+            '${DocumentTextCodec.header}\n'
+            'See [docs](https://example.com) please\n\n'
+            '[INFO id="42"]';
+        final doc = markerTextToMutableDocument(stored);
+        expect(doc.getNodeAt(0), isA<ParagraphNode>());
+        final para = doc.getNodeAt(0) as ParagraphNode;
+        expect(para.text.toPlainText(), 'See docs please');
+        final linkSpans = para.text
+            .getAttributionSpansByFilter((a) => a is LinkAttribution)
+            .toList();
+        expect(linkSpans, hasLength(1));
+        expect(
+          (linkSpans.first.attribution as LinkAttribution).plainTextUri,
+          'https://example.com',
+        );
+        expect(doc.getNodeAt(1), isA<ObjectEmbedNode>());
 
-      final out = mutableDocumentToMarkerText(doc);
-      expect(out, contains('[docs](https://example.com)'));
-      expect(out, contains('[INFO id="42"]'));
-      expect(out, isNot(contains('[INFO](http')));
-    });
+        final out = mutableDocumentToMarkerText(doc);
+        expect(out, contains('[docs](https://example.com)'));
+        expect(out, contains('[INFO id="42"]'));
+        expect(out, isNot(contains('[INFO](http')));
+      },
+    );
 
     test('round-trips bold italic underline and strikethrough', () {
       final bold = AttributedText('bold');
@@ -83,7 +118,8 @@ void main() {
     });
 
     test('round-trips bullet list fence via ListItemNodes', () {
-      final stored = '''
+      final stored =
+          '''
 ${DocumentTextCodec.header}
 Intro
 
@@ -109,8 +145,7 @@ Outro''';
     });
 
     test('loads table pointer as ObjectEmbedNode', () {
-      final stored =
-          '${DocumentTextCodec.header}\n[TABLE id="9"]\n\nAfter';
+      final stored = '${DocumentTextCodec.header}\n[TABLE id="9"]\n\nAfter';
       final doc = markerTextToMutableDocument(stored);
       expect(doc.getNodeAt(0), isA<ObjectEmbedNode>());
       final embed = doc.getNodeAt(0) as ObjectEmbedNode;
@@ -139,7 +174,10 @@ Outro''';
       );
       expect(markerGapIndexForNodeIndex(doc, 0), 0);
       expect(markerGapIndexForNodeIndex(doc, 1), 1); // before list fence
-      expect(markerGapIndexForNodeIndex(doc, 3), 2); // after list (= before Bye)
+      expect(
+        markerGapIndexForNodeIndex(doc, 3),
+        2,
+      ); // after list (= before Bye)
       expect(markerGapIndexForNodeIndex(doc, 4), 3); // end
     });
 
@@ -170,8 +208,7 @@ Outro''';
     test('SPACER n expands to that many empty paragraphs', () {
       // Agent apply used to merge two blanks into n="2"; load must not
       // collapse that back to a single empty line.
-      final stored =
-          '${DocumentTextCodec.header}\nA\n\n[SPACER n="2"]\n\nB';
+      final stored = '${DocumentTextCodec.header}\nA\n\n[SPACER n="2"]\n\nB';
       final doc = markerTextToMutableDocument(stored);
       expect(doc.nodeCount, 4);
       expect((doc.getNodeAt(0) as ParagraphNode).text.toPlainText(), 'A');
@@ -182,10 +219,7 @@ Outro''';
       final out = DocumentTextCodec.stripHeader(
         mutableDocumentToMarkerText(doc),
       );
-      expect(
-        out,
-        'A\n\n[SPACER n="1"]\n\n[SPACER n="1"]\n\nB',
-      );
+      expect(out, 'A\n\n[SPACER n="1"]\n\n[SPACER n="1"]\n\nB');
     });
 
     test('blank lines at the end of a file survive the save', () {

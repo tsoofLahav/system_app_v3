@@ -24,7 +24,7 @@ from infrastructure.ai_provider.openai_service import (
     function_calls_from_response,
     output_text_from_response,
 )
-from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool
+from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool, workspace_tools
 from features.ai_actions.services.write_tools import WRITE_TOOL_NAMES, compute_diff
 from features.change_review.pending_reviews import upsert_pending_from_proposals
 from features.change_review.lifecycle import capture_drafts
@@ -117,6 +117,7 @@ def run_agent(
     # First message still shows topic/file context from the client; tools use workspace.
     first_input = _first_turn_input(prompt=prompt, scope=scope, hints={**hints, "apply_mode": apply_mode})
     scope["_draft_file_ids"] = set()
+    scope["_automation_run"] = not commit
     # Scheduled runs own the outer transaction and carry resolved restrictions.
     if not commit and ("topic_ids" in scope or "file_ids" in scope):
         scope["_board_topics"] = [] if scope.get("file_ids") else scope.get("topic_ids", [])
@@ -179,6 +180,7 @@ def run_agent(
                     isinstance(result, dict)
                     and (
                         result.get("guide_review_id") or result.get("board_review_id")
+                        or result_tool in workspace_tools.WRITES
                         or result_tool in BOARD_WRITES
                         or result_tool in WRITE_TOOL_NAMES
                         or name in WRITE_TOOL_NAMES
@@ -273,7 +275,8 @@ def run_agent(
                 "applied": False, "pending_review_ids": []}
 
     pending_ids: list[int] = []
-    if apply_mode == "review" and proposed_changes:
+    review_changes = [c for c in proposed_changes if apply_mode == "review" or c.get("required_review")]
+    if review_changes:
         pending_transaction = db.session.begin_nested()
         try:
             import uuid
@@ -283,7 +286,7 @@ def run_agent(
                 workspace_id=int(workspace_id),
                 run_key=str(run_key),
                 proposed_changes=[
-                    c for c in proposed_changes if isinstance(c, dict) and not c.get("board_review_id") and not c.get("guide_review_id")
+                    c for c in review_changes if isinstance(c, dict) and not c.get("board_review_id") and not c.get("guide_review_id")
                 ],
             )
             pending_transaction.commit()

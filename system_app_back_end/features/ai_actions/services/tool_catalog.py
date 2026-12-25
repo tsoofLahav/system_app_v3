@@ -491,6 +491,10 @@ TOOL_DEFS: list[dict[str, Any]] = [
 ]
 
 
+from . import workspace_tools
+workspace_tools.extend(TOOL_DEFS)
+
+
 def _optional_id(value: Any) -> int | None:
     try:
         n = int(value)
@@ -509,6 +513,8 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
     if type(workspace_id) is not int or workspace_id < 1:
         return {"tool": name, "error": "workspace_id missing from run"}
     scope = {**(scope or {}), "workspace_id": workspace_id}
+    if workspace_tools.handles(name, args) or (apply_mode=="review" and workspace_tools.legacy(name,args)):
+        return workspace_tools.invoke(name, args, workspace_id, apply_mode, scope)
     if name in guide_tools.READ_NAMES | guide_tools.WRITE_NAMES:
         return guide_tools.invoke(name, args, workspace_id, apply_mode, "_board_topics" in scope)
     if name in board_tools.SCHEMAS:
@@ -566,6 +572,7 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
 
         return {
             "section": str(args.get("section") or "all"),
+            "catalog": [item["name"] for item in TOOL_DEFS],
             "content": load_reference_section(str(args.get("section") or "all")),
         }
     if name == "create_file":

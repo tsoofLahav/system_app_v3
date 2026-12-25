@@ -61,6 +61,24 @@ class GuideStore extends ChangeNotifier {
 
   Future<void> after(String key) async {
     await refresh();
+    if (!closed && key.startsWith('operation:')) {
+      final kind = {
+        'manage_ai_actions': 'action',
+        'manage_automations': 'automation',
+        'manage_topic_types': 'type',
+        'create_topic_type': 'type',
+      }[key.split(':').last];
+      if (kind != null) {
+        try {
+          await sync(kind);
+        } catch (_) {
+          if (!closed) {
+            failed = true;
+            notifyListeners();
+          }
+        }
+      }
+    }
     if (!closed && key.endsWith(':purpose')) {
       try {
         await sync(key.split(':')[1]);

@@ -43,7 +43,10 @@ def create_app():
 
     @app.route("/health", methods=["GET"])
     def health():
-        return jsonify({"status": "ok"})
+        from features.ai_actions.services.tool_catalog import TOOL_DEFS
+        response = jsonify({"status": "ok"})
+        response.headers["X-System-Tool-Count"] = str(len(TOOL_DEFS))
+        return response
 
     @app.before_request
     def _sync_agent_prompt_once():

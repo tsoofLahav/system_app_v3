@@ -76,10 +76,18 @@ def create_topic():
 
 @topics_bp.route("/topics/<int:topic_id>", methods=["PATCH"])
 def update_topic(topic_id):
+    result = apply_update_topic(topic_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_topic(topic_id, data):
     topic = get_or_404(Topic, topic_id)
     if is_system_topic(topic):
         return jsonify({"error": "system topics cannot be edited"}), 400
-    data = request.get_json(silent=True) or {}
     if is_home_topic(topic) and any(
         key in data for key in ("name", "icon", "color", "topic_type_id", "archived_at", "tag_ids")
     ):
@@ -98,7 +106,6 @@ def update_topic(topic_id):
         try:
             topic_operations.set_topic_type(topic, data["topic_type_id"])
         except (ValueError, TypeError) as error:
-            db.session.rollback()
             return jsonify({"error": str(error)}), getattr(error, "status", 400)
 
     if "tag_ids" in data:
@@ -110,7 +117,7 @@ def update_topic(topic_id):
                 EntityTag(tag_id=int(tag_id), entity_type="topic", entity_id=topic.id)
             )
 
-    db.session.commit()
+    db.session.flush()
     result = topic.to_dict()
     result["tags"] = _tags_for_topic(topic.id)
     return jsonify(result)
@@ -118,6 +125,13 @@ def update_topic(topic_id):
 
 @topics_bp.route("/topics/<int:topic_id>/archive", methods=["POST"])
 def archive_topic(topic_id):
+    result = apply_archive_topic(topic_id)
+    if not isinstance(result, tuple):
+        db.session.commit()
+    return result
+
+
+def apply_archive_topic(topic_id):
     topic = get_or_404(Topic, topic_id)
     if is_home_topic(topic) or is_system_topic(topic) or topic.is_template:
         return jsonify({"error": "cannot archive this topic"}), 400
@@ -126,7 +140,7 @@ def archive_topic(topic_id):
     topic.archived_at = topic.archived_at or datetime.utcnow()
     for file in File.query.filter_by(topic_id=topic.id, archived_at=None).all():
         archive_file(file, when=topic.archived_at)
-    db.session.commit()
+    db.session.flush()
     return jsonify(topic.to_dict())
 
 

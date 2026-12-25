@@ -223,7 +223,7 @@ def test_clean_duration_end_recycles_tasks():
 
 
 def test_patch_clears_window_when_clock_changes():
-    source = inspect.getsource(automations_routes.update_automation)
+    source = inspect.getsource(automations_routes.apply_update_automation)
     assert "clock_changed" in source
     assert "clear_section_window_state" in source
 

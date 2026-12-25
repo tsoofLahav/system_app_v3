@@ -36,7 +36,15 @@ def get_view(view_id):
 
 @views_bp.route("/views", methods=["POST"])
 def create_view():
-    data = request.get_json(silent=True) or {}
+    result = apply_create_view(request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_create_view(data):
     if not data.get("name"):
         return jsonify({"error": "name is required"}), 400
     workspace_id = data.get("workspace_id") or default_workspace_id()
@@ -49,14 +57,22 @@ def create_view():
         order_index=data.get("order_index", 0),
     )
     db.session.add(view)
-    db.session.commit()
+    db.session.flush()
     return jsonify(view.to_dict()), 201
 
 
 @views_bp.route("/views/<int:view_id>", methods=["PATCH"])
 def update_view(view_id):
+    result = apply_update_view(view_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_view(view_id, data):
     view = get_or_404(View, view_id)
-    data = request.get_json(silent=True) or {}
     apply_updates(
         view,
         data,
@@ -67,7 +83,7 @@ def update_view(view_id):
         from features.automations.services.section_windows import ensure_section_windows
 
         ensure_section_windows(view.workspace_id)
-    db.session.commit()
+    db.session.flush()
     return jsonify(view.to_dict())
 
 
@@ -244,8 +260,14 @@ def replace_memberships(view_id):
 
 @views_bp.route("/views/<int:view_id>/memberships", methods=["PATCH"])
 def patch_memberships(view_id):
+    result = apply_patch_memberships(view_id, request.get_json(silent=True) or {})
+    if not isinstance(result, tuple):
+        db.session.commit()
+    return result
+
+
+def apply_patch_memberships(view_id, data):
     View.query.filter_by(id=view_id).with_for_update().first_or_404()
-    data = request.get_json(silent=True) or {}
     changes = data.get("changes", [])
     allowed = {"order_index", "topic_order_index", "section_name", "section_flag", "topic_key"}
     rows = ViewTaskMembership.query.filter_by(view_id=view_id).order_by(
@@ -262,5 +284,5 @@ def patch_memberships(view_id):
         row = by_task[change["task_id"]]
         for key, value in change["patch"].items():
             setattr(row, key, value)
-    db.session.commit()
+    db.session.flush()
     return list_memberships(view_id)

@@ -95,7 +95,15 @@ def list_pending_clears():
 
 @automations_bp.route("/automations", methods=["POST"])
 def create_automation():
-    data = request.get_json(silent=True) or {}
+    result = apply_create_automation(request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_create_automation(data):
     kind = _kind_of(data)
     name = str(data.get("name") or "").strip()
     name_he = str(data.get("name_he") or "").strip()
@@ -132,17 +140,24 @@ def create_automation():
         if kind == KIND_SECTION_WINDOW:
             sync_linked_schedules(row)
     except ValueError as error:
-        db.session.rollback()
         return jsonify({"error": str(error)}), 400
     set_purpose(row, data, create=True)
-    db.session.commit()
+    db.session.flush()
     return jsonify(enrich_automation(row)), 201
 
 
 @automations_bp.route("/automations/<int:automation_id>", methods=["PATCH"])
 def update_automation(automation_id):
+    result = apply_update_automation(automation_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_automation(automation_id, data):
     row = get_or_404(Automation, automation_id)
-    data = request.get_json(silent=True) or {}
     set_purpose(row, data)
     if "steps" in data:
         try:
@@ -201,9 +216,8 @@ def update_automation(automation_id):
                 clear_section_window_state(row)
             sync_linked_schedules(row)
     except ValueError as error:
-        db.session.rollback()
         return jsonify({"error": str(error)}), 400
-    db.session.commit()
+    db.session.flush()
     return jsonify(enrich_automation(row))
 
 
@@ -217,15 +231,23 @@ def delete_automation(automation_id):
 
 @automations_bp.route("/automations/<int:automation_id>/run", methods=["POST"])
 def run_automation_now(automation_id):
+    result = apply_run_automation_now(automation_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_run_automation_now(automation_id, data):
     """Run it this second, on its own stored scope — the same thing the clock
     would do, so testing an automation shows what it will really do."""
     automation = get_or_404(Automation, automation_id)
-    data = request.get_json(silent=True) or {}
     user_input = data.get("user_input") or automation.pending_user_input
     run = run_automation(
         automation, trigger_source="manual", user_input=user_input
     )
-    db.session.commit()
+    db.session.flush()
     return jsonify({"run": run.to_dict()})
 
 

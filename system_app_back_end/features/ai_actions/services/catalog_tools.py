@@ -38,7 +38,8 @@ CATALOG_TOOL_NAMES = frozenset(tool["name"] for tool in CATALOG_TOOL_DEFS)
 def _topic_summary(topic):
     type_id = topic.topic_type_id
     type_info = catalog.workspace_type(topic.workspace_id, type_id).to_dict() if type_id else None
-    return {"id": topic.id, "name": topic.name, "topic_type": type_info}
+    from features.catalog.topics_routes import _tags_for_topic
+    return {**topic.to_dict(), "tags": _tags_for_topic(topic.id), "topic_type": type_info}
 
 
 def run_catalog_tool(tool, args, workspace_id, mode, *, draft=False):

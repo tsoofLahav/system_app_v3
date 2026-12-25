@@ -82,7 +82,7 @@ def _resolve_task(
         task = db.session.get(Task, int(task_id))
         if task is None or task.archived_at is not None:
             return None, {"error": "task not found", "tool": "views"}
-        if workspace_id_for_task(task) not in (None, workspace_id):
+        if workspace_id_for_task(task) != workspace_id:
             return None, {"error": "task out of workspace", "tool": "views"}
         return task, None
 

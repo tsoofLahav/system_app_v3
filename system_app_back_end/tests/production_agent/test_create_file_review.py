@@ -65,7 +65,8 @@ def test_review_draft_can_be_filled_and_accepted_once(database):
         result = runner.run_agent(prompt="Split it out", workspace_id=1, scope={}, apply_mode="review")
 
     assert result["status"] == "ok"
-    assert Topic.query.filter_by(name="Catalog change").one()
+    assert not Topic.query.filter_by(name="Catalog change").count()
+    assert result["guide_review_ids"]
     assert File.query.filter_by(name="Split A").count() == 0
     review_id, = result["lifecycle_review_ids"]
     review = db.session.get(AgentPendingReview, review_id)

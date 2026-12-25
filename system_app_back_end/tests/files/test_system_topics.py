@@ -23,7 +23,7 @@ def test_ensure_reports_topic_is_system():
 
 
 def test_routes_block_system_topic_edits():
-    patch = inspect.getsource(topics_routes.update_topic)
+    patch = inspect.getsource(topics_routes.apply_update_topic)
     delete = inspect.getsource(topics_routes.delete_topic)
     listing = inspect.getsource(topics_routes.list_topics)
     assert "system topics cannot be edited" in patch

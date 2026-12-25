@@ -31,3 +31,7 @@ Archiving a topic detaches information windows. Their text and independent color
 ## System guide
 
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
+
+## Agent workspace tools
+
+Workspace tools reuse topic mutations and hidden templates. Template edits target stable file IDs and slots for future topics only.

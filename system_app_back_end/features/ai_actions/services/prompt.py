@@ -127,6 +127,14 @@ def sync_prompt_from_file(workspace_id: int, *, overwrite: bool = False) -> Agen
     config = ensure_agent_config(workspace_id, seed_from_file=False)
     if overwrite or not (config.system_prompt or "").strip():
         config.system_prompt = load_prompt_file()
+        # Upgrade only exact historical defaults, preserving custom lists.
+        from .workspace_tools import NAMES
+        from features.information_boards import tools as boards
+        from features.system_guide import tools as guide
+        previous = set(DEFAULT_TOOL_ALLOWLIST) - NAMES
+        initial = previous - boards.READ_NAMES - boards.WRITE_NAMES - guide.READ_NAMES - guide.WRITE_NAMES
+        if set(config.tool_allowlist or []) in (initial, previous):
+            config.tool_allowlist = list(DEFAULT_TOOL_ALLOWLIST)
         db.session.flush()
     return config
 

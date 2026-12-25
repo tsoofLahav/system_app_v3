@@ -24,6 +24,7 @@ def build_open_file_payload(file: File) -> dict[str, Any]:
     )
     return {
         "id": file.id,
+        "base_revision": file.content_revision,
         "name": file.name,
         "topic_id": file.topic_id,
         "topic": _topic_name(file.topic_id),
@@ -56,6 +57,10 @@ def _topic_type_name(topic_id: int | None) -> str:
     return (row.name if row else "") or ""
 
 
+def _workspace(file_id):
+    return db.session.get(Topic, db.session.get(File, file_id).topic_id).workspace_id
+
+
 def _object_extras(
     file_id: int,
     objects_by_id: dict[int, dict[str, Any]],
@@ -64,6 +69,10 @@ def _object_extras(
     extras: list[dict[str, Any]] = []
     for object_id, obj in objects_by_id.items():
         obj_type = obj.get("type")
+        if obj_type == "task_list" and obj.get("tasks"):
+            from .workspace_tools import list_tasks
+            extras.append(dict(object_id=object_id, type=obj_type,
+                               tasks=list_tasks(_workspace(file_id), {"object_id":object_id})))
         if obj_type == "info":
             entry = _info_extra(object_id, obj)
             if entry:

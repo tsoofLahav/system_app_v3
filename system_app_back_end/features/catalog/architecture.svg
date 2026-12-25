@@ -9,4 +9,5 @@
   </g>
 <desc>Archiving a topic detaches information windows. Their text and independent colors survive.</desc>
 <desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
+<desc>Workspace tools reuse topic mutations and hidden templates. Template edits target stable file IDs and slots for future topics only.</desc>
 </svg>

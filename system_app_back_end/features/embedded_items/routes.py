@@ -172,8 +172,16 @@ def get_object(object_id):
 
 @objects_bp.route("/objects/<int:object_id>", methods=["PATCH"])
 def update_object(object_id):
+    result = apply_update_object(object_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_object(object_id, data):
     embed = get_or_404(ObjectEmbed, object_id)
-    data = request.get_json(silent=True) or {}
     if "sort_key" in data:
         embed.sort_key = data["sort_key"]
     if "anchor" in data:
@@ -190,7 +198,7 @@ def update_object(object_id):
             embed.payload = normalize_table_payload(payload)
         else:
             embed.payload = payload
-    db.session.commit()
+    db.session.flush()
     return jsonify(_resolve_embed(embed))
 
 

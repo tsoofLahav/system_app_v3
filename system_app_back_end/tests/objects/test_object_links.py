@@ -82,7 +82,7 @@ def test_info_host_description_does_not_write_related():
 
 
 def test_patch_allows_info_payload():
-    source = inspect.getsource(object_routes.update_object)
+    source = inspect.getsource(object_routes.apply_update_object)
     assert 'embed.type in {"image", "table", "info"}' in source
 
 

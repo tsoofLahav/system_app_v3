@@ -40,8 +40,16 @@ def list_tasks():
 
 @tasks_bp.route("/tasks/<int:task_id>", methods=["PATCH"])
 def update_task(task_id):
+    result = apply_update_task(task_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_update_task(task_id, data):
     task = Task.query.filter_by(id=task_id).populate_existing().first_or_404()
-    data = request.get_json(silent=True) or {}
     if "base_revision" in data and data["base_revision"] != task.revision:
         return jsonify({"error": "revision conflict", "task": task.to_dict()}), 409
     apply_updates(
@@ -63,7 +71,7 @@ def update_task(task_id):
         from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
 
         sync_inner_tasks_from_outer(task)
-    db.session.commit()
+    db.session.flush()
     return jsonify(task.to_dict())
 
 
@@ -204,14 +212,22 @@ def delete_task_description_link(task_id, link_id):
 
 @tasks_bp.route("/tasks/<int:task_id>/skip", methods=["POST"])
 def skip_task(task_id):
+    result = apply_skip_task(task_id, request.get_json(silent=True) or {})
+    if isinstance(result, tuple) and result[1] >= 400:
+        db.session.rollback()
+    else:
+        db.session.commit()
+    return result
+
+
+def apply_skip_task(task_id, data, *, workspace_id=None):
     from infrastructure.persistence.models import Automation
     from features.automations.services.section_windows import (
         window_is_open, section_name_for_key, close_expired_section_windows)
     from features.tasks.services.skipped_tasks import record_skip
     from infrastructure.persistence.models import View
-    data = request.get_json(silent=True) or {}
     window = Automation.query.filter_by(id=data.get("automation_id"),
-        workspace_id=default_workspace_id(), kind="section_window").with_for_update().populate_existing().first_or_404()
+        workspace_id=workspace_id or default_workspace_id(), kind="section_window").with_for_update().populate_existing().first_or_404()
     task = get_or_404(Task, task_id)
     view = db.session.get(View, window.view_id)
     name = section_name_for_key(view.layout_config, window.section_key) if view else ""
@@ -227,5 +243,5 @@ def skip_task(task_id):
         raise ValueError("Only active tasks can be skipped")
     record_skip(task, window, name)
     close_expired_section_windows(window.workspace_id)
-    db.session.commit()
+    db.session.flush()
     return jsonify(task.to_dict())

@@ -11,7 +11,7 @@ def call(name, mode="review", /, **args):
 
 
 def test_adapter_browses_and_writes_through_shared_catalog(database):
-    assert len({schema["name"] for schema in TOOL_DEFS}) == 37
+    assert len({schema["name"] for schema in TOOL_DEFS}) == len(TOOL_DEFS)
     db.session.add_all([Workspace(id=2, name="Other"),
                         Topic(id=2, workspace_id=2, name="Other notes"),
                         Topic(id=3, workspace_id=1, name="Home")])
@@ -21,17 +21,17 @@ def test_adapter_browses_and_writes_through_shared_catalog(database):
     assert not preview["applied"]
     assert Topic.query.filter_by(name="Preview").count() == 0
 
-    result = call("create_topic_type", name="Projects", name_he="פרויקטים")
+    result = call("create_topic_type", "direct_apply", name="Projects", name_he="פרויקטים")
     type_id = result["topic_type"]["id"]
-    assert call("create_topic_type", name="Projects", name_he="עבודה").get("error")
-    assert call("set_topic_type", topic_id=3, topic_type_id=type_id).get("error")
+    assert call("create_topic_type", "direct_apply", name="Projects", name_he="עבודה").get("error")
+    assert call("set_topic_type", "direct_apply", topic_id=3, topic_type_id=type_id).get("error")
     assert call("open_topic", topic_id=2).get("error")
 
     topic_type = db.session.get(Topic, 1)
     topic_type.is_template = True
     from infrastructure.persistence.models import TopicType
     db.session.get(TopicType, type_id).template_topic_id = topic_type.id
-    created = call("create_topic", name="New Project", topic_type_id=type_id)
+    created = call("create_topic", "direct_apply", name="New Project", topic_type_id=type_id)
     topic_id = created["topic"]["id"]
     assert call("open_topic", topic_id=topic_id)["files"][0]["name"] == "Source"
     assert call("find_topic", name="project")["topics"][0]["id"] == topic_id

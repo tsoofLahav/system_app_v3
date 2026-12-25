@@ -16,16 +16,16 @@ def test_ai_action_has_hebrew_name_and_topic_scope():
 
 
 def test_create_ai_action_requires_both_names():
-    source = inspect.getsource(action_routes.create_ai_action)
+    source = inspect.getsource(action_routes.apply_create_ai_action)
     assert "name and name_he are required" in source
-    patch = inspect.getsource(action_routes.update_ai_action)
+    patch = inspect.getsource(action_routes.apply_update_ai_action)
     assert "name and name_he are required" in patch
 
 
 def test_a_topic_may_only_have_two_specific_actions():
-    source = inspect.getsource(action_routes.create_ai_action)
+    source = inspect.getsource(action_routes.apply_create_ai_action)
     assert "this topic already has 2 specific actions" in source
-    patch = inspect.getsource(action_routes.update_ai_action)
+    patch = inspect.getsource(action_routes.apply_update_ai_action)
     assert "this topic already has 2 specific actions" in patch
 
 
@@ -43,7 +43,7 @@ def test_automation_has_hebrew_name():
 
 
 def test_create_automation_requires_both_names():
-    source = inspect.getsource(automation_routes.create_automation)
+    source = inspect.getsource(automation_routes.apply_create_automation)
     assert "name and name_he are required" in source
-    patch = inspect.getsource(automation_routes.update_automation)
+    patch = inspect.getsource(automation_routes.apply_update_automation)
     assert "name and name_he are required" in patch
