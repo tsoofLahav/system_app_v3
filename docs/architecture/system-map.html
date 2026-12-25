@@ -117,7 +117,7 @@ unit('be_app',"Flask Composition",'assembly',"Application startup, route registr
 ];
 const layers = [['product','Product'],['infra','Infrastructure'],['assembly','Composition']];
 const contracts = [
-['fl_guide','be_guide',"System guide","Seven virtual documents combine live configuration and approved guidance. Purpose revisions are shared with configuration forms.",be('features/system_guide/routes.py')],
+['fl_guide','be_guide',"System guide","Flutter splits the structure section by topic type and saves inline edits against the seven API sections. Purpose revisions are shared with configuration forms.",be('features/system_guide/routes.py')],
 ['fl_automations','be_automations',"Input and run submission","The client reads versioned fields and sends answers with a submission ID. The server validates, records and queues the run.",be('features/automations/input/routes.py')],
 ['fl_ai','be_ai',"Saved AI actions","Flutter edits saved action definitions, including input requirements. Automation steps can reference those definitions.",be('features/ai_actions/routes/ai_actions.py')],
 ['fl_editor','be_documents',"Versioned document access","Flutter maintains the draft and merges changes. Flask checks the base revision and reports conflicts.",be('features/documents/routes/files.py')],

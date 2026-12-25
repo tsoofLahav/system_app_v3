@@ -320,4 +320,4 @@ Home accepts sidebar task views and information boards through drag or the item 
 
 ## System guide
 
-System opens a fixed guide under Home. Switching screens preserves the normal navigation save barrier.
+System opens a fixed guide under Home. Desktop browse and layout controls use the bottom bar and guide state. Switching screens preserves the normal navigation save barrier.

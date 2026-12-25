@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../app/layout/file_layouts.dart';
 import '../../infrastructure/http/api_service.dart';
 
 class GuideStore extends ChangeNotifier {
@@ -7,7 +8,20 @@ class GuideStore extends ChangeNotifier {
   final Future<void> Function(String) sync;
   Map<String, dynamic> docs = {};
   List<dynamic> reviews = [];
+  String layout = FileLayouts.split;
+  bool browsing = false;
   VoidCallback? toggleBrowse;
+  void setLayout(String value) {
+    layout = value;
+    browsing = false;
+    notifyListeners();
+  }
+
+  void setBrowsing(bool value) {
+    browsing = value;
+    notifyListeners();
+  }
+
   bool failed = false, closed = false;
   int version = 0;
   Future<void> refresh() async {

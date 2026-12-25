@@ -1,3 +1,5 @@
+import '../../app/shell/app_bottom_bar.dart';
+import '../../infrastructure/ui/glass_surface.dart';
 import '../automations/schedule_format.dart';
 import 'package:flutter/material.dart';
 import '../../app/app_state.dart';
@@ -114,10 +116,43 @@ class _GuideState extends State<SystemGuidePage> {
   String title(String k) => titles[k]![he ? 1 : 0];
   String name(Map m) =>
       he && (m['name_he'] ?? '') != '' ? m['name_he'] : m['name'] ?? '';
+  final contents = GlobalKey<PopupMenuButtonState<String>>();
   final pager = PageController();
   int start = 0;
-  String layout = FileLayouts.split;
-  bool browsing = false;
+  String get layout => store.layout;
+  bool get browsing => store.browsing;
+  final drafts = <String, _Draft>{};
+  final pages = <String, List>{};
+  final headings = <String, String>{};
+
+  void projectDocuments() {
+    pages.clear();
+    headings.clear();
+    for (final key in titles.keys) {
+      final rows = store.docs[key] as List? ?? [];
+      if (key != 'structure' || rows.isEmpty) {
+        pages[key] = rows;
+        headings[key] = title(key);
+        continue;
+      }
+      for (final row in rows) {
+        final type = row['kind'] == 'type'
+            ? 'type:${row['id']}'
+            : (row['refs'] as List? ?? [])
+                  .whereType<String>()
+                  .where((r) => r.startsWith('type:'))
+                  .firstOrNull;
+        final id = 'structure:${type ?? 'untyped'}';
+        (pages[id] ??= []).add(row);
+        if (row['kind'] == 'type') {
+          headings[id] = '${title(key)} · ${name(row)}';
+        } else {
+          headings[id] ??= '${title(key)} · ${t("Untyped", "ללא סוג")}';
+        }
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -127,13 +162,17 @@ class _GuideState extends State<SystemGuidePage> {
   @override
   void dispose() {
     store.toggleBrowse = null;
+    store.browsing = false;
+    for (final draft in drafts.values) {
+      draft.dispose();
+    }
     pager.dispose();
     super.dispose();
   }
 
   void toggle() {
     if (!widget.phone && layout != FileLayouts.grid && mounted) {
-      setState(() => browsing = !browsing);
+      store.setBrowsing(!browsing);
     }
   }
 
@@ -173,10 +212,11 @@ class _GuideState extends State<SystemGuidePage> {
       if (key.endsWith('topic_id')) {
         return app.allTopics.where((a) => a.id == x).firstOrNull?.name ?? '#$x';
       }
-      for (final items in store.docs.values)
+      for (final items in store.docs.values) {
         for (final item in items) {
           if (item['id'] == x && item['kind'] == kind) return name(item);
         }
+      }
     }
     if (x is String &&
         heLabels.containsKey(x) &&
@@ -186,73 +226,85 @@ class _GuideState extends State<SystemGuidePage> {
     return x.toString();
   }
 
-  Future<void> edit(Map e) async {
-    final purpose =
-        e['field'] == 'purpose' &&
-        ['types', 'actions', 'automations'].contains(e['key'].split(':').first);
-    final c = SpanTextEditingController(
-      text: e['text'],
-      spans: ((e['metadata']?['spans'] as List?) ?? [])
-          .cast<Map<String, dynamic>>(),
-    );
-    bool busy = false;
-    String? error;
-    await showAppDialog<void>(
-      context: context,
-      isDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AppAdaptiveDialogShell(
-          title: Text(label(e['field'])),
-          actions: [
-            TextButton(
-              onPressed: busy ? null : () => Navigator.pop(ctx),
-              child: Text(app.strings['cancel']),
-            ),
-            TextButton(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      set(() => busy = true);
-                      try {
-                        await store.save(e, c.text, purpose ? [] : c.spans);
-                        await whenKeyboardIdle();
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      } catch (_) {
-                        if (ctx.mounted) {
-                          set(() {
-                            busy = false;
-                            error = t(
-                              'Could not save. Copy your draft and reopen to check for changes.',
-                              'השמירה נכשלה. ניתן להעתיק את הטיוטה ולפתוח שוב לבדיקת שינויים.',
-                            );
-                          });
-                        }
-                      }
-                    },
-              child: Text(app.strings['save']),
-            ),
-          ],
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (error != null) Text(error!),
-              IgnorePointer(
-                ignoring: busy,
-                child: purpose
-                    ? TextField(controller: c, minLines: 3, maxLines: 7)
-                    : DialogFormattedField(
-                        controller: c,
-                        strings: app.strings,
-                        minLines: 4,
-                        maxLines: 9,
-                      ),
+  void edit(Map entry) {
+    final draft = _Draft(entry);
+    setState(() => drafts[entry['key']] = draft);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && draft.focus.context != null) draft.focus.requestFocus();
+    });
+  }
+
+  Future<void> finish(_Draft draft, bool save) async {
+    if (draft.busy) return;
+    draft.focus.unfocus();
+    setState(() => draft.busy = true);
+    if (save) {
+      try {
+        await store.save(
+          draft.entry,
+          draft.controller.text,
+          draft.plain ? [] : draft.controller.spans,
+        );
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            draft.busy = false;
+            draft.failed = true;
+          });
+        }
+        return;
+      }
+    }
+    await whenKeyboardIdle();
+    if (!mounted) return;
+    setState(() => drafts.remove(draft.entry['key']));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      draft.dispose();
+    });
+  }
+
+  Widget editor(_Draft draft) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AbsorbPointer(
+        absorbing: draft.busy,
+        child: draft.plain
+            ? TextField(
+                controller: draft.controller,
+                focusNode: draft.focus,
+                minLines: 2,
+                maxLines: 7,
+              )
+            : DialogFormattedField(
+                controller: draft.controller,
+                focusNode: draft.focus,
+                strings: app.strings,
+                minLines: 2,
+                maxLines: 9,
               ),
-            ],
+      ),
+      if (draft.failed)
+        Text(
+          t(
+            'Save failed. Copy your draft before cancelling to check for changes.',
+            'השמירה נכשלה. לפני ביטול ובדיקת שינויים כדאי להעתיק את הטיוטה.',
           ),
         ),
+      Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          TextButton(
+            onPressed: draft.busy ? null : () => finish(draft, false),
+            child: Text(app.strings['cancel']),
+          ),
+          TextButton(
+            onPressed: draft.busy ? null : () => finish(draft, true),
+            child: Text(app.strings['save']),
+          ),
+        ],
       ),
-    );
-  }
+    ],
+  );
 
   Future<void> reviews() async {
     for (final r in List.of(store.reviews)) {
@@ -318,8 +370,8 @@ class _GuideState extends State<SystemGuidePage> {
   }
 
   Widget pane(int index, {bool preview = false}) {
-    final doc = titles.keys.elementAt(index);
-    final items = store.docs[doc] as List? ?? [];
+    final doc = pages.keys.elementAt(index);
+    final items = pages[doc]!;
     return IgnorePointer(
       ignoring: preview,
       child: NoteCard(
@@ -329,7 +381,7 @@ class _GuideState extends State<SystemGuidePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title(doc), style: AppTypography.noteTitleStyle),
+              Text(headings[doc]!, style: AppTypography.noteTitleStyle),
               const Divider(),
               Expanded(
                 child: ListView(
@@ -342,7 +394,9 @@ class _GuideState extends State<SystemGuidePage> {
                         t('Nothing configured yet', 'עדיין אין פריטים מוגדרים'),
                       ),
                     for (final item in items) ...[
-                      if (name(item).isNotEmpty)
+                      if (name(item).isNotEmpty &&
+                          !(doc.startsWith("structure:") &&
+                              item["kind"] == "type"))
                         Text(
                           [
                             if (doc == 'views')
@@ -372,7 +426,9 @@ class _GuideState extends State<SystemGuidePage> {
                             borderRadius: BorderRadius.circular(10),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(10),
-                              onTap: () => edit(e),
+                              onTap: drafts.containsKey(e["key"])
+                                  ? null
+                                  : () => edit(e),
                               child: Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Column(
@@ -387,13 +443,18 @@ class _GuideState extends State<SystemGuidePage> {
                                             style: AppTypography.metaStyle,
                                           ),
                                         ),
-                                        const Icon(
-                                          Icons.edit_outlined,
-                                          size: 15,
-                                        ),
+                                        if (!drafts.containsKey(e["key"]))
+                                          const Icon(
+                                            Icons.edit_outlined,
+                                            size: 15,
+                                          ),
                                       ],
                                     ),
-                                    if (e['text'] != '') _RichNote(e),
+                                    if (!preview &&
+                                        drafts.containsKey(e['key']))
+                                      editor(drafts[e['key']]!)
+                                    else if (e['text'] != '')
+                                      _RichNote(e),
                                   ],
                                 ),
                               ),
@@ -416,11 +477,13 @@ class _GuideState extends State<SystemGuidePage> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
+      projectDocuments();
+      final count = pages.length;
       final def = FileLayouts.byId(layout);
       final hero = layout == FileLayouts.hero;
       final first = hero ? 1 : 0;
-      final cap = def.fixedCapacity ?? 7;
-      final at = start.clamp(first, 7 - cap + first);
+      final cap = def.fixedCapacity ?? count;
+      final at = start.clamp(first, count - cap + first);
       Widget canvas() {
         if (store.docs.isEmpty) {
           return Center(
@@ -435,7 +498,7 @@ class _GuideState extends State<SystemGuidePage> {
         if (widget.phone) {
           return PageView.builder(
             controller: pager,
-            itemCount: 7,
+            itemCount: count,
             itemBuilder: (_, i) => pane(i),
           );
         }
@@ -443,14 +506,14 @@ class _GuideState extends State<SystemGuidePage> {
           final strip = FileBrowseSurface(
             vertical: hero,
             capacity: hero ? 2 : cap,
-            length: 7 - first,
+            length: count - first,
             initial: at - first,
             builder: (_, i) => pane(i + first, preview: true),
             onVisible: (_) {},
             onCancel: toggle,
             onPin: (i) => setState(() {
-              browsing = false;
               start = i + first;
+              store.setBrowsing(false);
             }),
           );
           return hero ? FileLayouts.heroWithSide(pane(0), strip) : strip;
@@ -498,63 +561,40 @@ class _GuideState extends State<SystemGuidePage> {
                         icon: const Icon(Icons.rate_review_outlined),
                       ),
                     ),
-                  if (!widget.phone) ...[
-                    if (layout != FileLayouts.grid)
-                      IconButton(
-                        isSelected: browsing,
-                        tooltip: t('Browse files', 'גלילה בין מסמכים'),
-                        onPressed: toggle,
-                        icon: const Icon(Icons.swap_horiz),
-                      ),
+                  if (store.docs.isNotEmpty)
                     PopupMenuButton<String>(
-                      icon: const Icon(Icons.view_column_outlined),
-                      onSelected: (v) => setState(() {
-                        layout = v;
-                        browsing = false;
-                        start = 0;
-                      }),
+                      key: contents,
+                      tooltip: t('Contents', 'תוכן העניינים'),
+                      onSelected: (key) {
+                        final i = pages.keys.toList().indexOf(key);
+                        if (i < 0) return;
+                        if (widget.phone) {
+                          pager.jumpToPage(i);
+                          return;
+                        }
+                        start = i;
+                        if (layout == FileLayouts.grid || hero && i == 0) {
+                          store.setLayout(FileLayouts.single);
+                        } else {
+                          store.setBrowsing(false);
+                        }
+                      },
                       itemBuilder: (_) => [
-                        for (final x in FileLayouts.all)
+                        for (final key in pages.keys)
                           PopupMenuItem(
-                            value: x.id,
-                            child: Text(
-                              he
-                                  ? {
-                                          'grid': 'רשת',
-                                          'single': 'מסמך אחד',
-                                          'split': 'שני מסמכים',
-                                          'hero': 'שלושה מסמכים',
-                                        }[x.id] ??
-                                        x.label
-                                  : x.label,
-                            ),
+                            value: key,
+                            child: Text(headings[key]!),
                           ),
                       ],
+                      child: GlassCircleButton(
+                        tooltip: t('Contents', 'תוכן העניינים'),
+                        icon: Icons.list,
+                        onPressed: () =>
+                            contents.currentState?.showButtonMenu(),
+                        size: AppTopicHeaderMetrics.addButtonSize,
+                        iconSize: 20,
+                      ),
                     ),
-                  ],
-                  PopupMenuButton<int>(
-                    icon: const Icon(Icons.list),
-                    onSelected: (i) {
-                      if (widget.phone) {
-                        pager.jumpToPage(i);
-                      } else {
-                        setState(() {
-                          if (layout == FileLayouts.grid || hero && i == 0) {
-                            layout = FileLayouts.single;
-                          }
-                          start = i;
-                          browsing = false;
-                        });
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      for (int i = 0; i < 7; i++)
-                        PopupMenuItem(
-                          value: i,
-                          child: Text(title(titles.keys.elementAt(i))),
-                        ),
-                    ],
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -597,5 +637,29 @@ class _RichNoteState extends State<_RichNote> {
         withComposing: false,
       ),
     );
+  }
+}
+
+class _Draft {
+  _Draft(this.entry)
+    : controller = SpanTextEditingController(
+        text: entry['text'],
+        spans: ((entry['metadata']?['spans'] as List?) ?? [])
+            .cast<Map<String, dynamic>>(),
+      );
+  final Map entry;
+  final SpanTextEditingController controller;
+  final focus = FocusNode();
+  bool busy = false, failed = false;
+  bool get plain =>
+      entry['field'] == 'purpose' &&
+      [
+        'types',
+        'actions',
+        'automations',
+      ].contains(entry['key'].split(':').first);
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
   }
 }

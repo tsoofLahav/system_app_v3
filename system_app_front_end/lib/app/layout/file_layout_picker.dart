@@ -13,7 +13,7 @@ import 'topic_file_slots.dart';
 
 Future<void> showFileLayoutPicker(BuildContext context, AppState state) {
   final topic = state.selectedDetail?.topic;
-  if (topic == null) return Future.value();
+  if (!state.isGuide && topic == null) return Future.value();
 
   return showGeneralDialog<void>(
     context: context,
@@ -21,7 +21,10 @@ Future<void> showFileLayoutPicker(BuildContext context, AppState state) {
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: const Color(0x00000000),
     pageBuilder: (ctx, _, _) {
-      return FileLayoutPicker(state: state, topic: topic);
+      return FileLayoutPicker(
+        state: state,
+        topic: state.isGuide ? null : topic,
+      );
     },
   ).then((_) {
     DocumentEditorRegistry.restoreActiveWritingFocus();
@@ -33,7 +36,7 @@ class FileLayoutPicker extends StatefulWidget {
   const FileLayoutPicker({super.key, required this.state, required this.topic});
 
   final AppState state;
-  final Topic topic;
+  final Topic? topic;
 
   @override
   State<FileLayoutPicker> createState() => _FileLayoutPickerState();
@@ -47,11 +50,17 @@ class _FileLayoutPickerState extends State<FileLayoutPicker> {
   @override
   void initState() {
     super.initState();
+    final topic = widget.topic;
+    if (topic == null) {
+      _enabledIds = FileLayouts.all.map((x) => x.id).toList();
+      _selectedId = widget.state.guide.layout;
+      return;
+    }
     final files = widget.state.selectedDetail?.files ?? const [];
-    final ordered = widget.state.orderedFilesFor(widget.topic, files);
+    final ordered = widget.state.orderedFilesFor(topic, files);
     _enabledIds = enabledLayoutIds(ordered.length);
     _selectedId = effectiveLayoutId(
-      widget.state.layoutFor(widget.topic),
+      widget.state.layoutFor(topic),
       ordered.length,
     );
   }
@@ -63,7 +72,12 @@ class _FileLayoutPickerState extends State<FileLayoutPicker> {
   }
 
   Future<void> _pick(String id) async {
-    await widget.state.setLayoutForTopic(widget.topic, id);
+    final topic = widget.topic;
+    if (topic == null) {
+      widget.state.guide.setLayout(id);
+    } else {
+      await widget.state.setLayoutForTopic(topic, id);
+    }
     if (mounted) Navigator.of(context).pop();
   }
 

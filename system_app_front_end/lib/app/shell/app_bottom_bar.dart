@@ -11,6 +11,7 @@ import '../../infrastructure/ui/confirm_dialog.dart';
 import '../../infrastructure/ui/glass_surface.dart';
 import '../layout/topic_presentation.dart';
 import '../layout/file_layout_picker.dart';
+import '../layout/file_layouts.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../shortcuts/shortcut_catalog.dart';
 import '../../features/ai_actions/ai_running_status.dart';
@@ -87,7 +88,7 @@ class AppBottomBar extends StatelessWidget {
     // appears in the centered group when a document is active.
     return KeepEditorFocus(
       child: ListenableBuilder(
-        listenable: Listenable.merge([state, DocumentEditorRegistry.notifier]),
+        listenable: Listenable.merge([state, state.guide, DocumentEditorRegistry.notifier]),
         builder: (context, _) => _buildBar(context),
       ),
     );
@@ -168,15 +169,15 @@ class AppBottomBar extends StatelessWidget {
               onPressed: () =>
                   showDiagramGraphConfigDialog(context: context, state: state),
             ),
-          if (_showArrange) ...[
-            if (state.canBrowse)
+          if (_showArrange || state.isGuide) ...[
+            if (state.isGuide ? state.guide.layout != FileLayouts.grid : state.canBrowse)
               ListenableBuilder(
                 listenable: state.presentation,
                 builder: (context, _) => _BarIconButton(
                   tooltip: _shortcutTooltip(state, s['browseFiles'], ShortcutActionIds.browseFiles),
                   icon: AppIcons.swap,
-                  active: state.presentation.browsing,
-                  onPressed: () => state.toggleTopicMode(TopicMode.browse),
+                  active: state.isGuide ? state.guide.browsing : state.presentation.browsing,
+                  onPressed: state.isGuide ? () => state.guide.toggleBrowse?.call() : () => state.toggleTopicMode(TopicMode.browse),
                 ),
               ),
             _BarIconButton(
@@ -192,6 +193,8 @@ class AppBottomBar extends StatelessWidget {
                 }
               },
             ),
+          ],
+          if (_showArrange) ...[
             _BarIconButton(
               tooltip: _shortcutTooltip(
                 state,

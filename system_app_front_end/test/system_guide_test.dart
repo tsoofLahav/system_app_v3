@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:system_app_front_end/app/shell/app_bottom_bar.dart';
+import 'package:system_app_front_end/infrastructure/ui/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_app_front_end/app/app_state.dart';
@@ -15,22 +17,44 @@ class _Api extends ApiService {
     return <String, dynamic>{
       'documents': <String, dynamic>{
         for (final key in titles.keys)
-          key: [
-            {
-              'kind': 'workspace',
-              'id': 0,
-              'facts': {'topics': 2},
-              'fields': [
-                {
-                  'key': 'principles:workspace:0:mission',
-                  'field': 'mission',
-                  'revision': 1,
-                  'text': text,
-                  'metadata': {},
-                },
-              ],
-            },
-          ],
+          key: key == 'structure'
+              ? [
+                  for (final id in [1, 2]) ...[
+                    {
+                      'kind': 'type',
+                      'id': id,
+                      'name': 'Group $id',
+                      'facts': {},
+                      'fields': [],
+                    },
+                    {
+                      'kind': 'file',
+                      'id': id,
+                      'name': 'Template $id',
+                      'refs': ['topic:4', 'type:$id'],
+                      'facts': {},
+                      'fields': [],
+                    },
+                  ],
+                ]
+              : key != 'principles'
+              ? []
+              : [
+                  {
+                    'kind': 'workspace',
+                    'id': 0,
+                    'facts': {'topics': 2},
+                    'fields': [
+                      {
+                        'key': 'principles:workspace:0:mission',
+                        'field': 'mission',
+                        'revision': 1,
+                        'text': text,
+                        'metadata': {},
+                      },
+                    ],
+                  },
+                ],
       },
     };
   }
@@ -45,7 +69,7 @@ class _Api extends ApiService {
 }
 
 void main() {
-  for (final phone in [true, false])
+  for (final phone in [true, false]) {
     for (final he in [true, false]) {
       testWidgets('System guide reads and edits phone=$phone he=$he', (
         tester,
@@ -63,7 +87,19 @@ void main() {
             home: Scaffold(
               body: Directionality(
                 textDirection: he ? TextDirection.rtl : TextDirection.ltr,
-                child: SystemGuidePage(app, phone: phone),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    SystemGuidePage(app, phone: phone),
+                    if (!phone)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: AppBottomBar(state: app),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -75,7 +111,22 @@ void main() {
         );
         await tester.tap(find.byIcon(Icons.edit_outlined).first);
         await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsNothing);
         await tester.enterText(find.byType(EditableText).first, 'edited');
+        await app.guide.refresh();
+        await tester.pumpAndSettle();
+        expect(find.text('edited'), findsOneWidget);
+        for (final heading in [
+          'Group 2',
+          he ? 'עקרונות המערכת' : 'System principles',
+        ]) {
+          await tester.tap(find.byIcon(Icons.list));
+          await tester.pumpAndSettle();
+          await tester.tap(find.textContaining(heading).last);
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('edited'), findsOneWidget);
+        await tester.ensureVisible(find.text(app.strings['save']));
         await tester.tap(find.text(app.strings['save']));
         await tester.pumpAndSettle();
         expect(api.text, 'edited');
@@ -88,12 +139,23 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text(he ? 'סוגי נושאים' : 'Topic types'), findsOneWidget);
         } else {
-          await tester.tap(find.byIcon(Icons.swap_horiz));
+          expect(find.byIcon(AppIcons.layout), findsOneWidget);
+          await tester.tap(find.byIcon(AppIcons.swap));
           await tester.pumpAndSettle();
           expect(find.byType(FileBrowseSurface), findsOneWidget);
         }
+        await tester.tap(find.byIcon(Icons.list));
+        await tester.pumpAndSettle();
+        for (final i in [1, 2]) {
+          expect(find.textContaining('Group $i'), findsOneWidget);
+        }
+        await tester.tap(find.textContaining('Group 2'));
+        await tester.pumpAndSettle();
+        expect(find.text('Template 2'), findsOneWidget);
+        expect(find.text('Template 1'), findsNothing);
         await tester.pumpWidget(const SizedBox());
         app.dispose();
       });
     }
+  }
 }
