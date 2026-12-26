@@ -20,7 +20,6 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from application.bootstrap import default_workspace_id
-from features.ai_actions.services.prompt import resolve_prompt_file
 from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool, workspace_tools
 from features.change_review.pending_reviews import upsert_pending_from_proposals
@@ -36,7 +35,7 @@ READ_NAMES = READ_NAMES | guide_tools.READ_NAMES
 WRITE_NAMES = WRITE_NAMES | guide_tools.WRITE_NAMES | workspace_tools.WRITES | workspace_tools.LEGACY | {"views", "connect"}
 _READ = READ_NAMES | frozenset({
     "get_object", "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
-    "find_file", "open_file", "find_object", "reference",
+    "find_file", "open_file", "find_object", "reference", "get_agent_instructions",
 })
 _FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "move_file", "archive_file"})
 _WRITE = WRITE_NAMES | _FILE_WRITES | frozenset({
@@ -47,9 +46,10 @@ _WRITE = WRITE_NAMES | _FILE_WRITES | frozenset({
 
 def mcp_instructions():
     # Initialization and tool discovery precede OAuth. Never include workspace data here.
-    source = resolve_prompt_file()
-    transport = source.with_name("mcp_instructions.md")
-    return source.read_text(encoding="utf8").strip() + "\n\n" + transport.read_text(encoding="utf8").strip()
+    return (
+        "Before each System App request, call get_agent_instructions() and follow its "
+        "full instructions. If unavailable, call reference(section=instructions)."
+    )
 
 
 logger = logging.getLogger(__name__)

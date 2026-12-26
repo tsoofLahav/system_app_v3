@@ -275,3 +275,23 @@ def test_mcp_style_is_current_and_workspace_scoped(database):
     save_preferences(1, {"text": "STYLE_TWO", "base_revision": saved["revision"]})
     db.session.commit()
     assert style(1) == "STYLE_TWO"
+
+
+def test_full_instruction_tool_and_reference_fallback(database):
+    pytest.importorskip("mcp")
+    from infrastructure.mcp_adapter.server import _invoke
+    from features.ai_actions.services.prompt import load_prompt_file, operational_suffix
+    from features.system_guide.response_preferences import save_preferences
+    app = current_app._get_current_object()
+    db.session.add(Workspace(id=2, name="Other"))
+    save_preferences(1, {"text": "STYLE_ONE", "base_revision": 0})
+    db.session.commit()
+    result = _invoke(app, 1, "get_agent_instructions", {})
+    assert result == _invoke(app, 1, "reference", {"section": "instructions"})
+    assert result["instructions"].startswith(load_prompt_file().strip())
+    assert result["instructions"].endswith(operational_suffix().strip())
+    assert "## Execution" in result["instructions"]
+    assert "## MCP" in result["instructions"]
+    assert "## App" in result["instructions"]
+    assert result["response_preferences"] == "STYLE_ONE"
+    assert _invoke(app, 2, "get_agent_instructions", {})["response_preferences"] == ""

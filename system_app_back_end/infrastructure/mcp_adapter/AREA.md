@@ -2,7 +2,7 @@
 
 ![MCP adapter architecture](architecture.svg)
 
-The adapter publishes the full [shared tool catalog](../../features/ai_actions/services/tool_catalog.py) over Streamable HTTP and loads [client instructions](../../../content/production_agent/mcp_instructions.md) at startup. Local mode uses the fixture workspace. Hosted mode uses the same default workspace as the application's bootstrap route.
+The adapter publishes the full [shared tool catalog](../../features/ai_actions/services/tool_catalog.py) over Streamable HTTP and includes [channel rules](../../../content/production_agent/mcp_instructions.md) in the authenticated instructions response. Local mode uses the fixture workspace. Hosted mode uses the same default workspace as the application's bootstrap route.
 
 ## Run locally
 
@@ -60,4 +60,4 @@ The shared catalog publishes three guide reads and propose_system_guidance_updat
 
 Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.
 
-MCP initialization includes the shared technical prompt and an MCP-only suffix. Never include workspace data in discovery. Hosted clients call reference(section=preferences) after authentication for current reply preferences.
+MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.

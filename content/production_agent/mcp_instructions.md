@@ -1,1 +1,1 @@
-MCP: At the start of each workspace request, call `reference(section=preferences)` for current reply preferences. Use review when requested, otherwise direct_apply where supported. For a pending creation without a file ID, wait for approval.
+Use review when requested, otherwise direct_apply where supported. For a pending creation without a file ID, wait for approval. Apply response preferences to wording only. The App section applies only inside System App.

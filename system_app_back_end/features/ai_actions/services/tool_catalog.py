@@ -39,6 +39,13 @@ def _open_file(file_id: int, scope: dict) -> dict:
 
 TOOL_DEFS: list[dict[str, Any]] = [
     *CATALOG_TOOL_DEFS,
+    {
+        "type": "function",
+        "name": "get_agent_instructions",
+        "description": "Read first for MCP. Returns full workspace instructions, tool rules and current reply preferences.",
+        "strict": True,
+        "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+    },
     *guide_tools.READ, *guide_tools.WRITE,
     *board_tools.READ, *board_tools.WRITES,
     {
@@ -402,7 +409,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
         "name": "reference",
         "description": (
             "Load format or tool-usage examples. Call when unsure how agent text "
-            "or a write tool looks. section: agent_text | tools | all. Use preferences for current reply style only."
+            "or a write tool looks. section: agent_text | tools | instructions | all. Use preferences for current reply style only."
         ),
         "strict": True,
         "parameters": {
@@ -410,7 +417,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
             "properties": {
                 "section": {
                     "type": "string",
-                    "description": "agent_text | tools | all | preferences",
+                    "description": "agent_text | tools | instructions | all | preferences",
                 },
             },
             "required": ["section"],
@@ -567,6 +574,11 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
         except (KeyError, TypeError, ValueError):
             return {"error": "file_id required"}
         return _open_file(file_id, scope)
+    if name == "get_agent_instructions" or (
+        name == "reference" and args.get("section") == "instructions"
+    ):
+        from features.ai_actions.services.prompt import agent_instruction_document
+        return agent_instruction_document(workspace_id)
     if name == "reference":
         if args.get("section") == "preferences":
             from features.system_guide.response_preferences import preferences

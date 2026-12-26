@@ -117,6 +117,21 @@ def ensure_agent_config(workspace_id: int, *, seed_from_file: bool = True) -> Ag
     return config
 
 
+def agent_instruction_document(workspace_id: int) -> dict:
+    """Read without seeding a config or changing workspace settings."""
+    from features.system_guide.response_preferences import preferences
+
+    config = AgentConfig.query.filter_by(
+        workspace_id=workspace_id, name=DEFAULT_CONFIG_NAME
+    ).first()
+    shared = ((config.system_prompt if config else "") or "").strip() or load_prompt_file().strip()
+    mcp = resolve_prompt_file().with_name("mcp_instructions.md").read_text(encoding="utf8")
+    return {
+        "instructions": shared + "\n\n## MCP\n" + mcp.strip() + "\n\n## App\n" + operational_suffix().strip(),
+        "response_preferences": preferences(workspace_id)["text"],
+    }
+
+
 def system_prompt_for_workspace(workspace_id: int) -> str:
     from features.system_guide.response_preferences import preferences
     fixed = fixed_prompt_for_workspace(workspace_id)
@@ -143,9 +158,10 @@ def sync_prompt_from_file(workspace_id: int, *, overwrite: bool = False) -> Agen
         from .workspace_tools import NAMES
         from features.information_boards import tools as boards
         from features.system_guide import tools as guide
-        previous = set(DEFAULT_TOOL_ALLOWLIST) - NAMES
+        prior_catalog = set(DEFAULT_TOOL_ALLOWLIST) - {"get_agent_instructions"}
+        previous = prior_catalog - NAMES
         initial = previous - boards.READ_NAMES - boards.WRITE_NAMES - guide.READ_NAMES - guide.WRITE_NAMES
-        if set(config.tool_allowlist or []) in (initial, previous):
+        if set(config.tool_allowlist or []) in (initial, previous, prior_catalog):
             config.tool_allowlist = list(DEFAULT_TOOL_ALLOWLIST)
         db.session.flush()
     return config
