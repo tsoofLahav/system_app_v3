@@ -169,7 +169,10 @@ def run_agent(
                 call_id = call.get("call_id")
                 result = _dispatch_tool(name, args, scope, apply_mode)
                 tool_trace.append(
-                    {"name": name, "arguments": args, "result": result}
+                    {"name": name, "arguments": (
+                        {k: v for k, v in args.items() if k in ("file_id", "caption", "after_line")}
+                        if name == "upload_image" else args
+                    ), "result": result}
                 )
                 result_tool = (
                     result.get("tool")
@@ -260,7 +263,7 @@ def run_agent(
         applied = any(isinstance(change, dict) and change.get("applied")
                       for change in proposed_changes)
         # Existing-document embed proposals still reference their allocated records.
-        created_embed = any(change.get("tool") == "create_object"
+        created_embed = any(change.get("tool") in {"create_object", "upload_image"}
                             for change in proposed_changes if isinstance(change, dict))
         board_reviews = [c["board_review_id"] for c in proposed_changes if c.get("board_review_id")]
         guide_reviews = [c["guide_review_id"] for c in proposed_changes if c.get("guide_review_id")]

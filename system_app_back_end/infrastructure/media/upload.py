@@ -94,4 +94,16 @@ def upload_image():
 
 @upload_bp.route("/images/<filename>")
 def serve_image(filename):
+    if filename.startswith("agent-"):
+        from flask import Response
+        from infrastructure.persistence.models import AgentImage, db
+        from application.bootstrap import default_workspace_id
+
+        asset = db.session.get(AgentImage, filename)
+        if asset is not None:
+            if asset.workspace_id != default_workspace_id():
+                return "", 404
+            return Response(asset.data, mimetype=asset.mime_type, headers={
+                "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600",
+            })
     return send_from_directory(current_app.config["UPLOAD_FOLDER"], filename)

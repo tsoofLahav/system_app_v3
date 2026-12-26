@@ -37,7 +37,7 @@ _READ = READ_NAMES | frozenset({
     "get_object", "list", "list_archived", "list_topic_types", "find_topic", "open_topic",
     "find_file", "open_file", "find_object", "reference", "get_agent_instructions",
 })
-_FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "move_file", "archive_file"})
+_FILE_WRITES = frozenset({"patch_file", "rewrite_file", "create_object", "upload_image", "move_file", "archive_file"})
 _WRITE = WRITE_NAMES | _FILE_WRITES | frozenset({
     "create_file", "create_topic", "create_topic_type", "set_topic_type",
     "views", "connect", "rename",
@@ -100,6 +100,8 @@ def _invoke(app, workspace_id, name, args):
                 return {"error": result["error"]}
             if apply_mode=="notify_only":
                 db.session.rollback()
+                if name == "upload_image":
+                    args = {k: v for k, v in args.items() if k in ("file_id", "caption", "after_line")}
                 return {"status":"preview","file_id":args["file_id"],"proposed":args}
             if result.get("required_review"):
                 return _save_review(workspace_id, result)
@@ -194,6 +196,20 @@ def create_server(app, workspace_id, *, port, oauth=None):
             if oauth is not None:
                 schemes = [{"type": "oauth2", "scopes": [SCOPE]}]
                 auth_fields = {"securitySchemes": schemes, "_meta": {"securitySchemes": schemes}}
+            if name == "upload_image":
+                # ChatGPT resolves this file parameter after the user grants access.
+                auth_fields.setdefault("_meta", {})["openai/fileParams"] = ["image"]
+                parameters = {
+                    **parameters,
+                    "required": ["file_id", "base_revision"],
+                    "properties": {**parameters["properties"], "image": {
+                        "type": "object",
+                        "properties": {k: {"type": "string"} for k in (
+                            "file_id", "download_url", "mime_type", "file_name"
+                        )},
+                        "required": ["file_id", "download_url"],
+                    }},
+                }
             tools.append(types.Tool(
                 **auth_fields,
                 name=name, description=description, inputSchema=parameters,

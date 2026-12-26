@@ -2,23 +2,19 @@
 
 The agent runner uses the **Responses API** with a per-flow Conversation.
 `chat_text` / `chat_json` remain for non-agent callers.
-`generate_image` is used by agent `create_object` (type=image).
 """
 
 from __future__ import annotations
 
-import base64
 import json
 from typing import Any
 
 from config import (
-    OPENAI_IMAGE_MODEL,
     OPENAI_MODEL,
     OPENAI_REASONING_EFFORT,
     openai_api_key,
 )
 from openai import OpenAI
-from urllib.request import urlopen
 
 _REASONING_PREFIXES = ("gpt-5", "o1", "o3", "o4")
 
@@ -60,23 +56,6 @@ def chat_json(system: str, user: str, *, temperature: float = 0.2) -> dict:
     )
     raw = response.choices[0].message.content or "{}"
     return json.loads(raw)
-
-
-def generate_image(prompt: str) -> bytes:
-    """Generate an image and return raw PNG bytes."""
-    response = _client().images.generate(
-        model=OPENAI_IMAGE_MODEL,
-        prompt=prompt[:4000],
-        size="1024x1024",
-        n=1,
-    )
-    item = response.data[0]
-    if item.b64_json:
-        return base64.b64decode(item.b64_json)
-    if item.url:
-        with urlopen(item.url) as resp:
-            return resp.read()
-    raise RuntimeError("Image generation returned no image data")
 
 
 def create_conversation(*, metadata: dict[str, str] | None = None) -> str:

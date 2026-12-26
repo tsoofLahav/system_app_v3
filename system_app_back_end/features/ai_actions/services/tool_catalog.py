@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from infrastructure.persistence.models import File, db
+from infrastructure.persistence.models import File, Topic, db
 from features.system_guide import tools as guide_tools
 from features.information_boards import tools as board_tools
 from features.ai_actions.services.catalog_tools import CATALOG_TOOL_DEFS, CATALOG_TOOL_NAMES, run_catalog_tool
@@ -192,16 +192,32 @@ TOOL_DEFS: list[dict[str, Any]] = [
     },
     {
         "type": "function",
+        "name": "upload_image",
+        "description": (
+            "Insert an existing PNG, JPEG, WebP or GIF (max 8 MiB, 20 MP) into a document. "
+            "Pass the actual file or raw image_base64. No prompts or external URLs. "
+            "after_line 0 appends. Caption is optional."
+        ),
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_id": {"type": "integer"},
+                "image_base64": {"type": "string", "description": "Raw base64 of the image bytes"},
+                "caption": {"type": "string"},
+                "after_line": {"type": "integer", "minimum": 0},
+            },
+            "required": ["file_id", "image_base64", "caption", "after_line"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "type": "function",
         "name": "create_object",
         "description": (
-            "Create a new embed in a file and insert its pointer. "
-            "Types: task_list | info | table | graph | image. "
-            "Returns object_id — then open_file and patch_file to fill content "
-            "(except image: body is the picture to generate; the tool stores "
-            "the file — never invent a url). "
-            "after_line: 0 = append at end; else insert after that open_file line. "
-            "title/body optional seeds (\"\" if unused). "
-            "For image, title is the caption and body must describe the picture."
+            "Create a task_list, info, table or graph embed. Use upload_image for images. "
+            "Returns object_id. Use open_file then patch_file to fill it. "
+            "after_line 0 appends. Pass empty title/body if unused."
         ),
         "strict": True,
         "parameters": {
@@ -210,7 +226,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
                 "file_id": {"type": "integer"},
                 "type": {
                     "type": "string",
-                    "description": "task_list | info | table | graph | image",
+                    "enum": ["task_list", "info", "table", "graph"],
                 },
                 "title": {"type": "string"},
                 "body": {"type": "string"},
@@ -606,12 +622,26 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
         if result.get("lifecycle") and result.get("file_id") is not None and "_draft_file_ids" in scope:
             scope["_draft_file_ids"].add(result["file_id"])
         return result
-    if name == "create_object":
+    if name in {"create_object", "upload_image"}:
+        uploading = name == "upload_image"
+        if not uploading and str(args.get("type", "")).strip() == "image":
+            return {"error": "Use upload_image with an existing file", "tool": name}
+        if uploading and bool(args.get("image")) == bool(args.get("image_base64")):
+            return {"error": "Supply one image or image_base64", "tool": name}
         try:
             file_id = int(args["file_id"])
         except (KeyError, TypeError, ValueError):
-            return {"error": "file_id required", "tool": "create_object"}
-        write_mode = resolve_write_mode("create_object", apply_mode)
+            return {"error": "file_id required", "tool": name}
+        if uploading:
+            file = db.session.get(File, file_id)
+            topic = db.session.get(Topic, file.topic_id) if file else None
+            if (not topic or topic.workspace_id != workspace_id or topic.archived_at
+                    or topic.is_system or file.archived_at
+                    or (scope.get("file_ids") and file_id not in scope["file_ids"])
+                    or (not scope.get("file_ids") and scope.get("topic_ids")
+                        and topic.id not in scope["topic_ids"])):
+                return {"tool": name, "error": "Live file outside scope or unavailable"}
+        write_mode = resolve_write_mode(name, apply_mode)
         if write_mode == "notify_only":
             file = db.session.get(File, file_id)
             if file is None or file.archived_at is not None or not file_allowed(file, scope):
@@ -622,11 +652,12 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
         after = _optional_id(args.get("after_line"))
         return create_object(
             file_id=file_id,
-            type_=str(args.get("type") or ""),
+            type_="image" if uploading else str(args.get("type") or ""),
+            upload=args if uploading else None,
             scope=scope,
             write_mode=write_mode,
-            title=str(args.get("title") or ""),
-            body=str(args.get("body") or ""),
+            title=str(args.get("caption" if uploading else "title") or ""),
+            body="" if uploading else str(args.get("body") or ""),
             after_line=after,
         )
     if name == "views":

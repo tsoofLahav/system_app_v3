@@ -56,6 +56,10 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
         assert {t["name"] for t in tools} == {t["name"] for t in server.TOOL_DEFS}
         for tool in tools:
             assert tool["annotations"]["readOnlyHint"] == (tool["name"] in server._READ)
+            if tool["name"] == "upload_image":
+                assert tool["_meta"]["openai/fileParams"] == ["image"]
+                assert tool["inputSchema"]["properties"]["image"]["required"] == ["file_id", "download_url"]
+                assert tool["_meta"]["securitySchemes"]
             if tool["name"] in server._FILE_WRITES:
                 assert "base_revision" in tool["inputSchema"]["required"]
         assert tools[0]["securitySchemes"][0]["scopes"] == [SCOPE]

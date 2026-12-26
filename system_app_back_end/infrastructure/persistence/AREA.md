@@ -23,3 +23,5 @@ Window writes accept ordered, distinct topic_ids. Omission preserves links, [] c
 ## System guide
 
 Migration 034 adds purpose revisions, guide entries and reviews. Hosted API and MCP boot serialize the additive migration with a PostgreSQL transaction lock. Apply the SQL manually for local installations.
+
+Migration 035 adds workspace-owned agent_images for shared MCP and API storage. Hosted workers install it under the existing startup lock.

@@ -111,6 +111,7 @@ TOOL_WRITE_DEFAULTS: dict[str, WriteMode] = {
     "patch_file": "review",
     "rewrite_file": "direct_apply",
     "create_object": "direct_apply",
+    "upload_image": "direct_apply",
     "create_file": "direct_apply",
     "views": "direct_apply",
     "connect": "direct_apply",

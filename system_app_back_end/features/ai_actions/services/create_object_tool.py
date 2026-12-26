@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from infrastructure.persistence.models import File, ObjectEmbed, db
+from infrastructure.persistence.models import File, db
 from features.documents.services.document_agent_text import load_objects_by_id
 from features.embedded_items.create_embed import (
     create_embed_in_file,
@@ -14,23 +14,12 @@ from features.ai_actions.services.browse_tools import (
     block_index_after_agent_line,
     file_allowed,
 )
-from infrastructure.ai_provider.openai_service import generate_image
+from infrastructure.media.agent_image import prepare_image
 from features.ai_actions.services.write_tools import (
     WriteMode,
     compute_diff,
     resolve_write_mode,
 )
-from infrastructure.media.upload import store_image_bytes
-
-
-def _empty_image_embed(file_id: int) -> ObjectEmbed | None:
-    """An image object in this file that still has no uploaded url."""
-    embeds = ObjectEmbed.query.filter_by(file_id=file_id, type="image").all()
-    for embed in embeds:
-        payload = embed.payload or {}
-        if not str(payload.get("url") or payload.get("path") or "").strip():
-            return embed
-    return None
 
 
 def _create_result(
@@ -40,7 +29,6 @@ def _create_result(
     type_: str,
     write_mode: WriteMode,
     payload: dict[str, Any] | None = None,
-    filled_existing: bool = False,
 ) -> dict[str, Any]:
     result: dict[str, Any] = {
         "tool": "create_object",
@@ -53,8 +41,6 @@ def _create_result(
         result["url"] = payload["url"]
         if payload.get("caption"):
             result["caption"] = payload["caption"]
-    if filled_existing:
-        result["filled_existing"] = True
     if write_mode == "notify_only":
         return {**result, "applied": False}
     return {**result, "applied": write_mode != "review"}
@@ -69,6 +55,7 @@ def create_object(
     title: str = "",
     body: str = "",
     after_line: int | None = None,
+    upload: dict | None = None,
 ) -> dict[str, Any]:
     file = db.session.get(File, file_id)
     if file is None:
@@ -89,34 +76,15 @@ def create_object(
 
     api_type, _is_chart = normalize_create_type(type_)
     payload: dict[str, Any] | None = None
+    asset = None
     if api_type == "image":
-        picture = (body or title or "").strip()
-        if not picture:
-            return {
-                "error": "image needs a description in body (the picture to generate)",
-                "tool": "create_object",
-            }
+        if upload is None:
+            return {"error": "Use upload_image with an existing file", "tool": "create_object"}
         try:
-            png = generate_image(picture)
-            url = store_image_bytes(png, original_name="generated.png")
-        except Exception as err:
-            return {
-                "error": f"could not generate image: {err}",
-                "tool": "create_object",
-            }
-        payload = {"url": url, "caption": (title or "").strip()}
-        existing = _empty_image_embed(file.id)
-        if existing is not None:
-            existing.payload = payload
-            db.session.flush()
-            return _create_result(
-                file_id=file.id,
-                object_id=existing.id,
-                type_="image",
-                write_mode=write_mode,
-                payload=payload,
-                filled_existing=True,
-            )
+            asset = prepare_image(scope["workspace_id"], upload)
+        except ValueError as exc:
+            return {"error": str(exc), "tool": "upload_image"}
+        payload = {"url": "/images/" + asset.filename, "caption": title.strip()}
 
     old_document_json = file.document_json or ""
     try:
@@ -131,6 +99,8 @@ def create_object(
     except ValueError as err:
         return {"error": str(err), "tool": "create_object"}
 
+    if asset is not None:
+        db.session.add(asset)
     result = _create_result(
         file_id=file.id,
         object_id=embed.id,
@@ -138,6 +108,8 @@ def create_object(
         write_mode=write_mode,
         payload=payload,
     )
+    if asset is not None:
+        result["tool"] = "upload_image"
     if write_mode == "review":
         # The user sees this the same way as any other edit: the new object,
         # fully rendered, appears as an added part of the file's text — not a

@@ -74,7 +74,7 @@ Short-term memory is the OpenAI conversation for that run only. It is dropped wh
 | `find_object` | By `object_id`, or type/name (+ optional topic); hits include file + topic name and type |
 | `open_file` | Returns `name` + `topic` + `topic_type`, `document_plain` (agent text), `document_lines` (1-based), + `object_extras`. Archived readable. |
 | `create_file` | Create an empty file in a topic (`name` + `topic_id`); returns `file_id`. Places it first in the topic. Then `open_file` + `patch_file` / `rewrite_file` to fill |
-| `create_object` | Create embed + pointer (`task_list` \| `info` \| `table` \| `graph` \| `image`); returns `object_id`. **Image:** `body` is the generation prompt; the tool writes PNG bytes to the upload folder and stores `payload.url` — an empty image object is a missing prompt, not a later patch |
+| `create_object` | Create a task list, info, table or graph. Use `upload_image` to attach an image. |
 | `views` | `action=list` — views with named sections. `action=assign` — put a task on one view (or `view_id` 0 to remove). `section_name` `""` = Uncategorized. Task by `task_id` or `[TASK_LIST]` `object_id` + title. Membership write; typical outcome **apply**. Service: [`services/views_tool.py`](services/views_tool.py) |
 | `connect` | `action=related` — info↔info map edge (`source_object_id` + `target_object_id`). `action=description` — underline `text` on a host and point it at an info. Host is `source_task_id` (task title) or `source_object_id` (info / table / task-list title). `segment_id` when the same text appears in more than one table cell. Description does not create related. Typical outcome **apply**. Service: [`services/connect_tool.py`](services/connect_tool.py) |
 | `rename` | Rename a topic, file, or view, or set a topic's type. Directly applied rename results count as writes so the run commits the tool savepoint. Home and system topics cannot be renamed or retyped. Service: [`services/rename_tool.py`](services/rename_tool.py) |
@@ -99,7 +99,7 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 4. Reject archived files
 5. On `direct_apply` (and Accept via API): `commit_agent_file_apply` — promote legacy embeds → file version → `document_json` → `object_updates` → purge unreferenced embeds
 
-`create_object` allocates a real embed id and inserts the pointer (shared with `POST /files/:id/objects`); fill content afterward with `patch_file`. **Image is the exception:** `body` is sent to `generate_image`, bytes are stored via [`../../infrastructure/media/upload.py`](../../infrastructure/media/upload.py) (`store_image_bytes`), and `payload.url` is set on create. An empty image already in the file (the "Add image" slot) is filled instead of adding a second embed. Patching a made-up url onto `[IMAGE]` is not how a picture is created.
+`create_object` allocates a real embed id and inserts the pointer (shared with `POST /files/:id/objects`); fill content afterward with `patch_file`.
 
 ## Apply modes
 
@@ -122,7 +122,7 @@ Each write tool ends in the same apply path (`patch_file` / `rewrite_file`):
 | [`services/write_tools.py`](services/write_tools.py) | `patch_file` / `rewrite_file`, `commit_agent_file_apply`, diff, mode resolution |
 | [`services/open_file_tool.py`](services/open_file_tool.py) | `open_file` payload (agent text + extras) |
 | [`services/create_file_tool.py`](services/create_file_tool.py) | Empty file in a topic, placed first |
-| [`services/create_object_tool.py`](services/create_object_tool.py) | Embed + pointer; image generation |
+| [`services/create_object_tool.py`](services/create_object_tool.py) | Embed insertion and image attachment |
 | [`services/archive_file_tool.py`](services/archive_file_tool.py) | Archive proposal, preview, or direct write |
 | [`services/views_tool.py`](services/views_tool.py) | List views/sections; assign a task to one view (or remove) |
 | [`services/connect_tool.py`](services/connect_tool.py) | Related info↔info; description text→info |
@@ -181,3 +181,5 @@ The optional purpose field is separate from execution settings. Share its revisi
 The shared workspace_tools catalog serves the runner and MCP. Management commands use product handlers inside the caller transaction. Automation runs cannot invoke workspace management. Configuration edits and manual runs always require an operation review.
 
 Each run reads the synced fixed prompt and operational suffix, then appends the workspace response preferences as a quoted string. Prompt sync leaves personal text intact. The app and MCP use the same system_prompt.md. Only transport instructions differ. MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.
+
+upload_image accepts a finished image, optional caption and line placement. It shares the document write and review paths. Tool traces omit file handles and encoded bytes.

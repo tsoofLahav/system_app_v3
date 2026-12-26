@@ -158,10 +158,11 @@ def sync_prompt_from_file(workspace_id: int, *, overwrite: bool = False) -> Agen
         from .workspace_tools import NAMES
         from features.information_boards import tools as boards
         from features.system_guide import tools as guide
-        prior_catalog = set(DEFAULT_TOOL_ALLOWLIST) - {"get_agent_instructions"}
+        before_upload = set(DEFAULT_TOOL_ALLOWLIST) - {"upload_image"}
+        prior_catalog = before_upload - {"get_agent_instructions"}
         previous = prior_catalog - NAMES
         initial = previous - boards.READ_NAMES - boards.WRITE_NAMES - guide.READ_NAMES - guide.WRITE_NAMES
-        if set(config.tool_allowlist or []) in (initial, previous, prior_catalog):
+        if set(config.tool_allowlist or []) in (initial, previous, prior_catalog, before_upload):
             config.tool_allowlist = list(DEFAULT_TOOL_ALLOWLIST)
         db.session.flush()
     return config

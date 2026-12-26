@@ -734,3 +734,12 @@ class SystemGuideReview(db.Model):
     proposed = db.Column(db.Text, nullable=False)
     reason = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class AgentImage(db.Model):
+    """Shared media for API and MCP workers. Copies can reuse the same URL."""
+    __tablename__ = "agent_images"
+    filename = db.Column(db.Text, primary_key=True)
+    workspace_id = db.Column(db.Integer, db.ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False)
+    mime_type = db.Column(db.Text, nullable=False)
+    data = db.Column(db.LargeBinary, nullable=False)

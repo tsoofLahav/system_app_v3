@@ -27,7 +27,7 @@ Objects live in the `objects` table and appear inside a file through an `embed` 
 |------|-----------------|-----------------|
 | `task_list` | `task_lists` + `tasks` | Ordering, active/done/inactive/pending, views |
 | `info` | `information_pieces` | Linkable into the object graph (links map) |
-| `image` | `objects.payload` | Uploaded asset reference + caption. Agent `create_object` generates the picture and stores `/images/…`; the insert bar still creates an empty slot for the user to pick a file |
+| `image` | `objects.payload` | Uploaded asset reference + caption. Agent `upload_image` accepts a finished picture and stores `/images/…`; the insert bar still creates an empty slot for the user to pick a file |
 | `table` | `objects.payload` | Grid (`payload.rows`); optional **chart** quality (`payload.chart`) — pointer `[TABLE id]` or `[GRAPH id]` when chart is on |
 
 Migration `007_table_object.sql` moves legacy `type=graph` rows into `table` + `chart`.
@@ -122,3 +122,5 @@ Board-owned information uses the board service for writes and revision checks. T
 Workspace tools clone existing embeds through clone_embed_in_file and use the file revision for object writes.
 
 Table payloads retain folded_columns as sorted, unique zero-based column indices. Folding preserves row data.
+
+Agent uploads insert an image pointer with a stable /images/ URL. Existing images and manual empty slots stay unchanged.

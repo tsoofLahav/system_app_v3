@@ -61,3 +61,5 @@ The shared catalog publishes three guide reads and propose_system_guidance_updat
 Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.
 
 MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.
+
+upload_image accepts an image via openai/fileParams or image_base64. Document revision and review rules apply. Preview skips the download and omits bytes and signed URLs.

@@ -7,4 +7,5 @@
     <g stroke="#326b61" stroke-width="2" marker-end="url(#arrow)"><path d="M253 112H290"/><path d="M526 112H563"/></g>
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">Uploads</text><text x="138" y="128" text-anchor="middle" font-size="13">Provide file bytes</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Media storage</text><text x="411" y="128" text-anchor="middle" font-size="13">Validate and store</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Persistent media volume</text><text x="684" y="128" text-anchor="middle" font-size="13">Serve stored references</text>
   </g>
+<desc>Agent images are validated and stored as bytes in agent_images. GET /images/ serves the workspace asset or the original file store for manual uploads.</desc>
 </svg>

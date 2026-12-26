@@ -97,7 +97,7 @@ First line = title; rest = body. `open_file` may also return `object_extras` wit
 [IMAGE id="5" caption="Screenshot" url="/images/shot.png" width="0.5"]
 ```
 
-The `url` is an uploaded path written by `create_object` after it generates the picture. Do not invent one, and do not leave an `[IMAGE]` with no url — that is an empty slot. `caption` is the label under the picture. `width` is the display size as a fraction of the file pane (0.125–1); omit it to leave the current size.
+The `url` is an uploaded path returned by `upload_image`. Do not invent one, and do not leave an `[IMAGE]` with no url — that is an empty slot. `caption` is the label under the picture. `width` is the display size as a fraction of the file pane (0.125–1); omit it to leave the current size.
 
 Several pictures in one object (side-by-side in the file) expand as extra `url="…"` lines inside the same fence so they are not dropped on `open_file`:
 
@@ -221,11 +221,11 @@ Creates an empty file in that topic and returns `file_id`. Then `open_file` and 
 { "file_id": 12, "type": "task_list", "title": "Week", "body": "", "after_line": 0 }
 ```
 
-```json
-{ "file_id": 12, "type": "image", "title": "Garden", "body": "watercolor of a small vegetable garden in late summer", "after_line": 0 }
-```
+Creates a task list, info, table or graph and returns its object ID. Use `open_file` then `patch_file` to fill it.
 
-Creates the embed + pointer; returns `object_id`. Then `open_file` + `patch_file` to fill rows/tasks. For `image`, `body` is the picture to generate (required) and `title` is the caption — the tool stores the file. `after_line` `0` = end of file.
+### `upload_image`
+
+Use an existing file, including an image created by the client. Open the destination first. Pass its numeric `file_id` and, over MCP, fresh `base_revision`. Attach the file in `image` using ChatGPT file input, or send raw `image_base64` from the file. Choose one. Optional `caption` labels the image. `after_line` defaults to 0 (append). Accepts PNG, JPEG, WebP or GIF up to 8 MiB and 20 MP. No generation, external links or local paths. Reopen after applying. Never fabricate attachment references or bytes.
 
 ### `views`
 

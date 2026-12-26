@@ -284,3 +284,7 @@ Table object payloads accept optional `folded_columns`, a list of zero-based col
 ### Built-in agent instructions
 
 GET `/system-guide/production` returns `fixed`, `text` and `revision` for the selected workspace. PATCH accepts only `text` (up to 4000 characters, empty clears) and `base_revision`. A stale revision returns 409. The fixed prompt remains server-owned.
+
+### Agent image uploads
+
+`upload_image` inserts one finished image into a document. MCP requires file_id and base_revision, plus either a ChatGPT file parameter named image or raw image_base64. Optional caption and after_line set the label and placement. PNG, JPEG, GIF and WebP are limited to 8 MiB and 20 MP. GET /images/ serves uploaded assets across workers. Existing POST /upload-image remains available for manual uploads.
