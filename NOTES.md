@@ -6,6 +6,16 @@ When the user says “remember this”, add the note here under the matching sec
 
 ---
 
+## Retired Git snapshots
+
+2026-12-26 — The user retired these backups. Exclude them from routine reports of pending merges or deployments. Preserve them for explicit recovery requests.
+
+- `backup/before-rollback-agent-v2` at `f18b5a9ab7ba29958ab2b60c8325267af62d270d`
+- `backup/project-update-automation-2026-07-14` (local and origin) at `b48b1b1f0e1805e1602079269a600bd2d468690e`
+- The stash and tag `backup/local-main-Mind-System-backup-7MaJPmJx` at `97f5a580a9a579ecf08f3c577d7420e7789283b1`. The recovered changes landed in `aab7241`. The previously reviewed edits in worktrees `7c0a`, `be6d` and `e76e` were covered by that recovery.
+
+Match by commit, never by stash number or a blanket branch pattern. If a ref moves or a worktree changes, check the new differences. Keep unrelated backups and new edits in scope.
+
 ## Editor keyboard safety
 
 **Read before changing** `SuperDocumentEditor`, embeds, `AppState` notify paths, `app.dart`, the shells, or any in-document `TextField`. MUST / MUST NOT for remount and IME live **here**. Who owns typing: [`CARET_AND_WRITING_FOCUS.md`](CARET_AND_WRITING_FOCUS.md). Product caret/embed rules: [`FLUENT_TEXT.md`](system_app_front_end/lib/features/documents/editor/FLUENT_TEXT.md). Edit the checklist in this section; do not copy it into those files.

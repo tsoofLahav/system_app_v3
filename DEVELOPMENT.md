@@ -19,6 +19,8 @@ A test cycle is slow (deploy, restart, click through the app), so a wrong guess 
 
 When the user says “remember this”, add it to [`NOTES.md`](NOTES.md) under the matching section, with a date.
 
+For Git status, merge and deployment checks, skip the [retired snapshots](NOTES.md#retired-git-snapshots) at their recorded revisions. Check any newer work separately.
+
 ---
 
 ## Current state
