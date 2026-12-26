@@ -325,3 +325,5 @@ System opens a fixed guide below Archive. Desktop browse and layout controls use
 The sidebar starts with Tasks and Boards collapsed. Views with active window attention remain visible once. Reorder mode exposes the complete saved order.
 
 The file menu moves the existing document through the shared topic picker. Flush edits first and append to the destination. Keep Home visits attached to the original file ID. Shortcut handling consumes a paste once, including in prompt dialogs.
+
+Agent instructions is a fixed destination below System. It shares guide navigation and uses a single document on phone and desktop.

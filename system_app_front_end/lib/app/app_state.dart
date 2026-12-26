@@ -178,7 +178,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   });
   bool isGuide = false;
 
-  Future<void> selectGuide() async {
+  bool _production = false;
+  bool get isProduction => isGuide && _production;
+
+  Future<void> selectProduction() => selectGuide(production: true);
+
+  Future<void> selectGuide({bool production = false}) async {
     if (presentation.hasTray && !await presentation.leave()) return;
     await _flushEditors();
     await whenKeyboardIdle();
@@ -193,9 +198,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     viewPaneReady = false;
     isDiagramMode = false;
     isArchiveMode = false;
+    _production = production;
     isGuide = true;
     notifyListeners();
-    await guide.refresh();
+    if (!production) await guide.refresh();
   }
 
   int? selectedBoardId;
@@ -2386,7 +2392,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         await _refreshViewMemberships();
         changed = true;
       }
-      if (isGuide) unawaited(guide.refresh());
+      if (isGuide && !isProduction) unawaited(guide.refresh());
       automations = next;
       unawaited(taskViews.refresh(poll: true));
       _confirmAutomationStatus();
@@ -5167,7 +5173,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
             ?.trim();
     return {
       ...agentTimeHints(),
-      if (isGuide) 'system_guide': true,
+      if (isProduction) 'agent_instructions': true else if (isGuide) 'system_guide': true,
       'active_board_id': ?(presentation.mode == TopicMode.board ? presentation.sourceId : selectedBoardId),
       if(presentation.hasTray) 'tray_mode':presentation.mode.name,
       if(presentation.mode==TopicMode.taskView) 'tray_view_id':presentation.sourceId,

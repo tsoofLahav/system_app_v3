@@ -78,7 +78,7 @@ def test_reference_sections():
 def test_system_prompt_for_workspace_uses_db_and_suffix():
     config = MagicMock()
     config.system_prompt = "Stored production rules."
-    with patch("features.ai_actions.services.prompt.ensure_agent_config", return_value=config):
+    with patch("features.ai_actions.services.prompt.ensure_agent_config", return_value=config), patch("features.system_guide.response_preferences.preferences", return_value={"text": ""}):
         prompt = system_prompt_for_workspace(1)
     assert "Stored production rules." in prompt
     assert operational_suffix() in prompt

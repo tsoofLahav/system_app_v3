@@ -96,3 +96,19 @@ def decide(rid):
     db.session.delete(review)
     db.session.commit()
     return jsonify(decision=decision)
+
+
+@guide_bp.get("/production")
+def production():
+    from features.ai_actions.services.prompt import fixed_prompt_for_workspace
+    from .response_preferences import preferences
+    wid = default_workspace_id()
+    return jsonify(fixed=fixed_prompt_for_workspace(wid), **preferences(wid))
+
+
+@guide_bp.patch("/production")
+def edit_preferences():
+    from .response_preferences import save_preferences
+    result = save_preferences(default_workspace_id(), request.get_json())
+    db.session.commit()
+    return jsonify(result)

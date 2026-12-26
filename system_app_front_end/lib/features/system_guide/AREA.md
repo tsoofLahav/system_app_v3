@@ -7,3 +7,5 @@ Open through AppState.selectGuide. The guide is independent of the Reports archi
 ## Agent workspace tools
 
 The System review badge includes operation proposals with previous settings, proposed arguments and reason.
+
+ProductionPage reads the active fixed prompt and edits response preferences inline. GuideStore retains unsaved drafts with their original revision for this session. Conflicts require comparison before resubmission.

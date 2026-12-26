@@ -169,7 +169,7 @@ class AppBottomBar extends StatelessWidget {
               onPressed: () =>
                   showDiagramGraphConfigDialog(context: context, state: state),
             ),
-          if (_showArrange || state.isGuide) ...[
+          if (_showArrange || (state.isGuide && !state.isProduction)) ...[
             if (state.isGuide ? state.guide.layout != FileLayouts.grid : state.canBrowse)
               ListenableBuilder(
                 listenable: state.presentation,

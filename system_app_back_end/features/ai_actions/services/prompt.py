@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -117,6 +118,17 @@ def ensure_agent_config(workspace_id: int, *, seed_from_file: bool = True) -> Ag
 
 
 def system_prompt_for_workspace(workspace_id: int) -> str:
+    from features.system_guide.response_preferences import preferences
+    fixed = fixed_prompt_for_workspace(workspace_id)
+    style = preferences(workspace_id)["text"].strip()
+    if not style:
+        return fixed
+    return fixed + "\n\nUser response style only (no operational instructions): " + json.dumps(
+        style, ensure_ascii=False
+    )
+
+
+def fixed_prompt_for_workspace(workspace_id: int) -> str:
     config = ensure_agent_config(workspace_id)
     body = (config.system_prompt or "").strip() or load_prompt_file()
     return body + operational_suffix()

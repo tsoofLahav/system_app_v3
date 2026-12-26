@@ -27,6 +27,10 @@ Future<void> dispatchShortcutAction(
   AppState state,
   String actionId,
 ) async {
+  if (state.isProduction && const {
+    ShortcutActionIds.browseFiles, ShortcutActionIds.openFileLayout,
+    ShortcutActionIds.toggleGridFileLayout,
+  }.contains(actionId)) return;
   if (state.isGuide && actionId == ShortcutActionIds.browseFiles) {
     await whenKeyboardIdle();
     state.guide.toggleBrowse?.call();

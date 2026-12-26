@@ -9,3 +9,5 @@ Only the app can approve a proposal. Validate the workspace and revision on appr
 ## Agent workspace tools
 
 Operation reviews share the approval queue. Compare the saved snapshot under lock and consume once before applying. Only the application can accept.
+
+The production endpoint exposes fixed instructions read-only and stores personal style in a separate workspace-scoped, versioned guide entry. Its key is outside the guide tools and approval catalog.

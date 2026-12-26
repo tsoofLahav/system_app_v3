@@ -179,3 +179,5 @@ The optional purpose field is separate from execution settings. Share its revisi
 ## Agent workspace tools
 
 The shared workspace_tools catalog serves the runner and MCP. Management commands use product handlers inside the caller transaction. Automation runs cannot invoke workspace management. Configuration edits and manual runs always require an operation review.
+
+Each run reads the synced fixed prompt and operational suffix, then appends the workspace response preferences as a quoted string. Prompt sync leaves personal text intact. MCP keeps its own instructions.

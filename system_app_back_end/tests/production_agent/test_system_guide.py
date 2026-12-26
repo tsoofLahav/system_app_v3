@@ -230,3 +230,28 @@ def test_runner_stages_guidance_in_both_modes(database, monkeypatch):
             )["documents"]["principles"][0]["fields"][0]["text"]
             == ""
         )
+
+
+def test_production_preferences(database):
+    from features.ai_actions.services.prompt import system_prompt_for_workspace, sync_prompt_from_file
+    app = current_app._get_current_object()
+    app.register_blueprint(guide_bp)
+    db.session.add(Workspace(id=2, name="Other"))
+    db.session.commit()
+    client = app.test_client()
+    path = "/system-guide/production"
+    original = client.get(path).get_json()
+    assert original["fixed"] == system_prompt_for_workspace(1)
+    assert original["revision"] == 0
+    payload = dict(base_revision=0, text="תענה בקצרה")
+    assert client.patch(path, json=dict(payload, fixed="replace")).status_code == 400
+    updated = client.patch(path, json=payload)
+    assert updated.status_code == 200
+    assert client.patch(path, json=payload).status_code == 409
+    sync_prompt_from_file(1, overwrite=True)
+    assert payload["text"] in system_prompt_for_workspace(1)
+    assert payload["text"] not in system_prompt_for_workspace(2)
+    assert payload["text"] not in str(client.get("/system-guide").get_json())
+    assert client.get(path).get_json()["fixed"] == original["fixed"]
+    assert client.patch(path, json=dict(base_revision=updated.json["revision"], text="")).status_code == 200
+    assert system_prompt_for_workspace(1) == original["fixed"]

@@ -6,6 +6,7 @@ class GuideStore extends ChangeNotifier {
   GuideStore(this.api, this.sync);
   final ApiService api;
   final Future<void> Function(String) sync;
+  ({String text, int revision})? responseDraft;
   Map<String, dynamic> docs = {};
   List<dynamic> reviews = [];
   String layout = FileLayouts.split;

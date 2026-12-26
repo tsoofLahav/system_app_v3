@@ -222,14 +222,15 @@ class _AppSidebarState extends State<AppSidebar> {
                           },
                         ),
                         const _SidebarDivider(),
+                        for (final production in [false, true])
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: TextButton(
-                            onPressed: () => _navigate(state.selectGuide),
+                            onPressed: () => _navigate(production ? state.selectProduction : state.selectGuide),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.text,
                               backgroundColor:
-                                  state.isGuide
+                                  state.isGuide && state.isProduction == production
                                   ? AppColors.noteBorder.withValues(alpha: 0.35)
                                   : Colors.transparent,
                               padding: const EdgeInsets.symmetric(
@@ -239,7 +240,9 @@ class _AppSidebarState extends State<AppSidebar> {
                             ),
                             child: Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: Text(s.isRtl ? 'מערכת' : 'System', style: AppTypography.sidebarSectionStyle, overflow: TextOverflow.ellipsis),
+                              child: Text(production
+                                  ? (s.isRtl ? 'הוראות האייג׳נט' : 'Agent instructions')
+                                  : (s.isRtl ? 'מערכת' : 'System'), style: AppTypography.sidebarSectionStyle, overflow: TextOverflow.ellipsis),
                             ),
                           ),
                         ),

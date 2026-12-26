@@ -1,3 +1,4 @@
+import '../../features/system_guide/production_page.dart';
 import '../../features/information_boards/board_page.dart';
 import '../arrange/topic_tray.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
   String _title() {
     final s = state.strings;
     if (state.selectedBoardId != null) return state.boards.board(state.selectedBoardId)?['name'] as String? ?? s['views'];
+    if (state.isProduction) return s.isRtl ? 'הוראות האייג׳נט' : 'Agent instructions';
     if (state.isGuide) return s.isRtl ? 'מערכת' : 'System';
     if (state.isDiagramMode) return s['diagram'];
     if (state.isArchiveMode) {
@@ -151,7 +153,7 @@ class _PhoneAppShellState extends State<PhoneAppShell> {
                       ? const MainPaneLoader()
                       : AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          child: state.isGuide ? SystemGuidePage(state, phone: true) : state.isDiagramMode
+                          child: state.isProduction ? ProductionPage(state) : state.isGuide ? SystemGuidePage(state, phone: true) : state.isDiagramMode
                               ? ObjectDiagramPane(
                                   key: const ValueKey('diagram'),
                                   state: state,
