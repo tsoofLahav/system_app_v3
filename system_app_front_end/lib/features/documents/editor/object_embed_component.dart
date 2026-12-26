@@ -40,6 +40,7 @@ class ObjectEmbedComponentBuilder implements ComponentBuilder {
     required this.onMoveToIndex,
     this.canMergeImageWithNext,
     this.onMergeImageWithNext,
+    this.onSplitImages,
   });
 
   final AppState state;
@@ -55,6 +56,7 @@ class ObjectEmbedComponentBuilder implements ComponentBuilder {
   final EmbedMoveRequested onMoveToIndex;
   final ImageMergeQuery? canMergeImageWithNext;
   final ImageMergeAction? onMergeImageWithNext;
+  final ImageMergeAction? onSplitImages;
 
   @override
   SingleColumnLayoutComponentViewModel? createViewModel(
@@ -92,6 +94,7 @@ class ObjectEmbedComponentBuilder implements ComponentBuilder {
       onMoveToIndex: onMoveToIndex,
       canMergeImageWithNext: canMergeImageWithNext,
       onMergeImageWithNext: onMergeImageWithNext,
+      onSplitImages: onSplitImages,
     );
   }
 }
@@ -167,6 +170,7 @@ class ObjectEmbedComponent extends StatelessWidget {
     required this.onMoveToIndex,
     this.canMergeImageWithNext,
     this.onMergeImageWithNext,
+    this.onSplitImages,
   });
 
   /// Must land on [BoxComponent] — SE looks up [DocumentComponent] via this key.
@@ -183,6 +187,7 @@ class ObjectEmbedComponent extends StatelessWidget {
   final EmbedMoveRequested onMoveToIndex;
   final ImageMergeQuery? canMergeImageWithNext;
   final ImageMergeAction? onMergeImageWithNext;
+  final ImageMergeAction? onSplitImages;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +259,7 @@ class ObjectEmbedComponent extends StatelessWidget {
           state: state,
           onPayloadChanged: (p) => onPayloadChanged(embed.id, p),
           canMergeNext: canMergeImageWithNext?.call(embed.id) ?? false,
+          onSplit: onSplitImages == null ? null : () => onSplitImages!(embed.id),
           onMergeNext: onMergeImageWithNext == null
               ? null
               : () => onMergeImageWithNext!(embed.id),

@@ -120,6 +120,7 @@ class DocumentContextMenu {
     AppStrings strings, {
     double scale = ImageDisplaySize.full,
     bool canMergeNext = false,
+    bool canSplit = false,
   }) => [
     AppContextMenuItem(
       value: 'image:smaller',
@@ -150,6 +151,10 @@ class DocumentContextMenu {
       label: strings['imageSizeFull'],
       checked: ImageDisplaySize.matchesNamed(scale, ImageDisplaySize.full),
     ),
+    if (canSplit) ...[
+      const AppContextMenuDivider(),
+      AppContextMenuItem(value: 'image:split', label: strings['splitImages']),
+    ],
     if (canMergeNext) ...[
       const AppContextMenuDivider(),
       AppContextMenuItem(
@@ -167,6 +172,7 @@ class DocumentContextMenu {
     Future<void> Function()? onCopyObject,
     double scale = ImageDisplaySize.full,
     bool canMergeNext = false,
+    bool canSplit = false,
   }) {
     return _showMenu(
       context: context,
@@ -182,7 +188,12 @@ class DocumentContextMenu {
         const AppContextMenuDivider(),
         designItem(strings),
         const AppContextMenuDivider(),
-        ...buildImageEntries(strings, scale: scale, canMergeNext: canMergeNext),
+        ...buildImageEntries(
+          strings,
+          scale: scale,
+          canMergeNext: canMergeNext,
+          canSplit: canSplit,
+        ),
       ],
     );
   }

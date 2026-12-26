@@ -2067,39 +2067,42 @@ class _FormattedTextFieldState extends State<FormattedTextField> {
     if (overlay == null) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
-    final origin = box.localToGlobal(local);
+    final overlayBox = overlay.context.findRenderObject() as RenderBox?;
+    if (overlayBox == null || !overlayBox.hasSize) return;
+    final origin = box.localToGlobal(local, ancestor: overlayBox);
     AppState? appState;
     try {
       appState = context.read<AppState>();
     } catch (_) {}
     _descriptionBubble = OverlayEntry(
       builder: (ctx) {
-        return Positioned(
-          left: origin.dx,
-          top: origin.dy,
-          child: MouseRegion(
-            onEnter: (_) {
-              _pointerOnDescriptionBubble = true;
-              _cancelDescriptionBubbleHide();
-            },
-            onExit: (_) {
-              _pointerOnDescriptionBubble = false;
-              _scheduleDescriptionBubbleHide();
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(top: 18),
-              child: InfoDescriptionBubble(
-                title: title,
-                body: body,
-                toggleErrorText: appState?.strings['checklistSaveFailed'],
-                onToggleInner: peerId == null || appState == null
-                    ? null
-                    : (currentBody, markOffset) =>
-                          appState!.toggleInnerTaskOnInfo(
-                            infoObjectId: peerId,
-                            body: currentBody,
-                            markOffset: markOffset,
-                          ),
+        return Positioned.fill(
+          child: CustomSingleChildLayout(
+            delegate: InfoDescriptionBubbleLayout(origin),
+            child: MouseRegion(
+              onEnter: (_) {
+                _pointerOnDescriptionBubble = true;
+                _cancelDescriptionBubbleHide();
+              },
+              onExit: (_) {
+                _pointerOnDescriptionBubble = false;
+                _scheduleDescriptionBubbleHide();
+              },
+              child: Padding(
+                padding: const EdgeInsets.only(top: 18),
+                child: InfoDescriptionBubble(
+                  title: title,
+                  body: body,
+                  toggleErrorText: appState?.strings['checklistSaveFailed'],
+                  onToggleInner: peerId == null || appState == null
+                      ? null
+                      : (currentBody, markOffset) =>
+                            appState!.toggleInnerTaskOnInfo(
+                              infoObjectId: peerId,
+                              body: currentBody,
+                              markOffset: markOffset,
+                            ),
+                ),
               ),
             ),
           ),

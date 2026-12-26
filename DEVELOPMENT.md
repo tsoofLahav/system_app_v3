@@ -97,3 +97,7 @@ Start with the [architecture map](docs/architecture/system-map.html) for workflo
 | [`content/production_agent/system_prompt.md`](content/production_agent/system_prompt.md) | The production agent's standing instructions |
 | [`content/production_agent/reference.md`](content/production_agent/reference.md) | Tool descriptions and examples for the production agent |
 | [`docs/canvases/README.md`](docs/canvases/README.md) | Versioned snapshots of the Cursor canvases |
+
+## One user caret — every implementation
+
+All features must treat the document body and object fields as **one writing surface with one user caret/selection**. Moving into an object, out of it, between its fields, or to another file transfers ownership and clears the previous caret/mark as an action target. AI hints, formatting, clipboard and shortcuts must use that same current location; a stale body caret, object pointer or previous menu selection must never win. Opening chrome or a dialog may freeze the current target for that action, but does not create a second writing caret. Follow [caret ownership](CARET_AND_WRITING_FOCUS.md) and [keyboard safety](NOTES.md#editor-keyboard-safety).

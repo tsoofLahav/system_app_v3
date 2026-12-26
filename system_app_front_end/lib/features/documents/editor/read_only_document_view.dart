@@ -427,16 +427,20 @@ class ReadOnlyDocumentView extends StatelessWidget {
     for (final raw in block.values) {
       values.add(double.tryParse(raw.trim()) ?? 0);
     }
+    final chart = TableChartView(
+      type: block.chartType.isEmpty ? 'bar' : block.chartType,
+      values: values,
+      labels: block.labels,
+      colors: [for (final raw in block.colors) _parseHex(raw)],
+      textDirection: Directionality.of(context),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TableChartView(
-          type: block.chartType.isEmpty ? 'bar' : block.chartType,
-          values: values,
-          labels: block.labels,
-          colors: [for (final raw in block.colors) _parseHex(raw)],
-          textDirection: Directionality.of(context),
-        ),
+        if (block.chartType == 'pie')
+          chart
+        else
+          TableChartViewport(columnCount: values.length, child: chart),
         const SizedBox(height: 4),
         Wrap(
           spacing: 10,

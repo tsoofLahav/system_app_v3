@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/embedded_items/widgets/object_look.dart';
 import 'app_colors.dart';
 import 'glass_surface.dart';
 
@@ -10,6 +11,7 @@ class ObjectLookPreview extends StatelessWidget {
     required this.lookId,
     required this.kind,
     this.selected = false,
+    this.accent = AppColors.primary,
     this.width = 52,
     this.height = 36,
   });
@@ -17,6 +19,7 @@ class ObjectLookPreview extends StatelessWidget {
   final String lookId;
   final String kind;
   final bool selected;
+  final Color accent;
   final double width;
   final double height;
 
@@ -35,7 +38,19 @@ class ObjectLookPreview extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(3),
-          child: lookId == 'glass'
+          child: ObjectLook.shapedLooks.contains(lookId)
+              ? DecoratedBox(
+                  decoration: shapedObjectDecoration(
+                    lookId,
+                    compact: true,
+                    accent: accent,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: _LookMini(kind: kind, lookId: 'plain'),
+                  ),
+                )
+              : lookId == 'glass'
               ? GlassSurface.styled(
                   style: AppGlassStyle.dragMode,
                   borderRadius: BorderRadius.circular(3),

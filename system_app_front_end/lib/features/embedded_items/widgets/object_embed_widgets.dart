@@ -1,3 +1,4 @@
+import 'object_topic_color.dart';
 import '../../documents/editor/object_clipboard.dart';
 import '../../documents/editor/object_save_queue.dart';
 import '../../documents/editor/editor_save_registry.dart';
@@ -970,7 +971,11 @@ class InfoEmbedState extends State<InfoEmbed>
         ],
       ],
     );
-    return wrapInfoLook(look: look, child: body);
+    return wrapInfoLook(
+      look: look,
+      accent: objectTopicColor(widget.state, widget.embed.fileId),
+      child: body,
+    );
   }
 }
 
@@ -982,6 +987,7 @@ class ImageEmbed extends StatefulWidget {
     required this.onPayloadChanged,
     this.canMergeNext = false,
     this.onMergeNext,
+    this.onSplit,
   });
 
   final ObjectEmbed embed;
@@ -989,6 +995,7 @@ class ImageEmbed extends StatefulWidget {
   final ValueChanged<Map<String, dynamic>> onPayloadChanged;
   final bool canMergeNext;
   final Future<void> Function()? onMergeNext;
+  final Future<void> Function()? onSplit;
 
   @override
   State<ImageEmbed> createState() => _ImageEmbedState();
@@ -1158,7 +1165,12 @@ class _ImageEmbedState extends State<ImageEmbed> {
       strings: widget.state.strings,
       scale: _scale,
       canMergeNext: widget.canMergeNext,
+      canSplit: _panes.length > 1 && widget.onSplit != null,
       onAction: (action) async {
+        if (action == 'image:split') {
+          await widget.onSplit?.call();
+          return;
+        }
         if (action == 'image:merge_next') {
           await widget.onMergeNext?.call();
           return;

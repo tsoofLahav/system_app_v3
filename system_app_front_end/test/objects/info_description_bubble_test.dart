@@ -10,6 +10,69 @@ import 'package:system_app_front_end/features/embedded_items/data/inner_tasks.da
 import 'package:system_app_front_end/features/embedded_items/links/info_description_bubble.dart';
 
 void main() {
+  for (final alignment in [
+    Alignment.topLeft,
+    Alignment.topRight,
+    Alignment.bottomLeft,
+    Alignment.bottomRight,
+  ]) {
+    testWidgets('hover preview stays inside a small window at $alignment', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(400, 220));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final controller = TextEditingController(text: 'Task');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: alignment,
+              child: SizedBox(
+                width: 65,
+                child: FormattedTextField(
+                  controller: controller,
+                  style: const TextStyle(fontSize: 16),
+                  descriptionRanges: [
+                    DescriptionTextRange(
+                      start: 0,
+                      end: 4,
+                      link: {
+                        'peer': {
+                          'id': 10,
+                          'title': 'A long info title near the window edge',
+                          'body': List.filled(
+                            30,
+                            'Long info content',
+                          ).join('\n'),
+                        },
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(200, 100));
+      await mouse.moveTo(
+        tester.getTopLeft(find.byType(EditableText)) + const Offset(10, 10),
+      );
+      await tester.pump();
+      expect(find.byType(InfoDescriptionBubble), findsOneWidget);
+      final rect = tester.getRect(find.byType(InfoDescriptionBubble));
+      expect(rect.left, greaterThanOrEqualTo(8));
+      expect(rect.top, greaterThanOrEqualTo(8));
+      expect(rect.right, lessThanOrEqualTo(392));
+      expect(rect.bottom, lessThanOrEqualTo(212));
+      expect(tester.takeException(), isNull);
+      await mouse.removePointer();
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+    });
+  }
+
   testWidgets(
     'pointer can enter the task preview and toggle without editing text',
     (tester) async {

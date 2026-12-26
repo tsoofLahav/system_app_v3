@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../infrastructure/localization/app_strings.dart';
-import '../../../infrastructure/ui/app_color_palettes.dart';
 import '../../../infrastructure/ui/app_typography.dart';
 import '../editor/document_editor_controller.dart';
 import '../editor/document_text_flow.dart';
@@ -48,7 +47,6 @@ class RichTableEditor extends StatefulWidget {
     this.onDeleteTable,
     this.documentBaseOffset = 0,
     this.mode = TableEditorMode.grid,
-    this.maxColumns,
     this.look = ObjectLook.tableGrid,
     this.extraMenuEntries = const [],
     this.onExtraMenuAction,
@@ -73,9 +71,6 @@ class RichTableEditor extends StatefulWidget {
   final int documentBaseOffset;
 
   final TableEditorMode mode;
-
-  /// Cap for [TableEditorMode.chartSeries] (defaults to series palette limit).
-  final int? maxColumns;
 
   /// `payload.look` — grid / open / lined.
   final String look;
@@ -250,8 +245,7 @@ class RichTableEditorState extends State<RichTableEditor> {
 
   bool get _isChart => widget.mode == TableEditorMode.chartSeries;
 
-  int get _maxColumns =>
-      widget.maxColumns ?? (_isChart ? AppColorPalettes.seriesLimit : 64);
+  static const plainTableColumnLimit = 64;
 
   List<List<DocumentTableCell>> get _normalizedRows {
     if (widget.node.rows.isEmpty) {
@@ -264,11 +258,9 @@ class RichTableEditorState extends State<RichTableEditor> {
           ],
       ];
     }
-    final maxCols = widget.node.rows
+    final targetCols = widget.node.rows
         .map((row) => row.length)
         .fold(_defaultColumns, (a, b) => a > b ? a : b);
-    var targetCols = maxCols < _defaultColumns ? _defaultColumns : maxCols;
-    if (_isChart && targetCols > _maxColumns) targetCols = _maxColumns;
     final source = _isChart
         ? [
             widget.node.rows.isNotEmpty
@@ -348,6 +340,7 @@ class RichTableEditorState extends State<RichTableEditor> {
     for (var r = 0; r < _focusGrid.length; r++) {
       for (var c = 0; c < _focusGrid[r].length; c++) {
         if (_focusGrid[r][c].hasFocus) {
+          if (_isChart) _revealChartCell(_focusGrid[r][c]);
           _lastCell = (r, c);
           keyboardFocus = this;
           return;
@@ -356,6 +349,26 @@ class RichTableEditorState extends State<RichTableEditor> {
     }
     if (_reorderKind != null) return;
     if (identical(keyboardFocus, this)) keyboardFocus = null;
+  }
+
+  void _revealChartCell(FocusNode node) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !node.hasFocus) return;
+      final context = node.context;
+      if (context == null) return;
+      final scrollable = Scrollable.maybeOf(context, axis: Axis.horizontal);
+      final renderObject = context.findRenderObject();
+      if (scrollable == null || renderObject == null) return;
+      final position = scrollable.position;
+      position.ensureVisible(
+        renderObject,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      position.ensureVisible(
+        renderObject,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
   }
 
   /// Keep [_focusGrid] aligned with [_controllers] (create/dispose as needed).
@@ -599,7 +612,6 @@ class RichTableEditorState extends State<RichTableEditor> {
 
   /// Insert a column after the focused/last-clicked cell.
   void addColumnAfterCurrent() {
-    if (_columnCount >= _maxColumns) return;
     final cell = _focusedCell();
     final row = (cell?.$1 ?? 0).clamp(0, _controllers.length - 1);
     final col = (cell?.$2 ?? (_columnCount - 1)).clamp(0, _columnCount - 1);
@@ -827,8 +839,12 @@ class RichTableEditorState extends State<RichTableEditor> {
   }
 
   void _addColumnOrCap(int col, {required int focusRow}) {
-    if (_columnCount >= _maxColumns) return;
-    _addColumnAfter(col, focusRow: focusRow);
+    runWhenKeyboardIdle(() {
+      if (!mounted || (!_isChart && _columnCount >= plainTableColumnLimit)) {
+        return;
+      }
+      _addColumnAfter(col, focusRow: focusRow);
+    });
   }
 
   // --- Keys & cell menu --------------------------------------------------

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/app/app_state.dart';
 import 'package:system_app_front_end/features/embedded_items/data/object_embed.dart';
 import 'package:system_app_front_end/features/embedded_items/widgets/table_embed.dart';
+import 'package:system_app_front_end/features/embedded_items/widgets/table_chart.dart';
 
 class DelayedState extends AppState {
   final gates = <Completer<void>>[];
@@ -83,6 +85,81 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     state.dispose();
   });
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'wide graph keeps all columns and reveals a new cell ($direction)',
+      (tester) async {
+        final state = DelayedState();
+        final embed = ObjectEmbed(
+          id: 1,
+          fileId: 1,
+          type: 'table',
+          payload: {
+            'rows': [
+              [
+                for (var i = 0; i < 9; i++) {'text': 'Label ${i + 1}'},
+              ],
+              [
+                for (var i = 0; i < 9; i++) {'text': '${i + 1}'},
+              ],
+            ],
+            'chart': {'enabled': true, 'chartType': 'bar'},
+          },
+        );
+        state.embedsByFileId[1] = [embed];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Directionality(
+                textDirection: direction,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 320,
+                    child: TableEmbed(
+                      embed: embed,
+                      blockId: 'embed:1',
+                      state: state,
+                      onPayloadChanged: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final fields = find.byType(TextField);
+        final plot = find.byType(TableChartView);
+        final viewport = find.byType(TableChartViewport);
+        expect(fields, findsNWidgets(18));
+        expect(tester.getSize(plot).width, greaterThan(320));
+
+        final lastLabel = fields.at(8);
+        tester.widget<TextField>(lastLabel).focusNode!.requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(fields, findsNWidgets(20));
+        final newLabel = fields.at(9);
+        expect(tester.widget<TextField>(newLabel).focusNode!.hasFocus, isTrue);
+        expect(
+          tester.getRect(viewport).contains(tester.getCenter(newLabel)),
+          isTrue,
+        );
+        expect(tester.getSize(plot).width, greaterThanOrEqualTo(640));
+
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(state.writes.single['rows'][0][8]['text'], 'Label 9');
+        expect(state.writes.single['rows'][0], hasLength(10));
+        state.gates.single.complete();
+        await tester.pumpWidget(const SizedBox());
+        state.dispose();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('own pending table save never opens a conflict while typing', (
     tester,
   ) async {

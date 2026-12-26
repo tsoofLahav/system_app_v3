@@ -1,3 +1,4 @@
+import 'object_topic_color.dart';
 import '../../documents/editor/object_clipboard.dart';
 import '../../documents/editor/editor_save_registry.dart';
 import '../../documents/editor/object_save_queue.dart';
@@ -78,11 +79,6 @@ class TableEmbedState extends State<TableEmbed>
   }
 
   bool get _chartOn => TableObjectPayload.chartEnabled(_payload);
-
-  bool get _editorBusy =>
-      (_editorKey.currentState?.hasInnerFocus ?? false) ||
-      (_editorKey.currentState?.reorderMode ?? false) ||
-      hardwareKeysAreDown();
 
   @override
   void initState() {
@@ -325,10 +321,9 @@ class TableEmbedState extends State<TableEmbed>
         (oldRows.isNotEmpty &&
             rows.isNotEmpty &&
             oldRows.first.length != rows.first.length);
-    if (!shapeChanged) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _editorBusy) return;
-      setState(() {});
+    if (!shapeChanged || !mounted) return;
+    runWhenKeyboardIdle(() {
+      if (mounted) setState(() {});
     });
   }
 
@@ -444,6 +439,7 @@ class TableEmbedState extends State<TableEmbed>
       (chart?['colors'] as List?)?.map((e) => '$e') ?? const [],
     );
     await showObjectDesignDialog(
+      accent: objectTopicColor(widget.state, widget.embed.fileId),
       context: context,
       strings: widget.strings,
       kind: 'table',
@@ -508,65 +504,88 @@ class TableEmbedState extends State<TableEmbed>
         ),
     ];
 
+    final chartType = '${chart?['chartType'] ?? 'bar'}';
+    final plot = TableChartView(
+      key: const ValueKey('table-chart'),
+      type: chartType,
+      values: values,
+      labels: labels,
+      colors: colors,
+      textDirection: Directionality.of(context),
+      onSecondaryTapDown: _showChartMenu,
+    );
+    final editor = RichTableEditor(
+      key: _editorKey,
+      node: _nodeFromPayload(),
+      strings: widget.strings,
+      mode: chartOn ? TableEditorMode.chartSeries : TableEditorMode.grid,
+      onChanged: _onRowsChanged,
+      onFocus: widget.onFocus,
+      onExitTable: _onExitTable,
+      onDeleteTable: widget.onDeleteObject,
+      onReorderColumn: chartOn ? _onReorderColumn : null,
+      look: ObjectLook.tableOf(_payload),
+      onExtraMenuAction: _onChartMenuAction,
+      onConnectInfo: () async {
+        await connectInfoFromMark(
+          context: context,
+          state: widget.state,
+          host: widget.embed,
+        );
+        if (mounted) setState(() {});
+      },
+      onDisconnectInfo: (r, c) async {
+        await disconnectInfoAtMark(
+          state: widget.state,
+          ranges: descriptionRangesForSegment(
+            state: widget.state,
+            fileId: widget.embed.fileId,
+            segmentId: tableCellSegmentId(widget.blockId, r, c),
+          ),
+        );
+        if (mounted) setState(() {});
+      },
+      descriptionRangesForCell: (r, c) => descriptionRangesForSegment(
+        state: widget.state,
+        fileId: widget.embed.fileId,
+        segmentId: tableCellSegmentId(widget.blockId, r, c),
+      ),
+      onDescriptionActivate: (range) =>
+          openDescriptionTarget(state: widget.state, link: range.link),
+      onDescriptionAnchorsChanged: (ranges) {
+        unawaited(persistRemappedDescriptionAnchors(widget.state, ranges));
+      },
+    );
+
+    if (!chartOn) {
+      return wrapTableLook(
+        accent: objectTopicColor(widget.state, widget.embed.fileId),
+        look: ObjectLook.tableOf(_payload),
+        child: editor,
+      );
+    }
+    final isPie = chartType == 'pie';
     return wrapTableLook(
+      accent: objectTopicColor(widget.state, widget.embed.fileId),
       look: ObjectLook.tableOf(_payload),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (chartOn)
-            TableChartView(
-              type: '${chart?['chartType'] ?? 'bar'}',
-              values: values,
-              labels: labels,
-              colors: colors,
-              textDirection: Directionality.of(context),
-              onSecondaryTapDown: _showChartMenu,
+          if (isPie) ...[plot, const SizedBox(height: 6)],
+          TableChartViewport(
+            key: const ValueKey('table-chart-viewport'),
+            columnCount: labels.length,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                isPie ? const SizedBox.shrink() : plot,
+                if (isPie)
+                  const SizedBox.shrink()
+                else
+                  const SizedBox(height: 6),
+                editor,
+              ],
             ),
-          if (chartOn) const SizedBox(height: 6),
-          RichTableEditor(
-            key: _editorKey,
-            node: _nodeFromPayload(),
-            strings: widget.strings,
-            mode: chartOn ? TableEditorMode.chartSeries : TableEditorMode.grid,
-            maxColumns: chartOn ? AppColorPalettes.seriesLimit : null,
-            onChanged: _onRowsChanged,
-            onFocus: widget.onFocus,
-            onExitTable: _onExitTable,
-            onDeleteTable: widget.onDeleteObject,
-            onReorderColumn: chartOn ? _onReorderColumn : null,
-            look: ObjectLook.tableOf(_payload),
-            onExtraMenuAction: _onChartMenuAction,
-            onConnectInfo: () async {
-              await connectInfoFromMark(
-                context: context,
-                state: widget.state,
-                host: widget.embed,
-              );
-              if (mounted) setState(() {});
-            },
-            onDisconnectInfo: (r, c) async {
-              await disconnectInfoAtMark(
-                state: widget.state,
-                ranges: descriptionRangesForSegment(
-                  state: widget.state,
-                  fileId: widget.embed.fileId,
-                  segmentId: tableCellSegmentId(widget.blockId, r, c),
-                ),
-              );
-              if (mounted) setState(() {});
-            },
-            descriptionRangesForCell: (r, c) => descriptionRangesForSegment(
-              state: widget.state,
-              fileId: widget.embed.fileId,
-              segmentId: tableCellSegmentId(widget.blockId, r, c),
-            ),
-            onDescriptionActivate: (range) =>
-                openDescriptionTarget(state: widget.state, link: range.link),
-            onDescriptionAnchorsChanged: (ranges) {
-              unawaited(
-                persistRemappedDescriptionAnchors(widget.state, ranges),
-              );
-            },
           ),
         ],
       ),

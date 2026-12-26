@@ -100,3 +100,5 @@ The file owns placement; the object owns content. Embed node ids are stable (`em
 ## Move Mode
 
 Enter from the object chrome menu (**Move object**) or **⌘⇧O** when the caret or last-interacted embed is an object (glass frame on the object). Double-click selects a word in inner fields. A floating glass bubble in the app [Overlay](embed_move_bubble.dart) (no scrim) has up / down / Done — drag the bubble to keep the document visible. Arrow presses keep the mode open; Done or tap outside the bubble ends it. Save writes pointer order back to marker text.
+
+Every feature follows the [one user caret rule](../../../../../DEVELOPMENT.md#one-user-caret--every-implementation). Entering an inner field clears the outer caret; returning to body text clears the inner caret/mark and saved action target. No previous location may continue to supply AI context, formatting, or clipboard targets.

@@ -129,6 +129,7 @@ class DocumentEditorRegistry {
     final controller = _byFile[fileId];
     if (controller == null) return;
     if (identical(active, controller)) return;
+    BlockTextFocusRegistry.clearAgentTarget();
     active = controller;
     notifier.notify();
   }
@@ -150,6 +151,7 @@ class DocumentEditorRegistry {
   static void unregister(int fileId) {
     _byFile.remove(fileId);
     if (active?.fileId == fileId) {
+      BlockTextFocusRegistry.clearAgentTarget();
       active = _byFile.isEmpty ? null : _byFile.values.last;
       notifier.notify();
     }
@@ -185,11 +187,11 @@ class DocumentEditorRegistry {
     return AgentMarkedText(text: raw.substring(0, maxChars), truncated: true);
   }
 
-  /// Freeze embed marks and read `selected_text` before a dialog steals focus.
+  /// Read a value snapshot of the writing target before opening the prompt.
+  /// Context-menu freezes must not replace the current caret or selection.
   static AgentMarkedText? captureMarkedTextForAgent({
     int maxChars = agentSelectedTextMaxChars,
   }) {
-    BlockTextFocusRegistry.capturePendingMark();
     return activeMarkedTextForAgent(maxChars: maxChars);
   }
 }

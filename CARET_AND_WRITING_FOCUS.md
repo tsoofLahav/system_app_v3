@@ -266,3 +266,5 @@ These are defined as **not done**, not as rules to implement around:
 - Undo/redo is per Super Editor document, not one stack shared with cross-part embed edits.
 
 The dual model (Super Editor body + embed `TextField`s + leftover flow/mark code) is the main source of “caret chaos”: two IMEs, two focus trees, and a handoff that must never remount mid-keystroke.
+
+**One user caret, across every implementation.** Body ↔ object, field ↔ field, and file ↔ file are ownership transfers: the old surface drops its caret/mark and stops being an action target. Agent context follows this rule too. Chrome/dialogs can hold a value snapshot for the action being opened; moving to another writing location invalidates it. This is the cross-cutting rule in [DEVELOPMENT.md](DEVELOPMENT.md#one-user-caret--every-implementation).

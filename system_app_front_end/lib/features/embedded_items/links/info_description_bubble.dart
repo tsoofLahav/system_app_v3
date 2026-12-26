@@ -256,3 +256,32 @@ class _InfoDescriptionBubbleState extends State<InfoDescriptionBubble> {
     );
   }
 }
+
+/// Positions the measured hover content within the app overlay, including
+/// after a window resize. Prefer below the pointer, otherwise above it.
+class InfoDescriptionBubbleLayout extends SingleChildLayoutDelegate {
+  const InfoDescriptionBubbleLayout(this.anchor);
+
+  final Offset anchor;
+  static const margin = 8.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+        maxWidth: math.max(0, constraints.maxWidth - margin * 2),
+        maxHeight: math.max(0, constraints.maxHeight - margin * 2),
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final maxX = math.max(margin, size.width - childSize.width - margin);
+    final maxY = math.max(margin, size.height - childSize.height - margin);
+    final belowFits = anchor.dy + childSize.height <= size.height - margin;
+    final y = belowFits ? anchor.dy : anchor.dy - childSize.height;
+    return Offset(anchor.dx.clamp(margin, maxX), y.clamp(margin, maxY));
+  }
+
+  @override
+  bool shouldRelayout(InfoDescriptionBubbleLayout oldDelegate) =>
+      anchor != oldDelegate.anchor;
+}

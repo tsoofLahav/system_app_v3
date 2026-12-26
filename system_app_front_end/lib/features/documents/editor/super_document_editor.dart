@@ -1,3 +1,4 @@
+import '../../embedded_items/widgets/object_topic_color.dart';
 import 'remote_selection.dart';
 import 'object_clipboard.dart';
 import 'dart:async';
@@ -30,6 +31,7 @@ import '../rich_text/block_text_actions.dart';
 import '../rich_text/block_text_focus.dart';
 import '../rich_text/document_context_menu.dart';
 import '../rich_text/list_text_parse.dart';
+import '../rich_text/rich_table_editor.dart';
 import '../rich_text/rtl/rtl.dart';
 import '../rich_text/text_links.dart';
 import '../../../infrastructure/platform/platform_text.dart';
@@ -45,6 +47,7 @@ import 'document_three_way.dart';
 import 'document_sync.dart';
 import 'edit_conflict.dart';
 import 'editor_key_handoff.dart';
+import 'editor_save_registry.dart';
 import 'embed_caret_bridge.dart';
 import 'embed_move_bubble.dart';
 import '../../../app/shell/dismiss_focus_on_outside_tap.dart';
@@ -54,6 +57,7 @@ import '../../embedded_items/widgets/object_look.dart';
 import '../../embedded_items/widgets/object_embed_widgets.dart';
 import 'cmd_click_link_handler.dart';
 import 'file_editor_keyboard_actions.dart';
+import 'file_body_editor.dart';
 import 'object_embed_component.dart';
 import 'phone_mark_toolbar.dart';
 import 'selection_background_phase.dart';
@@ -213,11 +217,7 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
     _sync = widget.state.documentSyncFor(_currentFile);
     _displayedSyncBody = _sync.draft;
     _doc = markerTextToMutableDocument(_sync.draft);
-    _editor = createDefaultDocumentEditor(
-      document: _doc,
-      composer: _composer,
-      isHistoryEnabled: true,
-    );
+    _editor = createFileBodyEditor(_doc, _composer);
     _visibleSelectionPlugin = VisibleSelectionPlugin(color: _selectionFill);
     _embedCaretRegistry = EmbedCaretRegistry();
     _caretSession = DocumentCaretSession(
@@ -888,18 +888,11 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
   /// Marked span, or the caret line when unmarked — `hints.selected_text`.
   String? _markedTextForAgent() {
     final seSel = _composer.selection;
-    final embedLive = BlockTextFocusRegistry.activeFocusNode?.hasFocus == true;
-    // Prefer an embed mark only while that field owns typing, or after
-    // tap-outside left no Super Editor selection. A leftover object field
-    // must not win once the body has a mark.
-    if ((embedLive || seSel == null) &&
-        BlockTextFocusRegistry.markBelongsTo(_ownsFocusNode)) {
-      final embedMark = BlockTextFocusRegistry.resolveMark();
-      if (embedMark.isValid) {
-        final text = embedMark.text.trim();
-        if (text.isNotEmpty) return text;
-      }
-    }
+    // The writing target survives chrome focus changes, but is explicitly
+    // forgotten when another field/body claims the caret. Never use a menu's
+    // stale frozen mark or fall back to the body for an empty object line.
+    final embedText = BlockTextFocusRegistry.textForAgent(_ownsFocusNode);
+    if (embedText != null) return embedText;
 
     final sel = caretLineSelection(_doc, seSel);
     if (sel == null) return null;
@@ -1275,11 +1268,7 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
     // the still-mounted (old) SuperEditor/IME during the swap otherwise.
     _composer.clearSelection();
     // Replace nodes in place via editor reset pattern: rebuild editor.
-    _editor = createDefaultDocumentEditor(
-      document: next,
-      composer: _composer,
-      isHistoryEnabled: true,
-    );
+    _editor = createFileBodyEditor(next, _composer);
     _doc = next;
     _caretSession.bind(editor: _editor, document: _doc, composer: _composer);
     _docOps = CommonEditorOperations(
@@ -1487,6 +1476,38 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _splitImages(int objectId) async {
+    await EditorSaveRegistry.flushObject(objectId);
+    await _flushPendingChanges();
+    if (!mounted) return;
+    final embed = _lookup(objectId);
+    final nodeIndex = _doc.getNodeIndexById(ObjectEmbedNode.idFor(objectId));
+    if (embed == null || nodeIndex < 0) return;
+    final payloads = ImageObjectPayload.split(embed.payload);
+    if (payloads.length < 2) return;
+    final gap = markerGapIndexForNodeIndex(_doc, nodeIndex + 1);
+    try {
+      for (var i = 1; i < payloads.length; i++) {
+        await widget.state.createObjectInDocument(
+          _currentFile,
+          type: 'image',
+          payload: payloads[i],
+          blockIndex: gap + i - 1,
+        );
+      }
+      await _onPayloadChanged(objectId, payloads.first);
+    } finally {
+      // Retain any pointers already inserted on the server even if a later
+      // request failed; a stale local body must not autosave over them.
+      final updated = await widget.state.reloadFile(widget.file.id, notify: false);
+      await whenKeyboardIdle();
+      if (mounted) {
+        _embedsSnapshot = widget.state.embedsByFileId[widget.file.id];
+        _reloadFromStored(updated.documentJson);
+      }
+    }
+  }
+
   void _replaceEmbedPayload(int objectId, Map<String, dynamic> payload) {
     final list = _embedsSnapshot;
     if (list == null) return;
@@ -1689,7 +1710,9 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
       if (BlockTextFocusRegistry.isInEmojiPickerSession) return;
       _caretSession.embedBlurred();
       if (!BlockTextFocusRegistry.isInMenuSession) {
-        BlockTextFocusRegistry.releaseLiveMark();
+        // Blurring to chrome isn't a new writing location. Keep only the AI
+        // value snapshot; document/field claims clear or replace it.
+        BlockTextFocusRegistry.releaseLiveMark(preserveAgentTarget: true);
       }
       _bumpPhoneObjectGate();
     });
@@ -2149,6 +2172,7 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
           onCopyObject: () => copyObjectPointer(node.objectId, node.objectType),
           scale: ImageDisplaySize.scaleOf(embed.payload),
           canMergeNext: _canMergeImageWithNext(embed.id),
+          canSplit: ImageObjectPayload.panesOf(embed.payload).length > 1,
           onAction: (action) async {
             if (action == 'object:move_mode') {
               _toggleMoveModeForNode(node.id);
@@ -2156,6 +2180,10 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
             }
             if (action == 'object:design') {
               await _openObjectDesign(embed, kind: 'image');
+              return;
+            }
+            if (action == 'image:split') {
+              await _splitImages(embed.id);
               return;
             }
             if (action == 'image:merge_next') {
@@ -2207,16 +2235,18 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
     final payload = TableObjectPayload.normalize(embed.payload);
     final rows = TableObjectPayload.rowsOf(payload);
     final chartOn = TableObjectPayload.chartEnabled(payload);
-    final limit = chartOn ? AppColorPalettes.seriesLimit : 64;
     final colCount = rows.isEmpty ? 0 : rows.first.length;
-    if (colCount >= limit) return;
+    if (!chartOn && colCount >= RichTableEditorState.plainTableColumnLimit) {
+      return;
+    }
 
     final nextRows = rows.isEmpty
         ? [
-            [
-              {'text': ''},
-              {'text': ''},
-            ],
+            for (var r = 0; r < (chartOn ? 2 : 1); r++)
+              [
+                {'text': ''},
+                {'text': ''},
+              ],
           ]
         : [
             for (final row in rows)
@@ -2272,6 +2302,7 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
       _ => ObjectLook.imageOf(payload),
     };
     await showObjectDesignDialog(
+      accent: objectTopicColor(widget.state, embed.fileId),
       context: context,
       strings: widget.state.strings,
       kind: kind,
@@ -2654,6 +2685,7 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
       onMoveToIndex: _moveEmbedToIndex,
       canMergeImageWithNext: _canMergeImageWithNext,
       onMergeImageWithNext: _mergeImageWithNext,
+      onSplitImages: _splitImages,
     ),
     const LegacyTableFenceComponentBuilder(),
     ...ambientAwareTextBuilders(ambient),

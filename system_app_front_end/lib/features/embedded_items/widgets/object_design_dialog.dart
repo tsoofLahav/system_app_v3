@@ -20,6 +20,7 @@ Future<void> showObjectDesignDialog({
   required String kind,
   required String look,
   required ValueChanged<String> onLook,
+  Color accent = AppColors.primary,
   bool isChart = false,
   String chartType = 'bar',
   ValueChanged<String>? onChartType,
@@ -32,6 +33,7 @@ Future<void> showObjectDesignDialog({
     context: context,
     builder: (ctx) => _ObjectDesignDialog(
       strings: strings,
+      accent: accent,
       kind: kind,
       look: look,
       onLook: onLook,
@@ -49,6 +51,7 @@ Future<void> showObjectDesignDialog({
 class _ObjectDesignDialog extends StatefulWidget {
   const _ObjectDesignDialog({
     required this.strings,
+    required this.accent,
     required this.kind,
     required this.look,
     required this.onLook,
@@ -62,6 +65,7 @@ class _ObjectDesignDialog extends StatefulWidget {
   });
 
   final AppStrings strings;
+  final Color accent;
   final String kind;
   final String look;
   final ValueChanged<String> onLook;
@@ -143,6 +147,7 @@ class _ObjectDesignDialogState extends State<_ObjectDesignDialog> {
                         },
                         child: ObjectLookPreview(
                           lookId: look,
+                          accent: widget.accent,
                           kind: widget.kind,
                           selected: _look == look,
                         ),

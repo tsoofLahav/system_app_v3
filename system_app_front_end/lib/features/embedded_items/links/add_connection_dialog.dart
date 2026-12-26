@@ -6,6 +6,7 @@ import '../../../infrastructure/ui/app_typography.dart';
 import '../../../infrastructure/ui/dialog_field_style.dart';
 import '../../../infrastructure/ui/dialog_metrics.dart';
 import '../../../infrastructure/ui/dialog_choice_list.dart';
+import '../../documents/editor/editor_key_handoff.dart';
 import '../data/object_embed.dart';
 import '../data/object_service.dart';
 import 'info_pick_rank.dart';
@@ -279,9 +280,7 @@ Future<InfoConnectionPick?> showPickInfoObjectDialog({
   Set<int> excludeObjectIds = const {},
   String similarTo = '',
   int? topicId,
-}) async {
-  await state.loadObjectGraph();
-  if (!context.mounted) return null;
+}) {
   return showAppDialog<InfoConnectionPick>(
     context: context,
     builder: (_) => _PickInfoObjectDialog(
@@ -312,6 +311,22 @@ class _PickInfoObjectDialog extends StatefulWidget {
 
 class _PickInfoObjectDialogState extends State<_PickInfoObjectDialog> {
   final _query = TextEditingController();
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    // Cached choices are usable immediately. Refresh only this dialog so an
+    // unrelated editor rebuild cannot disturb the frozen connection mark.
+    await widget.state.loadObjectGraph(notify: false);
+    await whenKeyboardIdle();
+    if (!mounted) return;
+    setState(() => _loading = false);
+  }
 
   @override
   void dispose() {
@@ -340,21 +355,28 @@ class _PickInfoObjectDialogState extends State<_PickInfoObjectDialog> {
           child: Text(s['cancel']),
         ),
       ],
-      child: _InfoPickBody(
-        searchLabel: s['searchInfo'],
-        emptyLabel: s['noInfoObjects'],
-        query: _query,
-        leadingLabel: s['connectWithout'],
-        onLeading: () =>
-            Navigator.pop(context, const InfoConnectionPick.none()),
-        itemCount: nodes.length,
-        onActivate: (i) =>
-            Navigator.pop(context, InfoConnectionPick.info(nodes[i])),
-        itemBuilder: (context, i) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(nodes[i].title, style: AppTypography.noteBodyStyle),
-        ),
-        onQueryChanged: () => setState(() {}),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_loading) const LinearProgressIndicator(),
+          _InfoPickBody(
+            searchLabel: s['searchInfo'],
+            emptyLabel: s['noInfoObjects'],
+            query: _query,
+            leadingLabel: s['connectWithout'],
+            onLeading: () =>
+                Navigator.pop(context, const InfoConnectionPick.none()),
+            itemCount: nodes.length,
+            onActivate: (i) =>
+                Navigator.pop(context, InfoConnectionPick.info(nodes[i])),
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(nodes[i].title, style: AppTypography.noteBodyStyle),
+            ),
+            onQueryChanged: () => setState(() {}),
+          ),
+        ],
       ),
     );
   }
@@ -383,8 +405,7 @@ class _InfoPickBody extends StatelessWidget {
   final String? leadingLabel;
   final VoidCallback? onLeading;
 
-  int get _leadingCount =>
-      leadingLabel != null && onLeading != null ? 1 : 0;
+  int get _leadingCount => leadingLabel != null && onLeading != null ? 1 : 0;
 
   @override
   Widget build(BuildContext context) {

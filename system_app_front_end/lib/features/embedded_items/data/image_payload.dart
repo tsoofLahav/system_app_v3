@@ -31,10 +31,7 @@ class ImageObjectPayload {
   }) {
     final cleaned = [
       for (final p in panes)
-        {
-          'url': (p['url'] ?? '').trim(),
-          'caption': p['caption'] ?? '',
-        },
+        {'url': (p['url'] ?? '').trim(), 'caption': p['caption'] ?? ''},
     ];
     if (cleaned.isEmpty) {
       cleaned.add({'url': '', 'caption': ''});
@@ -53,13 +50,18 @@ class ImageObjectPayload {
     return out;
   }
 
+  /// One standalone payload per pane, preserving captions and row styling.
+  static List<Map<String, dynamic>> split(Map<String, dynamic>? payload) => [
+    for (final pane in panesOf(payload)) mirrored([pane], existing: payload),
+  ];
+
   static Map<String, dynamic> merge(
     Map<String, dynamic>? keeper,
     Map<String, dynamic>? absorbed,
   ) {
-    return mirrored(
-      [...panesOf(keeper), ...panesOf(absorbed)],
-      existing: keeper,
-    );
+    return mirrored([
+      ...panesOf(keeper),
+      ...panesOf(absorbed),
+    ], existing: keeper);
   }
 }

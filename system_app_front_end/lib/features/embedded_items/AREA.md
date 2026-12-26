@@ -173,3 +173,5 @@ Connect-info choices exclude archived information pieces and info whose file or 
 Complimentary task titles display an error indicator for failed input runs or unavailable run status. Within an open window, a failed input run can reopen the input dialog with the saved answers.
 
 Table payloads retain folded_columns as sorted, unique zero-based column indices. Folding preserves row data.
+
+Images merged into a group can be split again. Table and information designs follow the owning topic color. Wide charts scroll with their data and repeat the palette. Description bubbles stay within the overlay. The info picker loads connections without disturbing the current selection.

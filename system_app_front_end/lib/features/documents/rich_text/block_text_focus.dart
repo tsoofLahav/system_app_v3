@@ -53,6 +53,36 @@ class BlockTextFocusRegistry {
   static _AiInsertTarget? _aiInsertTarget;
   static _RecentTextTarget? _recentTarget;
 
+  // A value snapshot of the last writing target, separate from context-menu
+  // freezes. Chrome may blur the field before its onPressed callback runs.
+  static FocusNode? _agentTargetNode;
+  static String? _agentTargetText;
+
+  static void clearAgentTarget() {
+    _agentTargetNode = null;
+    _agentTargetText = null;
+  }
+
+  static String? textForAgent(bool Function(FocusNode node) owns) {
+    final controller = activeController;
+    if (controller != null && activeFocusNode?.hasFocus == true) {
+      _noteAgentTarget(controller);
+    }
+    final node = _agentTargetNode;
+    return node != null && owns(node) ? _agentTargetText : null;
+  }
+
+  static void _noteAgentTarget(TextEditingController controller) {
+    if (!identical(controller, activeController) ||
+        activeFocusNode?.hasFocus != true ||
+        !controller.selection.isValid) {
+      return;
+    }
+    final mark = _resolveLiveMark();
+    _agentTargetNode = activeFocusNode;
+    _agentTargetText = mark.text;
+  }
+
   static final ValueNotifier<int> focusListenable = ValueNotifier(0);
 
   static bool get hasFocus => activeController != null;
@@ -126,6 +156,7 @@ class BlockTextFocusRegistry {
   /// Remember a real text selection so a later right-click can still freeze it
   /// if the platform clears the selection before [capturePendingMark].
   static void noteLiveSelection(TextEditingController controller) {
+    _noteAgentTarget(controller);
     final sel = controller.selection;
     if (!sel.isValid || sel.isCollapsed) return;
     _snapshotController = controller;
@@ -250,6 +281,10 @@ class BlockTextFocusRegistry {
         !previousFlow.isDisposed) {
       previousFlow.clearSelection();
     }
+    if (!identical(_agentTargetNode, focusNode)) {
+      _agentTargetNode = null;
+      _agentTargetText = null;
+    }
     activeController = controller;
     onChanged = changed;
     activeBlockContent = blockContent;
@@ -263,6 +298,7 @@ class BlockTextFocusRegistry {
       onChanged: changed,
       focusNode: focusNode,
     );
+    _noteAgentTarget(controller);
     _retargetEmojiPickerIfOpen(
       controller: controller,
       onChanged: changed,
@@ -334,8 +370,10 @@ class BlockTextFocusRegistry {
 
   /// Clears a leftover embed mark when the user claims the Super Editor body
   /// or another file. Collapses the field selection so it cannot keep painting.
-  static void releaseLiveMark() {
+  static void releaseLiveMark({bool preserveAgentTarget = false}) {
     if (_menuSessionDepth > 0) return;
+    final agentNode = _agentTargetNode;
+    final agentText = _agentTargetText;
     final node = activeFocusNode ?? _recentTarget?.focusNode;
     final controller = activeController ?? _recentTarget?.controller;
     _collapseIfMarked(controller);
@@ -347,10 +385,16 @@ class BlockTextFocusRegistry {
       node.unfocus();
     }
     abandonStashedFocus();
+    if (preserveAgentTarget) {
+      _agentTargetNode = agentNode;
+      _agentTargetText = agentText;
+    }
   }
 
   /// Clears focus registry before a structural reload (e.g. block insert).
   static void abandonStashedFocus() {
+    _agentTargetNode = null;
+    _agentTargetText = null;
     activeController = null;
     onChanged = null;
     activeBlockContent = null;

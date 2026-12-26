@@ -122,3 +122,5 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 ## System guide
 
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
+
+Both prompt and action dialogs offer available Fast, Balanced and Deep options alongside Default. Keep an older selected model visible.

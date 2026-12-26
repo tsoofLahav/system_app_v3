@@ -1235,7 +1235,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await loadObjectGraph();
   }
 
-  Future<void> loadObjectGraph() async {
+  Future<void> loadObjectGraph({bool notify = true}) async {
     if (workspaceId == null) return;
     try {
       objectGraph = await _objects.loadGraph(workspaceId: workspaceId!);
@@ -1243,7 +1243,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } catch (e) {
       error = e.toString();
     }
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void _pruneDiagramFilter() {
@@ -2730,6 +2730,50 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       if (notify) notifyListeners();
       rethrow;
     }
+  }
+
+  /// Move the existing document, keeping its body, embeds, and identity.
+  Future<void> moveFileToTopic(AppFile file, Topic target) async {
+    if (file.topicId == target.id) return;
+    await _flushEditors();
+    final destination = await _files.listFilesForTopic(target.id);
+    final lastIndex = destination.fold<int>(
+      -1,
+      (last, item) => item.orderIndex > last ? item.orderIndex : last,
+    );
+    final updated = await _files.updateFile(file.id, {
+      'topic_id': target.id,
+      'order_index': lastIndex + 1,
+    });
+    await whenKeyboardIdle();
+    _putFile(updated);
+    if (isBroughtFile(file.id) && !target.isMain) {
+      broughtTopics[file.id] = target;
+    }
+    final detail = selectedDetail;
+    if (detail != null) {
+      selectedDetail = TopicDetail(
+        topic: detail.topic,
+        files: [
+          for (final item in detail.files)
+            if (item.id != file.id) item,
+          if (detail.topic.id == target.id) updated,
+        ],
+      );
+    }
+    if (target.isMain) {
+      final canvas = orderedFilesFor(target, destination);
+      if (isBroughtFile(file.id)) await dismissBroughtFile(file.id);
+      homeCanvasOrderIds = [
+        for (final item in canvas)
+          if (item.id != file.id) item.id,
+        file.id,
+      ];
+      await _persistBroughtFileLayout();
+    }
+    await whenKeyboardIdle();
+    notifyListeners();
+    _scheduleLaunchSnapshotWrite();
   }
 
   Future<void> archiveFile(AppFile file) async {

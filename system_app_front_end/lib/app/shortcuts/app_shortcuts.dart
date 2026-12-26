@@ -36,7 +36,7 @@ class _AppShortcutsScopeState extends State<AppShortcutsScope> {
   void initState() {
     super.initState();
     widget.state.shortcutRebuildListenable.addListener(_onBindingsChanged);
-    HardwareKeyboard.instance.addHandler(_onHardwareKey);
+    FocusManager.instance.addEarlyKeyEventHandler(_onEarlyKey);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ensureShellFocus());
   }
 
@@ -51,7 +51,7 @@ class _AppShortcutsScopeState extends State<AppShortcutsScope> {
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    FocusManager.instance.removeEarlyKeyEventHandler(_onEarlyKey);
     widget.state.shortcutRebuildListenable.removeListener(_onBindingsChanged);
     _shellFocusNode.dispose();
     super.dispose();
@@ -66,6 +66,12 @@ class _AppShortcutsScopeState extends State<AppShortcutsScope> {
       _shellFocusNode.requestFocus();
     }
   }
+
+  // HardwareKeyboard handlers all run, even if one reports handled. Intercept
+  // before focus dispatch so EditableText cannot also execute native paste.
+  KeyEventResult _onEarlyKey(KeyEvent event) => _onHardwareKey(event)
+      ? KeyEventResult.handled
+      : KeyEventResult.ignored;
 
   /// Steal catalog keys before Super Editor / text fields handle them, and
   /// fire even when no text field has focus.

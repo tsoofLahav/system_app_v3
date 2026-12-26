@@ -4,6 +4,32 @@ import 'package:flutter/material.dart';
 
 import '../../../infrastructure/ui/app_colors.dart';
 
+/// Keeps the plot and its editable cells in the same horizontal viewport.
+class TableChartViewport extends StatelessWidget {
+  const TableChartViewport({
+    super.key,
+    required this.columnCount,
+    required this.child,
+  });
+
+  final int columnCount;
+  final Widget child;
+
+  static const _minColumnWidth = 64.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      primary: false,
+      scrollDirection: Axis.horizontal,
+      child: SizedBox(
+        width: math.max(constraints.maxWidth, columnCount * _minColumnWidth),
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// Chart chrome for a table object with chart quality enabled.
 class TableChartView extends StatelessWidget {
   const TableChartView({
@@ -123,12 +149,10 @@ class _LineChartPainter extends CustomPainter {
     final maxVal = values
         .fold<double>(0, (a, b) => a > b ? a : b)
         .clamp(1.0, double.infinity);
-    final dx = values.length == 1
-        ? size.width / 2
-        : size.width / (values.length - 1);
+    final dx = size.width / values.length;
     Offset point(int i) {
       final slot = _visualSlot(i, values.length, textDirection);
-      final x = values.length == 1 ? size.width / 2 : dx * slot;
+      final x = dx * (slot + 0.5);
       final y =
           size.height -
           (values[i] / maxVal).clamp(0.0, 1.0) * (size.height - 4) -

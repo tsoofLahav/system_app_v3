@@ -1,7 +1,7 @@
 /// Named colour sets for charts and similar multi-series UI.
 ///
 /// Flutter has no built-in chart-palette picker — these are the app's curated
-/// options. Each palette has **8** distinct colours (the graph column limit).
+/// options. Each palette has **8** distinct colours.
 class AppColorPalette {
   const AppColorPalette({
     required this.id,
@@ -14,7 +14,7 @@ class AppColorPalette {
   /// Key in [AppStrings] for the display name.
   final String nameKey;
 
-  /// Exactly [AppColorPalettes.seriesLimit] hex colours.
+  /// The hex colours in this palette.
   final List<String> hexes;
 
   /// One colour per series index (cycles only if count exceeds [hexes]).
@@ -26,9 +26,6 @@ class AppColorPalette {
 }
 
 abstract final class AppColorPalettes {
-  /// Max series / graph variables — matches palette length.
-  static const seriesLimit = 8;
-
   static const List<AppColorPalette> chart = [
     AppColorPalette(
       id: 'teal',

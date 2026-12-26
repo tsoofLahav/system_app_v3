@@ -11,6 +11,7 @@ import '../../../infrastructure/ui/app_typography.dart';
 import '../../../infrastructure/ui/confirm_dialog.dart';
 import '../../../infrastructure/ui/note_widgets.dart';
 import '../../../app/widgets/app_context_menu.dart';
+import '../../topics/move_file_topic_dialog.dart';
 import 'document_editor_controller.dart';
 import 'document_editor.dart';
 
@@ -123,6 +124,18 @@ class _DocumentPaneState extends State<DocumentPane> {
     if (ok) await widget.state.archiveFile(widget.file);
   }
 
+  Future<void> _moveToTopic() async {
+    final file = widget.state.fileById(widget.file.id) ?? widget.file;
+    final target = await showMoveFileTopicDialog(
+      context: context,
+      state: widget.state,
+      currentTopicId: file.topicId,
+    );
+    if (!mounted || target == null) return;
+    await _saveTitle();
+    await widget.state.moveFileToTopic(file, target);
+  }
+
   /// The file's own menu. It is the right-click menu in every way but how it
   /// is opened, so it uses the same bubble rather than a Material popup.
   Future<void> _showFileMenu() async {
@@ -143,6 +156,7 @@ class _DocumentPaneState extends State<DocumentPane> {
         if (widget.isBrought)
           AppContextMenuItem(value: 'dismiss', label: s['bringFileDismiss']),
         if (widget.isBrought) const AppContextMenuDivider(),
+        AppContextMenuItem(value: 'move', label: s['moveFileToTopic']),
         AppContextMenuItem(value: 'archive', label: s['archiveFile']),
         const AppContextMenuDivider(),
         AppContextMenuItem(
@@ -159,6 +173,7 @@ class _DocumentPaneState extends State<DocumentPane> {
       return;
     }
     if (value == 'archive') await _archive();
+    if (value == 'move') await _moveToTopic();
     if (value == 'delete') widget.onDelete();
   }
 

@@ -11,4 +11,5 @@
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save. WindowFrame keeps linked topic names in a bounded footer. Each navigates to the same topic shown in the picker. The first selected topic sets the accent.</desc>
 <desc>TopTray provides a reusable animated glass surface below a header. HorizontalStrip gives each row its own horizontal scrollbar and preserves nested vertical scrolling.</desc>
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">TopTray → read-only file previews or editable horizontal window strip</text></g>
+<desc>Shape previews and objects share the source topic accent for gradient, cut corners, ticket, ribbon, notched, leaf and offset shadow styles.</desc>
 </svg>

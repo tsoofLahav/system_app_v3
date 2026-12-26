@@ -14,4 +14,5 @@
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Sidebar or clock → TopicPresentationController → TopicTray → source stores</text></g>
 <desc>System opens a fixed guide below Archive. Desktop browse and layout controls use the bottom bar and guide state. Switching screens preserves the normal navigation save barrier.</desc>
 <desc>The sidebar starts with Tasks and Boards collapsed. Views with active window attention remain visible once. Reorder mode exposes the complete saved order.</desc>
+<desc>The file menu moves the existing document through the shared topic picker. Flush edits first and append to the destination. Keep Home visits attached to the original file ID. Shortcut handling consumes a paste once, including in prompt dialogs.</desc>
 </svg>
