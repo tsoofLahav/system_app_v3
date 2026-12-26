@@ -278,3 +278,5 @@ Window writes accept ordered, distinct topic_ids excluding Home. Omission preser
 ## Workspace operations
 
 System guide reviews with entry_key operation:tool store a current snapshot and proposed arguments. POST /system-guide/reviews/{id} accepts or rejects once. Stale approval returns 409. MCP reference includes catalog names. See content/production_agent/reference.md for tool contracts.
+
+Table object payloads accept optional `folded_columns`, a list of zero-based column indices. Empty or invalid entries are omitted.

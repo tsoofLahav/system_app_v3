@@ -74,3 +74,11 @@ def test_normalize_keeps_look():
     )
     assert legacy["look"] == "open"
     assert chart_enabled(legacy)
+
+
+def test_folded_columns_round_trip():
+    data = {"rows": [[{"text": "a"}, {"text": "b"}]], "folded_columns": [1, -1, 1, 2, True, "0"]}
+    saved = normalize_table_payload(data)
+    assert saved["folded_columns"] == [1]
+    assert normalize_table_payload(saved) == saved
+    assert "folded_columns" not in normalize_table_payload(dict(saved, folded_columns=[]))

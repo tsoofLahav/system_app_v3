@@ -552,4 +552,4 @@ Archive loads topics with include_archived=true separately from the live list. R
 
 Super Editor maps explicit RGB runs to ColorAttribution and preserves them across marker saves.
 
-Editable tables share measured column widths across rows and scroll horizontally at minimum width. Folded columns keep their controllers and data, and keyboard navigation skips them. Folding is local to the editor. Chart grids retain equal widths.
+Editable tables share measured column widths across rows and scroll horizontally at minimum width. Folded columns keep their controllers and data, and keyboard navigation skips them. The cell context menu folds columns. Tap the narrow strip to expand. The table payload stores folded_columns. Chart grids retain equal widths.

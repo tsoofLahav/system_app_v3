@@ -246,6 +246,7 @@ class TableEmbedState extends State<TableEmbed>
     final rows = TableObjectPayload.rowsOf(_payload);
     return TableNode(
       id: widget.blockId,
+      foldedColumns: List<int>.from(_payload['folded_columns'] ?? const []),
       rows: [
         for (final row in rows)
           [for (final cell in row) DocumentTableCell.fromJson(cell)],
@@ -293,6 +294,7 @@ class TableEmbedState extends State<TableEmbed>
       for (final row in node.rows) [for (final cell in row) cell.toJson()],
     ];
     final next = Map<String, dynamic>.from(_payload)..['rows'] = rows;
+    if (!_chartOn) next['folded_columns'] = node.foldedColumns;
     if (_chartOn) {
       final chart = Map<String, dynamic>.from(
         TableObjectPayload.chartOf(_payload) ?? {},

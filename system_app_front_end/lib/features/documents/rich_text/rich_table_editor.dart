@@ -189,6 +189,11 @@ class RichTableEditorState extends State<RichTableEditor> {
       _ensureFocusGrid();
       return;
     }
+    if (oldWidget.mode != widget.mode ||
+        oldWidget.node.foldedColumns.join(',') !=
+            widget.node.foldedColumns.join(',')) {
+      _restoreFolds();
+    }
     syncFromNode(force: false);
   }
 
@@ -290,7 +295,6 @@ class RichTableEditorState extends State<RichTableEditor> {
   ];
 
   void _syncControllers() {
-    _folded.clear();
     final rows = _normalizedRows;
     _controllers = [
       for (final row in rows)
@@ -302,6 +306,7 @@ class RichTableEditorState extends State<RichTableEditor> {
             ),
         ],
     ];
+    _restoreFolds();
     if (_controllers.isEmpty) {
       _controllers = [
         [
@@ -408,6 +413,7 @@ class RichTableEditorState extends State<RichTableEditor> {
   void _emit() {
     widget.onChanged(
       widget.node.copyWith(
+        foldedColumns: _folded.toList()..sort(),
         rows: [
           for (var r = 0; r < _controllers.length; r++)
             [
@@ -949,6 +955,7 @@ class RichTableEditorState extends State<RichTableEditor> {
       includeAddRow: !_isChart,
       includeReorderRows: !_isChart,
       includeReorderColumns: true,
+      includeFoldColumn: !_isChart,
       extraEntries: widget.extraMenuEntries,
       includeConnectInfo: widget.onConnectInfo != null,
       includeDisconnectInfo:
@@ -958,6 +965,10 @@ class RichTableEditorState extends State<RichTableEditor> {
               ) !=
               null,
       onAction: (action) async {
+        if (action == 'table:fold_column') {
+          _toggleColumn(anchorCol);
+          return;
+        }
         if (action == 'text:connect_info') {
           await widget.onConnectInfo?.call();
           return;
@@ -1119,42 +1130,27 @@ class RichTableEditorState extends State<RichTableEditor> {
     return weights;
   }
 
-  Widget _columnControl(int col, double width) {
-    final hidden = _folded.contains(col);
-    final label = widget.strings.isRtl
-        ? (hidden ? 'הרחבת עמודה' : 'כיווץ עמודה')
-        : (hidden ? 'Expand column' : 'Collapse column');
-    return SizedBox(
-      width: width,
-      height: 26,
-      child: Tooltip(
-        message: '$label ${col + 1}',
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: ValueKey('column-toggle-$col'),
-            onTap: () => runWhenKeyboardIdle(() {
-              if (!mounted || col >= _columnCount) return;
-              if (!hidden && _focusGrid.any((row) => row[col].hasFocus)) {
-                _unfocusAllCells();
-              }
-              setState(() {
-                if (!_folded.add(col)) _folded.remove(col);
-                if (_lastCell?.$2 == col) _lastCell = null;
-              });
-            }),
-            child: RotatedBox(
-              quarterTurns: 1,
-              child: Icon(
-                hidden ? Icons.unfold_more : Icons.unfold_less,
-                size: 16,
-                color: AppColors.text.withValues(alpha: .6),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+  void _toggleColumn(int col) {
+    runWhenKeyboardIdle(() {
+      if (!mounted || col >= _columnCount || _isChart) return;
+      if (_focusGrid.any((row) => row[col].hasFocus)) {
+        _unfocusAllCells();
+      }
+      setState(() {
+        if (!_folded.add(col)) _folded.remove(col);
+        if (_lastCell?.$2 == col) _lastCell = null;
+      });
+      _emit();
+    });
+  }
+
+  void _restoreFolds() {
+    _folded.clear();
+    if (!_isChart) {
+      _folded.addAll(
+        widget.node.foldedColumns.where((i) => i >= 0 && i < _columnCount),
+      );
+    }
   }
 
   Widget _buildEditGrid(BuildContext context, List<double>? widths) {
@@ -1170,15 +1166,6 @@ class RichTableEditorState extends State<RichTableEditor> {
     final grid = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widths != null)
-          Row(
-            children: [
-              for (var c = 0; c < widths.length; c++) ...[
-                if (c > 0 && showVertical) const SizedBox(width: 1),
-                _columnControl(c, widths[c]),
-              ],
-            ],
-          ),
         for (var r = 0; r < _controllers.length; r++)
           IntrinsicHeight(
             child: Row(
@@ -1191,8 +1178,21 @@ class RichTableEditorState extends State<RichTableEditor> {
                     SizedBox(
                       width: widths[c],
                       height: _minCellHeight,
-                      child: ColoredBox(
-                        color: borderColor.withValues(alpha: .09),
+                      child: Tooltip(
+                        message: widget.strings.isRtl
+                            ? 'הרחבת עמודה'
+                            : 'Expand column',
+                        child: GestureDetector(
+                          key: ValueKey('expand-$r-$c'),
+                          onTap: () => _toggleColumn(c),
+                          onSecondaryTap: () => _toggleColumn(c),
+                          child: ColoredBox(
+                            color: borderColor.withValues(alpha: .09),
+                            child: r == 0
+                                ? const Icon(Icons.more_horiz, size: 15)
+                                : null,
+                          ),
+                        ),
                       ),
                     )
                   else

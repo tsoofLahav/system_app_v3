@@ -27,6 +27,62 @@ class DelayedState extends AppState {
 }
 
 void main() {
+  testWidgets('column fold survives an embedded table save and reopen', (
+    tester,
+  ) async {
+    final state = DelayedState();
+    state.embedsByFileId[1] = [
+      const ObjectEmbed(
+        id: 1,
+        fileId: 1,
+        type: 'table',
+        payload: {
+          'rows': [
+            [
+              {'text': 'base'},
+              {'text': 'keep'},
+            ],
+          ],
+        },
+      ),
+    ];
+    Future<void> open() => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TableEmbed(
+            embed: state.embedsByFileId[1]!.single,
+            blockId: 'embed:1',
+            state: state,
+            onPayloadChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await open();
+    await tester.tap(find.byType(TextField).first, buttons: 2);
+    await tester.pumpAndSettle();
+    final action = find.text(
+      state.strings.isRtl ? 'כיווץ עמודה' : 'Collapse column',
+    );
+    await tester.ensureVisible(action);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(state.writes.single['folded_columns'], [0]);
+    state.gates.single.complete();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('expand-0-0')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(state.writes.last.containsKey('folded_columns'), isFalse);
+    expect(state.writes.last['rows'][0][0]['text'], 'base');
+    state.gates.last.complete();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    state.dispose();
+  });
   testWidgets('own pending table save never opens a conflict while typing', (
     tester,
   ) async {

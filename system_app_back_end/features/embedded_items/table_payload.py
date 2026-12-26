@@ -56,6 +56,11 @@ def normalize_table_payload(payload: dict[str, Any] | None) -> dict[str, Any]:
     if "rows" in raw and isinstance(raw.get("rows"), list):
         rows = _normalize_rows(raw["rows"])
         out: dict[str, Any] = {"rows": rows}
+        folded = raw.get("folded_columns")
+        if isinstance(folded, list) and rows:
+            indices = sorted({i for i in folded if type(i) is int and 0 <= i < len(rows[0])})
+            if indices:
+                out["folded_columns"] = indices
         chart = raw.get("chart")
         if isinstance(chart, dict):
             out["chart"] = _normalize_chart(chart, column_count=len(rows[0]) if rows else 2)

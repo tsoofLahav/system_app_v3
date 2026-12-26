@@ -304,6 +304,7 @@ class DocumentContextMenu {
     required DocumentMenuHandler onAction,
     Future<void> Function()? onCopyObject,
     List<AppContextMenuEntry> extraEntries = const [],
+    bool includeFoldColumn = false,
     bool includeAddRow = true,
     bool includeReorderRows = true,
     bool includeReorderColumns = true,
@@ -341,6 +342,11 @@ class DocumentContextMenu {
           value: 'table:add_column',
           label: strings['addColumnAfter'],
         ),
+        if (includeFoldColumn)
+          AppContextMenuItem(
+            value: 'table:fold_column',
+            label: strings.isRtl ? 'כיווץ עמודה' : 'Collapse column',
+          ),
         if (includeReorderRows)
           AppContextMenuItem(
             value: 'table:reorder_rows',

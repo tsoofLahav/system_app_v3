@@ -47,33 +47,44 @@ void main() {
     testWidgets('content widths and folded navigation in $direction', (
       tester,
     ) async {
-      final key = await _pumpTable(
+      late TableNode saved;
+      await _pumpTable(
         tester,
         _grid([
           ['1', 'a much longer description', '3'],
         ]),
         direction: direction,
-        onChanged: (_) => fail('Unexpected edit'),
+        onChanged: (n) => saved = n,
       );
       final fields = find.byType(TextField);
       expect(
         tester.getSize(fields.at(1)).width,
         greaterThan(tester.getSize(fields.first).width),
       );
-      final toggle = find.byKey(const ValueKey('column-toggle-1'));
-      await tester.tap(toggle);
+      await tester.tap(fields.at(1), buttons: 2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Collapse column'));
+      await tester.pumpAndSettle();
+      expect(saved.foldedColumns, [1]);
+      final reopened = await _pumpTable(
+        tester,
+        saved,
+        direction: direction,
+        onChanged: (n) => saved = n,
+      );
       await tester.pumpAndSettle();
       expect(fields, findsNWidgets(2));
       await tester.tap(fields.first);
       await tester.pump();
-      key.currentState!.nudge(
+      reopened.currentState!.nudge(
         direction == TextDirection.ltr
             ? AxisDirection.right
             : AxisDirection.left,
       );
       await tester.pump();
       expect(tester.widget<TextField>(fields.last).focusNode!.hasFocus, isTrue);
-      await tester.tap(toggle);
+      await tester.tap(find.byKey(const ValueKey('expand-0-1')));
+      expect(saved.foldedColumns, isEmpty);
       await tester.pumpAndSettle();
       expect(
         tester.widget<TextField>(fields.at(1)).controller!.text,

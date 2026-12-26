@@ -120,3 +120,5 @@ Board-owned information uses the board service for writes and revision checks. T
 ## Agent workspace tools
 
 Workspace tools clone existing embeds through clone_embed_in_file and use the file revision for object writes.
+
+Table payloads retain folded_columns as sorted, unique zero-based column indices. Folding preserves row data.

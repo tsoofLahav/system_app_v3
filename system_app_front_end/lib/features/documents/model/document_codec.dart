@@ -79,6 +79,9 @@ class DocumentCodec {
       case 'table':
         return TableNode(
           id: id,
+          foldedColumns:
+              (json['folded_columns'] as List?)?.whereType<int>().toList() ??
+              const [],
           rows: [
             for (final row in json['rows'] as List? ?? const [])
               if (row is List)

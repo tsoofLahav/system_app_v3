@@ -276,24 +276,38 @@ class ListNode extends DocumentNode {
 }
 
 class TableNode extends DocumentNode {
-  const TableNode({required super.id, required this.rows});
+  const TableNode({
+    required super.id,
+    required this.rows,
+    this.foldedColumns = const [],
+  });
+  final List<int> foldedColumns;
 
   final List<List<DocumentTableCell>> rows;
 
   @override
   String get type => 'table';
 
-  TableNode copyWith({List<List<DocumentTableCell>>? rows}) {
-    return TableNode(id: id, rows: rows ?? this.rows);
+  TableNode copyWith({
+    List<List<DocumentTableCell>>? rows,
+    List<int>? foldedColumns,
+  }) {
+    return TableNode(
+      id: id,
+      rows: rows ?? this.rows,
+      foldedColumns: foldedColumns ?? this.foldedColumns,
+    );
   }
 
   @override
-  TableNode copyWithId(String newId) => TableNode(id: newId, rows: rows);
+  TableNode copyWithId(String newId) =>
+      TableNode(id: newId, rows: rows, foldedColumns: foldedColumns);
 
   @override
   Map<String, dynamic> toJson() => {
     'id': id,
     'type': type,
+    if (foldedColumns.isNotEmpty) 'folded_columns': foldedColumns,
     'rows': [for (final row in rows) row.map((c) => c.toJson()).toList()],
   };
 }

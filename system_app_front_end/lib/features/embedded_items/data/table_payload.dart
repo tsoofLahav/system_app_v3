@@ -65,6 +65,17 @@ class TableObjectPayload {
     if (raw['rows'] is List) {
       final rows = _normalizeRows(raw['rows'] as List);
       final out = <String, dynamic>{'rows': rows};
+      final folded = raw['folded_columns'];
+      if (folded is List && rows.isNotEmpty) {
+        final indices =
+            folded
+                .whereType<int>()
+                .where((i) => i >= 0 && i < rows.first.length)
+                .toSet()
+                .toList()
+              ..sort();
+        if (indices.isNotEmpty) out['folded_columns'] = indices;
+      }
       final chart = raw['chart'];
       if (chart is Map) {
         out['chart'] = _normalizeChart(
