@@ -82,9 +82,9 @@ def load_reference_section(section: str) -> str:
 
 def operational_suffix() -> str:
     return (
-        "\n\nOperational: first message = prompt + scope (+ hints); no file bodies. "
-        "A summary alone does not save — call write tools. "
-        "reference(section) for examples when needed."
+        "\n\nApp: Use scope and hints for the active selection, file, topic and time. "
+        "Follow the run’s apply_mode. In review, use returned draft IDs within the same run. "
+        "A summary does not save changes. Use reference for syntax."
     )
 
 

@@ -124,8 +124,8 @@ class _ProductionPageState extends State<ProductionPage> {
                 const SizedBox(height: 6),
                 Text(
                   t(
-                    'Applies to the built-in agent from the next request.',
-                    'הדגשים יחולו על האייג׳נט המובנה החל מהבקשה הבאה לאחר השמירה.',
+                    'Shared by the built-in agent and MCP clients that load your preferences.',
+                    'הדגשים משותפים לאייג׳נט המובנה וללקוחות MCP שטוענים אותם.',
                   ),
                 ),
                 const SizedBox(height: 10),

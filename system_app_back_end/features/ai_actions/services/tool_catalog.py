@@ -402,7 +402,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
         "name": "reference",
         "description": (
             "Load format or tool-usage examples. Call when unsure how agent text "
-            "or a write tool looks. section: agent_text | tools | all."
+            "or a write tool looks. section: agent_text | tools | all. Use preferences for current reply style only."
         ),
         "strict": True,
         "parameters": {
@@ -410,7 +410,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
             "properties": {
                 "section": {
                     "type": "string",
-                    "description": "agent_text | tools | all",
+                    "description": "agent_text | tools | all | preferences",
                 },
             },
             "required": ["section"],
@@ -568,6 +568,10 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
             return {"error": "file_id required"}
         return _open_file(file_id, scope)
     if name == "reference":
+        if args.get("section") == "preferences":
+            from features.system_guide.response_preferences import preferences
+            return {"section": "preferences", "content": preferences(workspace_id)["text"]}
+
         from features.ai_actions.services.prompt import load_reference_section
 
         return {

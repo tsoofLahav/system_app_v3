@@ -29,4 +29,5 @@
 <desc>Board tools use the shared command service. Board writes support direct_apply, review and notify_only. Deletion always produces a proposal unless previewed. Approval is available only through the app.</desc>
 <desc>The shared catalog publishes three guide reads and propose_system_guidance_update. Never expose review decisions to MCP. Even direct writes create pending suggestions.</desc>
 <desc>Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.</desc>
+<desc>MCP initialization includes the shared technical prompt and an MCP-only suffix. Never include workspace data in discovery. Hosted clients call reference(section=preferences) after authentication for current reply preferences.</desc>
 </svg>

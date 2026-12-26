@@ -5,7 +5,6 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 from uuid import uuid4
 from urllib.parse import urlsplit
 
@@ -21,6 +20,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from application.bootstrap import default_workspace_id
+from features.ai_actions.services.prompt import resolve_prompt_file
 from application.run_config import DEFAULT_MANUAL_APPLY_MODE
 from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool, workspace_tools
 from features.change_review.pending_reviews import upsert_pending_from_proposals
@@ -43,7 +43,15 @@ _WRITE = WRITE_NAMES | _FILE_WRITES | frozenset({
     "create_file", "create_topic", "create_topic_type", "set_topic_type",
     "views", "connect", "rename",
 })
-_PROMPT = Path(__file__).resolve().parents[3] / "content/production_agent/mcp_instructions.md"
+
+
+def mcp_instructions():
+    # Initialization and tool discovery precede OAuth. Never include workspace data here.
+    source = resolve_prompt_file()
+    transport = source.with_name("mcp_instructions.md")
+    return source.read_text(encoding="utf8").strip() + "\n\n" + transport.read_text(encoding="utf8").strip()
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -139,7 +147,7 @@ def _invoke(app, workspace_id, name, args):
 
 
 def create_server(app, workspace_id, *, port, oauth=None):
-    instructions = _PROMPT.read_text(encoding="utf8")
+    instructions = mcp_instructions()
     if oauth is None:
         instructions += "\nThis local connection uses synthetic test data.\n"
     server = Server("System App MCP", instructions=instructions)

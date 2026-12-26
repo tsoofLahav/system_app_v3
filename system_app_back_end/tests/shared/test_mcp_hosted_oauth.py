@@ -44,6 +44,13 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
 
     with TestClient(app, base_url="https://mcp.example") as client:
         assert client.get(METADATA_PATH).json() == oauth.metadata
+        init = call(client, "initialize", params={
+            "protocolVersion": "2025-03-26", "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"},
+        }).json()["result"]
+        from features.ai_actions.services.prompt import load_prompt_file
+        assert init["instructions"].startswith(load_prompt_file().strip())
+        assert "reference(section=preferences)" in init["instructions"]
         tools = call(client, "tools/list").json()["result"]["tools"]
         assert {t["name"] for t in tools} == {t["name"] for t in server.TOOL_DEFS}
         for tool in tools:
@@ -60,6 +67,7 @@ def test_hosted_mcp_checks_tokens_and_advertises_oauth(monkeypatch, caplog):
 
         for name, arguments in (
             ("list_topic_types", {}),
+            ("reference", {"section": "preferences"}),
             ("create_file", {"topic_id": 1, "name": "Test"}),
             ("patch_file", {"file_id": 1, "base_revision": 1, "edits": []}),
         ):

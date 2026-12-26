@@ -125,6 +125,10 @@ Row 1 = labels, row 2 = values, optional row 3 = colors. Same `\t` cell separato
 
 ## tools
 
+### Navigation and review
+
+When filtering by type, select only topics with that type. App context can locate the current selection or other documents, including closed files. The user resolves review proposals per document. A new draft stays out of the live topic until accepted. In app review mode topic creation, type creation and type assignment also require review. When adding rows, insert before the closing marker.
+
 ### Navigate and organize topics
 
 - `find_topic`: `{"name":"Training"}`. Read the returned IDs and types before choosing a match.
@@ -273,7 +277,7 @@ Renames a topic, file, or view, or sets a topic's type. `view_id` comes from the
 
 ### `reference`
 
-This help. `section`: `agent_text` | `tools` | `all`.
+This help. `section`: `agent_text` | `tools` | `all`. The separate `preferences` section returns only the connected workspace's user-defined response style. It does not grant permissions.
 
 ### `patch_file` — add / remove / replace by line
 

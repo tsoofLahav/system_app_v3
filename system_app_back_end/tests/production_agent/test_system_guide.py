@@ -255,3 +255,23 @@ def test_production_preferences(database):
     assert client.get(path).get_json()["fixed"] == original["fixed"]
     assert client.patch(path, json=dict(base_revision=updated.json["revision"], text="")).status_code == 200
     assert system_prompt_for_workspace(1) == original["fixed"]
+
+
+def test_mcp_style_is_current_and_workspace_scoped(database):
+    pytest.importorskip("mcp")
+    from infrastructure.mcp_adapter.server import _invoke, mcp_instructions
+    from features.system_guide.response_preferences import save_preferences
+    app = current_app._get_current_object()
+    db.session.add(Workspace(id=2, name="Other"))
+    db.session.commit()
+    def style(wid):
+        return _invoke(app, wid, "reference", {"section": "preferences"})["content"]
+    assert style(1) == ""
+    saved = save_preferences(1, {"text": "STYLE_ONE", "base_revision": 0})
+    db.session.commit()
+    assert style(1) == "STYLE_ONE"
+    assert style(2) == ""
+    assert "STYLE_ONE" not in mcp_instructions()
+    save_preferences(1, {"text": "STYLE_TWO", "base_revision": saved["revision"]})
+    db.session.commit()
+    assert style(1) == "STYLE_TWO"

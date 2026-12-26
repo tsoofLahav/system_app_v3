@@ -59,3 +59,5 @@ The shared catalog publishes three guide reads and propose_system_guidance_updat
 ## Agent workspace tools
 
 Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.
+
+MCP initialization includes the shared technical prompt and an MCP-only suffix. Never include workspace data in discovery. Hosted clients call reference(section=preferences) after authentication for current reply preferences.

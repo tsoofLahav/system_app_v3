@@ -13,26 +13,30 @@ from features.ai_actions.services.prompt import (
 
 def test_prompt_routes_navigation_by_type_topic_and_file_name():
     text = load_prompt_file()
-    assert "select only topics with that type" in text
+    assert "select only topics with that type" in load_reference_section("tools")
     assert "list(kind=files, topic_id=…)" in text
     assert "find_file" in text
     assert "owning topic and type" in text
     assert "Open the chosen document with `open_file`" in text
-    assert "including closed files" in text
+    assert "including closed files" in load_reference_section("tools")
 
 
 def test_prompt_explains_review_and_preserves_editing_rules():
     text = load_prompt_file()
+    assert len(text.split()) < 400
     for rule in (
-        "resolves them per document",
+        "resolves review proposals per document",
         "draft stays out of the live topic until accepted",
         "type assignment also require review",
+        "before the closing marker",
+        "[SPACER",
+    ):
+        assert rule in load_reference_section("all")
+    for rule in (
         "`notify_only`",
         "one `patch_file` call",
         "Preserve embed IDs and existing links",
         "A task exists once",
-        "before the closing marker",
-        "[SPACER",
         "reference(section=tools)",
         "Archived files are read-only",
     ):
