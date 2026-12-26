@@ -43,6 +43,45 @@ Future<GlobalKey<RichTableEditorState>> _pumpTable(
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('content widths and folded navigation in $direction', (
+      tester,
+    ) async {
+      final key = await _pumpTable(
+        tester,
+        _grid([
+          ['1', 'a much longer description', '3'],
+        ]),
+        direction: direction,
+        onChanged: (_) => fail('Unexpected edit'),
+      );
+      final fields = find.byType(TextField);
+      expect(
+        tester.getSize(fields.at(1)).width,
+        greaterThan(tester.getSize(fields.first).width),
+      );
+      final toggle = find.byKey(const ValueKey('column-toggle-1'));
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(fields, findsNWidgets(2));
+      await tester.tap(fields.first);
+      await tester.pump();
+      key.currentState!.nudge(
+        direction == TextDirection.ltr
+            ? AxisDirection.right
+            : AxisDirection.left,
+      );
+      await tester.pump();
+      expect(tester.widget<TextField>(fields.last).focusNode!.hasFocus, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(fields.at(1)).controller!.text,
+        'a much longer description',
+      );
+    });
+  }
+
   testWidgets('physical left in a Hebrew UI moves to a higher column', (
     tester,
   ) async {

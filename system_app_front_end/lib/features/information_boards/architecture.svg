@@ -2,4 +2,5 @@
 <desc>Opening the topic tray watches the existing topic endpoint and displays a horizontal row of editable cards. Closing it releases the watch. The fixed footer scrolls horizontally, independently of vertical body scrolling.</desc>
 <desc>TopicWindows is the linked-window content of TopicTray on non-Home topics. Home supports temporary board access and file search.</desc>
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="182" width="900" height="36" rx="10" fill="#d8f3e5"/><text x="450" y="205" text-anchor="middle" fill="#123c2c">Home → BoardStrip → editable windows → BoardStore</text></g>
+<desc>The sidebar disclosure hides board names by default. Review and error controls remain available while collapsed.</desc>
 </svg>

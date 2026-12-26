@@ -67,8 +67,7 @@ offer Keep my changes / Use saved version. Drafts remain in memory on failure;
 they are not yet a durable offline store. Task creation uses a stable row key
 so retry cannot duplicate a committed create.
 
-Sidebar navigation reports saving and offers recovery rather than silently
-abandoning a switch. Tests cover rapid edits, stale polls, lost responses,
+Sidebar navigation only reports save failures or conflicts. Tests cover rapid edits, stale polls, lost responses,
 linked marks, order serialization, navigation failure/retry, and checkbox order.
 Deploy backend migration 028 before using the new client.
 
@@ -84,3 +83,5 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 ## Home work tray
 
 TaskStrip shares frame grouping with TaskViewPane. An explicit view ID routes creation, skip and ordering without changing the selected view. Tasks now uses enabled open sections with active unarchived work. Sort by closing time, then view and section. Keep focused editors through expiry. Reorder tasks within the visible slots of a single frame. Window ordering stays on the full page.
+
+Sidebar navigation waits silently for saves. Only errors and conflicts offer recovery. The sidebar keeps views flagged by viewHasAttention visible when collapsed.

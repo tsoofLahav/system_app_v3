@@ -56,6 +56,8 @@ class AppSidebar extends StatefulWidget {
 }
 
 class _AppSidebarState extends State<AppSidebar> {
+  bool _tasksOpen = false;
+  bool _boardsOpen = false;
   static const double _minWidth = 150;
   static const double _maxWidth = 340;
   static const double _resizeHandleWidth = 10;
@@ -193,12 +195,16 @@ class _AppSidebarState extends State<AppSidebar> {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       children: [
                         _ViewSection(
+                          expanded: _tasksOpen || state.sidebarReorderMode,
+                          toggle: () => setState(() => _tasksOpen = !_tasksOpen),
                           state: state,
                           onSelectView: _selectView,
                           onTray: (id) => _navigate(() => state.openInTray(TopicMode.taskView, id)),
                         ),
                         const _SidebarDivider(),
                         BoardSidebar(
+                          expanded: _boardsOpen || state.sidebarReorderMode,
+                          toggle: () => setState(() => _boardsOpen = !_boardsOpen),
                           state: state,
                           onTray: (id) => _navigate(() => state.openInTray(TopicMode.board, id)),
                           onSelect: (id) => _navigate(() => state.selectBoard(id)),
@@ -363,7 +369,11 @@ class _SidebarDivider extends StatelessWidget {
 
 class _ViewSection extends StatelessWidget {
   final ValueChanged<int> onTray;
+  final bool expanded;
+  final VoidCallback toggle;
   const _ViewSection({
+    required this.expanded,
+    required this.toggle,
     required this.onTray,
     required this.state,
     required this.onSelectView,
@@ -480,18 +490,24 @@ class _ViewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state.strings;
-    final repeating = _repeatingViews;
-    final oneTime = _oneTimeViews;
-    final reorder =
-        state.sidebarReorderMode &&
-        (repeating.length > 1 || oneTime.length > 1);
+    final reorder = state.sidebarReorderMode;
+    final pinned = <AppView>[
+      if (!reorder)
+        for (final view in state.userViews)
+          if (state.viewHasAttention(view.id)) view,
+    ];
+    List<AppView> remaining(List<AppView> group) => expanded
+        ? group.where((v) => !pinned.contains(v)).toList()
+        : [];
+    final repeating = remaining(_repeatingViews);
+    final oneTime = remaining(_oneTimeViews);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 2),
-          child: Text(s['taskPages'], style: AppTypography.sidebarSectionStyle),
-        ),
+        SidebarDisclosure(title: s['taskPages'], expanded: expanded, onTap: reorder ? null : toggle),
+        _tilesFor(context, pinned, reorder: false),
+        if (pinned.isNotEmpty && (repeating.isNotEmpty || oneTime.isNotEmpty))
+          const _ViewTypeDivider(),
         _tilesFor(context, repeating, reorder: reorder && repeating.length > 1),
         if (repeating.isNotEmpty && oneTime.isNotEmpty)
           const _ViewTypeDivider(),

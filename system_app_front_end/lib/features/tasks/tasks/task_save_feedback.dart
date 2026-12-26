@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import 'task_save_queue.dart';
@@ -65,31 +64,14 @@ Future<void> navigateAfterTaskSaves(
   AppState state,
   Future<void> Function() navigate,
 ) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? saving;
-  final timer = Timer(const Duration(milliseconds: 300), () {
-    if (!context.mounted) return;
-    saving = messenger?.showSnackBar(
-      SnackBar(
-        duration: const Duration(minutes: 2),
-        content: Text(state.strings['taskSaving']),
-      ),
-    );
-  });
-  Object? failure;
   try {
     await navigate();
-  } catch (e) {
-    failure = e;
-  } finally {
-    timer.cancel();
-    saving?.close();
-  }
-  if (failure != null && context.mounted) {
+  } catch (error) {
+    if (!context.mounted) return;
     await showTaskSaveError(
       context,
       state,
-      failure,
+      error,
       () => navigateAfterTaskSaves(context, state, navigate),
     );
   }

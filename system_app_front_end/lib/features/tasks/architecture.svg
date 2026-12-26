@@ -10,4 +10,5 @@
 <desc>Task view frames use the shared 260 px WindowFrame. Keep the heading fixed while the body scrolls. Leave document task lists unconstrained.</desc>
 <desc>TopicPicker provides the same name search, emoji and label rows across task placement, moving files, AI scopes, automations and information windows. Only window linking keeps the picker open for multiple selections before Save.</desc>
 <g font-family="system-ui,sans-serif" font-size="14"><rect x="0" y="177" width="820" height="36" rx="10" fill="#d8f3e5"/><text x="410" y="200" text-anchor="middle" fill="#123c2c">Section windows → TaskViewStore → TaskStrip → ViewFrameTaskListBridge</text></g>
+<desc>Sidebar navigation waits silently for saves. Only errors and conflicts offer recovery. The sidebar keeps views flagged by viewHasAttention visible when collapsed.</desc>
 </svg>

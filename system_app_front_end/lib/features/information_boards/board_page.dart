@@ -1,3 +1,4 @@
+import '../../app/widgets/disclosure_icon.dart';
 import '../../app/arrange/work_source.dart';
 import '../../app/layout/topic_presentation.dart';
 import '../../infrastructure/ui/top_tray.dart';
@@ -107,7 +108,11 @@ Future<void> createBoardFromDialog(
 
 class BoardSidebar extends StatelessWidget {
   final ValueChanged<int>? onTray;
+  final bool expanded;
+  final VoidCallback? toggle;
   const BoardSidebar({
+    this.expanded = true,
+    this.toggle,
     this.onTray,
     super.key,
     required this.state,
@@ -198,16 +203,12 @@ class BoardSidebar extends StatelessWidget {
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 2),
-            child: Row(
+          Row(
               children: [
-                Expanded(
-                  child: Text(
-                    s['views'],
-                    style: AppTypography.sidebarSectionStyle,
-                  ),
-                ),
+                Expanded(child: SidebarDisclosure(
+                  title: s['views'], expanded: expanded,
+                  onTap: state.sidebarReorderMode ? null : toggle,
+                )),
                 if (store.loadError != null)
                   IconButton(
                     tooltip: s['boardLoadFailed'],
@@ -220,7 +221,6 @@ class BoardSidebar extends StatelessWidget {
                     child: Text('✓ ${store.reviews.length}'),
                   ),
               ],
-            ),
           ),
           if (state.sidebarReorderMode)
             ReorderableListView.builder(
@@ -237,7 +237,7 @@ class BoardSidebar extends StatelessWidget {
                 }, method: 'PUT');
               }),
             )
-          else
+          else if (expanded)
             for (final b in store.boards)
               dragSource(
                 state,

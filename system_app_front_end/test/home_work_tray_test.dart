@@ -1,3 +1,5 @@
+import 'package:system_app_front_end/app/sidebar/app_sidebar.dart';
+import 'package:system_app_front_end/features/tasks/tasks/task_save_feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:system_app_front_end/features/tasks/views/view_frame_task_list_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +90,59 @@ AppState setup(_Api api, int count) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('sidebar keeps actionable pages visible exactly once', (
+    tester,
+  ) async {
+    final state = setup(_Api(), 2)
+      ..automations = [
+        Automation(
+          id: 1,
+          workspaceId: 1,
+          name: 'a',
+          viewId: 1,
+          kind: AutomationKinds.sectionWindow,
+          sectionKey: 'start',
+          enabled: true,
+          windowOpen: true,
+          attention: true,
+        ),
+      ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: AppSidebar(state: state)),
+      ),
+    );
+    expect(find.text('View 1'), findsOneWidget);
+    expect(find.text('View 2'), findsNothing);
+    await tester.tap(find.text(state.strings['taskPages']));
+    await tester.pump();
+    expect(find.text('View 1'), findsOneWidget);
+    expect(find.text('View 2'), findsOneWidget);
+  });
+  testWidgets('only failed navigation shows save feedback', (tester) async {
+    final state = setup(_Api(), 0);
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Placeholder())),
+    );
+    final context = tester.element(find.byType(Placeholder));
+    final saving = navigateAfterTaskSaves(
+      context,
+      state,
+      () => Future<void>.delayed(const Duration(seconds: 3)),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await saving;
+    await navigateAfterTaskSaves(
+      context,
+      state,
+      () async => throw StateError('offline'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(state.strings['taskSaveFailed']), findsOneWidget);
+  });
   test(
     'open sections only, close order, concurrency and partial retry',
     () async {

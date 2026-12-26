@@ -54,6 +54,7 @@ abstract final class TableGridNav {
     required int col,
     required int rowCount,
     required int columnCount,
+    Set<int> hidden = const {},
   }) {
     if (rowCount <= 0 || columnCount <= 0) {
       return TableGridMove(row: row, col: col, stayed: true);
@@ -78,6 +79,12 @@ abstract final class TableGridNav {
         enterFrom = TableGridEnterFrom.above;
     }
 
+    if (nextCol != col) {
+      final step = nextCol - col;
+      while (hidden.contains(nextCol)) {
+        nextCol += step;
+      }
+    }
     if (nextRow < 0 ||
         nextRow >= rowCount ||
         nextCol < 0 ||

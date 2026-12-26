@@ -1,3 +1,4 @@
+import '../../../infrastructure/ui/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -282,7 +283,14 @@ class RichTableEditorState extends State<RichTableEditor> {
     ];
   }
 
+  final _folded = <int>{};
+  List<int> get _visible => [
+    for (var c = 0; c < _columnCount; c++)
+      if (!_folded.contains(c)) c,
+  ];
+
   void _syncControllers() {
+    _folded.clear();
     final rows = _normalizedRows;
     _controllers = [
       for (final row in rows)
@@ -433,14 +441,15 @@ class RichTableEditorState extends State<RichTableEditor> {
     return _lastCell;
   }
 
-  int get lineCount => _controllers.length * _columnCount;
+  int get lineCount => _controllers.length * _visible.length;
 
   void focusLine(int index, {required bool fromAbove}) {
     if (lineCount <= 0) return;
-    final cols = _columnCount;
+    final visible = _visible;
+    final cols = visible.length;
     final i = index.clamp(0, lineCount - 1);
     final row = i ~/ cols;
-    final col = i % cols;
+    final col = visible[i % cols];
     _focusCell(row, col, atStart: fromAbove);
   }
 
@@ -454,6 +463,7 @@ class RichTableEditorState extends State<RichTableEditor> {
     required bool stayInside,
   }) {
     final next = TableGridNav.move(
+      hidden: _folded,
       direction: direction,
       gridRtl: _gridRtl,
       row: row,
@@ -487,6 +497,11 @@ class RichTableEditorState extends State<RichTableEditor> {
         row >= _controllers.length ||
         col >= _controllers[row].length) {
       return;
+    }
+    if (_folded.contains(col)) {
+      final visible = _visible;
+      if (visible.isEmpty) return;
+      col = visible.where((v) => v > col).firstOrNull ?? visible.last;
     }
     final target = _focusAt(row, col);
     _lastCell = (row, col);
@@ -554,6 +569,7 @@ class RichTableEditorState extends State<RichTableEditor> {
       // leaves ghost carets (especially chart tables that parent-rebuild).
       _unfocusAllCells();
       _ensureFocusGrid();
+      _shiftFolded(nextCol, 1);
       for (var r = 0; r < _controllers.length; r++) {
         _controllers[r].insert(nextCol, SpanTextEditingController(text: ''));
         _focusGrid[r].insert(nextCol, _newCellFocus());
@@ -626,11 +642,7 @@ class RichTableEditorState extends State<RichTableEditor> {
       _flow.selection?.anchor.segmentId ?? '',
     );
     _afterKeystroke(
-      () => _dropRows(
-        rows,
-        startRow: start?.$2,
-        startCol: start?.$3,
-      ),
+      () => _dropRows(rows, startRow: start?.$2, startCol: start?.$3),
     );
   }
 
@@ -638,11 +650,7 @@ class RichTableEditorState extends State<RichTableEditor> {
     runWhenKeyboardIdle(fn);
   }
 
-  void _dropRows(
-    List<int> rows, {
-    int? startRow,
-    int? startCol,
-  }) {
+  void _dropRows(List<int> rows, {int? startRow, int? startCol}) {
     widget.onFocus?.call();
     if (rows.isEmpty || !mounted) return;
     final drop = rows.toSet();
@@ -701,6 +709,7 @@ class RichTableEditorState extends State<RichTableEditor> {
       _unfocusAllCells();
       _ensureFocusGrid();
       for (final col in descending) {
+        _shiftFolded(col, -1);
         for (var r = 0; r < _controllers.length; r++) {
           if (col < 0 || col >= _controllers[r].length) continue;
           _controllers[r].removeAt(col).dispose();
@@ -741,12 +750,13 @@ class RichTableEditorState extends State<RichTableEditor> {
   }
 
   void _focusPreviousCell(int row, int col) {
-    if (col > 0) {
-      _focusCell(row, col - 1, atStart: false);
+    final prev = _visible.where((v) => v < col).lastOrNull;
+    if (prev != null) {
+      _focusCell(row, prev, atStart: false);
       return;
     }
     if (row > 0) {
-      _focusCell(row - 1, _columnCount - 1, atStart: false);
+      _focusCell(row - 1, _visible.last, atStart: false);
     }
   }
 
@@ -795,6 +805,7 @@ class RichTableEditorState extends State<RichTableEditor> {
       setState(() {
         _unfocusAllCells();
         _ensureFocusGrid();
+        _shiftFolded(col, -1);
         for (var r = 0; r < _controllers.length; r++) {
           _controllers[r].removeAt(col).dispose();
           if (r < _focusGrid.length && col < _focusGrid[r].length) {
@@ -913,8 +924,8 @@ class RichTableEditorState extends State<RichTableEditor> {
         }
         return KeyEventResult.handled;
       }
-      final nextCol = col + 1;
-      if (nextCol < _controllers[row].length) {
+      final nextCol = _visible.where((v) => v > col).firstOrNull;
+      if (nextCol != null) {
         _focusCell(row, nextCol);
       } else if (row + 1 < _controllers.length) {
         _focusCell(row + 1, 0);
@@ -1008,6 +1019,10 @@ class RichTableEditorState extends State<RichTableEditor> {
     final cols = _controllers.isEmpty ? 0 : _controllers.first.length;
     if (from >= cols || to >= cols) return;
     setState(() {
+      final folded = _folded.contains(from);
+      _shiftFolded(from, -1);
+      _shiftFolded(to, 1);
+      if (folded) _folded.add(to);
       for (final row in _controllers) {
         final cell = row.removeAt(from);
         row.insert(to, cell);
@@ -1039,19 +1054,131 @@ class RichTableEditorState extends State<RichTableEditor> {
         onDone: _exitReorder,
       );
     }
-    return _buildEditGrid(context);
+    if (_isChart) return _buildEditGrid(context, null);
+    final weights = _columnWeights(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final minimum =
+            weights.length +
+            2.0 +
+            _folded.length * 28.0 +
+            _visible.length * 64.0;
+        final width =
+            constraints.hasBoundedWidth && constraints.maxWidth > minimum
+            ? constraints.maxWidth
+            : minimum;
+        final free = width - minimum;
+        final total = weights.fold<double>(0, (sum, w) => sum + w);
+        final widths = [
+          for (final weight in weights)
+            weight == 0 ? 28.0 : 64.0 + free * weight / total,
+        ];
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          primary: false,
+          child: SizedBox(width: width, child: _buildEditGrid(context, widths)),
+        );
+      },
+    );
   }
 
-  Widget _buildEditGrid(BuildContext context) {
+  void _shiftFolded(int at, int delta) {
+    final old = _folded.toList();
+    _folded.clear();
+    for (final col in old) {
+      if (delta < 0 && col == at) continue;
+      _folded.add(col < at ? col : col + delta);
+    }
+  }
+
+  List<double> _columnWeights(BuildContext context) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    final weights = List<double>.generate(
+      _columnCount,
+      (c) => _folded.contains(c) ? 0 : 24,
+    );
+    for (final row in _controllers) {
+      for (var c = 0; c < row.length; c++) {
+        if (weights[c] == 0 || weights[c] >= 360 || row[c].text.isEmpty) {
+          continue;
+        }
+        painter.text = row[c].buildTextSpan(
+          context: context,
+          style: AppTypography.documentParagraphStyle,
+          withComposing: false,
+        );
+        painter.layout();
+        final width = (painter.maxIntrinsicWidth + 16).clamp(24.0, 360.0);
+        if (width > weights[c]) weights[c] = width;
+      }
+    }
+    painter.dispose();
+    return weights;
+  }
+
+  Widget _columnControl(int col, double width) {
+    final hidden = _folded.contains(col);
+    final label = widget.strings.isRtl
+        ? (hidden ? 'הרחבת עמודה' : 'כיווץ עמודה')
+        : (hidden ? 'Expand column' : 'Collapse column');
+    return SizedBox(
+      width: width,
+      height: 26,
+      child: Tooltip(
+        message: '$label ${col + 1}',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey('column-toggle-$col'),
+            onTap: () => runWhenKeyboardIdle(() {
+              if (!mounted || col >= _columnCount) return;
+              if (!hidden && _focusGrid.any((row) => row[col].hasFocus)) {
+                _unfocusAllCells();
+              }
+              setState(() {
+                if (!_folded.add(col)) _folded.remove(col);
+                if (_lastCell?.$2 == col) _lastCell = null;
+              });
+            }),
+            child: RotatedBox(
+              quarterTurns: 1,
+              child: Icon(
+                hidden ? Icons.unfold_more : Icons.unfold_less,
+                size: 16,
+                color: AppColors.text.withValues(alpha: .6),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEditGrid(BuildContext context, List<double>? widths) {
     _syncFlowGeometry();
     final look = widget.look;
     final borderColor = tableLookBorderColor(look);
     final showVertical = tableLookHasVerticalRules(look);
     final outer = tableLookHasOuterBox(look);
 
+    Widget cell(int c, Widget child) => widths == null
+        ? Expanded(child: child)
+        : SizedBox(key: ValueKey(c), width: widths[c], child: child);
     final grid = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widths != null)
+          Row(
+            children: [
+              for (var c = 0; c < widths.length; c++) ...[
+                if (c > 0 && showVertical) const SizedBox(width: 1),
+                _columnControl(c, widths[c]),
+              ],
+            ],
+          ),
         for (var r = 0; r < _controllers.length; r++)
           IntrinsicHeight(
             child: Row(
@@ -1060,74 +1187,92 @@ class RichTableEditorState extends State<RichTableEditor> {
                 for (var c = 0; c < _controllers[r].length; c++) ...[
                   if (c > 0 && showVertical)
                     VerticalDivider(width: 1, thickness: 1, color: borderColor),
-                  Expanded(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: r < _controllers.length - 1
-                              ? BorderSide(color: borderColor, width: 0.85)
-                              : BorderSide.none,
-                        ),
+                  if (widths != null && _folded.contains(c))
+                    SizedBox(
+                      width: widths[c],
+                      height: _minCellHeight,
+                      child: ColoredBox(
+                        color: borderColor.withValues(alpha: .09),
                       ),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: _minCellHeight,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
+                    )
+                  else
+                    cell(
+                      c,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: r < _controllers.length - 1
+                                ? BorderSide(color: borderColor, width: 0.85)
+                                : BorderSide.none,
                           ),
-                          child: FormattedTextField(
-                            controller: _controllers[r][c],
-                            focusNode: _focusAt(r, c),
-                            hostKeyEvent: (node, event) =>
-                                _onCellKey(node, event, r, c),
-                            segmentId: tableCellSegmentId(widget.node.id, r, c),
-                            documentBaseOffset: widget.documentBaseOffset,
-                            style: AppTypography.documentParagraphStyle,
-                            maxLines: null,
-                            minLines: 1,
-                            onChanged: (_) => _emit(),
-                            onBackspaceAtStart: () async {
-                              _onEmptyCellBackspace(r, c);
-                            },
-                            onSecondaryTapDown: (d) => _showMenu(d, r, c),
-                            descriptionRanges:
-                                widget.descriptionRangesForCell?.call(r, c) ??
-                                const [],
-                            onDescriptionActivate: widget.onDescriptionActivate,
-                            onDescriptionAnchorsChanged:
-                                widget.onDescriptionAnchorsChanged,
-                            onArrowExitAbove: () => _moveOnGrid(
-                              r,
-                              c,
-                              AxisDirection.up,
-                              stayInside: false,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _minCellHeight,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
                             ),
-                            onArrowExitBelow: () => _moveOnGrid(
-                              r,
-                              c,
-                              AxisDirection.down,
-                              stayInside: false,
-                            ),
-                            onArrowExitLeft: () => _moveOnGrid(
-                              r,
-                              c,
-                              AxisDirection.left,
-                              stayInside: true,
-                            ),
-                            onArrowExitRight: () => _moveOnGrid(
-                              r,
-                              c,
-                              AxisDirection.right,
-                              stayInside: true,
+                            child: FormattedTextField(
+                              controller: _controllers[r][c],
+                              focusNode: _focusAt(r, c),
+                              hostKeyEvent: (node, event) =>
+                                  _onCellKey(node, event, r, c),
+                              segmentId: tableCellSegmentId(
+                                widget.node.id,
+                                r,
+                                c,
+                              ),
+                              documentBaseOffset: widget.documentBaseOffset,
+                              style: AppTypography.documentParagraphStyle,
+                              maxLines: null,
+                              minLines: 1,
+                              onChanged: (_) {
+                                if (!_isChart) setState(() {});
+                                _emit();
+                              },
+                              onBackspaceAtStart: () async {
+                                _onEmptyCellBackspace(r, c);
+                              },
+                              onSecondaryTapDown: (d) => _showMenu(d, r, c),
+                              descriptionRanges:
+                                  widget.descriptionRangesForCell?.call(r, c) ??
+                                  const [],
+                              onDescriptionActivate:
+                                  widget.onDescriptionActivate,
+                              onDescriptionAnchorsChanged:
+                                  widget.onDescriptionAnchorsChanged,
+                              onArrowExitAbove: () => _moveOnGrid(
+                                r,
+                                c,
+                                AxisDirection.up,
+                                stayInside: false,
+                              ),
+                              onArrowExitBelow: () => _moveOnGrid(
+                                r,
+                                c,
+                                AxisDirection.down,
+                                stayInside: false,
+                              ),
+                              onArrowExitLeft: () => _moveOnGrid(
+                                r,
+                                c,
+                                AxisDirection.left,
+                                stayInside: true,
+                              ),
+                              onArrowExitRight: () => _moveOnGrid(
+                                r,
+                                c,
+                                AxisDirection.right,
+                                stayInside: true,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ],
             ),
@@ -1156,6 +1301,7 @@ class RichTableEditorState extends State<RichTableEditor> {
     final gridRtl = _gridRtl;
     for (var r = 0; r < _controllers.length; r++) {
       for (var c = 0; c < _controllers[r].length; c++) {
+        if (_folded.contains(c)) continue;
         final id = tableCellSegmentId(widget.node.id, r, c);
         order.add(id);
         for (final dir in const [
@@ -1165,6 +1311,7 @@ class RichTableEditorState extends State<RichTableEditor> {
           AxisDirection.down,
         ]) {
           final next = TableGridNav.move(
+            hidden: _folded,
             direction: dir,
             gridRtl: gridRtl,
             row: r,
