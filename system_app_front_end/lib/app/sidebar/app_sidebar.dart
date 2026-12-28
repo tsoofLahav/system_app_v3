@@ -513,8 +513,6 @@ class _ViewSection extends StatelessWidget {
         if (pinned.isNotEmpty && (repeating.isNotEmpty || oneTime.isNotEmpty))
           const _ViewTypeDivider(),
         _tilesFor(context, repeating, reorder: reorder && repeating.length > 1),
-        if (repeating.isNotEmpty && oneTime.isNotEmpty)
-          const _ViewTypeDivider(),
         _tilesFor(context, oneTime, reorder: reorder && oneTime.length > 1),
         const SizedBox(height: 2),
       ],
