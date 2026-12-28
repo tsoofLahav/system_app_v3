@@ -1,3 +1,4 @@
+import '../../information_boards/board_page.dart' show addInfoToBoard;
 import 'object_topic_color.dart';
 import '../../documents/editor/object_clipboard.dart';
 import '../../documents/editor/object_save_queue.dart';
@@ -850,6 +851,10 @@ class InfoEmbedState extends State<InfoEmbed>
       strings: widget.state.strings,
       includeDisconnectInfo: descriptionRangeCoveringMark(ranges) != null,
       onAction: (action) async {
+        if (action == 'info:board') {
+          await addInfoToBoard(context, widget.state, widget.embed);
+          return;
+        }
         if (action == 'info:add_list') {
           insertInnerBulletList(fromMenu: true);
           return;

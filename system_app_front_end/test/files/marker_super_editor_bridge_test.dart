@@ -1,3 +1,4 @@
+import 'dart:ui' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:super_editor/super_editor.dart';
 import 'package:system_app_front_end/features/documents/model/document_text_codec.dart';
@@ -5,6 +6,57 @@ import 'package:system_app_front_end/features/documents/model/marker_super_edito
 import 'package:system_app_front_end/features/documents/model/object_embed_node.dart';
 
 void main() {
+  test(
+    'SE preserves overlapping size, color and emphasis across repeated saves',
+    () {
+      const plain = 'שלום עולם טוב';
+      final text = AttributedText(plain)
+        ..addAttribution(boldAttribution, const SpanRange(0, 8))
+        ..addAttribution(
+          const FontSizeAttribution(19.5),
+          const SpanRange(2, 10),
+        )
+        ..addAttribution(
+          const ColorAttribution(Color(0xffcc3366)),
+          const SpanRange(5, 12),
+        );
+      var doc = MutableDocument(
+        nodes: [ParagraphNode(id: Editor.createNodeId(), text: text)],
+      );
+      for (var pass = 0; pass < 3; pass++) {
+        final stored = mutableDocumentToMarkerText(doc);
+        doc = markerTextToMutableDocument(stored);
+        final loaded = (doc.getNodeAt(0)! as ParagraphNode).text;
+        expect(loaded.toPlainText(), plain, reason: stored);
+        for (var i = 0; i < plain.length; i++) {
+          expect(
+            loaded.getAllAttributionsAt(i),
+            text.getAllAttributionsAt(i),
+            reason: '$stored @ $i',
+          );
+        }
+      }
+    },
+  );
+
+  test('color change inside a linked bold phrase preserves spaces', () {
+    final text = AttributedText('one two')
+      ..addAttribution(boldAttribution, const SpanRange(0, 6))
+      ..addAttribution(
+        LinkAttribution.fromUri(Uri.parse('https://example.com/a,b')),
+        const SpanRange(0, 6),
+      )
+      ..addAttribution(
+        const ColorAttribution(Color(0xff112233)),
+        const SpanRange(4, 6),
+      );
+    final loaded = markerLineToAttributedText(attributedTextToMarkerLine(text));
+    expect(loaded.toPlainText(), text.toPlainText());
+    for (var i = 0; i < text.length; i++) {
+      expect(loaded.getAllAttributionsAt(i), text.getAllAttributionsAt(i));
+    }
+  });
+
   test('agent headings and combined color survive editor saves', () {
     var raw = DocumentTextCodec.wrap(
       '## כותרת\n\n⟦color:#29866B⟧**😀שלום**⟦/color⟧ ¬word¬ ~cut~',

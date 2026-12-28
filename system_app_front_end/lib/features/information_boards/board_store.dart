@@ -8,7 +8,24 @@ List<int> linkedTopicIds(BoardData row) =>
     (row['topic_ids'] as List? ?? [row['topic_id']]).whereType<int>().toList();
 
 class BoardStore extends ChangeNotifier {
-  BoardStore(this.api);
+  BoardStore(this.api, {this.onInformation});
+  final ValueChanged<BoardData>? onInformation;
+
+  void applyDocumentSave(BoardData info) {
+    for (final id in _rows.keys.toList()) {
+      if (_rows[id]!['information_id'] != info['id'] ||
+          _pending.containsKey(id))
+        continue;
+      if (revision(id) >= info['content_revision']) continue;
+      _rows[id] = {
+        ..._rows[id]!,
+        for (final k in ['title', 'body', 'metadata', 'content_revision'])
+          k: info[k],
+      };
+      _emit();
+    }
+  }
+
   final ApiService api;
   List<BoardData> boards = [], reviews = [];
   final Map<String, List<int>> _order = {};
@@ -79,8 +96,11 @@ class BoardStore extends ChangeNotifier {
       for (final row in data) {
         final id = row['id'] as int;
         if (!_pending.containsKey(id) &&
-            (!_rows.containsKey(id) || revision(id) <= row['content_revision']))
+            (!_rows.containsKey(id) ||
+                revision(id) <= row['content_revision'])) {
           _rows[id] = row;
+          onInformation?.call(row);
+        }
       }
       loadError = null;
     } catch (e) {
@@ -113,7 +133,10 @@ class BoardStore extends ChangeNotifier {
                   })
                   as BoardData;
           _rows[id] = row;
-          if (identical(_pending[id], draft)) _pending.remove(id);
+          if (identical(_pending[id], draft)) {
+            _pending.remove(id);
+            onInformation?.call(row);
+          }
           errors.remove(id);
         } catch (e) {
           errors[id] = e;

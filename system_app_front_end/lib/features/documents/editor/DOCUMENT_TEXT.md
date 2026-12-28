@@ -77,3 +77,5 @@ Cut the pointer line and paste it elsewhere (or reorder the Super Editor embed n
 
 - **Read:** expand each pointer using `objects_by_id` into expanded fences (`[INFO id="42"]` … `[/INFO]`, `[TABLE id="11"]` … `[/TABLE]`, etc.).
 - **Write:** collapse expanded fences back to pointers + `object_updates`; reject unknown ids and silent drops of existing embeds.
+
+SE stores mixed inline styles as ⟦style:b,i,u,s,size=19.5,#cc3366,url=…⟧literal text⟦/style⟧. Fields are optional, URLs are percent-encoded. Existing color runs and Markdown remain readable.

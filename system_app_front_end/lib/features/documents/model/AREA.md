@@ -11,3 +11,5 @@ Start with [document_buffer.dart](document_buffer.dart), [document_text_codec.da
 ## Verification
 
 Round-trip mixed Hebrew and English text with an embed.
+
+[The SE bridge](marker_super_editor_bridge.dart) preserves exact mixed size, color, emphasis and link ranges per physical line. Check marker_super_editor_bridge_test.dart.

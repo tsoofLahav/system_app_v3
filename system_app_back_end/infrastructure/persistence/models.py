@@ -253,6 +253,7 @@ class InformationPiece(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "content_revision": self.content_revision,
             "title": self.title,
             "body": self.body or "",
             "metadata": self.metadata_ if self.metadata_ is not None else {},

@@ -94,7 +94,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   AppState({ApiService? api, DateTime Function()? clock})
       : _api = api ?? ApiService(), _clock = clock ?? DateTime.now {
     _bootstrap = BootstrapService(_api);
-    boards = BoardStore(_api);
+    boards = BoardStore(_api, onInformation: _receiveWindow);
     _topics = TopicService(_api);
     _topicTypes = TopicTypeService(_api);
     _files = FileService(_api);
@@ -1327,7 +1327,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String title,
     required String body,
   }) async {
-    await _api.patch('/information/$informationId', {
+    await _saveInformation(objectId, informationId, {
       'title': title,
       'body': body,
     });
@@ -3725,6 +3725,56 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _reloadEmbedsForOpenFiles(notify: true);
   }
 
+  void _receiveWindow(BoardData row) {
+    final iid = row['information_id'];
+    if (_retired || iid == null) return;
+    for (final list in embedsByFileId.values) {
+      final index = list.indexWhere((e) => e.informationId == iid);
+      if (index < 0) continue;
+      final embed = list[index];
+      if (_keepLocalEmbed(embed)) continue;
+      final old = embed.information ?? const <String,dynamic>{};
+      if ((old['content_revision'] ?? 0) >= row['content_revision']) continue;
+      _infoCacheVersions.update(embed.id, (v) => v+1, ifAbsent: () => 1);
+      embedsByFileId[embed.fileId] = [...list]..[index] = embed.copyWith(information: {
+        ...old, 'id': iid,
+        for (final k in ['title','body','metadata','content_revision']) k:row[k],
+      });
+      _patchDescriptionPeerBody(embed.id, row['body']);
+      notifyInfoChecklistChanged();
+      return;
+    }
+  }
+
+  Future<void> linkInfoToBoard(int boardId, ObjectEmbed embed) async {
+    final revision = _embedById(embed.id)?.information?['content_revision'];
+    await boards.change('/information-boards/$boardId/windows/from-embed', {
+      'embed_id': embed.id,
+      if (revision != null) 'base_revision': revision,
+    });
+  }
+
+  Future<void> _saveInformation(int objectId, int informationId, BoardData data) async {
+    final revision = _embedById(objectId)?.information?['content_revision'];
+    final saved = await _api.patch('/information/$informationId', {
+      ...data, if (revision != null) 'base_revision': revision,
+    });
+    if (_retired || saved is! BoardData || saved['content_revision'] is! int) return;
+    final current = _embedById(objectId);
+    if (current != null) {
+      final updated = current.copyWith(information: {
+        ...?current.information, 'content_revision': saved['content_revision'],
+      });
+      final list = embedsByFileId[current.fileId];
+      if (list != null && list.any((e) => e.id == objectId)) {
+        embedsByFileId[current.fileId] = [for (final e in list) e.id == objectId ? updated : e];
+      } else {
+        _descriptionInfos[objectId] = updated;
+      }
+    }
+    boards.applyDocumentSave(saved);
+  }
+
   Future<void> updateInfoObject(
     ObjectEmbed embed, {
     required String title,
@@ -3746,7 +3796,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     _patchDescriptionPeerBody(embed.id, body);
     applyOuterTaskMarksFromInfo(infoObjectId: embed.id, body: body);
     return _serializeObjectWrite('info:${embed.id}', () async {
-      await _api.patch('/information/${embed.informationId}', {
+      await _saveInformation(embed.id, embed.informationId!, {
         'title': title,
         'body': body,
         'metadata': {'spans': spans ?? [], 'title_spans': titleSpans ?? []},
@@ -4028,7 +4078,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         applyOuterTaskMarksFromInfo(infoObjectId: infoObjectId, body: next);
         notifyInfoChecklistChanged();
         try {
-          await _api.patch('/information/${embed.informationId}', {
+          await _saveInformation(embed.id, embed.informationId!, {
             'body': next,
             'metadata': {...metadata, 'spans': remapped},
           });

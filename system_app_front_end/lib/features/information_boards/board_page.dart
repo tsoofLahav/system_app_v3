@@ -1,3 +1,5 @@
+import '../embedded_items/data/object_embed.dart';
+import '../documents/editor/editor_save_registry.dart';
 import '../../app/widgets/disclosure_icon.dart';
 import '../../app/arrange/work_source.dart';
 import '../../app/layout/topic_presentation.dart';
@@ -104,6 +106,61 @@ Future<void> createBoardFromDialog(
     'name': name,
   });
   if (context.mounted) await onSelect(created['id']);
+});
+
+Future<void> addInfoToBoard(
+  BuildContext context,
+  AppState state,
+  ObjectEmbed embed,
+) => guardBoard(context, () async {
+  final s = state.strings;
+  await EditorSaveRegistry.flushObject(embed.id);
+  await state.boards.refresh();
+  if (!context.mounted) return;
+  if (state.boards.loadError != null) throw state.boards.loadError!;
+  final board = await showAppDialog<int>(
+    context: context,
+    builder: (ctx) => AppAdaptiveDialogShell(
+      title: Text(s['infoToBoard']),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final b in state.boards.boards)
+              ListTile(
+                title: Text(b['name']),
+                onTap: () => Navigator.pop(ctx, b['id']),
+              ),
+            ListTile(
+              leading: const Icon(AppIcons.add),
+              title: Text(s['boardNew']),
+              onTap: () => Navigator.pop(ctx, -1),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(s['cancel']),
+        ),
+      ],
+    ),
+  );
+  if (!context.mounted || board == null) return;
+  Future<void> link(int id) async {
+    await state.linkInfoToBoard(id, embed);
+    if (context.mounted)
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(s['infoOnBoard'])));
+  }
+
+  if (board == -1) {
+    await createBoardFromDialog(context, state, link);
+  } else {
+    await link(board);
+  }
 });
 
 class BoardSidebar extends StatelessWidget {

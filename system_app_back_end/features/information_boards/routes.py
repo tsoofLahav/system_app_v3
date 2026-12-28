@@ -66,6 +66,16 @@ def windows(board_id):
     return change("create_information_window", board_id=board_id)
 
 
+@board_bp.post("/information-boards/<int:board_id>/windows/from-embed")
+def link_embed(board_id):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or type(data.get("embed_id")) is not int:
+        raise ValueError("Expected an information object")
+    result = service().link_embed(board_id, data["embed_id"], data.get("base_revision"))
+    db.session.commit()
+    return jsonify(result)
+
+
 @board_bp.put("/information-boards/<int:board_id>/windows/order")
 def order_windows(board_id):
     return change("reorder_information_windows", board_id=board_id)

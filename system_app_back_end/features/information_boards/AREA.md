@@ -2,7 +2,7 @@
 
 ![Board architecture](architecture.svg)
 
-Apply migrations 032 and 033 before deploying Flask and MCP. A board owns ordered windows. Each owns one independent InformationPiece, never a File or ObjectEmbed. Archiving removes only the affected membership. Scoped writes require every existing and requested link to be in scope. Removal checks references before deleting the owned information in the same transaction.
+Apply migrations 032 and 033 before deploying Flask and MCP. A board owns ordered windows. Each references one InformationPiece, optionally shared with a document embed. Archiving removes only the affected membership. Scoped writes require every existing and requested link to be in scope. Removal checks references before deleting the owned information in the same transaction.
 
 GET/POST /information-boards and /information-boards/:id/windows manage collections. PATCH/DELETE use /information-boards/:id or /information-windows/:id. PUT /order on each collection requires a complete permutation. GET /topics/:id/information-windows returns the linked windows. Edits and removal use base_revision. Explicit HTTP deletion also requires confirmed and the board window_count when applicable.
 
@@ -13,3 +13,5 @@ Run `python -m pytest tests/production_agent/test_boards.py` with MCP dependenci
 Window writes accept ordered, distinct topic_ids. Omission preserves links, [] clears them. The first ID supplies color and remains available as topic_id for compatibility. A topic filter matches any membership in information_window_topics.
 
 Window link validation excludes the workspace Home topic for both single and multiple links, through HTTP, agent and MCP.
+
+[link_embed](service.py) locks the workspace and checks the live file and topic. Linking is idempotent within one board. Removing either reference preserves the other. See test_boards.py.

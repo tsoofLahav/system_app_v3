@@ -335,3 +335,10 @@ def test_agent_projects_existing_file_to_home(database):
     payload = current_app.test_client().get("/home-visits?workspace_id=1").get_json()
     assert payload["file_ids"] == payload["canvas_order"] == [1]
     assert File.query.one().topic_id == 1
+
+
+def test_se_style_round_trip(database):
+    text = '<span data-se="b,size=19.5,#cc3366">שלום </span>עולם'
+    call("rewrite_file", file_id=1, document_text=text)
+    assert '⟦style:b,size=19.5,#cc3366⟧שלום ⟦/style⟧עולם' in db.session.get(File, 1).document_json
+    assert text in call("open_file", file_id=1)["document_plain"]

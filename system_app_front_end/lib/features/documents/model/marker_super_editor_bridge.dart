@@ -376,39 +376,87 @@ String attributedTextToMarkerLine(AttributedText text) {
       .join('\n');
 }
 
-String _styledLine(AttributedText text) {
-  final output = StringBuffer();
-  int start = 0;
-  ColorAttribution? active;
-  void emit(int end) {
-    if (end <= start) return;
-    final value = text.copyText(start, end).toMarkdown();
-    final color = active?.color;
-    if (color == null) {
-      output.write(value);
-    } else {
-      final hex = (color.toARGB32() & 0xffffff)
-          .toRadixString(16)
-          .padLeft(6, '0');
-      output.write('⟦color:#$hex⟧$value⟦/color⟧');
-    }
-  }
+const _emphasis = {
+  'b': boldAttribution,
+  'i': italicsAttribution,
+  'u': underlineAttribution,
+  's': strikethroughAttribution,
+};
 
-  for (int i = 0; i < text.length; i++) {
-    final next = text
-        .getAllAttributionsAt(i)
-        .whereType<ColorAttribution>()
-        .firstOrNull;
-    if (next == active) continue;
-    emit(i);
-    active = next;
+// Markdown delimiters cannot reliably reopen in the middle of a word or
+// close after whitespace. Keep exact runs when a size or color cuts a span.
+String _styledLine(AttributedText text) {
+  final plain = text.toPlainText();
+  final output = StringBuffer();
+  var start = 0;
+  var active = text.getAllAttributionsAt(0);
+  var styled = false;
+  for (var i = 1; i <= text.length; i++) {
+    final next = i == text.length
+        ? <Attribution>{}
+        : text.getAllAttributionsAt(i);
+    if (i < text.length && setEquals(active, next)) continue;
+    final value = plain.substring(start, i);
+    final color = active.whereType<ColorAttribution>().firstOrNull?.color;
+    final size = active.whereType<FontSizeAttribution>().firstOrNull?.fontSize;
+    final link = active.whereType<LinkAttribution>().firstOrNull;
+    final hex = color == null
+        ? null
+        : (color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0');
+    styled |= size != null || color != null;
+    final codes = [
+      for (final entry in _emphasis.entries)
+        if (active.contains(entry.value)) entry.key,
+      if (size != null) 'size=$size',
+      if (hex != null) '#$hex',
+      if (link != null) 'url=${Uri.encodeComponent(link.plainTextUri)}',
+    ];
+    if (codes.isEmpty) {
+      output.write(value);
+    } else if (hex != null &&
+        codes.length == 1 &&
+        !value.contains(RegExp(r'[*~¬\[]'))) {
+      output.write('⟦color:#$hex⟧$value⟦/color⟧');
+    } else {
+      output.write('⟦style:${codes.join(",")}⟧$value⟦/style⟧');
+    }
     start = i;
+    active = next;
   }
-  emit(text.length);
-  return output.toString();
+  return styled ? output.toString() : text.toMarkdown();
 }
 
-final _colorRun = RegExp(r'⟦color:#([0-9a-fA-F]{6})⟧(.+?)⟦/color⟧');
+final _styleRun = RegExp(
+  r'⟦color:#([0-9a-fA-F]{6})⟧(.+?)⟦/color⟧|⟦style:([^⟧]+)⟧(.+?)⟦/style⟧',
+);
+
+AttributedText _readRun(String codes, String value) {
+  final run = AttributedText(value);
+  for (final code in codes.split(',')) {
+    Attribution? attr = _emphasis[code];
+    if (code.startsWith('size=')) {
+      final size = double.tryParse(code.substring(5));
+      if (size != null && size.isFinite && size > 0)
+        attr = FontSizeAttribution(size);
+    } else if (RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(code)) {
+      attr = ColorAttribution(
+        Color(int.parse('ff${code.substring(1)}', radix: 16)),
+      );
+    } else if (code.startsWith('url=')) {
+      try {
+        final url = Uri.decodeComponent(code.substring(4));
+        final uri = Uri.tryParse(url);
+        attr = uri == null
+            ? LinkAttribution(url)
+            : LinkAttribution.fromUri(uri);
+      } on FormatException {
+        continue;
+      }
+    }
+    if (attr != null) run.addAttribution(attr, SpanRange(0, value.length - 1));
+  }
+  return run;
+}
 
 AttributedText _parseStyledLine(String line) {
   AttributedText parse(String value) => parseInlineMarkdown(
@@ -418,13 +466,18 @@ AttributedText _parseStyledLine(String line) {
       ...defaultSuperEditorInlineSyntaxes,
     ],
   );
-  final matches = _colorRun.allMatches(line);
+  final matches = _styleRun.allMatches(line);
   if (matches.isEmpty) return parse(line);
   var result = AttributedText();
   int start = 0;
   for (final match in matches) {
     if (match.start > start) {
       result = result.copyAndAppend(parse(line.substring(start, match.start)));
+    }
+    if (match[3] != null) {
+      result = result.copyAndAppend(_readRun(match[3]!, match[4]!));
+      start = match.end;
+      continue;
     }
     final run = parse(match[2]!);
     if (run.length > 0) {

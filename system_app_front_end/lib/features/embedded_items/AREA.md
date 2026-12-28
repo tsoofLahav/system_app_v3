@@ -175,3 +175,5 @@ Complimentary task titles display an error indicator for failed input runs or un
 Table payloads retain folded_columns as sorted, unique zero-based column indices. Folding preserves row data.
 
 Images merged into a group can be split again. Table and information designs follow the owning topic color. Wide charts scroll with their data and repeat the palette. Description bubbles stay within the overlay. The info picker loads connections without disturbing the current selection.
+
+[Information fields](widgets/object_embed_widgets.dart) share the editor’s info:board command. The original embed stays in the file.

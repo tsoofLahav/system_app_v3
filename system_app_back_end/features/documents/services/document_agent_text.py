@@ -362,6 +362,7 @@ def editor_text_to_agent_text(
     expanded = _POINTER_LINE_RE.sub(replace_pointer, text)
     if expanded and all(_SPACER_RE.fullmatch(line.strip()) for line in expanded.split("\n\n")):
         return ""
+    expanded = re.sub(r"⟦style:([a-zA-Z0-9.,=%#_~!*'()-]+)⟧(.+?)⟦/style⟧", r'<span data-se="\1">\2</span>', expanded)
     return re.sub(r"⟦color:(#[0-9A-Fa-f]{6})⟧(.*?)⟦/color⟧", r'<color value="\1">\2</color>', expanded)
 
 
@@ -582,6 +583,7 @@ def parse_agent_text(text: str) -> dict[str, Any]:
 
 
 def _inline_styles(text):
+    text = re.sub(r"""(?<!\x5c)<span data-se="([a-zA-Z0-9.,=%#_~!*'()-]+)">(.+?)</span>""", r'⟦style:\1⟧\2⟦/style⟧', text)
     text = re.sub(r'(?<!\x5c)<color value="(#[0-9a-fA-F]{6})">(.+?)</color>', r'⟦color:\1⟧\2⟦/color⟧', text)
     text = re.sub(r"(?<!\x5c)<u>(.+?)</u>", r"¬\1¬", text)
     return re.sub(r"(?<!\x5c)~~([^~\n]+)~~", r"~\1~", text)

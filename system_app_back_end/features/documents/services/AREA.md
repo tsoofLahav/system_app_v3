@@ -11,3 +11,5 @@ Start with [file_ops.py](file_ops.py), [document_marker_text.py](document_marker
 ## Verification
 
 Round-trip an edited document containing an embed and inspect its version.
+
+[Agent text conversion](document_agent_text.py) exposes mixed SE runs as span data-se and restores their attributes on rewrite. See test_se_style_round_trip.

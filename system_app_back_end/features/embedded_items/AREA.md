@@ -124,3 +124,5 @@ Workspace tools clone existing embeds through clone_embed_in_file and use the fi
 Table payloads retain folded_columns as sorted, unique zero-based column indices. Folding preserves row data.
 
 Agent uploads insert an image pointer with a stable /images/ URL. Existing images and manual empty slots stay unchanged.
+
+[Information routes](information_routes.py) accept base_revision and reject stale writes. [Deletion](delete_embed.py) retains information referenced by a window.

@@ -10,6 +10,7 @@ from infrastructure.persistence.models import (
     Workspace,
     BoardReview,
     ObjectEmbed,
+    File,
     EntityTag,
     Link,
     db,
@@ -102,6 +103,33 @@ class Boards:
         if not topic:
             raise ValueError("Topic unavailable")
         return topic
+
+    def link_embed(self, board_id, embed_id, revision):
+        Workspace.query.filter_by(id=self.wid).with_for_update().one()
+        board = self.board(board_id)
+        embed = (ObjectEmbed.query.join(File, File.id == ObjectEmbed.file_id)
+                 .join(Topic, Topic.id == File.topic_id)
+                 .filter(ObjectEmbed.id == embed_id, ObjectEmbed.type == "info",
+                         Topic.workspace_id == self.wid, Topic.archived_at.is_(None),
+                         File.archived_at.is_(None)).with_for_update().first())
+        if not embed or not embed.information_id:
+            raise ValueError("Information object unavailable")
+        info = db.session.get(Info, embed.information_id)
+        if not info or info.archived_at is not None:
+            raise ValueError("Information unavailable")
+        existing = self.windows.filter(Window.information_id == info.id).first()
+        if existing:
+            if existing.board_id != board.id:
+                raise Conflict("Information already linked to another board")
+            return self.describe(existing)
+        if revision is not None and revision != info.content_revision:
+            raise Conflict("Information changed. Reload before linking.")
+        rows = ordered(self.windows.filter(Window.board_id == board.id), Window)
+        row = Window(board_id=board.id, information_id=info.id,
+                     order_index=rows[-1].order_index + 1 if rows else 0)
+        db.session.add(row)
+        db.session.flush()
+        return self.describe(row)
 
     def describe(self, row):
         info = db.session.get(Info, row.information_id)
@@ -269,6 +297,7 @@ class Boards:
             if color is not None and not re.fullmatch("#[0-9A-Fa-f]{6}", color):
                 raise ValueError("Expected #RRGGBB")
             row.custom_color = color
+        previous = (info.title, info.body)
         metadata = dict(info.metadata_ or {})
         for key in ("title", "body"):
             if key in a:
@@ -287,14 +316,25 @@ class Boards:
                 ):
                     raise ValueError("Invalid text spans")
         info.metadata_ = metadata
+        if previous != (info.title, info.body):
+            from features.embedded_items.description_anchor_remap import (
+                compose_info_text, remap_description_links_for_text)
+            from features.embedded_items.inner_tasks import sync_outer_tasks_from_info
+            for embed in ObjectEmbed.query.filter_by(information_id=info.id, type="info"):
+                remap_description_links_for_text(
+                    source_type="info", source_id=embed.id,
+                    old_text=compose_info_text(*previous),
+                    new_text=compose_info_text(info.title, info.body))
+                if previous[1] != info.body:
+                    sync_outer_tasks_from_info(info)
         db.session.flush()
         return self.describe(row)
 
     def remove(self, row):
         iid = row.information_id
-        if (
-            ObjectEmbed.query.filter_by(information_id=iid).first()
-            or EntityTag.query.filter_by(entity_type="info", entity_id=iid).first()
+        shared = ObjectEmbed.query.filter_by(information_id=iid).first()
+        if not shared and (
+            EntityTag.query.filter_by(entity_type="info", entity_id=iid).first()
             or Link.query.filter(
                 or_(
                     and_(Link.source_type == "info", Link.source_id == iid),
@@ -307,7 +347,8 @@ class Boards:
         Membership.query.filter_by(window_id=row.id).delete()
         db.session.delete(row)
         db.session.flush()
-        db.session.delete(info)
+        if not shared:
+            db.session.delete(info)
 
     def command(self, op, args, mode):
         # Serialize structural changes and approval checks per workspace.

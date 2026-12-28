@@ -1,3 +1,4 @@
+import '../../information_boards/board_page.dart' show addInfoToBoard;
 import '../../embedded_items/widgets/object_topic_color.dart';
 import 'remote_selection.dart';
 import 'object_clipboard.dart';
@@ -567,10 +568,10 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
     final live = _objectIdsInDocument();
     final removed = _trackedObjectIds.difference(live);
     _trackedObjectIds = live;
-    _sync.edit(mutableDocumentToMarkerText(_doc));
+    final draft = mutableDocumentToMarkerText(_doc);
+    _sync.edit(draft);
     // Poll/remount read filesById — keep the live draft there so blanks are
     // not replaced by a pre-edit server body before PATCH lands.
-    final draft = mutableDocumentToMarkerText(_doc);
     _displayedSyncBody = draft;
     widget.state.putOpenDocumentDraft(widget.file.id, draft);
     _scheduleSave();
@@ -2025,6 +2026,10 @@ class _SuperDocumentEditorState extends State<SuperDocumentEditor> {
             }
             if (action == 'object:design') {
               await _openObjectDesign(embed, kind: 'info');
+              return;
+            }
+            if (action == 'info:board') {
+              await addInfoToBoard(context, widget.state, embed);
               return;
             }
             if (action == 'info:add_tag') {

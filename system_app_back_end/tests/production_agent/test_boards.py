@@ -249,3 +249,53 @@ def test_home_cannot_receive_window_links(database):
     path = f"/information-boards/{board['id']}/windows"
     assert client.post(path, json={"topic_id": 9}).status_code == 400
     assert client.get(path).json == []
+
+
+@pytest.mark.parametrize("remove_embed", [True, False])
+def test_shared_document_window(database, remove_embed):
+    from features.embedded_items.information_routes import information_bp
+    from features.embedded_items.delete_embed import delete_object_embed_cascade
+    from infrastructure.persistence.models import ObjectEmbed, InformationWindow
+    current_app.register_blueprint(board_bp)
+    current_app.register_blueprint(information_bp)
+    register_workspace_scope(current_app)
+    c = current_app.test_client()
+    c.environ_base["HTTP_X_WORKSPACE_ID"] = "1"
+    info = InformationPiece(title="Source", body="Shared", metadata_={})
+    db.session.add(info)
+    db.session.flush()
+    embed = ObjectEmbed(file_id=1, type="info", information_id=info.id)
+    db.session.add(embed)
+    db.session.flush()
+    iid, eid = info.id, embed.id
+    db.session.commit()
+    board = c.post("/information-boards", json={"name": "Board"}).json
+    path = f"/information-boards/{board['id']}/windows"
+    create = path + "/from-embed"
+    data = {"embed_id": eid, "base_revision": 1}
+    assert c.post(create, json=dict(data, base_revision=0)).status_code == 409
+    w = c.post(create, json=data).json
+    assert w["information_id"] == iid
+    assert c.post(create, json=data).json == w
+    assert len(c.get(path).json) == 1
+    second = c.post("/information-boards", json={"name": "Other"}).json
+    assert c.post(f"/information-boards/{second['id']}/windows/from-embed", json=data).status_code == 409
+    url = f"/information/{iid}"
+    edits = {"body": "From doc", "metadata": {"spans": [{"start": 0, "end": 2, "size": 17}]}}
+    saved = c.patch(url, json=dict(edits, base_revision=1)).json
+    assert c.get(path).json[0]["metadata"] == edits["metadata"]
+    window = f"/information-windows/{w['id']}"
+    changed = c.patch(window, json={"title": "From board", "base_revision": saved["content_revision"]}).json
+    assert c.get(url).json["title"] == "From board"
+    assert c.patch(url, json=dict(edits, base_revision=1)).status_code == 409
+    if remove_embed:
+        delete_object_embed_cascade(db.session.get(ObjectEmbed, eid), remove_from_document=False)
+        db.session.commit()
+        assert c.get(url).status_code == 404
+        assert c.get(path).json[0]["body"] == "From doc"
+    assert c.delete(window, json={"confirmed": True, "base_revision": changed["content_revision"]}).status_code == 200
+    assert not InformationWindow.query.count()
+    if remove_embed:
+        assert db.session.get(InformationPiece, iid) is None
+    else:
+        assert c.get(url).json["body"] == "From doc"

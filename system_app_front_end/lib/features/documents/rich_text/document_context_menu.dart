@@ -97,6 +97,7 @@ class DocumentContextMenu {
         value: 'info:add_list',
         label: strings['addInnerList'],
       ),
+      AppContextMenuItem(value: 'info:board', label: strings['infoToBoard']),
     ],
     const AppContextMenuDivider(),
     AppContextMenuItem(value: 'text:cut', label: strings['cut'] ?? 'Cut'),
@@ -451,6 +452,7 @@ class DocumentContextMenu {
         const AppContextMenuDivider(),
         designItem(strings),
         const AppContextMenuDivider(),
+        AppContextMenuItem(value: 'info:board', label: strings['infoToBoard']),
         AppContextMenuItem(value: 'info:add_tag', label: strings['addTag']),
         AppContextMenuItem(
           value: 'info:add_connection',

@@ -2,7 +2,7 @@
 
 from features.documents.services.document_marker_text import embed_ids_in_text
 from features.documents.services.document_v3 import remove_object_embeds
-from infrastructure.persistence.models import EntityTag, File, InformationPiece, Link, ObjectEmbed, db
+from infrastructure.persistence.models import EntityTag, File, InformationPiece, InformationWindow, Link, ObjectEmbed, db
 from .object_graph import delete_links_for_object
 
 
@@ -25,7 +25,7 @@ def delete_object_embed_cascade(embed: ObjectEmbed, *, remove_from_document: boo
         delete_task_list_cascade(embed.task_list_id)
     elif embed.type == "info" and embed.information_id:
         info = db.session.get(InformationPiece, embed.information_id)
-        if info:
+        if info and not InformationWindow.query.filter_by(information_id=info.id).first():
             # Legacy rows that still key by information_id.
             Link.query.filter_by(
                 source_type="info", source_id=info.id
