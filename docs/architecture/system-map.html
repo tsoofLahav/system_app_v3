@@ -113,10 +113,15 @@ unit('be_transport',"HTTP Infrastructure",'infra',"Request helpers, error mappin
 unit('be_media',"Media Storage",'infra',"Accept uploads and store file references.","Embedded Items owns the relationship between a stored asset and a document.","Agent uploads save media and document pointers together. Manual uploads use the existing upload folder.",[be('infrastructure/media/AREA.md'),be('infrastructure/media/upload.py'),be('infrastructure/media/agent_image.py')]),
 unit('be_ai_provider',"AI Provider",'infra',"Call the provider and interpret its responses.","AI Actions supplies prompts and tools and decides how to use results.","A fake provider can verify request and error handling.",[be('infrastructure/ai_provider/AREA.md'),be('infrastructure/ai_provider/openai_service.py')]),
 unit('be_push',"Push Delivery",'infra',"Register devices and deliver through APNs.","Automation window rules determine whether a notification is due.","Test registration and delivery with a fake provider.",[be('infrastructure/notifications/AREA.md'),be('infrastructure/notifications/push_devices.py'),be('infrastructure/notifications/push_notifications.py')]),
+unit('be_mcp',"MCP Adapter",'infra',"Expose shared tools over Streamable HTTP.","Local sessions use a fixture workspace. Hosted sessions authenticate before reading agent instructions.","Check that an authenticated read returns workspace instructions.",[be('infrastructure/mcp_adapter/AREA.md'),be('infrastructure/mcp_adapter/server.py')]),
+unit('be_cascade',"Cascade Coordination",'product',"Delete dependent records across units.","Call the matching cascade from the owning operation within its transaction.","Verify that deleting a topic leaves unrelated topics intact.",[be('areas/objects/AREA.md'),be('areas/objects/services/delete_cascade.py')]),
 unit('be_app',"Flask Composition",'assembly',"Application startup, route registration, workspace scope and service wiring.","Register unit contracts while Automations owns run execution.","Verify startup and route registration without executing a run.",[be('application/AREA.md'),be('app.py'),be('config.py'),be('application/registration.py'),be('application/bootstrap.py')])
 ];
 const layers = [['product','Product'],['infra','Infrastructure'],['assembly','Composition']];
 const contracts = [
+['be_mcp','be_ai',"Workspace tools","Dispatch shared tools in the selected workspace.",be('infrastructure/mcp_adapter/server.py')],
+['be_app','be_cascade',"Workspace deletion","Delegate dependent record cleanup within the workspace transaction.",be('application/workspace_routes.py')],
+['be_cascade','be_persistence',"Dependent records","Remove related rows before the caller commits.",be('areas/objects/services/delete_cascade.py')],
 ['be_ai','be_guide',"Agent operations","Shared tools stage sensitive settings and one-time runs for approval in System.",be('features/ai_actions/services/workspace_tools.py')],
 ['fl_guide','be_guide',"System guide","Flutter splits the structure section by topic type and saves inline edits against the seven API sections. Purpose revisions are shared with configuration forms.",be('features/system_guide/routes.py')],
 ['fl_automations','be_automations',"Input and run submission","The client reads versioned fields and sends answers with a submission ID. The server validates, records and queues the run.",be('features/automations/input/routes.py')],
@@ -131,6 +136,21 @@ const contracts = [
 ];
 const inventory = [
 ["Flutter · Product units",[
+["features/automations/input/","Automation input."],
+["features/documents/","Area: File structure & functionality (frontend)."],
+["features/documents/editor/embeds/","Inline task lists."],
+["features/documents/rich_text/rtl/","Bidirectional selection."],
+["features/embedded_items/","Embedded items (Flutter)."],
+["features/embedded_items/widgets/","Embed presentation."],
+["features/system_guide/","System guide."],
+["features/tasks/","Tasks (Flutter)."],
+["features/tasks/data/","Task and view data."],
+["features/topics/create_topic/","Topic creation."],
+["features/topics/data/","Topic transport."],
+["features/topics/topic/","Topic display."],
+["features/topics/topic_types/","Topic types."],
+["infrastructure/notifications/","Notifications (Flutter)."],
+["infrastructure/ui/windows/","Window controls."],
 ["features/information_boards/","Independent information windows, topic links and review."],
 ["features/automations/","Automation steps, schedules, windows and run input."],
 ["areas/automations/","Legacy pointer to the notifications adapter."],
@@ -163,7 +183,7 @@ const inventory = [
 ["app/widgets/","Shared shell widgets and layout presenters."],
 ["app/","Session and lifecycle coordination in AppState."],
 ["infrastructure/localization/","Language, strings and interface direction."],
-["features/documents/model/","Document model and marker representation."],
+
 ["infrastructure/platform/","Device and platform utilities."],
 ["infrastructure/media/","Image selection and upload."],
 
@@ -171,6 +191,17 @@ const inventory = [
 ["","Application entry point and project libraries."],
 ]],
 ["Flask · Product units and infrastructure",[
+["areas/automations/","Automation notification adapters."],
+["areas/objects/","Cross-area cascade coordination."],
+["features/ai_actions/","Area: Production agent (backend)."],
+["features/automations/input/","Automation answers."],
+["features/automations/routes/","Automation endpoints."],
+["features/automations/services/","Run coordination."],
+["features/documents/","Area: File structure & functionality (backend)."],
+["features/system_guide/","System guide."],
+["features/tasks/routes/","Task endpoints."],
+["features/tasks/services/","Task operations."],
+["infrastructure/mcp_adapter/","MCP adapter."],
 ["features/information_boards/","Independent information windows, topic links and review."],
 ["features/automations/","Schedules, windows, queued runs and input."],
 ["infrastructure/notifications/","Device registration and push delivery."],
@@ -187,13 +218,13 @@ const inventory = [
 ["features/change_review/","Review and application of pending changes."],
 ["features/ai_actions/services/","Agent orchestration and tools."],
 ["infrastructure/ai_provider/","OpenAI provider adapter."],
-["areas/","Legacy documentation and deletion coordination."],
+["areas/","Legacy documentation and deletion coordination.",false],
 ["application/","Bootstrap, workspace scope and blueprint registration."],
 ["infrastructure/http/","HTTP helpers and error handling."],
 ["infrastructure/media/","Server-side file storage."],
 ["infrastructure/persistence/","ORM models and relationships."],
-["scripts/","Scheduled jobs, push diagnostics and prompt synchronization."],
-["migrations/","Database migrations."],
+["scripts/","Scheduled jobs, push diagnostics and prompt synchronization.",false],
+["migrations/","Database migrations.",false],
 ["","Flask and Gunicorn entry points and deployment configuration."],
 ]],
 ];
@@ -293,9 +324,13 @@ for (const [title, rows] of inventory) {
   const [node, inner] = disclosure(null,title);
   node.className = 'dirgroup';
   const list = element('ul', undefined, 'paths');
-  for (const [path, target] of rows) {
+  for (const [path, target, documented = true] of rows) {
     const li = element('li');
-    li.append(link(title.startsWith('Flutter') ? fe(path) : be(path)), ' · ' + target);
+    const folder = title.startsWith('Flutter') ? fe(path) : be(path);
+    li.append(link(folder), ' · ' + target);
+    if (documented) {
+      li.append(' · ', link(folder + 'AREA.md', 'Guide'), ' · ', link(folder + 'architecture.svg', 'Diagram'));
+    }
     list.append(li);
   }
   inner.append(list);

@@ -6,6 +6,7 @@
 
 ## Product units
 
+- [System Guide](lib/features/system_guide/AREA.md)
 - [Information boards](lib/features/information_boards/AREA.md)
 
 - [Documents](lib/features/documents/AREA.md), [embedded items](lib/features/embedded_items/AREA.md), and [tasks](lib/features/tasks/AREA.md)

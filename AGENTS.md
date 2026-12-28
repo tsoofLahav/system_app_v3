@@ -1,6 +1,5 @@
-# Coding agent instructions
+# Development workflow
 
-- Start with [project structure](STRUCTURE.md) and the [Flutter](system_app_front_end/STRUCTURE.md) or [Flask](system_app_back_end/STRUCTURE.md) guide. Read the owning unit's `AREA.md` and `architecture.svg` before planning changes. Use [development workflow](DEVELOPMENT.md) for verification and deployment.
-- Plan against the [system map](docs/architecture/system-map.html) and the affected unit diagrams. Identify the owners, entry points, dependencies and contracts that the change touches. Reuse the owning unit or shared infrastructure where it already covers the behavior.
-- Before editing for a significant change, show the user a diagram of the relevant architecture with the proposed flow highlighted and previous steps labeled where they help explain the change. Show every affected unit and mark any Flutter–Flask or persistence boundary the flow crosses. Significant changes include altered unit responsibilities, API contracts, persisted state and workflows spanning units.
-- If implementation changes an architectural boundary or flow, update the affected unit guides, diagrams and system map in the same change. Verify the behavior through its normal entry point.
+1. **Plan** with [$plan-with-architecture](.agents/skills/plan-with-architecture/SKILL.md) before editing.
+2. **Implement** the change using [$update-architecture-docs](.agents/skills/update-architecture-docs/SKILL.md).
+3. **Verify** the result and deploy when applicable following [DEVELOPMENT.md](DEVELOPMENT.md).
