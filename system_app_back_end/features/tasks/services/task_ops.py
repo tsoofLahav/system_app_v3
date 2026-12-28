@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
-from infrastructure.persistence.models import Task, ViewTaskMembership, db
+from infrastructure.persistence.models import Task, db
 
 ACTIVE = "active"
 DONE = "done"
@@ -47,19 +47,9 @@ def should_activate_pending(status: str, due_date, today: date) -> bool:
     return day <= today
 
 
-def task_has_view(task: Task) -> bool:
-    task_id = getattr(task, "id", None)
-    if not task_id:
-        return bool(getattr(task, "complimentary_role", None))
-    return (
-        ViewTaskMembership.query.filter_by(task_id=int(task_id)).count() > 0
-    )
-
-
-def unmarked_status_for(task: Task, *, has_view: bool | None = None) -> str:
-    if has_view is None:
-        has_view = task_has_view(task)
-    return ACTIVE if has_view else INACTIVE
+def unmarked_status_for(task: Task) -> str:
+    """Reopening a completed task is independent of placement."""
+    return ACTIVE
 
 
 def set_task_status(task: Task, *, done: bool, discard_reviews: bool = True) -> Task:
@@ -80,19 +70,6 @@ def toggle_task(task: Task) -> Task:
     if task.status in (INACTIVE, PENDING):
         return task
     return set_task_status(task, done=task.status not in (DONE, "skipped"))
-
-
-def sync_status_with_memberships(task: Task) -> Task:
-    """Inactive = no view. Pending needs a view. Done is left alone."""
-    if task.status in (DONE, "skipped"):
-        return task
-    has_view = task_has_view(task)
-    if task.status == PENDING:
-        if not has_view:
-            task.status = INACTIVE
-        return task
-    task.status = ACTIVE if has_view else INACTIVE
-    return task
 
 
 def activate_due_pending_tasks(*, now: datetime | None = None) -> list[Task]:
@@ -119,7 +96,7 @@ def activate_due_pending_tasks(*, now: datetime | None = None) -> list[Task]:
 
 
 def unmark_tasks_in_lists(task_list_ids) -> list[Task]:
-    """Send every done task in these lists back to active or inactive.
+    """Send every done task in these lists back to active.
 
     Returns the tasks it changed, so a caller can report "4 tasks" rather than
     "done". Archived tasks stay where they are — they are deleted rows in all

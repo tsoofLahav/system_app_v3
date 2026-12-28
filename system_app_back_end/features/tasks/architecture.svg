@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 217" role="img" aria-labelledby="title">
   <title id="title">Tasks · Flask</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -8,4 +8,4 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">HTTP, AI and automations</text><text x="138" y="128" text-anchor="middle" font-size="13">Task lifecycle requests</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Tasks</text><text x="411" y="128" text-anchor="middle" font-size="13">State · order · placement</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Database and embeds</text><text x="684" y="128" text-anchor="middle" font-size="13">Task rows · view memberships</text>
   </g>
 <desc>Workspace tools edit the source task by revision. View assignment precedes pending status. Membership patches compare matching base fields.</desc>
-</svg>
+<rect y="177" width="820" height="36" fill="#d8ede5" rx="8"/><text x="410" y="200" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#172d32">POST task → active    ·    PATCH status → tasks    ·    POST skip → window_is_open → skipped_tasks</text></svg>

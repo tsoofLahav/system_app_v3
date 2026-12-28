@@ -51,7 +51,7 @@ def apply_create_task(task_list_id, data):
     TaskList.query.filter_by(id=task_list_id).with_for_update().first_or_404()
     # Empty string is allowed (blank row to type into); only missing title defaults.
     title = "" if "title" not in data or data.get("title") is None else str(data.get("title"))
-    status = data.get("status") or "inactive"
+    status = data.get("status") or "active"
     order_index = data.get("list_order_index")
     if order_index is None:
         order_index = next_list_order_index(task_list_id)

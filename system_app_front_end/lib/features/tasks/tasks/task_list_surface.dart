@@ -1586,23 +1586,6 @@ class TaskListSurfaceState extends State<TaskListSurface> {
 
   Future<void> _setPending(List<int> ids) async {
     if (ids.isEmpty) return;
-    final missing = <int>[];
-    for (final id in ids) {
-      final rows = await widget.state.loadTaskMemberships(id);
-      if (rows.isEmpty) missing.add(id);
-    }
-    if (missing.isNotEmpty) {
-      final assigned = await showAssignTaskViewDialog(
-        context: context,
-        state: widget.state,
-        taskIds: missing,
-      );
-      if (!assigned || !mounted) return;
-      for (final id in ids) {
-        final rows = await widget.state.loadTaskMemberships(id);
-        if (rows.isEmpty) return;
-      }
-    }
     DateTime? initial;
     if (ids.length == 1) {
       final due = _taskById(ids.first)?.dueDate;
@@ -1622,7 +1605,14 @@ class TaskListSurfaceState extends State<TaskListSurface> {
     final task = id == null ? null : _taskById(id);
     final extras = task == null
         ? const <AppContextMenuEntry>[]
-        : (widget.extraMenuEntries?.call(task) ?? const []);
+        : <AppContextMenuEntry>[
+            if (task.isActive || task.isInactive || task.isPending)
+              AppContextMenuItem(
+                value: 'tasks:change_activity',
+                label: widget.state.strings[task.isActive ? 'taskDeactivate' : 'taskActivate'],
+              ),
+            ...?widget.extraMenuEntries?.call(task),
+          ];
     final onReorderChanged = widget.onReorderModeChanged;
 
     final ranges = _taskDescriptionRanges(index);
@@ -1664,6 +1654,11 @@ class TaskListSurfaceState extends State<TaskListSurface> {
           if (mounted) setState(() {});
           return;
         }
+        if (action == 'tasks:change_activity' && task != null) {
+          await widget.state.setTaskActive(task, !task.isActive);
+          if (mounted) setState(() {});
+          return;
+        }
         if (action == 'tasks:set_pending') {
           var ids = markedTaskIds();
           if (ids.isEmpty && id != null) ids = [id];
@@ -1678,7 +1673,7 @@ class TaskListSurfaceState extends State<TaskListSurface> {
         }
         if (task != null && widget.onExtraMenuAction != null) {
           await widget.onExtraMenuAction!(action, task);
-          if (action.startsWith('list:') ||
+          if (action == 'skip_task' || action.startsWith('list:') ||
               action.startsWith('section:') ||
               action.startsWith('topic:') ||
               action.startsWith('view:')) {
@@ -1919,7 +1914,16 @@ class TaskListSurfaceState extends State<TaskListSurface> {
             ),
           );
 
-    return _taskChrome(mark: mark, title: title, alignCenter: complimentary);
+    Widget withMenu(Widget child) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onSecondaryTapDown: (details) => _showTaskMenu(details, index),
+      child: child,
+    );
+    return _taskChrome(
+      mark: withMenu(mark),
+      title: complimentary ? withMenu(title) : title,
+      alignCenter: complimentary,
+    );
   }
 
   Widget _complimentaryTitle(Task task, TextStyle style) {

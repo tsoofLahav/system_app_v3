@@ -16,7 +16,7 @@ class TaskService {
     required int taskListId,
     required String title,
     String? creationKey,
-    String status = 'inactive',
+    String status = 'active',
     int? listOrderIndex,
   }) async {
     final data = await _api.post('/task-lists/$taskListId/tasks', {

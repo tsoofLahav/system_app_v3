@@ -6,6 +6,8 @@ Owns task list and view surfaces, task editing and save queues, ordering, status
 
 ## Tasks and views
 
+New rows start active. Assignment changes placement only. TaskListSurface sends explicit activity and schedule edits through AppState and the save queue, even without a view. Inactive rows remain accessible in the full view. The [calendar](views/scheduled_tasks_dialog.dart) reads pending memberships before frame filtering. Right-click a task title or mark during an enabled open window to report a skip. Verify with scheduled_tasks_test.dart and the backend task sync and skip endpoint tests.
+
 **Three task orders.** List order (`list_order_index`), view-by-section (`view_task_memberships.order_index`), and view-by-topic (`topic_order_index`) are independent — first in the list can be fifth in a section and third under a topic. Reorder in one mode must not rewrite the other. Each frame sorts by the active mode’s index; do not globally sort then split.
 
 **Canonical order across statuses.** Each list/section/topic context has one order. Active and Done are filtered projections, never independently persisted lists. Checkbox clicks write status only, so checking and unchecking restores the task’s relative position. A drag updates the canonical order before the target visible sibling (or after its last sibling), keeping every other task in relative order. Empty target zones append. Creation inserts after its anchor in canonical order; deletion compacts without grouping by status.

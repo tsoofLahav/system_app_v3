@@ -10,7 +10,6 @@ from features.tasks.services.task_ops import (
     PENDING,
     set_task_status,
     should_activate_pending,
-    sync_status_with_memberships,
     toggle_task,
     unmarked_status_for,
 )
@@ -28,29 +27,19 @@ def test_toggle_inactive_and_pending_are_noop():
     assert waiting.status == PENDING
 
 
-def test_toggle_active_without_view_becomes_inactive_when_unmarked():
+def test_toggle_active_without_view_becomes_active_when_unmarked():
     task = Task(title="x", status=ACTIVE)
     toggle_task(task)
     assert task.status == DONE
     toggle_task(task)
-    assert task.status == INACTIVE
+    assert task.status == ACTIVE
 
 
-def test_unmarked_status_without_id_is_inactive():
+def test_unmarked_status_without_id_is_active():
     task = Task(title="x", status=DONE)
-    assert unmarked_status_for(task) == INACTIVE
+    assert unmarked_status_for(task) == ACTIVE
     set_task_status(task, done=False)
-    assert task.status == INACTIVE
-
-
-def test_sync_pending_without_view_becomes_inactive():
-    done = Task(title="x", status=DONE)
-    sync_status_with_memberships(done)
-    assert done.status == DONE
-
-    pending = Task(title="x", status=PENDING)
-    sync_status_with_memberships(pending)
-    assert pending.status == INACTIVE
+    assert task.status == ACTIVE
 
 
 def test_should_activate_pending_uses_calendar_day():

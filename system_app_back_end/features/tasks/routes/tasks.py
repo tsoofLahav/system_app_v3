@@ -35,7 +35,9 @@ def get_task(task_id):
 @tasks_bp.route("/tasks", methods=["GET"])
 def list_tasks():
     tasks = active_query(Task).order_by(Task.list_order_index, Task.id).all()
-    return jsonify([t.to_dict() for t in tasks])
+    response = jsonify([t.to_dict() for t in tasks])
+    response.headers["X-Task-Default-Status"] = "active"
+    return response
 
 
 @tasks_bp.route("/tasks/<int:task_id>", methods=["PATCH"])
@@ -61,13 +63,12 @@ def apply_update_task(task_id, data):
     if "title_spans" in data:
         raw = data.get("title_spans")
         task.title_spans = raw if isinstance(raw, list) else []
-    if data.get("status") == task_ops.PENDING and not task_ops.task_has_view(task):
-        raise ValueError("pending tasks need a view")
+    if "status" in data and task.status not in (task_ops.ACTIVE, task_ops.INACTIVE, task_ops.PENDING, task_ops.DONE, "skipped"):
+        raise ValueError("Invalid task status")
     if "status" in data:
         if data["status"] == task_ops.DONE:
             from features.automations.services.review_tracking import dismiss_task_reviews
             dismiss_task_reviews(task)
-        task_ops.sync_status_with_memberships(task)
         from features.embedded_items.inner_tasks import sync_inner_tasks_from_outer
 
         sync_inner_tasks_from_outer(task)
@@ -122,7 +123,6 @@ def replace_task_memberships(task_id):
         )
         db.session.add(row)
     db.session.flush()
-    task_ops.sync_status_with_memberships(task)
     db.session.commit()
     return list_task_memberships(task_id)
 
@@ -237,7 +237,7 @@ def apply_skip_task(task_id, data, *, workspace_id=None):
         raise ValueError("Task does not belong to this section")
     if task.status == "skipped":
         return jsonify(task.to_dict())
-    if not window_is_open(window):
+    if not window.enabled or not window_is_open(window):
         raise ValueError("Section is not active")
     if task.status != "active":
         raise ValueError("Only active tasks can be skipped")

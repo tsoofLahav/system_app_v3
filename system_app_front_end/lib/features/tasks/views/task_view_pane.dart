@@ -625,7 +625,7 @@ mixin _FrameBuilder {
                 ? state.taskForMembership(m)
                 : state.taskViews.displayTask(m))
             case final task?)
-          if (task.appearsInView) task,
+          if (task.appearsInView || (sourceView == null && task.isInactive && task.archivedAt == null)) task,
     ];
   }
 

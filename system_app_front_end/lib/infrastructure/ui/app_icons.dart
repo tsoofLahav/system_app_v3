@@ -56,6 +56,7 @@ abstract final class AppIcons {
   static const trash = LucideIcons.trash2200;
   static const search = LucideIcons.search200;
   static const colorWheel = LucideIcons.palette200;
+  static const scheduledTasks = LucideIcons.calendarClock200;
   static const calendar = LucideIcons.calendar200;
   static const pending = LucideIcons.clock200;
   static const lock = LucideIcons.lock200;

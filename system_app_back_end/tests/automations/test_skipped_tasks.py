@@ -106,6 +106,12 @@ def test_skip_endpoint_requires_open_correct_section(database):
     window, _ = setup_window()
     window.window_closes_at = datetime.utcnow()+timedelta(hours=1)
     db.session.commit()
+    window.enabled = False
+    db.session.commit()
+    with pytest.raises(ValueError, match='not active'):
+        client.post('/tasks/1/skip', json={'automation_id': window.id})
+    window.enabled = True
+    db.session.commit()
     response = client.post('/tasks/1/skip', json={'automation_id': window.id})
     assert response.status_code == 200
     assert response.json['status'] == 'skipped'

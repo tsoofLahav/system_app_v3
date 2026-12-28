@@ -100,3 +100,15 @@ def test_view_create_retry_does_not_duplicate_membership(client):
     assert second.status_code == 200
     assert first.json['id'] == second.json['id']
     assert ViewTaskMembership.query.filter_by(task_id=first.json['id']).count() == 1
+
+
+def test_status_independent_of_placement(client):
+    created = client.post('/task-lists/1/tasks', json={'title': 'New'}).json
+    assert created['status'] == 'active'
+    url = f"/tasks/{created['id']}"
+    for status in ('inactive', 'pending', 'active'):
+        patch = {'status': status, 'due_date': '2035-01-02T00:00:00' if status == 'pending' else None}
+        assert client.patch(url, json=patch).json['status'] == status
+        for rows in ([{'view_id': 1, 'section_name': 'Morning'}], []):
+            assert client.put(url + '/memberships', json={'memberships': rows}).status_code == 200
+            assert client.get(url).json['status'] == status

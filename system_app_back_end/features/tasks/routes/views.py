@@ -208,9 +208,6 @@ def create_view_task(view_id):
         )
     )
     db.session.flush()
-    from features.tasks.services.task_ops import sync_status_with_memberships
-
-    sync_status_with_memberships(task)
     db.session.commit()
     return jsonify(_task_dict_with_topic(task)), 201
 

@@ -3381,7 +3381,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     String title = '',
     String? creationKey,
     int? afterTaskId,
-    String status = 'inactive',
+    String status = 'active',
     bool notify = true,
   }) async {
     final task = await _tasks.createInList(
@@ -3602,17 +3602,6 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       wrote = true;
     }
     if (!wrote) return;
-    for (final taskId in ids) {
-      final prev = tasksById[taskId];
-      if (prev == null) continue;
-      if (viewId == null) {
-        if (!prev.isDone) {
-          _patchCachedTask(taskId, status: 'inactive');
-        }
-      } else if (prev.isInactive) {
-        _patchCachedTask(taskId, status: 'active');
-      }
-    }
     if (isViewMode &&
         selectedView != null &&
         previousIds.contains(selectedView!.id)) {
@@ -4137,6 +4126,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (!current.canToggleMark) return;
     await _saveQueue(current).edit({'status': current.isDone ? 'active' : 'done'});
     if (notify) notifyInfoChecklistChanged();
+  }
+
+  Future<void> setTaskActive(Task task, bool active) async {
+    await _saveQueue(hydrateTask(task)).edit({
+      'status': active ? 'active' : 'inactive',
+      if (task.isPending) 'due_date': null,
+    });
+    if (isViewMode && selectedView != null) await _refreshViewMemberships();
+    await _reloadEmbedsForOpenFiles(notify: true);
   }
 
   Future<void> setTasksPending(
@@ -5334,8 +5332,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final section = ViewLayoutConfig.sections(view.layoutConfig)
         .where((s) => s.name == membership.sectionName).firstOrNull;
     if (section?.key == null) return null;
-    final window = sectionWindowFor(viewId: view.id, sectionKey: section!.key!);
-    return window?.windowOpen == true ? window : null;
+    return sectionWindowAutomations.where((w) =>
+        w.viewId == view.id && w.sectionKey == section!.key &&
+        w.enabled && w.windowOpen && !w.hasPendingClear &&
+        (w.windowClosesAt?.isAfter(_clock()) ?? true)).firstOrNull;
   }
 
   Future<void> skipTaskInActiveSection(Task task,{int? source}) async {

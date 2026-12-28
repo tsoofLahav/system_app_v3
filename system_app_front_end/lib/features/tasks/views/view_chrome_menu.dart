@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import 'scheduled_tasks_dialog.dart';
 import '../../../infrastructure/ui/app_icons.dart';
 import '../../../infrastructure/ui/windows/window_bar.dart';
 
@@ -78,6 +79,11 @@ class ViewChromeMenu extends StatelessWidget {
           icon: AppIcons.add,
           enabled: bySection,
           onPressed: bySection ? onAddSection : null,
+        ),
+        WindowBarButton(
+          tooltip: s['scheduledTasks'],
+          icon: AppIcons.scheduledTasks,
+          onPressed: () => showScheduledTasks(context, state),
         ),
         WindowBarButton(
           tooltip: bySection ? s['reorderSections'] : s['reorderTopics'],

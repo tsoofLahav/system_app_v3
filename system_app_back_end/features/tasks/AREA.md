@@ -35,9 +35,9 @@ Task lists may be embedded in a document. Tasks and view memberships retain thei
 
 **Order.** Every task carries `list_order_index` within its `task_list`. Users reorder freely; order is explicit, not derived from creation time. One canonical order spans all statuses; Active and Done are filtered projections. Checkbox changes never write order. Dragging inserts relative to a visible sibling in the canonical sequence and preserves all other relative positions; creation and deletion also preserve that sequence. Reordering rewrites dense indices without grouping by status. Views keep **two** membership orders: `order_index` for section mode and `topic_order_index` for topic mode (`view_task_memberships`). List order, view-by-section, and view-by-topic are independent.
 
-**Done / active / inactive / pending.** `tasks.status` is `active`, `done`, `inactive`, or `pending`. A task exists **once**. Marking it done anywhere updates the single row and is reflected everywhere it appears. List queries and the UI show Active then Done zones; inactive and pending sit with Active. `POST /tasks/:id/move` can place a task into a zone (including the same list) without wiping pending/inactive when the drop stays in the non-done zone.
+**Done / active / inactive / pending.** `tasks.status` is `active`, `done`, `inactive`, `pending` or `skipped`. A task exists **once**. Marking it done anywhere updates the single row and is reflected everywhere it appears. List queries and the UI show Active then Done zones; inactive and pending sit with Active. `POST /tasks/:id/move` can place a task into a zone (including the same list) without wiping pending/inactive when the drop stays in the non-done zone.
 
-A task **without a view is inactive** (grey filled mark, not toggleable) until it is assigned one — file-list creates default to `inactive`; view-frame creates default to `active`. Assigning a view turns inactive → active; removing the view turns active/pending → inactive (`done` stays done). **Pending** requires a view: the membership is kept, `due_date` is the activate-on day, and the task is hidden on the view page until then. The minute cron calls `activate_due_pending_tasks` (date ≤ today in `Asia/Jerusalem`) so pending becomes active without a user automation. Toggle is a no-op for inactive and pending.
+New tasks default to active in lists and views. Placement never changes status. Existing inactive tasks stay inactive until explicitly activated. PATCH /tasks/:id accepts pending and due_date without membership. GET /tasks returns X-Task-Default-Status for release checks. The minute cron calls `activate_due_pending_tasks` (date ≤ today in `Asia/Jerusalem`) so pending becomes active without a user automation. Toggle is a no-op for inactive and pending.
 
 **Empty titles.** `POST /task-lists/:id/tasks` accepts `title: ""` (blank row). Only a missing title key may default; never coerce empty string to `"New task"`.
 
@@ -87,4 +87,4 @@ Explicit completion/dismissal of a complimentary review task discards its owned 
 
 ## Agent workspace tools
 
-Workspace tools edit the source task by revision. View assignment precedes pending status. Membership patches compare matching base fields.
+Workspace tools edit the source task by revision. Pending status is independent of placement. Membership patches compare matching base fields.

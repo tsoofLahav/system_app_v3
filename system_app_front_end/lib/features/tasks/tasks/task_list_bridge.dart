@@ -16,8 +16,8 @@ abstract class TaskListBridge {
   /// `list_order_index`.
   bool get sortRemoteByListOrder => true;
 
-  /// New rows in this host: file lists start inactive; view frames start active.
-  String get createStatus => 'inactive';
+  /// New rows in this host: both hosts start active.
+  String get createStatus => 'active';
 
   Future<void> refresh();
 
