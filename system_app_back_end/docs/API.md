@@ -81,7 +81,7 @@ Successful DELETE returns `204` with empty body.
 | DELETE | `/files/<id>` | Delete cascade |
 | GET | `/topics/<id>/file-order` | Ordered live file IDs and workspace revision |
 | PUT | `/topics/<id>/file-order` | Atomically save the full live `file_ids` order. Requires `base_revision` and `operation_id`. HTTP 409 includes the current order and revision. Home uses `/home-visits`. |
-| GET | `/home-visits` | Visiting file IDs, shared `canvas_order`, and workspace `revision` |
+| GET | `/home-visits` | Visiting file IDs (including agent bring_file visits), shared `canvas_order`, and workspace `revision` |
 | PUT | `/home-visits` | Replace `file_ids` and optional `canvas_order`. Include `owned_file_order` to save the full Home-owned file order in the same transaction. Versioned clients send `base_revision` and `operation_id` together. Success echoes the ID and returns the new revision. A stale write returns 409 with the `current` state. A repeated ID with the same input returns the original result. |
 
 **POST body:** `{ "topic_id", "name", "body?", "order_index?", "meta?" }`

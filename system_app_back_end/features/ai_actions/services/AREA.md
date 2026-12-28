@@ -11,3 +11,7 @@ Start with [runner.py](runner.py), [tool_catalog.py](tool_catalog.py), [prompt.p
 ## Verification
 
 Check the catalog rejects image creation through create_object.
+
+## Show a document on Home
+
+[workspace_tools.py](workspace_tools.py) validates live workspace ownership and excludes templates and unapproved drafts. Direct calls use the locked Home service. Review calls snapshot identity and membership for System approval. Run tests/production_agent/test_workspace_tools.py.

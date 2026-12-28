@@ -25,12 +25,18 @@ from infrastructure.persistence.models import (
 )
 from features.catalog import topic_operations as catalog
 from features.catalog.system_topics import is_system_topic
-from features.home_workspace.home_visits import is_home_topic
+from features.home_workspace.home_visits import add_home_visit, is_home_topic, visit_ids_of
+from infrastructure.persistence.versioned_writes import lock_workspace_for_write
 from features.documents.services import file_ops
 from features.embedded_items.object_graph import links_touching_object, TASK_LINK_TYPE
 from .views_tool import assign_view
 
 SPECS = {
+    "bring_file": (
+        "Show a live document on Home (שדר מסמך לעמוד הראשי). Keep its original "
+        "topic and ID, without moving or copying it. Use find_file for the ID.",
+        "file_id",
+    ),
     "update_topic": (
         "Change a live topic's appearance, type, tags or layout.",
         "topic_id name icon color file_layout topic_type_id tag_ids",
@@ -692,7 +698,20 @@ def legacy(n, d):
     )
 
 
+def home_target(w, d):
+    workspace = lock_workspace_for_write(w)
+    check(workspace is not None)
+    file = file_for(w, d["file_id"])
+    topic = db.session.get(Topic, file.topic_id)
+    check(not topic.is_template, "cannot show a template on Home")
+    return workspace, file, is_home_topic(topic) or file.id in visit_ids_of(workspace)
+
+
 def dispatch(w, n, a, d):
+    if n == "bring_file":
+        workspace, file, visible = home_target(w, d)
+        added = not visible and add_home_visit(workspace, file)
+        return dict(file_id=file.id, topic_id=file.topic_id, added=added)
     if legacy(n, d) and n != "create_topic":
         from .tool_catalog import execute_tool
 
@@ -715,6 +734,9 @@ def dispatch(w, n, a, d):
 
 
 def snapshot(w, n, a, d):
+    if n == "bring_file":
+        _, file, visible = home_target(w, d)
+        return dict(file_id=file.id, name=file.name, topic_id=file.topic_id, on_home=visible)
     if n in CONFIG:
         if a == "create":
             return {}
@@ -807,10 +829,12 @@ def handles(n, d):
 
 def invoke(n, d, w, mode, scope):
     try:
-        check(
-            "_board_topics" not in scope and not scope.get("_automation_run"),
-            "management unavailable during automation",
-        )
+        automated = "_board_topics" in scope or scope.get("_automation_run")
+        if n == "bring_file":
+            check(type(d.get("file_id")) is int and d["file_id"] > 0, "file_id required")
+            check(d["file_id"] not in scope.get("_draft_file_ids", ()), "approve the file first")
+        else:
+            check(not automated, "management unavailable during automation")
         a = d.get("action")
         check(a is None or isinstance(a, str))
         if n in ACTIONS:
@@ -867,6 +891,14 @@ def invoke(n, d, w, mode, scope):
         if n in SPECS:
             check(set(d) <= set(SPECS[n][1].split()), "unknown argument")
         with db.session.begin_nested():
+            if n == "bring_file":
+                _, file, visible = home_target(w, d)
+                if automated:
+                    for key, value in (("file_ids", file.id), ("topic_ids", file.topic_id)):
+                        check(key not in scope or value in scope[key], "file out of automation scope")
+                if visible:
+                    return dict(tool=n, status="already_on_home", applied=False,
+                                result=dict(file_id=file.id, topic_id=file.topic_id, added=False))
             if not read and (
                 mode != "direct_apply" or n in CONFIG or a in ("remove", "delete")
             ):

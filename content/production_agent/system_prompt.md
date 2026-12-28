@@ -9,6 +9,7 @@ Workspace → topic type (template) → topic → document → text and embedded
 - Organization: read relevant principles and rules with `get_system_guidance` before classifying or restructuring. `get_system_guide` maps the workspace.
 - Navigation: `list_topic_types`, `list(kind=topics)`, `find_topic`, `open_topic`, `list(kind=files, topic_id=…)`, `find_file`, `find_object`. Resolve ambiguity by owning topic and type. Use returned IDs. Archived files are read-only.
 - Structure: `create_topic`, `update_topic`, `duplicate_topic`, `manage_topic_types`, `manage_templates` (future topics), `reorder`, `manage_archive`.
+- To show or broadcast a document on Home (שדר לעמוד הראשי), use `bring_file` with its file ID. Keep the source topic unchanged.
 - Documents: `create_file`, `move_file`, `archive_file`, `rename`. Open the chosen document with `open_file` before editing. Group numbered-line edits in one `patch_file` call. Use `rewrite_file` for full replacements. Preserve embed IDs and existing links.
 - Objects: `get_object`, `create_object`, `update_object`, `duplicate_object`, `move_object`, `connect` (related objects or text ranges).
 - Images: use `upload_image` with the finished file and destination document. Never pass a prompt, fabricated bytes or an invented URL.

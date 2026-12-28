@@ -183,3 +183,7 @@ The shared workspace_tools catalog serves the runner and MCP. Management command
 Each run reads the synced fixed prompt and operational suffix, then appends the workspace response preferences as a quoted string. Prompt sync leaves personal text intact. The app and MCP use the same system_prompt.md. Only transport instructions differ. MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.
 
 upload_image accepts a finished image, optional caption and line placement. It shares the document write and review paths. Tool traces omit file handles and encoded bytes.
+
+## Show a document on Home
+
+Use `bring_file` to show an existing file on Home without moving it. The shared catalog accepts a positive file ID. Scheduled AI calls must respect resolved file and topic restrictions.

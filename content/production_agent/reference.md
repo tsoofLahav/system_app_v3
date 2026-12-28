@@ -137,6 +137,7 @@ When filtering by type, select only topics with that type. App context can locat
 - `create_topic_type`: `{"name":"Training","name_he":"אימונים"}`.
 - `create_topic`: `{"name":"Weekly training","topic_type_id":5}`. Use null for no type.
 - `set_topic_type`: `{"topic_id":12,"topic_type_id":5}`. Use null to clear the assignment.
+- `bring_file`: `{"file_id":7}` shows the same document on Home. Repeating it leaves the order unchanged. Resolve names with `find_file`. Review requests appear in System.
 - `move_file`: `{"file_id":7,"topic_id":12}`. The topic ID is the destination.
 - `archive_file`: `{"file_id":7}`. Review runs propose archiving, moving and adding files. Catalog changes in review runs require approval.
 

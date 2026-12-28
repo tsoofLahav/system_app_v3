@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 272" role="img" aria-labelledby="title desc">
   <title id="title">System App MCP</title>
   <desc id="desc">The MCP adapter scopes tools to the application default workspace in hosted mode and to the fixture in local mode. Edits are saved directly or submitted to Change Review on request.</desc>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
@@ -31,4 +31,6 @@
 <desc>Publish the shared workspace tools. The reference result includes the current catalog so clients can detect stale discovery.</desc>
 <desc>MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.</desc>
 <desc>upload_image accepts an image via openai/fileParams or image_base64. Document revision and review rules apply. Preview skips the download and omits bytes and signed URLs.</desc>
+<rect x="20" y="232" width="840" height="34" rx="8" fill="#d8ede5"/>
+<text x="440" y="254" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">MCP → bring_file(file_id) → Shared workspace tools</text>
 </svg>

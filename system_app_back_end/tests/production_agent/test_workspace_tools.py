@@ -274,3 +274,64 @@ def test_runner_persists_configuration_proposal(database):
         )
     assert result["guide_review_ids"] == [SystemGuideReview.query.one().id]
     assert not AiAction.query.count()
+
+
+def test_bring_file_modes_and_mcp(database):
+    current_app.register_blueprint(guide_bp)
+    workspace = db.session.get(Workspace, 1)
+    assert call("bring_file", "notify_only", file_id=1)["status"] == "preview"
+    assert not SystemGuideReview.query.count()
+    pending = call("bring_file", "review", file_id=1)
+    assert not workspace.home_visit_file_ids
+    db.session.commit()
+    assert decide(pending["review_id"], "accept").status_code == 200
+    db.session.expire_all()
+    assert workspace.home_visit_file_ids == workspace.home_canvas_file_ids == [1]
+    assert db.session.get(File, 1).topic_id == 1
+    assert not _invoke(current_app, 1, "bring_file", {"file_id": 1})["result"]["added"]
+
+
+def test_bring_file_restrictions(database):
+    db.session.add(Workspace(id=2, name="Other"))
+    db.session.commit()
+    for w, args, scope in [
+        (2, {"file_id": 1}, {}),
+        (1, {"file_id": True}, {}),
+        (1, {"file_id": 1}, {"_draft_file_ids": {1}}),
+        (1, {"file_id": 1}, {"_automation_run": True, "topic_ids": []}),
+    ]:
+        assert "error" in execute_tool("bring_file", args, workspace_id=w,
+                                       apply_mode="direct_apply", scope=scope)
+    topic = db.session.get(Topic, 1)
+    topic.is_template = True
+    db.session.flush()
+    assert "error" in execute_tool("bring_file", {"file_id": 1}, workspace_id=1,
+                                   apply_mode="direct_apply")
+    assert not db.session.get(Workspace, 1).home_visit_file_ids
+
+
+def test_agent_projects_existing_file_to_home(database):
+    from flask import Blueprint
+    from features.ai_actions.services import runner
+    from features.home_workspace.routes import register_home_routes
+
+    bp = Blueprint("home_test", __name__)
+    register_home_routes(bp)
+    current_app.register_blueprint(bp)
+    with (
+        patch.object(runner, "system_prompt_for_workspace", return_value="test"),
+        patch.object(runner, "create_conversation", return_value="test"),
+        patch.object(runner, "delete_conversation"),
+        patch.object(runner, "create_response", return_value={}) as response,
+        patch.object(runner, "function_calls_from_response", side_effect=[
+            [{"name": "bring_file", "arguments": {"file_id": 1}, "call_id": "one"}], []
+        ]),
+        patch.object(runner, "output_text_from_response", return_value="Done"),
+    ):
+        result = runner.run_agent(prompt="שדר את המסמך לעמוד הראשי", workspace_id=1,
+                                  scope={}, model_override="test", apply_mode="direct_apply")
+    assert "bring_file" in {t["name"] for t in response.call_args_list[0].kwargs["tools"]}
+    assert result["applied"]
+    payload = current_app.test_client().get("/home-visits?workspace_id=1").get_json()
+    assert payload["file_ids"] == payload["canvas_order"] == [1]
+    assert File.query.one().topic_id == 1

@@ -119,6 +119,7 @@ unit('be_app',"Flask Composition",'assembly',"Application startup, route registr
 ];
 const layers = [['product','Product'],['infra','Infrastructure'],['assembly','Composition']];
 const contracts = [
+['be_ai','be_home',"Show a document on Home","bring_file adds a live file ID to Home without moving it. Review requests wait in System.",be('features/ai_actions/services/workspace_tools.py')],
 ['be_mcp','be_ai',"Workspace tools","Dispatch shared tools in the selected workspace.",be('infrastructure/mcp_adapter/server.py')],
 ['be_app','be_cascade',"Workspace deletion","Delegate dependent record cleanup within the workspace transaction.",be('application/workspace_routes.py')],
 ['be_cascade','be_persistence',"Dependent records","Remove related rows before the caller commits.",be('areas/objects/services/delete_cascade.py')],
