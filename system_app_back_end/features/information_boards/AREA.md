@@ -15,3 +15,5 @@ Window writes accept ordered, distinct topic_ids. Omission preserves links, [] c
 Window link validation excludes the workspace Home topic for both single and multiple links, through HTTP, agent and MCP.
 
 [link_embed](service.py) locks the workspace and checks the live file and topic. New windows inherit the source file’s topic through replace_links, except for Home, system and template topics. Repeated requests preserve user edits to the links. Removing either reference preserves the other. See test_boards.py.
+
+The agent and MCP call link_information_object_to_board(board_id, object_id) through [tools.py](tools.py). Review acceptance rechecks the source file, topic, information revision and target board before calling link_embed. Topic-restricted automations cannot create shared links.

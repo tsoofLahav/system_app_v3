@@ -104,9 +104,9 @@ class Boards:
             raise ValueError("Topic unavailable")
         return topic
 
-    def link_embed(self, board_id, embed_id, revision):
-        Workspace.query.filter_by(id=self.wid).with_for_update().one()
-        board = self.board(board_id)
+    def _link_source(self, embed_id):
+        if type(embed_id) is not int or embed_id <= 0:
+            raise ValueError("Invalid object_id")
         source = (db.session.query(ObjectEmbed, Topic).select_from(ObjectEmbed)
                  .join(File, File.id == ObjectEmbed.file_id)
                  .join(Topic, Topic.id == File.topic_id)
@@ -119,6 +119,12 @@ class Boards:
         info = db.session.get(Info, embed.information_id)
         if not info or info.archived_at is not None:
             raise ValueError("Information unavailable")
+        return embed, topic, info
+
+    def link_embed(self, board_id, embed_id, revision):
+        Workspace.query.filter_by(id=self.wid).with_for_update().one()
+        board = self.board(board_id)
+        _, topic, info = self._link_source(embed_id)
         existing = self.windows.filter(Window.information_id == info.id).first()
         if existing:
             if existing.board_id != board.id:
@@ -198,6 +204,12 @@ class Boards:
         }
 
     def before(self, op, a):
+        if op == "link_information_object_to_board":
+            board = self.board(a["board_id"])
+            embed, topic, info = self._link_source(a["object_id"])
+            return dict(board_id=board.id, name=board.name, file_id=embed.file_id,
+                        source_topic_id=topic.id, information_id=info.id,
+                        content_revision=info.content_revision)
         if op == "create_information_board":
             return {}
         if op == "create_information_window":
@@ -209,6 +221,8 @@ class Boards:
         return self.read("open_information_board", a)
 
     def write(self, op, a):
+        if op == "link_information_object_to_board":
+            return self.link_embed(a["board_id"], a["object_id"], None)
         if op.startswith("reorder_"):
             if op == "reorder_information_boards":
                 rows = ordered(self.boards, Board)

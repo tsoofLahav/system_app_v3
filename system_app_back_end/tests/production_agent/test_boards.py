@@ -306,3 +306,57 @@ def test_shared_document_window(database, remove_embed, home):
         assert db.session.get(InformationPiece, iid) is None
     else:
         assert c.get(url).json["body"] == "From doc"
+
+
+def test_link_existing_info_tool(database):
+    from features.information_boards.service import Boards, Conflict
+    from infrastructure.persistence.models import ObjectEmbed, InformationWindow
+
+    tool = "link_information_object_to_board"
+    board = call("create_information_board", name="Board")["result"]
+    info = InformationPiece(title="Shared", body="Original", metadata_={})
+    db.session.add(info)
+    db.session.flush()
+    embed = ObjectEmbed(file_id=1, type="info", information_id=info.id)
+    db.session.add(embed)
+    db.session.flush()
+    args = dict(board_id=board["id"], object_id=embed.id)
+    assert "error" in call(tool, **args, topic_id=1)
+    assert "error" in execute_tool(tool, args, workspace_id=1,
+                                  apply_mode="direct_apply", scope={"_board_topics": [1]})
+    preview = call(tool, "notify_only", **args)["preview"]
+    assert preview["topic_ids"] == [1] and preview["information_id"] == info.id
+    rid = call(tool, "review", **args)["board_review_id"]
+    assert not InformationWindow.query.count()
+    info.body = "New"
+    db.session.flush()
+    svc = Boards(1)
+    with pytest.raises(Conflict):
+        svc.decide(rid, "accept")
+    svc.decide(rid, "reject")
+    rid = call(tool, "review", **args)["board_review_id"]
+    svc.decide(rid, "accept")
+    w = call(tool, **args)["result"]
+    assert w["body"] == "New" and w["topic_ids"] == [1]
+    assert w["information_id"] == embed.information_id
+    assert InformationWindow.query.count() == 1
+
+
+def test_mcp_link_existing_info(database):
+    pytest.importorskip("mcp")
+    from infrastructure.mcp_adapter.server import _invoke
+    from infrastructure.persistence.models import ObjectEmbed
+
+    board = call("create_information_board", name="Board")["result"]
+    info = InformationPiece(title="Shared", body="Original", metadata_={})
+    db.session.add(info)
+    db.session.flush()
+    embed = ObjectEmbed(file_id=1, type="info", information_id=info.id)
+    db.session.add(embed)
+    db.session.flush()
+    args = dict(board_id=board["id"], object_id=embed.id)
+    db.session.commit()
+    result = _invoke(current_app._get_current_object(), 1,
+                     "link_information_object_to_board", args)["result"]
+    assert result["topic_ids"] == [1]
+    assert result["information_id"] == info.id

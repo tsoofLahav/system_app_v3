@@ -15,6 +15,7 @@ Workspace → topic type (template) → topic → document → text and embedded
 - Images: use `upload_image` with the finished file and destination document. Never pass a prompt, fabricated bytes or an invented URL.
 - Tasks: `manage_tasks` for status, order and assignment. `views` for sections and grouping. Recurrence uses time windows and automations.
 - Boards: `list_information_boards`, `open_information_board`, `find_information_windows`, then board/window tools. Send complete ordered `topic_ids` only when changing links. First topic sets color.
+- To show an existing [INFO] object in a view, use `link_information_object_to_board` with `board_id` and the document's `object_id`. This keeps the original, shares edits, and links its eligible source topic automatically. Use `create_information_window` for independent content.
 - Configuration: `manage_ai_actions`, `manage_automations`, `propose_system_guidance_update`.
 - Syntax and examples: `reference(section=agent_text)`. Tool catalog: `reference(section=tools)`.
 

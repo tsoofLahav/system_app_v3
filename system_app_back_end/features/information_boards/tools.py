@@ -84,6 +84,14 @@ WRITES = [
         {"ids": ORDER},
     ),
     tool(
+        "link_information_object_to_board",
+        "Show an existing [INFO] document object as a linked board window. "
+        "Use the [INFO] object_id, not information_id. Keeps the original, "
+        "shares edits both ways and inherits the eligible source topic. "
+        "Repeat on the same board to reuse the window.",
+        {**BOARD, "object_id": ID},
+    ),
+    tool(
         "create_information_window",
         "Add an independent information window. No nested objects.",
         BOARD,
@@ -113,7 +121,10 @@ SCHEMAS = {t["name"]: t["parameters"] for t in READ + WRITES}
 
 def invoke(name, args, workspace_id, mode, topic_ids=None):
     svc = Boards(workspace_id)
-    if name in WRITE_NAMES and "topic_id" in args and "topic_ids" not in args:
+    if (
+        name in WRITE_NAMES and name != "link_information_object_to_board"
+        and "topic_id" in args and "topic_ids" not in args
+    ):
         # Legacy single-link commands remain valid for single-link windows.
         schema = {
             **SCHEMAS[name],
