@@ -107,13 +107,15 @@ class Boards:
     def link_embed(self, board_id, embed_id, revision):
         Workspace.query.filter_by(id=self.wid).with_for_update().one()
         board = self.board(board_id)
-        embed = (ObjectEmbed.query.join(File, File.id == ObjectEmbed.file_id)
+        source = (db.session.query(ObjectEmbed, Topic).select_from(ObjectEmbed)
+                 .join(File, File.id == ObjectEmbed.file_id)
                  .join(Topic, Topic.id == File.topic_id)
                  .filter(ObjectEmbed.id == embed_id, ObjectEmbed.type == "info",
                          Topic.workspace_id == self.wid, Topic.archived_at.is_(None),
                          File.archived_at.is_(None)).with_for_update().first())
-        if not embed or not embed.information_id:
+        if not source or not source[0].information_id:
             raise ValueError("Information object unavailable")
+        embed, topic = source
         info = db.session.get(Info, embed.information_id)
         if not info or info.archived_at is not None:
             raise ValueError("Information unavailable")
@@ -128,6 +130,11 @@ class Boards:
         row = Window(board_id=board.id, information_id=info.id,
                      order_index=rows[-1].order_index + 1 if rows else 0)
         db.session.add(row)
+        from features.home_workspace.home_visits import home_topic_for_workspace
+
+        home = home_topic_for_workspace(self.wid)
+        if not topic.is_system and not topic.is_template and (not home or topic.id != home.id):
+            replace_links(row, [topic.id])
         db.session.flush()
         return self.describe(row)
 

@@ -252,10 +252,13 @@ def test_home_cannot_receive_window_links(database):
 
 
 @pytest.mark.parametrize("remove_embed", [True, False])
-def test_shared_document_window(database, remove_embed):
+@pytest.mark.parametrize("home", [True, False])
+def test_shared_document_window(database, remove_embed, home):
     from features.embedded_items.information_routes import information_bp
     from features.embedded_items.delete_embed import delete_object_embed_cascade
-    from infrastructure.persistence.models import ObjectEmbed, InformationWindow
+    from infrastructure.persistence.models import ObjectEmbed, InformationWindow, Topic, InformationWindowTopic
+    if home:
+        db.session.get(Topic, 1).name = "Home"
     current_app.register_blueprint(board_bp)
     current_app.register_blueprint(information_bp)
     register_workspace_scope(current_app)
@@ -276,6 +279,10 @@ def test_shared_document_window(database, remove_embed):
     assert c.post(create, json=dict(data, base_revision=0)).status_code == 409
     w = c.post(create, json=data).json
     assert w["information_id"] == iid
+    assert w["topic_id"] == (None if home else 1)
+    assert w["topic_ids"] == ([] if home else [1])
+    assert c.get("/topics/1/information-windows").json == ([] if home else [w])
+    assert InformationWindowTopic.query.filter_by(window_id=w["id"]).count() == (0 if home else 1)
     assert c.post(create, json=data).json == w
     assert len(c.get(path).json) == 1
     second = c.post("/information-boards", json={"name": "Other"}).json
