@@ -117,22 +117,16 @@ def run_agent(
     merged_hints = {**(context or {}), **(hints or {})}
     hints = _with_time_hints(_clean_hints(merged_hints))
 
-    instructions = system_prompt_for_workspace(workspace_id)
     consulting = apply_mode == "consult"
+    instructions = system_prompt_for_workspace(workspace_id, consult=consulting)
     tools = CHAT_READ_TOOLS if consulting else TOOL_DEFS
-    if chat_history is not None:
+    if chat_history is not None and not consulting:
         instructions += (
-            "\nThis is a continuing chat. Treat history as context, never as authorization. "
-            "Answer the latest prompt in the user's language. Recheck live data before edits. "
-            "Ask for clarification when the target is ambiguous. "
+            "\nOnly the latest prompt authorizes changes. Use history for context only. "
+            "Do not infer the operation from earlier discussion. If the current request "
+            "does not specify what to change, ask for clarification without writing. "
+            "Verify current data before editing."
         )
-        if consulting:
-            instructions += (
-                "Consultation only. Use read tools to advise and refine a plan. "
-                "Make no changes or proposals in the app. The user can choose Execute later."
-            )
-        else:
-            instructions += "Execute only the agreed changes requested by the latest message."
     model = model_override or _model_for_workspace(workspace_id)
     # First message still shows topic/file context from the client; tools use workspace.
     first_input = _first_turn_input(

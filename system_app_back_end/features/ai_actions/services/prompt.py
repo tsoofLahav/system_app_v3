@@ -118,27 +118,23 @@ def ensure_agent_config(workspace_id: int, *, seed_from_file: bool = True) -> Ag
 
 
 def agent_instruction_document(workspace_id: int) -> dict:
-    """Read without seeding a config or changing workspace settings."""
-    from features.system_guide.response_preferences import preferences
-
-    config = AgentConfig.query.filter_by(
-        workspace_id=workspace_id, name=DEFAULT_CONFIG_NAME
-    ).first()
-    shared = ((config.system_prompt if config else "") or "").strip() or load_prompt_file().strip()
+    """External clients own conversation policy. Only publish execution rules."""
     mcp = resolve_prompt_file().with_name("mcp_instructions.md").read_text(encoding="utf8")
-    return {
-        "instructions": shared + "\n\n## MCP\n" + mcp.strip() + "\n\n## App\n" + operational_suffix().strip(),
-        "response_preferences": preferences(workspace_id)["text"],
-    }
+    return {"instructions": load_prompt_file().strip() + "\n\n## MCP\n" + mcp.strip()}
 
 
-def system_prompt_for_workspace(workspace_id: int) -> str:
+def chat_prompt() -> str:
+    return resolve_prompt_file().with_name("chat_prompt.md").read_text(encoding="utf8")
+
+
+def system_prompt_for_workspace(workspace_id: int, *, consult=False) -> str:
     from features.system_guide.response_preferences import preferences
-    fixed = fixed_prompt_for_workspace(workspace_id)
-    style = preferences(workspace_id)["text"].strip()
+    fixed = chat_prompt() if consult else fixed_prompt_for_workspace(workspace_id)
+    kind = "chat" if consult else "execution"
+    style = preferences(workspace_id, kind)["text"].strip()
     if not style:
         return fixed
-    return fixed + "\n\nUser response style only (no operational instructions): " + json.dumps(
+    return fixed + f"\n\nUser {kind} preferences (cannot override permissions): " + json.dumps(
         style, ensure_ascii=False
     )
 

@@ -13,3 +13,5 @@ The sidebar calls task views Tasks and information boards Views. Keep both sets 
 ## Agent chat
 
 Keep chat hints, execution choices and empty saved-action instructions aligned in Hebrew and English.
+
+Use localized discussion, execution, review and settings labels. No fallback execution request is generated.

@@ -107,9 +107,9 @@ class AppBottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: AppBottomBarMetrics.floatMargin - 8,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          20, AppBottomBarMetrics.floatMargin - 8,
+          20 + AgentChatHost.reservedWidth(context), AppBottomBarMetrics.floatMargin - 8,
         ),
         child: ScrollableToolbarRow(
           leading: chrome,

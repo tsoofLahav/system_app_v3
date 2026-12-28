@@ -12,7 +12,12 @@ class _Api extends ApiService {
   @override
   Future<dynamic> get(String path) async {
     expect(path, '/system-guide/production');
-    return {'fixed': '## Tools\nRead only', 'text': text, 'revision': revision};
+    return {
+      'chat': {'text': '', 'revision': 0, 'fixed': 'Conversation'},
+      'fixed': '## Tools\nRead only',
+      'text': text,
+      'revision': revision,
+    };
   }
 
   @override
@@ -51,8 +56,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Tools'), findsOneWidget);
-        final field = find.byType(TextField);
+        expect(find.byType(TextField), findsNWidgets(2));
+        final field = find.byKey(const ValueKey('execution-style'));
         expect(field, findsOneWidget);
         await tester.enterText(field, 'קצר');
         await tester.pump();
@@ -67,7 +72,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(api.text, 'remote');
         expect(tester.widget<TextField>(field).controller!.text, 'draft');
-        expect(app.guide.responseDraft?.revision, 1);
+        expect(app.guide.preferences.execution.draftRevision, 1);
         await tester.pumpWidget(const SizedBox());
         app.dispose();
       },

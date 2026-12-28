@@ -100,10 +100,11 @@ def decide(rid):
 
 @guide_bp.get("/production")
 def production():
-    from features.ai_actions.services.prompt import fixed_prompt_for_workspace
+    from features.ai_actions.services.prompt import fixed_prompt_for_workspace, chat_prompt
     from .response_preferences import preferences
     wid = default_workspace_id()
-    return jsonify(fixed=fixed_prompt_for_workspace(wid), **preferences(wid))
+    return jsonify(fixed=fixed_prompt_for_workspace(wid), **preferences(wid),
+                   chat=dict(fixed=chat_prompt(), **preferences(wid, "chat")))
 
 
 @guide_bp.patch("/production")

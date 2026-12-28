@@ -42,7 +42,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "type": "function",
         "name": "get_agent_instructions",
-        "description": "Read first for MCP. Returns full workspace instructions, tool rules and current reply preferences.",
+        "description": "Read first for MCP. Returns document editing and MCP tool rules.",
         "strict": True,
         "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     },
@@ -425,7 +425,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
         "name": "reference",
         "description": (
             "Load format or tool-usage examples. Call when unsure how agent text "
-            "or a write tool looks. section: agent_text | tools | instructions | all. Use preferences for current reply style only."
+            "or a write tool looks. section: agent_text | tools | instructions | all."
         ),
         "strict": True,
         "parameters": {
@@ -433,7 +433,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
             "properties": {
                 "section": {
                     "type": "string",
-                    "description": "agent_text | tools | instructions | all | preferences",
+                    "description": "agent_text | tools | instructions | all",
                 },
             },
             "required": ["section"],
@@ -520,8 +520,7 @@ workspace_tools.extend(TOOL_DEFS)
 # Only tools whose entire schema is read-only. Mixed commands stay out of chat.
 CHAT_READ_NAMES = board_tools.READ_NAMES | guide_tools.READ_NAMES | frozenset({
     "get_object", "list", "list_archived", "list_topic_types", "find_topic",
-    "open_topic", "find_file", "open_file", "find_object", "reference",
-    "get_agent_instructions",
+    "open_topic", "find_file", "open_file", "find_object",
 })
 CHAT_READ_TOOLS = [tool for tool in TOOL_DEFS if tool["name"] in CHAT_READ_NAMES]
 
@@ -604,10 +603,6 @@ def execute_tool(name: str, args: dict, *, workspace_id: int,
         from features.ai_actions.services.prompt import agent_instruction_document
         return agent_instruction_document(workspace_id)
     if name == "reference":
-        if args.get("section") == "preferences":
-            from features.system_guide.response_preferences import preferences
-            return {"section": "preferences", "content": preferences(workspace_id)["text"]}
-
         from features.ai_actions.services.prompt import load_reference_section
 
         return {

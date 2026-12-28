@@ -38,6 +38,8 @@ def test_chat_turn(database, mode):
     for call in respond.call_args_list:
         names = {t["name"] for t in call.kwargs["tools"]}
         assert "open_file" in names
+        if mode == "consult":
+            assert not names.intersection({"reference", "get_agent_instructions"})
         assert ("bring_file" in names) == (mode != "consult")
     if mode == "consult":
         assert "read-only" in response.json["tool_trace"][1]["result"]["error"]

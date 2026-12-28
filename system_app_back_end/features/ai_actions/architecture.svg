@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 259" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 299" role="img" aria-labelledby="title">
   <title id="title">AI actions · Flask</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -10,10 +10,11 @@
 <desc>The shared catalog publishes board tools to both agent and MCP. A board review has a separate ID, never a document ID.</desc>
 <desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 <desc>The shared workspace_tools catalog serves the runner and MCP. Management commands use product handlers inside the caller transaction. Automation runs cannot invoke workspace management. Configuration edits and manual runs always require an operation review.</desc>
-<desc>Each run reads the synced fixed prompt and operational suffix, then appends the workspace response preferences as a quoted string. Prompt sync leaves personal text intact. The app and MCP use the same system_prompt.md. Only transport instructions differ. MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.</desc>
 <desc>upload_image accepts a finished image, optional caption and line placement. It shares the document write and review paths. Tool traces omit file handles and encoded bytes.</desc>
 <rect x="20" y="177" width="780" height="34" rx="8" fill="#d8ede5"/>
 <text x="410" y="199" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">AI action or MCP → bring_file(file_id) → Home Workspace</text>
 <rect x="20" y="219" width="780" height="34" rx="8" fill="#d8ede5"/>
 <text x="410" y="241" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">POST /agent/chat → Read-only discussion or explicit execution</text>
+<rect x="20" y="261" width="780" height="32" rx="8" fill="#d8ede5"/>
+<text x="410" y="282" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">run_agent → chat_prompt.md or system_prompt.md → mode-specific preferences</text>
 </svg>

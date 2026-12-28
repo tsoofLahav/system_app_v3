@@ -15,7 +15,7 @@ The agent's standing instructions are a real document it is allowed to read:
 | Layer | Location |
 |-------|----------|
 | **Git source** (edit here) | [`content/production_agent/system_prompt.md`](../../../content/production_agent/system_prompt.md) |
-| **Runtime source** (what the agent actually reads) | `agent_configs.system_prompt` in PostgreSQL |
+| **Execution prompt** | `agent_configs.system_prompt` in PostgreSQL |
 | **Sync (local)** | `python scripts/sync_agent_prompt.py --overwrite` |
 | **Sync (Render)** | Each gunicorn **worker** after fork (`after_worker_fork` → `maybe_sync_prompts_on_boot`), never in the parent — forked workers would share one SSL socket. Uses the service **internal** `DATABASE_URL`. Opt out with `SYNC_AGENT_PROMPT_ON_DEPLOY=0`. |
 
@@ -37,7 +37,7 @@ Reasoning models take `reasoning.effort` (env `OPENAI_REASONING_EFFORT`, default
 
 | Piece | Contents |
 |-------|----------|
-| **instructions** | `agent_configs.system_prompt` + operational suffix (attached on each Responses turn) |
+| **instructions** | Mode-specific prompt and preferences attached on each Responses turn |
 | **First user input** | `prompt` + client `scope` (open topic/files as context) + optional tiny `hints` — **no file bodies** |
 | **Tools** | The [shared tool catalog](services/tool_catalog.py) declares 21 tools. The runner advertises them to the provider and invokes the same executor an MCP adapter can use. |
 | **Follow-up input** | Tool results only (`function_call_output` items) |
@@ -180,7 +180,6 @@ The optional purpose field is separate from execution settings. Share its revisi
 
 The shared workspace_tools catalog serves the runner and MCP. Management commands use product handlers inside the caller transaction. Automation runs cannot invoke workspace management. Configuration edits and manual runs always require an operation review.
 
-Each run reads the synced fixed prompt and operational suffix, then appends the workspace response preferences as a quoted string. Prompt sync leaves personal text intact. The app and MCP use the same system_prompt.md. Only transport instructions differ. MCP initialization directs clients to get_agent_instructions() or reference(section=instructions). Both read the full technical document, channel rules and current reply preferences in one workspace-scoped call. Discovery never includes private workspace data.
 
 upload_image accepts a finished image, optional caption and line placement. It shares the document write and review paths. Tool traces omit file handles and encoded bytes.
 
@@ -191,3 +190,5 @@ Use `bring_file` to show an existing file on Home without moving it. The shared 
 ## Agent chat
 
 Chat turns reuse the runner with bounded client history. Each request creates and deletes its own provider conversation. No chat transcript table is required.
+
+Each consultation reads [chat_prompt.md](../../../content/production_agent/chat_prompt.md) and chat preferences only. Execution, saved actions and automation runs use system_prompt.md and execution preferences. The latest explicit request defines the operation.

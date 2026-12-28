@@ -19,3 +19,5 @@ Check the catalog rejects image creation through create_object.
 ## Agent chat
 
 Consult mode filters schemas in every provider round, rejects unlisted calls at dispatch and rolls back the tool savepoint. Explicit execution reuses the existing review and direct apply paths. Test with pytest tests/production_agent/test_agent_chat.py.
+
+Consultation excludes reference and get_agent_instructions from both schema exposure and dispatch. Execution reads the synced prompt and operational suffix. External clients receive technical rules only.

@@ -278,11 +278,11 @@ Renames a topic, file, or view, or sets a topic's type. `view_id` comes from the
 
 ### `get_agent_instructions`
 
-Call with no arguments at the start of an MCP request. Read `instructions` for the full shared document and channel rules. Use `response_preferences` for reply style only. Clients with an older tool list can call `reference(section=instructions)` for the same result.
+Call with no arguments at the start of an MCP request. Read `instructions` for the full shared document and channel rules. Clients with an older tool list can call `reference(section=instructions)` for the same result.
 
 ### `reference`
 
-This help. `section`: `agent_text` | `tools` | `all`. The separate `preferences` section returns only the connected workspace's user-defined response style. It does not grant permissions.
+This help. `section`: `agent_text` | `tools` | `all`.
 
 ### `patch_file` — add / remove / replace by line
 

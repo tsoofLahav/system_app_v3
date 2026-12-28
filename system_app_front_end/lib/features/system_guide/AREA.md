@@ -8,6 +8,4 @@ Open through AppState.selectGuide. The guide is independent of the Reports archi
 
 The System review badge includes operation proposals with previous settings, proposed arguments and reason.
 
-ProductionPage reads the active fixed prompt and edits response preferences inline. GuideStore retains unsaved drafts with their original revision for this session. Conflicts require comparison before resubmission.
-
-Response preferences apply to the built-in agent and are fetched by MCP clients through the authenticated reference tool.
+ProductionPage and chat settings share AgentPreferencesEditor. GuideStore owns the chat and execution controllers, drafts, saved text and independent base revisions. Compare conflicts per field. Fixed prompts are available read-only on the page.

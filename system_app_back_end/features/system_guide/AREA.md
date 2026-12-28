@@ -10,8 +10,9 @@ Only the app can approve a proposal. Validate the workspace and revision on appr
 
 Operation reviews share the approval queue. Compare the saved snapshot under lock and consume once before applying. Only the application can accept.
 
-The production endpoint exposes fixed instructions read-only and stores personal style in a separate workspace-scoped, versioned guide entry. Its key is outside the guide tools and approval catalog.
 
 ## Show a document on Home
 
 A `bring_file` operation compares file identity, name, topic and Home membership on acceptance. A stale proposal cannot change the canvas. Preview creates no review.
+
+The production endpoint stores independent chat and execution preferences using versioned workspace entries outside the agent-editable catalog. Execution retains the response_style key. Chat uses chat_style.

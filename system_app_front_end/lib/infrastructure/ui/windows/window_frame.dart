@@ -36,12 +36,14 @@ class WindowFrame extends StatefulWidget {
     required this.header,
     required this.body,
     this.footer,
+    this.bodyScrollController,
     this.accent,
     this.seed,
     this.draggingTasks = false,
   });
   final Widget header, body;
   final Widget? footer;
+  final ScrollController? bodyScrollController;
   final Color? accent;
   final int? seed;
   final bool draggingTasks;
@@ -94,7 +96,7 @@ class _WindowFrameState extends State<WindowFrame> {
         context.findAncestorWidgetOfExactType<WindowStrip>() != null;
     final content = SingleChildScrollView(
       key: viewport,
-      controller: scroll,
+      controller: widget.bodyScrollController ?? scroll,
       primary: false,
       child: widget.body,
     );

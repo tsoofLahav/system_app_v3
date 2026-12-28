@@ -7,6 +7,13 @@ import '../../app/app_state.dart';
 import '../../infrastructure/ui/app_colors.dart';
 import '../../infrastructure/ui/app_icons.dart';
 import '../documents/editor/document_editor_controller.dart';
+import '../../infrastructure/ui/adaptive_dialog.dart';
+import '../../infrastructure/ui/app_segmented_toggle.dart';
+import '../../infrastructure/ui/app_typography.dart';
+import '../../infrastructure/ui/windows/window_frame.dart';
+import '../../infrastructure/ui/windows/window_bar.dart';
+import '../system_guide/production_page.dart';
+import 'chat_message_text.dart';
 import 'agent_model_field.dart';
 import 'agent_result_ui.dart';
 
@@ -29,6 +36,12 @@ class AgentChatHost extends StatefulWidget {
       context.dependOnInheritedWidgetOfExactType<_ChatVisibility>()?.open ??
       false;
 
+  static const panelWidth = 414.0;
+  static bool _aboveBar(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < panelWidth + 440;
+  static double reservedWidth(BuildContext context) =>
+      isOpen(context) && !_aboveBar(context) ? panelWidth + 12 : 0;
+
   static void toggle(BuildContext context) =>
       context.findAncestorStateOfType<_AgentChatHostState>()?._toggle();
 
@@ -37,7 +50,11 @@ class AgentChatHost extends StatefulWidget {
 }
 
 class _AgentChatHostState extends State<AgentChatHost> {
-  final _draft = TextEditingController();
+  final _discussion = TextEditingController();
+  final _execution = TextEditingController();
+  bool _execute = false;
+  String _writeMode = 'review';
+  TextEditingController get _draft => _execute ? _execution : _discussion;
   final _focus = FocusNode();
   final _scroll = ScrollController();
   final _turns = <Map<String, String>>[];
@@ -50,7 +67,8 @@ class _AgentChatHostState extends State<AgentChatHost> {
 
   @override
   void dispose() {
-    _draft.dispose();
+    _discussion.dispose();
+    _execution.dispose();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -78,7 +96,10 @@ class _AgentChatHostState extends State<AgentChatHost> {
   void _reset() {
     setState(() {
       _turns.clear();
-      _draft.clear();
+      _discussion.clear();
+      _execution.clear();
+      _execute = false;
+      _writeMode = "review";
       _selection = null;
       _error = null;
     });
@@ -96,27 +117,26 @@ class _AgentChatHostState extends State<AgentChatHost> {
     return recent.reversed.toList();
   }
 
-  Future<void> _send([String mode = 'consult']) async {
+  Future<void> _send() async {
     if (_sending || state.aiRunning || !state.hasAiContext) return;
     final s = state.strings;
     final typed = _draft.text.trim();
-    final execute = mode != 'consult';
-    if (typed.isEmpty && (!execute || _turns.isEmpty)) return;
-    final prompt = typed.isEmpty ? s['chatAgreed'] : typed;
+    if (typed.isEmpty) return;
+    final mode = _execute ? _writeMode : 'consult';
+    final execute = _execute;
     final history = _history();
-    if (typed.isEmpty && history.isEmpty) return;
     final mark = _selection;
     notifySelectedTextTruncation(context, s, mark);
     setState(() {
       _sending = true;
       _error = null;
       _draft.clear();
-      _turns.add({'role': 'user', 'content': prompt});
+      _turns.add({'role': 'user', 'content': typed});
     });
     _follow();
     try {
       final result = await state.runAgentPrompt(
-        prompt,
+        typed,
         history: history,
         applyMode: mode,
         model: _model,
@@ -144,6 +164,7 @@ class _AgentChatHostState extends State<AgentChatHost> {
       ].join('\n\n');
       _turns.add({'role': 'assistant', 'content': reply});
       if (execute) {
+        _execute = false;
         _selection = null;
         setState(() {});
         _follow();
@@ -177,34 +198,49 @@ class _AgentChatHostState extends State<AgentChatHost> {
 
   Future<void> _chooseModel() async {
     final s = state.strings;
-    final choice = await showDialog<String>(
+    await showAppDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        content: SizedBox(
-          width: 380,
-          child: AgentModelField(
-            strings: s,
-            load: state.agentModels,
-            value: _model,
-            onChanged: (v) => Navigator.pop(ctx, v),
+      builder: (ctx) => AppAdaptiveDialogShell(
+        width: 460,
+        title: Text(s['chatSettings']),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(s['close']),
+          ),
+        ],
+        child: StatefulBuilder(
+          builder: (_, refresh) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AgentModelField(
+                strings: s,
+                load: state.agentModels,
+                value: _model,
+                onChanged: (v) => refresh(() => _model = v),
+              ),
+              const Divider(height: 24),
+              AgentPreferencesEditor(state),
+            ],
           ),
         ),
       ),
     );
-    if (mounted && choice != null) setState(() => _model = choice);
   }
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final inset = math.max(media.viewInsets.bottom, media.padding.bottom);
+    final bar = AgentChatHost._aboveBar(context) ? 72.0 : 0.0;
     final width = math.max(
       0.0,
       media.size.width - media.padding.horizontal - 24,
     );
     final height = math.max(
       0.0,
-      media.size.height - inset - media.padding.top - 24,
+      media.size.height - bar - inset - media.padding.top - 24,
     );
     return Stack(
       fit: StackFit.expand,
@@ -213,18 +249,11 @@ class _AgentChatHostState extends State<AgentChatHost> {
         if (_open)
           PositionedDirectional(
             end: 12 + media.padding.horizontal / 2,
-            bottom: 12 + inset,
-            width: math.min(414.0, width),
+            bottom: 12 + inset + bar,
+            width: math.min(AgentChatHost.panelWidth, width),
             height: math.min(560.0, height),
             child: Material(
-              elevation: 14,
-              shadowColor: Colors.black38,
-              color: AppColors.mainNoteTop,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: AppColors.noteBorder),
-              ),
-              clipBehavior: Clip.antiAlias,
+              type: MaterialType.transparency,
               child: ListenableBuilder(
                 listenable: state,
                 builder: (_, _) => _panel(height),
@@ -239,197 +268,205 @@ class _AgentChatHostState extends State<AgentChatHost> {
     final s = state.strings;
     final busy = _sending || state.aiRunning;
     final compact = height < 350;
-    return Column(
-      children: [
-        ColoredBox(
-          color: AppColors.glassTint,
-          child: Row(
-            children: [
-              const SizedBox(width: 14),
-              const Icon(
-                AppIcons.consult,
-                size: 20,
-                color: AppColors.descriptionLink,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  s['chatTitle'],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.text,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: s['agentModel'],
-                onPressed: busy ? null : _chooseModel,
-                icon: const Icon(Icons.tune_rounded, size: 19),
-              ),
-              IconButton(
-                tooltip: s['chatNew'],
-                onPressed: busy ? null : _reset,
-                icon: const Icon(AppIcons.add, size: 20),
-              ),
-              IconButton(
-                tooltip: s['close'],
-                onPressed: _toggle,
-                icon: const Icon(AppIcons.close, size: 20),
-              ),
-            ],
+    return WindowFrame(
+      bodyScrollController: _scroll,
+      header: Row(
+        children: [
+          const Icon(AppIcons.consult, size: 19, color: AppColors.text),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              s['chatTitle'],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.noteTitleStyle,
+            ),
           ),
-        ),
-        Expanded(
-          child: ListView(
-            controller: _scroll,
-            primary: false,
-            padding: const EdgeInsets.all(14),
-            children: [
-              if (_turns.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+          WindowBarButton(
+            icon: AppIcons.preferences,
+            tooltip: s['chatSettings'],
+            enabled: !busy,
+            onPressed: _chooseModel,
+          ),
+          WindowBarButton(
+            icon: AppIcons.add,
+            tooltip: s['chatNew'],
+            enabled: !busy,
+            onPressed: _reset,
+          ),
+          WindowBarButton(
+            icon: AppIcons.close,
+            tooltip: s['close'],
+            onPressed: _toggle,
+          ),
+        ],
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_turns.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                s['chatHint'],
+                style: const TextStyle(color: AppColors.text, height: 1.5),
+              ),
+            ),
+          for (final turn in _turns) _message(turn),
+          if (_error != null)
+            Text(_error!, style: const TextStyle(color: AppColors.destructive)),
+          if (_sending)
+            Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 15,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
                   child: Text(
-                    s['chatHint'],
-                    style: const TextStyle(color: AppColors.text, height: 1.5),
+                    s[state.aiCancelRequested ? 'aiCanceling' : 'aiRunning'],
                   ),
                 ),
-              for (final turn in _turns) _message(turn),
-              if (_error != null)
-                Text(
-                  _error!,
-                  style: const TextStyle(color: AppColors.destructive),
+                if (state.aiRunning)
+                  TextButton(
+                    onPressed: state.aiCancelRequested
+                        ? null
+                        : state.requestCancelAiRun,
+                    child: Text(s['cancel']),
+                  ),
+              ],
+            ),
+        ],
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_selection != null && !compact)
+            Row(
+              children: [
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    "${s['chatSelection']} · ${_selection!.text}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              if (_sending)
-                Row(
-                  children: [
-                    const SizedBox.square(
-                      dimension: 15,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        s[state.aiCancelRequested
-                            ? 'aiCanceling'
-                            : 'aiRunning'],
+                IconButton(
+                  onPressed: busy
+                      ? null
+                      : () => setState(() => _selection = null),
+                  icon: const Icon(AppIcons.close, size: 16),
+                ),
+              ],
+            ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.enter): () {
+                        if (!_draft.value.composing.isValid ||
+                            _draft.value.composing.isCollapsed) {
+                          _send();
+                        }
+                      },
+                    },
+                    child: TextField(
+                      controller: _draft,
+                      focusNode: _focus,
+                      readOnly: _sending,
+                      minLines: 1,
+                      maxLines: compact ? 1 : 4,
+                      keyboardType: TextInputType.multiline,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        hintText: s[_execute ? 'chatCommand' : 'chatAsk'],
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 13,
+                          horizontal: 6,
+                        ),
                       ),
                     ),
-                    if (state.aiRunning)
-                      TextButton(
-                        onPressed: state.aiCancelRequested
-                            ? null
-                            : state.requestCancelAiRun,
-                        child: Text(s['cancel']),
-                      ),
-                  ],
+                  ),
                 ),
-            ],
+                ValueListenableBuilder(
+                  valueListenable: _draft,
+                  builder: (_, value, _) => IconButton.filled(
+                    tooltip: s['chatSend'],
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                    ),
+                    onPressed: busy || value.text.trim().isEmpty
+                        ? null
+                        : () => _send(),
+                    icon: const Icon(AppIcons.arrowUp, size: 20),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        if (_selection != null && !compact)
           Row(
             children: [
-              const SizedBox(width: 14),
               Expanded(
-                child: Text(
-                  "${s['chatSelection']} · ${_selection!.text}",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: _execute
+                    ? PopupMenuButton<String>(
+                        enabled: !busy,
+                        initialValue: _writeMode,
+                        onSelected: (v) => setState(() => _writeMode = v),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'review',
+                            child: Text(s['consultApplyModeReview']),
+                          ),
+                          PopupMenuItem(
+                            value: 'direct_apply',
+                            child: Text(s['consultApplyModeDirect']),
+                          ),
+                        ],
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                s[_writeMode == 'review'
+                                    ? 'chatReview'
+                                    : 'consultApplyModeDirect'],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.metaStyle,
+                              ),
+                            ),
+                            const Icon(AppIcons.chevronDown, size: 16),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
-              IconButton(
-                onPressed: busy
-                    ? null
-                    : () => setState(() => _selection = null),
-                icon: const Icon(AppIcons.close, size: 16),
-              ),
-            ],
-          ),
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: CallbackShortcuts(
-                  bindings: {
-                    const SingleActivator(LogicalKeyboardKey.enter): () {
-                      if (!_draft.value.composing.isValid ||
-                          _draft.value.composing.isCollapsed) {
-                        _send();
-                      }
-                    },
-                  },
-                  child: TextField(
-                    controller: _draft,
-                    focusNode: _focus,
-                    readOnly: _sending,
-                    minLines: 1,
-                    maxLines: compact ? 1 : 4,
-                    keyboardType: TextInputType.multiline,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: s['chatAsk'],
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 13,
-                        horizontal: 6,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: s['chatExecute'],
+              AppSegmentedToggle<bool>(
+                selected: _execute,
                 enabled: !busy,
-                onSelected: _send,
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'review',
-                    child: Text(s['consultApplyModeReview']),
-                  ),
-                  PopupMenuItem(
-                    value: 'direct_apply',
-                    child: Text(s['consultApplyModeDirect']),
-                  ),
+                options: [
+                  AppSegmentedOption(value: false, label: s['chatDiscuss']),
+                  AppSegmentedOption(value: true, label: s['chatExecute']),
                 ],
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 13,
-                    horizontal: 6,
-                  ),
-                  child: Text(
-                    s['chatExecute'],
-                    style: TextStyle(
-                      color: busy
-                          ? AppColors.textHint
-                          : AppColors.descriptionLink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              ValueListenableBuilder(
-                valueListenable: _draft,
-                builder: (_, value, _) => IconButton.filled(
-                  tooltip: s['chatSend'],
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                  ),
-                  onPressed: busy || value.text.trim().isEmpty
-                      ? null
-                      : () => _send(),
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
-                ),
+                onSelected: (v) {
+                  setState(() {
+                    _execute = v;
+                    _error = null;
+                  });
+                  _focus.requestFocus();
+                },
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -440,21 +477,22 @@ class _AgentChatHostState extends State<AgentChatHost> {
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        constraints: const BoxConstraints(maxWidth: 338),
-        decoration: BoxDecoration(
-          color: mine ? AppColors.glassTint : AppColors.noteTop,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: SelectableText(
-          turn['content']!,
-          style: const TextStyle(
-            color: AppColors.text,
-            fontSize: 15,
-            height: 1.45,
-          ),
-        ),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: mine
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+            : EdgeInsets.zero,
+        decoration: mine
+            ? BoxDecoration(
+                color: AppColors.sidebarBg,
+                borderRadius: BorderRadius.circular(10),
+              )
+            : null,
+        child: mine
+            ? SelectableText(
+                turn['content']!,
+                style: AppTypography.noteBodyStyle,
+              )
+            : ChatMessageText(turn['content']!),
       ),
     );
   }

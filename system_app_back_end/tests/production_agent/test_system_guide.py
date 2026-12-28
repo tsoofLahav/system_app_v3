@@ -257,7 +257,7 @@ def test_production_preferences(database):
     assert system_prompt_for_workspace(1) == original["fixed"]
 
 
-def test_mcp_style_is_current_and_workspace_scoped(database):
+def test_mcp_excludes_personal_styles(database):
     pytest.importorskip("mcp")
     from infrastructure.mcp_adapter.server import _invoke, mcp_instructions
     from features.system_guide.response_preferences import save_preferences
@@ -266,21 +266,21 @@ def test_mcp_style_is_current_and_workspace_scoped(database):
     db.session.commit()
     def style(wid):
         return _invoke(app, wid, "reference", {"section": "preferences"})["content"]
-    assert style(1) == ""
+    assert "Unknown section" in style(1)
     saved = save_preferences(1, {"text": "STYLE_ONE", "base_revision": 0})
     db.session.commit()
-    assert style(1) == "STYLE_ONE"
-    assert style(2) == ""
+    assert "STYLE_ONE" not in style(1)
+    assert "STYLE_ONE" not in style(2)
     assert "STYLE_ONE" not in mcp_instructions()
     save_preferences(1, {"text": "STYLE_TWO", "base_revision": saved["revision"]})
     db.session.commit()
-    assert style(1) == "STYLE_TWO"
+    assert "STYLE_TWO" not in style(1)
 
 
 def test_full_instruction_tool_and_reference_fallback(database):
     pytest.importorskip("mcp")
     from infrastructure.mcp_adapter.server import _invoke
-    from features.ai_actions.services.prompt import load_prompt_file, operational_suffix
+    from features.ai_actions.services.prompt import load_prompt_file
     from features.system_guide.response_preferences import save_preferences
     app = current_app._get_current_object()
     db.session.add(Workspace(id=2, name="Other"))
@@ -289,9 +289,28 @@ def test_full_instruction_tool_and_reference_fallback(database):
     result = _invoke(app, 1, "get_agent_instructions", {})
     assert result == _invoke(app, 1, "reference", {"section": "instructions"})
     assert result["instructions"].startswith(load_prompt_file().strip())
-    assert result["instructions"].endswith(operational_suffix().strip())
     assert "## Execution" in result["instructions"]
     assert "## MCP" in result["instructions"]
-    assert "## App" in result["instructions"]
-    assert result["response_preferences"] == "STYLE_ONE"
-    assert _invoke(app, 2, "get_agent_instructions", {})["response_preferences"] == ""
+    assert "## App" not in result["instructions"]
+    assert "STYLE_ONE" not in str(result) and "response_preferences" not in result
+    assert _invoke(app, 2, "get_agent_instructions", {}) == result
+
+
+def test_chat_preferences_have_independent_revisions(database):
+    from features.ai_actions.services.prompt import system_prompt_for_workspace, agent_instruction_document
+    current_app.register_blueprint(guide_bp)
+    client = current_app.test_client()
+    path = "/system-guide/production"
+    assert client.patch(path, json=dict(text="EXEC_ONLY", base_revision=0)).status_code == 200
+    payload = dict(kind="chat", text="CHAT_ONLY", base_revision=0)
+    assert client.patch(path, json=payload).status_code == 200
+    assert client.patch(path, json=payload).status_code == 409
+    assert client.patch(path, json=dict(payload, kind="other")).status_code == 400
+    data = client.get(path).json
+    assert data["text"] == "EXEC_ONLY" and data["chat"]["text"] == "CHAT_ONLY"
+    assert "patch_file" not in data["chat"]["fixed"]
+    chat = system_prompt_for_workspace(1, consult=True)
+    execution = system_prompt_for_workspace(1)
+    assert "CHAT_ONLY" in chat and "EXEC_ONLY" not in chat
+    assert "EXEC_ONLY" in execution and "CHAT_ONLY" not in execution
+    assert "CHAT_ONLY" not in str(agent_instruction_document(1))

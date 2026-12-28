@@ -284,7 +284,7 @@ Table object payloads accept optional `folded_columns`, a list of zero-based col
 
 ### Built-in agent instructions
 
-GET `/system-guide/production` returns `fixed`, `text` and `revision` for the selected workspace. PATCH accepts only `text` (up to 4000 characters, empty clears) and `base_revision`. A stale revision returns 409. The fixed prompt remains server-owned.
+GET `/system-guide/production` returns execution `fixed`, `text` and `revision` plus `chat` with the same fields. PATCH accepts `text` (up to 4000 characters), `base_revision` and optional `kind` (execution by default, or chat). A stale revision returns 409. Both base prompts are read-only.
 
 ### Agent image uploads
 
