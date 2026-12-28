@@ -624,7 +624,7 @@ def _drop_section_memberships(view_id: int, section_name: str, task_ids: set[int
 
 
 def _archive_one_time_section(automation: Automation, view: View) -> int:
-    """Leave the live section: write Reports, drop memberships, archive view-only rows."""
+    """Delete completed work before processing the remaining one-time rows."""
     if section_cadence(view.layout_config, automation.section_key) != CADENCE_ONE_TIME:
         return 0
     name = section_name_for_key(view.layout_config, automation.section_key)
@@ -636,9 +636,14 @@ def _archive_one_time_section(automation: Automation, view: View) -> int:
     # Pending tasks (scheduled for a future day) haven't been missed and
     # haven't had a chance to activate yet — leave their membership and
     # row alone so they survive this window closing.
-    disposable = [task for task in tasks if task.status != PENDING]
+    from areas.objects.services.delete_cascade import delete_task_cascade
+
+    completed = {task.id for task in tasks if task.status == DONE}
+    disposable = [task for task in tasks if task.status not in (PENDING, DONE)]
+    for task_id in sorted(completed):
+        delete_task_cascade(task_id)
     if not disposable:
-        return 0
+        return len(completed)
     titles = [str(task.title or "").strip() for task in disposable if task.status != "skipped" and str(task.title or "").strip()]
     snippet = missed_report_snippet(
         when=datetime.utcnow(),
@@ -658,7 +663,7 @@ def _archive_one_time_section(automation: Automation, view: View) -> int:
     for task in disposable:
         if task.task_list_id is None and task.archived_at is None:
             task.archived_at = now
-    return len(disposable)
+    return len(completed) + len(disposable)
 
 
 def _close_section_window(automation: Automation) -> None:

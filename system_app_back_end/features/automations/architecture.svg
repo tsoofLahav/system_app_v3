@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 213" role="img" aria-labelledby="title">
   <title id="title">Automations · Flask</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -9,4 +9,4 @@
   </g>
 <desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 <desc>Agent settings and manual runs require System approval. Recheck the current configuration and referenced actions before consuming the proposal and starting a run.</desc>
-</svg>
+<rect y="175" width="820" height="35" fill="#d8ede5" rx="8"/><text x="410" y="197" font-family="Arial" font-size="14" fill="#172d32" text-anchor="middle">Window close → one-time done: delete_task_cascade → tasks + memberships + links   ·   routine: active</text></svg>

@@ -191,3 +191,47 @@ def test_pending_leftovers_defer_reset_until_occurrence_is_closed(database):
     windows.close_expired_section_windows(1)
     assert window.window_opened_at is None
     assert all(task.status == 'active' for task in Task.query.all())
+
+
+@pytest.mark.parametrize('cadence', ['one_time', 'routine'])
+def test_completed_tasks_at_window_expiry(database, cadence):
+    from infrastructure.persistence.models import Link, TaskList
+    from features.embedded_items.object_graph import TASK_LINK_TYPE
+
+    _, now = setup_window(cadence)
+    db.session.add(TaskList(id=77, title='Source'))
+    db.session.flush()
+    db.session.get(Task, 2).task_list_id = 77
+    db.session.add(Task(id=3, task_list_id=77, title='Keep', list_order_index=1))
+    db.session.add(Link(workspace_id=1, source_type=TASK_LINK_TYPE, source_id=2,
+                        target_type='file', target_id=10))
+    for tid in (1, 2):
+        set_task_status(db.session.get(Task, tid), done=True)
+    db.session.commit()
+
+    assert windows.close_expired_section_windows(1, now + timedelta(minutes=59)) == 0
+    assert all(db.session.get(Task, tid).status == 'done' for tid in (1, 2))
+    with patch.object(windows, '_one_time_archive_file') as report:
+        assert windows.close_expired_section_windows(1, now + timedelta(hours=1)) == 1
+        db.session.commit()
+        report.assert_not_called()
+    if cadence == 'one_time':
+        assert all(db.session.get(Task, tid) is None for tid in (1, 2))
+        assert ViewTaskMembership.query.count() == Link.query.count() == 0
+        assert db.session.get(Task, 3).list_order_index == 0
+        assert db.session.get(TaskList, 77) is not None
+    else:
+        assert all(db.session.get(Task, tid).status == 'active' for tid in (1, 2))
+        assert ViewTaskMembership.query.count() == 2
+        assert Link.query.count() == 1
+    assert windows.close_expired_section_windows(1, now + timedelta(hours=2)) == 0
+
+
+def test_one_time_deletion_waits_for_leftover_resolution(database):
+    window, now = setup_window('one_time')
+    set_task_status(db.session.get(Task, 1), done=True)
+    windows.close_expired_section_windows(1, now + timedelta(hours=1))
+    assert window.pending_clear and db.session.get(Task, 1).status == 'done'
+    windows.apply_leftover_clear(window, disposition='dismiss')
+    db.session.commit()
+    assert Task.query.count() == 0
