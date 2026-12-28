@@ -14,6 +14,7 @@ import '../layout/file_layout_picker.dart';
 import '../layout/file_layouts.dart';
 import '../shortcuts/app_shortcuts.dart';
 import '../shortcuts/shortcut_catalog.dart';
+import '../../features/ai_actions/agent_chat.dart';
 import '../../features/ai_actions/ai_running_status.dart';
 import '../../features/ai_actions/ai_tool_bar.dart';
 import '../../features/automations/automation_dialog.dart';
@@ -96,7 +97,7 @@ class AppBottomBar extends StatelessWidget {
 
   Widget _buildBar(BuildContext context) {
     final s = state.strings;
-    final canAi = state.canUseAiTools;
+    final canAi = state.canUseAiTools && !AgentChatHost.isOpen(context);
     final hasEditor = state.selectedBoardId == null && DocumentEditorRegistry.active != null;
     final diagramMode = state.isDiagramMode;
 
@@ -250,7 +251,7 @@ class AppBottomBar extends StatelessWidget {
           labelOnBorder: true,
           child: AiToolBar(state: state, compact: true),
         ),
-        if (state.aiRunning) ...[
+        if (state.aiRunning && !AgentChatHost.isOpen(context)) ...[
           if (canAi) const SizedBox(width: 8),
           AiRunningStatus(state: state),
         ],
@@ -348,7 +349,7 @@ class PhoneBottomBar extends StatelessWidget {
       if (state.isViewMode && !state.isGuide && state.selectedBoardId == null) ViewEmojiInsertBar(state: state),
       if (showInsert(state)) DocumentInsertBar(state: state, embedded: true),
       if (showArchiveDeleteConfirm(state)) _archiveConfirmSegment(context, s),
-      if (showAi(state)) _aiSegment(),
+      if (showAi(state) && !AgentChatHost.isOpen(context)) _aiSegment(),
     ];
 
     return Padding(

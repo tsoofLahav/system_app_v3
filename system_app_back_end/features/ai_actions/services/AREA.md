@@ -15,3 +15,7 @@ Check the catalog rejects image creation through create_object.
 ## Show a document on Home
 
 [workspace_tools.py](workspace_tools.py) validates live workspace ownership and excludes templates and unapproved drafts. Direct calls use the locked Home service. Review calls snapshot identity and membership for System approval. Run tests/production_agent/test_workspace_tools.py.
+
+## Agent chat
+
+Consult mode filters schemas in every provider round, rejects unlisted calls at dispatch and rolls back the tool savepoint. Explicit execution reuses the existing review and direct apply paths. Test with pytest tests/production_agent/test_agent_chat.py.

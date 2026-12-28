@@ -12,9 +12,9 @@ Lives in the bottom bar ([`ai_tool_bar.dart`](ai_tool_bar.dart)), in reading ord
 
 | Control | Behavior |
 |---------|----------|
-| **Agent button** | Opens the prompt dialog ([`agent_prompt_dialog.dart`](agent_prompt_dialog.dart)) for a one-off request, with **Review changes (diff)** vs **Apply directly** (opens on apply directly — a one-off ask is lighter with the undo toast than with a diff). An action is also born here. |
+| **Agent button** | Toggle [chat](agent_chat.dart). Send for advice or choose Execute for review or direct apply. |
 | **Pinned actions** | The agent is always seat 1 (⌘1). Up to twelve saved actions sit beside it; the first seven retain ⌘2…⌘8, and five additional seats have no default shortcut. A topic may add **two more** that only appear on that topic (⌘9 / ⌘0). Pressing one runs it on what is open. An action shows when its scope matches the open topic, **or** (on Home) when any visiting file’s source topic or that topic’s type matches (union). Globals always show. A scoped bar pin simply hides when out of scope. Fixed seat IDs 1–7 and 11–15 stay unique per workspace; extra seats 9–10 are unique per topic. |
-| **⋯** | Opens the AI actions dialog ([`ai_actions_dialog.dart`](../automations/ai_actions_dialog.dart)) — **every** saved action, regardless of scope, each with pin, edit, run and delete. Scope only decides which of those also sit on the bar. |
+| **⋯** | Opens the AI actions dialog ([`ai_actions_dialog.dart`](../automations/ai_actions_dialog.dart)) — **every** saved action, regardless of scope, with creation, pin, edit, run and delete. Scope only decides which of those also sit on the bar. |
 
 Each icon uses the same 34px tap slot as the other bottom-bar buttons, so the AI pill is not tighter than insert or chrome.
 
@@ -22,9 +22,9 @@ The agent comes first and never moves: it is the one control that is always ther
 
 While a run is in flight, the bottom bar keeps the spinner and **Cancel**. On desktop that sits beside the AI segment with **Running…**. On phone it sits **on the AI pill**: the action icons go pale and cannot be pressed, and a bolder spinner + Cancel sit over them so another action cannot be chosen until the run ends. Cancel does not abort the request: the spinner stays with **Canceling the action…** until the call returns, then the client drops the result — no review dialog, undo toast, or summary. Pending reviews are discarded; direct-apply file writes are rolled back when undo cards exist (`create_object` still has no undo).
 
-### Keeping an ask
+### Saved actions
 
-The prompt dialog opens small. Once its prompt reaches eight visible lines, the field scrolls internally and follows the typing caret; this is a display height, not a text limit. The prompt field is the same editor as object text ([`dialog_formatted_field.dart`](../documents/rich_text/dialog_formatted_field.dart) → [`FormattedTextField`](../documents/rich_text/formatted_text_field.dart)): click places the caret, drag and Shift+arrows mark, RTL motion matches info/task fields. **Save as action…** grows it into English and Hebrew names, **Needs user input**, an icon, **Shown on** (every topic / a type / a topic), a seat choice, and the footer becomes Cancel / Save and run / Save — naming and placing something is only interesting once the user has decided to keep it. Saving writes an `ai_actions` row ([`ai_action.dart`](ai_action.dart)); it is not an automation. Create defaults to the current topic when that topic still has an extra seat. Yes on user input stores `requires_user_input` so an automation that uses the action places complimentary input/review tasks.
+Choose New AI action from the full ⋯ menu to open the existing action editor.
 
 A saved action runs through `runSavedAgentAction` and ends the same way a typed prompt does — review dialog, undo toast, or summary — unless the user cancelled, in which case that ending is skipped.
 
@@ -38,7 +38,7 @@ The frontend sends preferred context (not a hard tool allow-list — tools may b
 selected topic  → scope.topic_ids
 visible desktop files (including a temporary browse selection), or the phone pager list → scope.file_ids
 active editor file → hints.focused_file_id   (tiny pointer; not the file body)
-caret line / mark → hints.selected_text      (pointer, max `DocumentEditorRegistry.agentSelectedTextMaxChars` (4000); captured **before** the prompt dialog steals focus — marked span, or caret line when unmarked). If the mark is longer, only the start is sent and a snackbar says so.
+caret line / mark → hints.selected_text      (pointer, max `DocumentEditorRegistry.agentSelectedTextMaxChars` (4000); captured **before** chat steals focus — marked span, or caret line when unmarked). If the mark is longer, only the start is sent and a snackbar says so.
 local clock → hints.today / weekday / now    ([`agent_time_hints.dart`](agent_time_hints.dart))
 ```
 
@@ -51,8 +51,8 @@ After finish pending / direct apply, only the touched files reload (`reloadAgent
 
 ## Apply mode
 
-- **Consult** always sends `apply_mode`: `review` | `direct_apply` (dialog default = review).
-- If somehow omitted, backend [`DEFAULT_MANUAL_APPLY_MODE`](../../../../system_app_back_end/application/run_config.py) applies.
+- Chat sends `consult` by default. Only Execute sends `review` or `direct_apply`.
+- For /agent/run only, the backend [`DEFAULT_MANUAL_APPLY_MODE`](../../../../system_app_back_end/application/run_config.py) applies.
 - Automations use a per-step `apply_mode`; create UI default is [`agent_run_defaults.dart`](agent_run_defaults.dart). A saved action may set `requires_user_input` so an automation that uses it places complimentary input/review tasks.
 
 ## Presenting a run result
@@ -73,7 +73,7 @@ Pending opens once when entering a topic (`TopicView` → `topic_review_queue.da
 |------|------|
 | [`ai_tool_bar.dart`](ai_tool_bar.dart) | Pinned action buttons, ⋯ menu, agent button |
 | [`ai_running_status.dart`](ai_running_status.dart) | Spinner + Running… / Cancel / Canceling the action… |
-| [`agent_prompt_dialog.dart`](agent_prompt_dialog.dart) | Prompt + apply toggle + save-as-action, run orchestration |
+| [`agent_chat.dart`](agent_chat.dart) | Conversation panel and explicit execution |
 | [`ai_action.dart`](ai_action.dart) / [`ai_action_service.dart`](ai_action_service.dart) | Saved-action model and `/ai-actions`. English `name` + Hebrew `name_he`. Scope: `topicId` xor `topicTypeId` xor neither (all) |
 | [`ai_action_bar.dart`](ai_action_bar.dart) | Fixed seats 1–7 (⌘2–⌘8, agent is ⌘1) vs per-topic extras 9–10 (⌘9 / ⌘0); at most two topic-scoped actions per topic |
 | [`ai_action_edit_dialog.dart`](ai_action_edit_dialog.dart) | Create/rewrite: both names, apply mode, **Needs user input**, All / type / topic picker (create defaults to the current topic, or All when that topic’s two extras are taken). Topic choices are live topics only — no templates. Topics that already have two specific actions are omitted. |
@@ -93,7 +93,7 @@ Pending opens once when entering a topic (`TopicView` → `topic_review_queue.da
 
 - Never apply a review proposal without Finish (or Discard) on the lookalike dialog.
 - Never present a cancelled run — wait for the return, discard pending / undo direct-apply, and skip the result UI.
-- Never hardcode a silent consult `apply_mode` — the dialog chooses and sends it.
+- Keep consultation read-only.
 - Never show raw JSON or marker/editor text to the user — visual [`FilePreview`](../documents/editor/file_preview.dart) only.
 - Refresh touched files after Finish (`reloadAgentTouchedFiles`) so those editors and Archive update — do not `selectTopic` (that remounts every pane).
 - Pass `hints.selected_text` from the active mark so “delete this line” can resolve correctly (marked span, or the caret line when unmarked).
@@ -113,7 +113,7 @@ Automation walkthroughs pass explicit topic name, accent and file name, and disa
 
 Manual results open lifecycle proposals by review ID, including drafts that do not yet have a file on screen.
 
-AgentModelField loads /agent/models for both dialogs. Each new prompt starts on Default. Saving a prompt as an action preserves the selection. Editing an action can clear it back to Default.
+AgentModelField loads /agent/models for chat and the saved action editor.
 
 Route board_review_ids to the information board review dialog. Cancellation rejects those proposals independently of file proposals.
 
@@ -123,4 +123,8 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
 
-Both prompt and action dialogs offer available Fast, Balanced and Deep options alongside Default. Keep an older selected model visible.
+Chat and the action editor offer available Fast, Balanced and Deep options alongside Default. Keep an older selected model visible.
+
+## Agent chat
+
+The shell retains the transcript in memory. Send the latest 40 messages within 60,000 characters. Closing preserves the session. New chat clears it. Test with flutter test test/agent_chat_test.dart.

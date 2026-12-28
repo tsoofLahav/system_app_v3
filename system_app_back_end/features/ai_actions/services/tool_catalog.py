@@ -517,6 +517,14 @@ TOOL_DEFS: list[dict[str, Any]] = [
 from . import workspace_tools
 workspace_tools.extend(TOOL_DEFS)
 
+# Only tools whose entire schema is read-only. Mixed commands stay out of chat.
+CHAT_READ_NAMES = board_tools.READ_NAMES | guide_tools.READ_NAMES | frozenset({
+    "get_object", "list", "list_archived", "list_topic_types", "find_topic",
+    "open_topic", "find_file", "open_file", "find_object", "reference",
+    "get_agent_instructions",
+})
+CHAT_READ_TOOLS = [tool for tool in TOOL_DEFS if tool["name"] in CHAT_READ_NAMES]
+
 
 def _optional_id(value: Any) -> int | None:
     try:

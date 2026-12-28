@@ -41,7 +41,7 @@ A single-topic scope is also the target for a "create a file" step. Broader scop
 | [`automation_builder_dialog.dart`](automation_builder_dialog.dart) | Regular automations — create and rewrite |
 | [`section_window_editor.dart`](section_window_editor.dart) | Start time + duration for a section window |
 | [`leftover_clear_dialog.dart`](leftover_clear_dialog.dart) | Blocking Was done / I will do it / Skip and report when a window ends with active tasks |
-| Agent dialog / AI bar ⋯ | Saved **actions**, not automations |
+| AI bar ⋯ | Saved **actions**, not automations |
 
 ## Section windows and complimentary tasks
 
@@ -114,3 +114,7 @@ TopicPicker provides the same name search, emoji and label rows across task plac
 ## System guide
 
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
+
+## Agent chat
+
+The full actions menu offers creation even when the list is empty. Use the same editor for creation and changes.

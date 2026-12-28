@@ -174,6 +174,7 @@ Archive list response: `{ "files", "total", "has_more", "heading_texts_by_file_i
 
 | Method | Path | Description |
 |--------|------|-------------|
+| POST | `/agent/chat` | Send `workspace_id`, `prompt`, optional `scope`, `hints`, `model`, and `history` (up to 40 user/assistant role and content pairs, 60,000 characters). `apply_mode` defaults to read-only `consult`. Explicit `review` and `direct_apply` reuse the agent run result. |
 | POST | `/agent/run` | Run tool-using agent |
 
 **POST body:**

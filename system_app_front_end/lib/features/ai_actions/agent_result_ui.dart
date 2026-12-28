@@ -175,6 +175,7 @@ Future<void> presentAgentRunResult(
   AppState state,
   Map<dynamic, dynamic> result, {
   bool reloadTopicIfApplied = true,
+  bool showSummary = true,
 }) async {
   final s = state.strings;
   final changes = result['proposed_changes'] as List?;
@@ -234,7 +235,7 @@ Future<void> presentAgentRunResult(
           ? summary
           : (applied ? s['aiAgentApplied'] : s['aiAgentNoChanges']));
   if (!context.mounted) return;
-  showAgentMessageSnackBar(context, message);
+  if (showSummary) showAgentMessageSnackBar(context, message);
   if (reloadTopicIfApplied && applied) {
     await state.reloadAgentTouchedFiles(appliedFileIdsFromAgentResult(result));
   }

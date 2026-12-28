@@ -5192,6 +5192,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<Map<String, dynamic>?> runAgentPrompt(
     String prompt, {
+    List<Map<String, String>>? history,
     String? applyMode,
     String model = '',
     String? selectedText,
@@ -5204,6 +5205,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       await _flushEditors();
       final result = await _agent.run(
         prompt: prompt,
+        history: history,
         workspaceId: workspaceId!,
         scope: agentRunScope(),
         hints: agentRunHints(selectedText: selectedText),

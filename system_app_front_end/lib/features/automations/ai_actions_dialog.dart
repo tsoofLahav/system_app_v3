@@ -16,8 +16,7 @@ import '../../infrastructure/ui/dialog_metrics.dart';
 /// The saved AI actions, and nothing else.
 ///
 /// Opened from the ⋯ beside the AI bar. Lists every saved action; scope is
-/// only for which of them also sit on the bar. An action is born in the agent
-/// dialog; automations live in their own dialog.
+/// only for which of them also sit on the bar. Create and edit actions here, while automations live in their own dialog.
 Future<void> showAiActionsDialog({
   required BuildContext context,
   required AppState state,
@@ -46,7 +45,7 @@ class _AiActionsDialogState extends State<_AiActionsDialog> {
     state.loadAiActions();
   }
 
-  Future<void> _edit(AiAction action) async {
+  Future<void> _edit([AiAction? action]) async {
     final saved = await showAiActionEditDialog(
       context: context,
       state: state,
@@ -115,6 +114,11 @@ class _AiActionsDialogState extends State<_AiActionsDialog> {
       title: Text(s['aiActions']),
       width: AppDialogMetrics.wideWidth,
       actions: [
+        TextButton.icon(
+          onPressed: () => _edit(),
+          icon: const Icon(AppIcons.add),
+          label: Text(s['createAiAction']),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(s['close']),

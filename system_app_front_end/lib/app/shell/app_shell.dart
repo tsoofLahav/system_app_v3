@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../../features/ai_actions/agent_chat.dart';
 import '../../infrastructure/platform/app_form_factor.dart';
 import '../../features/automations/leftover_clear_dialog.dart';
 import '../shortcuts/app_shortcuts.dart';
@@ -19,12 +20,16 @@ class AppShell extends StatelessWidget {
         ? PhoneAppShell(state: state)
         : DesktopAppShell(state: state);
 
-    return AppShortcutsScope(
+    return AgentChatHost(
+      key: ObjectKey(state),
       state: state,
-      child: DismissFocusOnOutsideTap(
-        child: _AutomationNoticeHost(
-          state: state,
-          child: _SectionWindowHost(state: state, child: body),
+      child: AppShortcutsScope(
+        state: state,
+        child: DismissFocusOnOutsideTap(
+          child: _AutomationNoticeHost(
+            state: state,
+            child: _SectionWindowHost(state: state, child: body),
+          ),
         ),
       ),
     );
@@ -66,9 +71,7 @@ class _AutomationNoticeHostState extends State<_AutomationNoticeHost> {
   void _onStateChanged() {
     final notice = widget.state.takeAutomationNotice();
     if (notice == null || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(notice)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice)));
   }
 
   @override
@@ -116,7 +119,9 @@ class _SectionWindowHostState extends State<_SectionWindowHost> {
   }
 
   Future<void> _maybeShow() async {
-    if (!mounted || _showing || !widget.state.appReady ||
+    if (!mounted ||
+        _showing ||
+        !widget.state.appReady ||
         widget.state.reviewInteractionActive) {
       return;
     }

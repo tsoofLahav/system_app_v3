@@ -21,7 +21,36 @@ def list_agent_models():
 
 @agent_bp.route("/agent/run", methods=["POST"])
 def agent_run():
-    data = request.get_json(silent=True) or {}
+    return _run(request.get_json(silent=True) or {})
+
+
+@agent_bp.post("/agent/chat")
+def agent_chat():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="chat object required"), 400
+    mode = data.get("apply_mode", "consult")
+    if mode not in ("consult", "review", "direct_apply"):
+        return jsonify(error="invalid chat mode"), 400
+    history = data.get("history", [])
+    if not isinstance(history, list) or len(history) > 40:
+        return jsonify(error="invalid chat history"), 400
+    for turn in history:
+        if (not isinstance(turn, dict) or set(turn) != {"role", "content"}
+                or turn["role"] not in ("user", "assistant")
+                or not isinstance(turn["content"], str)):
+            return jsonify(error="invalid chat turn"), 400
+    if (not isinstance(data.get("prompt"), str) or not data["prompt"].strip()
+            or type(data.get("workspace_id")) is not int
+            or not isinstance(data.get("scope", {}), dict)
+            or not isinstance(data.get("hints", {}), dict)):
+        return jsonify(error="invalid chat request"), 400
+    if sum(len(turn["content"]) for turn in history) > 60000:
+        return jsonify(error="chat history too long"), 400
+    return _run({**data, "apply_mode": mode}, chat_history=history)
+
+
+def _run(data, **options):
     prompt = data.get("prompt")
     workspace_id = data.get("workspace_id")
     if not prompt or not workspace_id:
@@ -32,6 +61,7 @@ def agent_run():
     if not valid_model(model):
         return jsonify({"error": "Unsupported agent model"}), 400
     result = run_agent(
+        **options,
         model_override=model,
         prompt=prompt,
         workspace_id=int(workspace_id),

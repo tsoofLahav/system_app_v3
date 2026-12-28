@@ -187,3 +187,7 @@ upload_image accepts a finished image, optional caption and line placement. It s
 ## Show a document on Home
 
 Use `bring_file` to show an existing file on Home without moving it. The shared catalog accepts a positive file ID. Scheduled AI calls must respect resolved file and topic restrictions.
+
+## Agent chat
+
+Chat turns reuse the runner with bounded client history. Each request creates and deletes its own provider conversation. No chat transcript table is required.

@@ -8,7 +8,7 @@ import '../../app/shortcuts/shortcut_catalog.dart';
 import '../../infrastructure/ui/action_icons.dart';
 import '../../infrastructure/ui/app_colors.dart';
 import '../../infrastructure/ui/app_icons.dart';
-import 'agent_prompt_dialog.dart';
+import 'agent_chat.dart';
 import 'agent_result_ui.dart';
 
 const aiToolIconSize = 22.0;
@@ -39,10 +39,10 @@ class AiToolBar extends StatelessWidget {
       mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
       children: [
         AiToolButton(
-          tooltip: _tooltip(s['aiAgent'], ShortcutActionIds.aiConsult),
+          tooltip: _tooltip(s['chatTitle'], ShortcutActionIds.aiConsult),
           icon: AppIcons.consult,
           enabled: enabled,
-          onPressed: () => runAgentPrompt(context, state),
+          onPressed: () => AgentChatHost.toggle(context),
         ),
         for (final action in pinned)
           AiToolButton(

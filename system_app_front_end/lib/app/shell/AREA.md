@@ -11,3 +11,7 @@ Start with [app_shell.dart](app_shell.dart), [desktop_app_shell.dart](desktop_ap
 ## Verification
 
 Open the same file at phone and desktop widths.
+
+## Agent chat
+
+AppShell hosts a non-modal chat above the page. Hide the AI segment while open. Keep the draft and messages when closed.

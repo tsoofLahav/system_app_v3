@@ -15,16 +15,18 @@ class AgentService {
     Map<String, dynamic>? hints,
     String? applyMode,
     String model = '',
+    List<Map<String, String>>? history,
   }) async {
     final data =
-        await _api.post('/agent/run', {
+        await _api.post(history == null ? '/agent/run' : '/agent/chat', {
+              'history': ?history,
               'prompt': prompt,
               if (model.isNotEmpty) 'model': model,
               'workspace_id': workspaceId,
               'scope': scope ?? {},
               'hints': hints ?? {},
-              // Omit apply_mode so backend `DEFAULT_MANUAL_APPLY_MODE` wins.
-              if (applyMode != null) 'apply_mode': applyMode,
+              // Chat defaults to consultation. Saved actions use the run default.
+              'apply_mode': ?applyMode,
             })
             as Map<String, dynamic>;
     return Map<String, dynamic>.from(data);

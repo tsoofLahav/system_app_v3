@@ -11,3 +11,7 @@ Start with [shortcut_dispatcher.dart](shortcut_dispatcher.dart), [shortcut_catal
 ## Verification
 
 Rebind a command and confirm the new key invokes it once.
+
+## Agent chat
+
+The AI consult shortcut invokes the same chat toggle as the speech bubble. Saved-action shortcuts keep their existing slots.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 217" role="img" aria-labelledby="title">
   <title id="title">AI actions · Flutter</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -12,4 +12,6 @@
 <desc>Desktop file scope follows the current slots including the temporary browse position.</desc>
 <desc>The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.</desc>
 <desc>Both prompt and action dialogs offer available Fast, Balanced and Deep options alongside Default. Keep an older selected model visible.</desc>
+<rect x="20" y="177" width="780" height="34" rx="8" fill="#d8ede5"/>
+<text x="410" y="199" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">Chat → Read tools by default · Execute → Review or direct apply</text>
 </svg>

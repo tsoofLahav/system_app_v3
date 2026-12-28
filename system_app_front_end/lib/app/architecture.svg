@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 257" role="img" aria-labelledby="title">
   <title id="title">Application composition · Flutter</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -16,4 +16,6 @@
 <desc>The sidebar starts with Tasks and Boards collapsed. Views with active window attention remain visible once. Reorder mode exposes the complete saved order.</desc>
 <desc>The file menu moves the existing document through the shared topic picker. Flush edits first and append to the destination. Keep Home visits attached to the original file ID. Shortcut handling consumes a paste once, including in prompt dialogs.</desc>
 <desc>Agent instructions is a fixed destination below System. It shares guide navigation and uses a single document on phone and desktop.</desc>
+<rect x="20" y="217" width="780" height="34" rx="8" fill="#d8ede5"/>
+<text x="410" y="239" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#172d32">Chat → AppState → Flush editors and send current context</text>
 </svg>

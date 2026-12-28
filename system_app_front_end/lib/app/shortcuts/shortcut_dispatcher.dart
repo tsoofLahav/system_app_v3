@@ -17,7 +17,7 @@ import '../layout/topic_presentation.dart';
 import '../layout/file_layout_picker.dart';
 import '../../features/documents/add_file_dialog.dart';
 import '../sidebar/sidebar_create_menu.dart';
-import '../../features/ai_actions/agent_prompt_dialog.dart';
+import '../../features/ai_actions/agent_chat.dart';
 import '../../features/ai_actions/agent_result_ui.dart';
 import 'main_file_cycle.dart';
 import 'shortcut_catalog.dart';
@@ -168,7 +168,7 @@ Future<void> dispatchShortcutAction(
       );
       return;
     case ShortcutActionIds.aiConsult:
-      await runAgentPrompt(context, state);
+      AgentChatHost.toggle(context);
       return;
     case ShortcutActionIds.toggleLayoutMode:
       final next = state.viewDisplayMode == ViewDisplayMode.byTopic

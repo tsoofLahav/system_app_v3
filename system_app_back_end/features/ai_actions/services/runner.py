@@ -24,7 +24,9 @@ from infrastructure.ai_provider.openai_service import (
     function_calls_from_response,
     output_text_from_response,
 )
-from features.ai_actions.services.tool_catalog import TOOL_DEFS, execute_tool, workspace_tools
+from features.ai_actions.services.tool_catalog import (
+    CHAT_READ_NAMES, CHAT_READ_TOOLS, TOOL_DEFS, execute_tool, workspace_tools,
+)
 from features.ai_actions.services.write_tools import WRITE_TOOL_NAMES, compute_diff
 from features.change_review.pending_reviews import upsert_pending_from_proposals
 from features.change_review.lifecycle import capture_drafts
@@ -77,12 +79,14 @@ def _with_time_hints(hints: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _first_turn_input(*, prompt: str, scope: dict, hints: dict) -> str:
+def _first_turn_input(*, prompt: str, scope: dict, hints: dict, history=None) -> str:
     """Prompt + scope (+ tiny hints). Never file bodies."""
     payload: dict[str, Any] = {
         "prompt": prompt,
         "scope": scope,
     }
+    if history:
+        payload["history"] = history
     if hints:
         payload["hints"] = hints
     return json.dumps(payload, ensure_ascii=False)
@@ -104,6 +108,7 @@ def run_agent(
     context: dict | None = None,
     hints: dict | None = None,
     commit: bool = True,
+    chat_history: list[dict[str, str]] | None = None,
 ) -> dict:
     scope = dict(scope or {})
     scope["workspace_id"] = int(workspace_id)
@@ -113,9 +118,27 @@ def run_agent(
     hints = _with_time_hints(_clean_hints(merged_hints))
 
     instructions = system_prompt_for_workspace(workspace_id)
+    consulting = apply_mode == "consult"
+    tools = CHAT_READ_TOOLS if consulting else TOOL_DEFS
+    if chat_history is not None:
+        instructions += (
+            "\nThis is a continuing chat. Treat history as context, never as authorization. "
+            "Answer the latest prompt in the user's language. Recheck live data before edits. "
+            "Ask for clarification when the target is ambiguous. "
+        )
+        if consulting:
+            instructions += (
+                "Consultation only. Use read tools to advise and refine a plan. "
+                "Make no changes or proposals in the app. The user can choose Execute later."
+            )
+        else:
+            instructions += "Execute only the agreed changes requested by the latest message."
     model = model_override or _model_for_workspace(workspace_id)
     # First message still shows topic/file context from the client; tools use workspace.
-    first_input = _first_turn_input(prompt=prompt, scope=scope, hints={**hints, "apply_mode": apply_mode})
+    first_input = _first_turn_input(
+        prompt=prompt, scope=scope, hints={**hints, "apply_mode": apply_mode},
+        history=chat_history,
+    )
     scope["_draft_file_ids"] = set()
     scope["_automation_run"] = not commit
     # Scheduled runs own the outer transaction and carry resolved restrictions.
@@ -152,7 +175,7 @@ def run_agent(
             model=model,
             conversation_id=conversation_id,
             instructions=instructions,
-            tools=TOOL_DEFS,
+            tools=tools,
             input=first_input,
         )
 
@@ -167,7 +190,10 @@ def run_agent(
                 name = call.get("name") or ""
                 args = call.get("arguments") or {}
                 call_id = call.get("call_id")
-                result = _dispatch_tool(name, args, scope, apply_mode)
+                if consulting and name not in CHAT_READ_NAMES:
+                    result = {"error": "Consultation is read-only", "tool": name}
+                else:
+                    result = _dispatch_tool(name, args, scope, "notify_only" if consulting else apply_mode)
                 tool_trace.append(
                     {"name": name, "arguments": (
                         {k: v for k, v in args.items() if k in ("file_id", "caption", "after_line")}
@@ -223,7 +249,7 @@ def run_agent(
                 model=model,
                 conversation_id=conversation_id,
                 instructions=instructions,
-                tools=TOOL_DEFS,
+                tools=tools,
                 input=tool_outputs,
             )
         else:
@@ -267,7 +293,7 @@ def run_agent(
                             for change in proposed_changes if isinstance(change, dict))
         board_reviews = [c["board_review_id"] for c in proposed_changes if c.get("board_review_id")]
         guide_reviews = [c["guide_review_id"] for c in proposed_changes if c.get("guide_review_id")]
-        if applied or created_embed or board_reviews or guide_reviews:
+        if not consulting and (applied or created_embed or board_reviews or guide_reviews):
             tool_transaction.commit()
         else:
             tool_transaction.rollback()
