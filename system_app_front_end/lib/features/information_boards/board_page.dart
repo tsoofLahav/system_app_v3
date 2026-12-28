@@ -582,6 +582,9 @@ class _MovableWindow extends StatelessWidget {
       onWillAcceptWithDetails: (d) => d.data.id != row['id'],
       onAcceptWithDetails: (d) => move(d.data.id),
       builder: (context, hover, _) => Draggable<_WindowDrag>(
+        // The editor ignores pointers while arranging, so the drag surface
+        // must hit-test independently of its child.
+        hitTestBehavior: HitTestBehavior.opaque,
         data: _WindowDrag(row['id']),
         feedback: Material(
           elevation: 6,
@@ -590,10 +593,25 @@ class _MovableWindow extends StatelessWidget {
             child: Center(child: Text(row['title'])),
           ),
         ),
-        childWhenDragging: const SizedBox.square(dimension: WindowMetrics.size),
-        child: Opacity(
-          opacity: hover.isEmpty ? 1 : .6,
+        childWhenDragging: Opacity(
+          opacity: .3,
           child: IgnorePointer(child: card),
+        ),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.grab,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.primary.withValues(
+                  alpha: hover.isEmpty ? .25 : .8,
+                ),
+                width: hover.isEmpty ? 1 : 2,
+              ),
+            ),
+            child: IgnorePointer(child: card),
+          ),
         ),
       ),
     );

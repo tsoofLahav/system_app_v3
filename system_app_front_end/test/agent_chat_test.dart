@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:system_app_front_end/infrastructure/ui/glass_surface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:system_app_front_end/app/shell/app_bottom_bar.dart';
@@ -65,6 +66,19 @@ void main() {
     }
 
     await press(find.byIcon(AppIcons.consult));
+    expect(find.byIcon(AppIcons.restartChat), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(WindowFrame),
+        matching: find.byType(GlassSurface),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(s['chatDirect']), findsNothing);
+    final input = tester.getRect(find.byType(TextField));
+    final mode = tester.getCenter(find.text(s['chatDiscuss']));
+    expect(mode.dy, greaterThan(input.bottom));
+    expect(mode.dx, inInclusiveRange(input.left, input.right));
     await tester.enterText(find.byType(TextField), 'plan');
     await tester.pump();
     await press(find.byTooltip(s['chatSend']));
@@ -95,6 +109,13 @@ void main() {
       {'role': 'user', 'content': 'refine'},
       {'role': 'assistant', 'content': 'Answer 2'},
     ]);
+    await press(find.text(s['chatExecute']));
+    await press(find.text(s['chatDirect']));
+    expect(api.calls, hasLength(3));
+    await tester.enterText(find.byType(TextField), 'apply now');
+    await tester.pump();
+    await press(find.byTooltip(s['chatSend']));
+    expect(api.calls.last['apply_mode'], 'direct_apply');
     await press(find.byTooltip(s['chatNew']));
     expect(find.text('Answer 1', findRichText: true), findsNothing);
     await press(find.byTooltip(s['close']));

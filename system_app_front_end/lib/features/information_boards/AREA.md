@@ -23,3 +23,5 @@ TopicWindows is the linked-window content of TopicTray on non-Home topics. Home 
 Opening a board on Home watches its existing windows path and uses the same cards and writes as BoardPage. No link to Home is created. Only the full page exposes BoardBar and movable windows. The tray keeps editing and close controls.
 
 The sidebar disclosure hides board names by default. Review and error controls remain available while collapsed.
+
+Arrangement mode disables editing. The draggable must hit-test the entire window independently of its ignored editor. Drop onto another window to save the new order.

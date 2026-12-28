@@ -127,6 +127,6 @@ Chat and the action editor offer available Fast, Balanced and Deep options along
 
 ## Agent chat
 
-The shell retains the transcript in memory. Send the latest 40 messages within 60,000 characters. Closing preserves the session. New chat clears it. Test with flutter test test/agent_chat_test.dart.
+The shell retains the transcript in memory. Send the latest 40 messages within 60,000 characters. Closing preserves the session. Start over clears the session, both drafts and the selection. Test with flutter test test/agent_chat_test.dart.
 
-Use the shared window frame and segmented toggle. Each mode has a separate draft. Switching never sends. Require a typed execution request, default to review, and return to discussion after success. [ChatMessageText](chat_message_text.dart) renders Markdown as selectable text. Model settings use AgentPreferencesEditor.
+Use the glass window frame. Discussion and execution sit below the input. Execution reveals a second segmented toggle for review or immediate application. Each mode has a separate draft. Switching never sends. Require a typed execution request, default to review, and return to discussion after success. [ChatMessageText](chat_message_text.dart) renders Markdown as selectable text. Model settings use AgentPreferencesEditor.

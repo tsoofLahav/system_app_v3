@@ -50,6 +50,25 @@ class _Api extends ApiService {
   }
 }
 
+class _SortApi extends _Api {
+  List<int> ids = [2, 3];
+
+  @override
+  Future<dynamic> get(String path) async {
+    if (!path.endsWith('/windows')) return super.get(path);
+    return [
+      for (final id in ids) {...row, 'id': id, 'title': 'Win $id'},
+    ];
+  }
+
+  @override
+  Future<dynamic> put(String path, BoardData body) async {
+    expect(path, '/information-boards/1/windows/order');
+    ids = List<int>.from(body['ids']);
+    return {};
+  }
+}
+
 class _Navigation extends AppState {
   _Navigation(_Api api) : super(api: api);
   int? destination;
@@ -60,6 +79,43 @@ class _Navigation extends AppState {
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('drag from middle of board card persists order $direction', (
+      tester,
+    ) async {
+      final api = _SortApi();
+      final state = AppState(api: api);
+      await state.boards.refresh();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Directionality(
+              textDirection: direction,
+              child: BoardPage(state: state, id: 1),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(state.strings['boardSort']));
+      await tester.pumpAndSettle();
+      final cards = find.byType(WindowFrame);
+      final from = tester.getCenter(cards.first);
+      final to = tester.getCenter(cards.last);
+      final gesture = await tester.startGesture(from);
+      await gesture.moveTo(Offset.lerp(from, to, .3)!);
+      await tester.pump();
+      await gesture.moveTo(to);
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(api.ids, [3, 2]);
+      expect(state.boards.rows('/information-boards/1/windows').first['id'], 3);
+      await tester.pumpWidget(const SizedBox());
+      state.dispose();
+    });
+  }
+
   testWidgets('Home board saves edits on close without navigating', (
     tester,
   ) async {

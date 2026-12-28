@@ -269,6 +269,7 @@ class _AgentChatHostState extends State<AgentChatHost> {
     final busy = _sending || state.aiRunning;
     final compact = height < 350;
     return WindowFrame(
+      glass: true,
       bodyScrollController: _scroll,
       header: Row(
         children: [
@@ -289,7 +290,7 @@ class _AgentChatHostState extends State<AgentChatHost> {
             onPressed: _chooseModel,
           ),
           WindowBarButton(
-            icon: AppIcons.add,
+            icon: AppIcons.restartChat,
             tooltip: s['chatNew'],
             enabled: !busy,
             onPressed: _reset,
@@ -412,58 +413,59 @@ class _AgentChatHostState extends State<AgentChatHost> {
               ],
             ),
           ),
-          Row(
-            children: [
-              Expanded(
-                child: _execute
-                    ? PopupMenuButton<String>(
-                        enabled: !busy,
-                        initialValue: _writeMode,
-                        onSelected: (v) => setState(() => _writeMode = v),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: 'review',
-                            child: Text(s['consultApplyModeReview']),
-                          ),
-                          PopupMenuItem(
-                            value: 'direct_apply',
-                            child: Text(s['consultApplyModeDirect']),
-                          ),
-                        ],
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                s[_writeMode == 'review'
-                                    ? 'chatReview'
-                                    : 'consultApplyModeDirect'],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.metaStyle,
-                              ),
-                            ),
-                            const Icon(AppIcons.chevronDown, size: 16),
-                          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                AppSegmentedToggle<bool>(
+                  selected: _execute,
+                  enabled: !busy,
+                  options: [
+                    AppSegmentedOption(value: false, label: s['chatDiscuss']),
+                    AppSegmentedOption(value: true, label: s['chatExecute']),
+                  ],
+                  onSelected: (v) {
+                    setState(() {
+                      _execute = v;
+                      _error = null;
+                    });
+                    _focus.requestFocus();
+                  },
+                ),
+                if (_execute)
+                  Container(
+                    padding: const EdgeInsetsDirectional.only(start: 10),
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        start: BorderSide(
+                          color: AppColors.noteBorder.withValues(alpha: .55),
                         ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              AppSegmentedToggle<bool>(
-                selected: _execute,
-                enabled: !busy,
-                options: [
-                  AppSegmentedOption(value: false, label: s['chatDiscuss']),
-                  AppSegmentedOption(value: true, label: s['chatExecute']),
-                ],
-                onSelected: (v) {
-                  setState(() {
-                    _execute = v;
-                    _error = null;
-                  });
-                  _focus.requestFocus();
-                },
-              ),
-            ],
+                      ),
+                    ),
+                    child: AppSegmentedToggle<String>(
+                      selected: _writeMode,
+                      enabled: !busy,
+                      options: [
+                        AppSegmentedOption(
+                          value: 'review',
+                          label: s['chatReview'],
+                        ),
+                        AppSegmentedOption(
+                          value: 'direct_apply',
+                          label: s['chatDirect'],
+                        ),
+                      ],
+                      onSelected: (v) {
+                        setState(() => _writeMode = v);
+                        _focus.requestFocus();
+                      },
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

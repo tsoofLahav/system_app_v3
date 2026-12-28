@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../note_widgets.dart';
+import '../glass_surface.dart';
+import '../app_colors.dart';
 import '../top_tray.dart';
 
 abstract final class WindowMetrics {
@@ -40,6 +42,7 @@ class WindowFrame extends StatefulWidget {
     this.accent,
     this.seed,
     this.draggingTasks = false,
+    this.glass = false,
   });
   final Widget header, body;
   final Widget? footer;
@@ -47,6 +50,7 @@ class WindowFrame extends StatefulWidget {
   final Color? accent;
   final int? seed;
   final bool draggingTasks;
+  final bool glass;
 
   @override
   State<WindowFrame> createState() => _WindowFrameState();
@@ -100,26 +104,38 @@ class _WindowFrameState extends State<WindowFrame> {
       primary: false,
       child: widget.body,
     );
+    final panel = Padding(
+      padding: compact
+          ? const EdgeInsets.fromLTRB(10, 8, 10, 10)
+          : const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          widget.header,
+          SizedBox(height: compact ? 5 : 8),
+          Expanded(child: content),
+          if (widget.footer != null) widget.footer!,
+        ],
+      ),
+    );
     return SizedBox.square(
       dimension: compact ? WindowMetrics.traySize : WindowMetrics.size,
-      child: NoteCard(
-        topicAccent: widget.accent,
-        fileId: widget.seed,
-        child: Padding(
-          padding: compact
-              ? const EdgeInsets.fromLTRB(10, 8, 10, 10)
-              : const EdgeInsets.fromLTRB(14, 12, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              widget.header,
-              SizedBox(height: compact ? 5 : 8),
-              Expanded(child: content),
-              if (widget.footer != null) widget.footer!,
-            ],
-          ),
-        ),
-      ),
+      child: widget.glass
+          ? GlassSurface(
+              borderRadius: BorderRadius.circular(AppGlassStyle.floatingRadius),
+              blurSigma: 22,
+              tintOpacity: .9,
+              tintColor: AppColors.glassTint,
+              border: Border.all(
+                color: AppColors.noteBorder.withValues(alpha: .5),
+              ),
+              child: panel,
+            )
+          : NoteCard(
+              topicAccent: widget.accent,
+              fileId: widget.seed,
+              child: panel,
+            ),
     );
   }
 
