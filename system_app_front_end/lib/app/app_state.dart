@@ -2889,6 +2889,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _refreshTopicFiles(Topic topic) async {
     final files = await _files.listFilesForTopic(topic.id);
+    if (_retired || selectedDetail?.topic.id != topic.id) return;
     // Prefer the topic already in state. Callers often hand in a snapshot from
     // when a dialog opened; using that here would undo a layout (or rename)
     // that finished just before this refresh.
@@ -5231,6 +5232,15 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     List<Map<String, String>> decisions,
   ) async {
     await _pendingReviews.finishLifecycle(reviewId, decisions);
+  }
+
+  Future<void> refreshAfterLifecycleReview(PendingReview pending) async {
+    if (pending.operation == 'archived') {
+      final id = pending.fileId;
+      if (isBroughtFile(id)) await dismissBroughtFile(id);
+      if (pendingFocusFileId == id) pendingFocusFileId = null;
+      if (presentation.anchor == id) presentation.anchor = null;
+    }
     await softRefreshOpenTopicFiles();
     await loadArchive();
   }

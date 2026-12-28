@@ -46,6 +46,8 @@ def create_app():
         from features.ai_actions.services.tool_catalog import TOOL_DEFS
         response = jsonify({"status": "ok"})
         response.headers["X-System-Tool-Count"] = str(len(TOOL_DEFS))
+        if os.environ.get("RENDER_GIT_COMMIT"):
+            response.headers["X-System-Revision"] = os.environ["RENDER_GIT_COMMIT"][:12]
         return response
 
     @app.before_request

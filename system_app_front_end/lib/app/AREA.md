@@ -300,7 +300,7 @@ Desktop bottom toolbars share a transparent horizontal scroll viewport. They kee
 
 File arrangement submits a complete topic order and refreshes after acknowledgment. On Home, AppState delegates the combined order and visit snapshot to the Home workspace adapter.
 
-AppState refreshes the open topic and archive after a document lifecycle review is approved.
+After the review route closes, AppState.refreshAfterLifecycleReview clears archived focus and presentation references, dismisses Home visits and refreshes the current topic and archive.
 
 Right-click an ordinary sidebar topic to archive it and all live files after confirmation. Restore topic returns the container only, including empty topics.
 

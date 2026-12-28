@@ -100,3 +100,36 @@ def test_review_draft_can_be_filled_and_accepted_once(database):
     assert len(load_objects_by_id(file.id)) == 1
     assert finish_lifecycle(review_id, 1, [])[1] == 404
     assert File.query.filter_by(name="Split A").count() == 1
+
+
+def test_partial_draft_keeps_only_selected_rows_and_objects(database):
+    from features.change_review.pending_reviews import review_payload
+    from features.documents.services.document_agent_text import load_objects_by_id
+    text = ('Keep\nOmit\n[TABLE id="91"]\nA\\tB\nC\\tD\n[/TABLE]\n'
+            '[TASK_LIST id="92"]\nACTIVE:\n- [ ] Buy\n- [ ] Skip\nDONE:\n[/TASK_LIST]\n'
+            '[INFO id="93"]\nUnwanted\n[/INFO]')
+    row = AgentPendingReview(workspace_id=1, topic_id=1, new_agent_text=text,
+        lifecycle={'kind': 'added', 'name': 'Partial', 'destination_topic_id': 1,
+                   'snapshot': {'objects': [
+                       {'id': 91, 'type': 'table', 'payload': {'rows': [
+                           [{'text': 'A'}, {'text': 'B'}], [{'text': 'C'}, {'text': 'D'}]]}},
+                       {'id': 92, 'type': 'task_list', 'tasks': [
+                           {'id': 5, 'title': 'Buy', 'status': 'active'},
+                           {'id': 6, 'title': 'Skip', 'status': 'active'}]},
+                       {'id': 93, 'type': 'info', 'information': {'title': 'Unwanted'}}]}})
+    db.session.add(row)
+    db.session.flush()
+    hunks = review_payload(row)['hunks']
+    assert len(hunks) == 7
+    decisions = [{'hunk_id': h['id'], 'choice': 'accept' if h['new_start'] in (1, 4, 9)
+                  else 'reject'} for h in hunks]
+    assert finish_lifecycle(row.id, 1, decisions[:-1])[1] == 409
+    assert File.query.filter_by(name='Partial').count() == 0
+    result, status = finish_lifecycle(row.id, 1, decisions)
+    assert status == 200, result
+    file = db.session.get(File, result['file_id'])
+    assert 'Keep' in file.document_json and 'Omit' not in file.document_json
+    objects = {obj['type']: obj for obj in load_objects_by_id(file.id).values()}
+    assert set(objects) == {'table', 'task_list'}
+    assert len(objects['table']['payload']['rows']) == 1
+    assert [t['title'] for t in objects['task_list']['tasks']] == ['Buy']

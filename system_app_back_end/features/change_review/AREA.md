@@ -40,6 +40,6 @@ Tool results still include `{ diff_hunks, old_document_text, new_document_text }
 
 The same `compute_diff` backs `POST /files/:id/diff`.
 
-Document lifecycle proposals use a durable review ID. Added documents store a draft snapshot with a nullable file reference and restore remapped embedded records on acceptance. Moved and archived documents retain their original file and revision. The review-ID endpoints resolve the operation and selected text changes in one transaction.
+Document lifecycle proposals use a durable review ID. Added documents store a draft snapshot with a nullable file reference and restore remapped embedded records on acceptance. Moved and archived documents retain their original file and revision. [review_payload](pending_reviews.py) returns live archive previews without hunks. POST /document-reviews/:id/finish checks the revision and archives the original without merging edits. Moved files can still merge edits. [Draft review](draft_review.py) exposes content lines, keeps formatting delimiters internal and treats graphs and images as units. [finish_lifecycle](lifecycle.py) validates decisions, filters the draft snapshot, then remaps its embedded records within the same transaction. Empty decisions preserve full-draft acceptance for older clients. Verify with test_create_file_review.py and test_archive_file_tool.py.
 
 Information board proposals are stored separately by the information_boards service and returned as board_review_ids. File review queues never receive these IDs.

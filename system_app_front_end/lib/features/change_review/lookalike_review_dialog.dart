@@ -44,8 +44,10 @@ class LookalikeReviewDialog {
     String? fileName,
     String? topicName,
     Color? topicAccent,
-  }) {
-    return showDialog<bool>(
+  }) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = DialogRoute<bool>(
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
       context: context,
       barrierDismissible: false,
       builder: (ctx) => PopScope(
@@ -61,6 +63,10 @@ class LookalikeReviewDialog {
         ),
       ),
     );
+    final result = await navigator.push(route);
+    // Replacing the source file during the exit animation can dispose its editor.
+    await route.completed;
+    return result;
   }
 }
 
@@ -115,15 +121,29 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
   var _bubbleStoodDown = false;
 
   List<PendingReviewHunk> get _hunks =>
-      widget.pending.operation == 'added' ? const [] : widget.pending.hunks;
+      _archive ? const [] : widget.pending.hunks;
+
+  bool get _archive => widget.pending.operation == 'archived';
+  bool get _added => widget.pending.operation == 'added';
+
+  void _acceptRemaining() {
+    if (_busy) return;
+    setState(() {
+      for (final h in _hunks) {
+        _choices.putIfAbsent(h.id, () => ReviewChoice.accept);
+      }
+      _bubbleStoodDown = true;
+    });
+  }
 
   String? _operationLabel(AppStrings strings) {
     return switch (widget.pending.operation) {
       'added' => strings['reviewDocumentAdded'],
       'archived' => strings['reviewDocumentArchived'],
-      'moved' => '${strings['reviewDocumentMoved']} · '
-          '${widget.pending.lifecycle['source_topic']} → '
-          '${widget.pending.lifecycle['destination_topic']}',
+      'moved' =>
+        '${strings['reviewDocumentMoved']} · '
+            '${widget.pending.lifecycle['source_topic']} → '
+            '${widget.pending.lifecycle['destination_topic']}',
       _ => null,
     };
   }
@@ -442,8 +462,6 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_operationLabel(s) case final operation?)
-                    Text(operation, style: AppTypography.metaStyle),
                   if ((widget.topicName ?? '').isNotEmpty)
                     Container(
                       padding: const EdgeInsets.all(10),
@@ -458,7 +476,7 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
                     ),
                   _header(s),
                   const SizedBox(height: AppDialogMetrics.titleGap),
-                  if (phone) ...[
+                  if (phone && !_archive && !_added && _hunks.isNotEmpty) ...[
                     _phoneSideToggle(s),
                     const SizedBox(height: 8),
                   ],
@@ -466,13 +484,25 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
                   const SizedBox(height: 8),
                   _phoneHunkBar(s),
                   const SizedBox(height: AppDialogMetrics.actionsGap),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       TextButton(
                         onPressed: _busy ? null : _discard,
-                        child: Text(s['reviewDiscard']),
+                        child: Text(
+                          s[_archive ? 'reviewReject' : 'reviewDiscard'],
+                        ),
                       ),
+                      if (!_allDecided)
+                        TextButton(
+                          onPressed: _busy ? null : _acceptRemaining,
+                          child: Text(
+                            s[_choices.isEmpty
+                                ? 'reviewAcceptAll'
+                                : 'reviewAcceptRemaining'],
+                          ),
+                        ),
                       const SizedBox(width: 8),
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
@@ -494,7 +524,11 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
                         child: FilledButton(
                           onPressed: _allDecided && !_busy ? _finish : null,
                           child: Text(
-                            _busy ? s['reviewSaving'] : s['reviewFinish'],
+                            _busy
+                                ? s['reviewSaving']
+                                : s[_archive
+                                      ? 'reviewConfirmArchive'
+                                      : 'reviewFinish'],
                           ),
                         ),
                       ),
@@ -530,9 +564,21 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
   }
 
   Widget _phonePane(AppStrings s) {
-    if (widget.pending.operation == 'added') {
-      return _pane(label: s['reviewPaneSuggested'], blocks: _newBlocks,
-          controller: _newScroll, oldSide: false);
+    if (_archive) {
+      return _pane(
+        label: '',
+        blocks: _oldBlocks,
+        controller: _oldScroll,
+        oldSide: true,
+      );
+    }
+    if (_added) {
+      return _pane(
+        label: s['reviewPaneSuggested'],
+        blocks: _newBlocks,
+        controller: _newScroll,
+        oldSide: false,
+      );
     }
     if (_hunks.isEmpty) {
       return Center(
@@ -559,11 +605,12 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
           style: AppTypography.metaStyle,
         ),
         const Spacer(),
-        if (reviewTextEdit(
-              widget.pending,
-              _hunks.firstWhere((h) => h.id == _activeId),
-            ) !=
-            null) ...[
+        if (!_added &&
+            reviewTextEdit(
+                  widget.pending,
+                  _hunks.firstWhere((h) => h.id == _activeId),
+                ) !=
+                null) ...[
           _bubbleButton(
             tooltip: s['edit'],
             icon: Icons.edit_outlined,
@@ -603,7 +650,8 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
             color: AppColors.text.withValues(alpha: 0.94),
           ),
         ),
-        if ((widget.fileName ?? '').isNotEmpty || _operationLabel(s) != null) ...[
+        if ((widget.fileName ?? '').isNotEmpty ||
+            _operationLabel(s) != null) ...[
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -614,18 +662,31 @@ class _LookalikeReviewBodyState extends State<_LookalikeReviewBody> {
           ),
         ],
         const Spacer(),
-        Text(
-          s.reviewDecidedCount(decided, _hunks.length),
-          style: AppTypography.metaStyle,
-        ),
+        if (_hunks.isNotEmpty)
+          Text(
+            s.reviewDecidedCount(decided, _hunks.length),
+            style: AppTypography.metaStyle,
+          ),
       ],
     );
   }
 
   Widget _panes(AppStrings s) {
-    if (widget.pending.operation == 'added') {
-      return _pane(label: s['reviewPaneSuggested'], blocks: _newBlocks,
-          controller: _newScroll, oldSide: false);
+    if (_archive) {
+      return _pane(
+        label: '',
+        blocks: _oldBlocks,
+        controller: _oldScroll,
+        oldSide: true,
+      );
+    }
+    if (_added) {
+      return _pane(
+        label: s['reviewPaneSuggested'],
+        blocks: _newBlocks,
+        controller: _newScroll,
+        oldSide: false,
+      );
     }
     if (_hunks.isEmpty) {
       return Center(

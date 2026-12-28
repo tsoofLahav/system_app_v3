@@ -233,7 +233,19 @@ def review_payload(row: AgentPendingReview) -> dict:
     payload = row.to_dict()
     lifecycle = payload.get("lifecycle") or {}
     payload["lifecycle"] = {key: value for key, value in lifecycle.items() if key != "snapshot"}
-    payload["hunks"] = build_hunks(row.old_agent_text, row.new_agent_text)
+    if lifecycle.get("kind") == "added":
+        from .draft_review import draft_hunks
+        payload["hunks"] = draft_hunks(row.new_agent_text)
+    elif lifecycle.get("kind") == "archived":
+        from features.documents.services.document_agent_text import document_to_agent_text, load_objects_by_id
+        file = db.session.get(File, row.file_id)
+        if file is not None and file.topic_id == row.topic_id:
+            payload["old_agent_text"] = document_to_agent_text(
+                file.document_json or "", objects_by_id=load_objects_by_id(file.id))
+        payload["new_agent_text"] = ""
+        payload["hunks"] = []
+    else:
+        payload["hunks"] = build_hunks(row.old_agent_text, row.new_agent_text)
     return payload
 
 

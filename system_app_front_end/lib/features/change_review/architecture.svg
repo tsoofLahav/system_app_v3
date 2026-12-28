@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 175" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 245" role="img" aria-labelledby="title">
   <title id="title">Change review · Flutter</title>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#326b61"/></marker></defs>
   <rect width="820" height="175" rx="14" fill="#f5f5f0"/>
@@ -8,4 +8,6 @@
     <rect x="23" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="138" y="106" text-anchor="middle" font-weight="700">AI or automation result</text><text x="138" y="128" text-anchor="middle" font-size="13">Open a file or review ID</text><rect x="296" y="74" width="230" height="74" rx="8" fill="#e5f1eb" stroke="#adc6bc"/><text x="411" y="106" text-anchor="middle" font-weight="700">Change review</text><text x="411" y="128" text-anchor="middle" font-size="13">Added · Archived · Moved · Diff</text><rect x="569" y="74" width="230" height="74" rx="8" fill="#fff" stroke="#adc6bc"/><text x="684" y="106" text-anchor="middle" font-weight="700">Flask review API</text><text x="684" y="128" text-anchor="middle" font-size="13">Resolve the selected document</text>
   </g>
 <desc>Board proposals are reviewed through features/information_boards/board_reviews.dart. Accept or reject the whole command independently of file hunks.</desc>
+<rect y="174" width="820" height="32" rx="8" fill="#d8ede5"/><text x="410" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#172d32">PendingReview UI → LookalikeReviewDialog → one preview for add / archive, two for edits</text>
+<rect y="209" width="820" height="32" rx="8" fill="#d8ede5"/><text x="410" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#172d32">POST decisions → DialogRoute.completed → AppState.refreshAfterLifecycleReview → topic + archive</text>
 </svg>

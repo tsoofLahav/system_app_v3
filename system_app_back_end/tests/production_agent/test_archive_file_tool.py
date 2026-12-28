@@ -102,3 +102,28 @@ def test_review_mode_run_proposes_archive_until_approved(database):
     assert status == 200 and outcome["ok"]
     db.session.commit()
     assert db.session.get(File, 1).archived_at is not None
+
+
+def test_archive_http_previews_original_and_never_merges_text(database):
+    from flask import Blueprint, current_app
+    from features.change_review.routes import register_review_routes
+    from features.documents.services.document_marker_text import wrap_editor_text
+    bp = Blueprint("review_test", __name__)
+    register_review_routes(bp)
+    current_app.register_blueprint(bp)
+    file = db.session.get(File, 1)
+    original = file.document_json = wrap_editor_text("Original page")
+    db.session.flush()
+    row = AgentPendingReview(file_id=1, workspace_id=1, topic_id=1,
+        lifecycle={"kind": "archived", "source_topic_id": 1, "base_revision": file.content_revision},
+        old_agent_text="Original page", new_agent_text="Unrelated replacement")
+    db.session.add(row)
+    db.session.commit()
+    client = current_app.test_client()
+    path = f"/document-reviews/{row.id}"
+    data = client.get(path).json['pending']
+    assert data['hunks'] == [] and 'Original page' in data['old_agent_text']
+    assert data['new_agent_text'] == ''
+    assert client.post(path + '/finish', json={'decisions': []}).status_code == 200
+    assert file.archived_at and file.document_json == original
+    assert client.post(path + '/finish', json={'decisions': []}).status_code == 404

@@ -4,6 +4,7 @@ import '../../app/app_state.dart';
 import '../topics/topic/topic_appearance.dart';
 import 'lookalike_review_dialog.dart';
 import 'pending_review_service.dart';
+import '../ai_actions/agent_message_snackbar.dart';
 
 /// Open the lookalike pending dialog for [fileId], guarded against double-open.
 ///
@@ -21,6 +22,7 @@ Future<bool> openPendingReviewForFile(
 }) async {
   if (state.complimentaryReviewQueueOpen && !automationQueue) return false;
   if (!state.tryBeginPendingReviewDialog(fileId)) return false;
+  final host = Navigator.of(context, rootNavigator: true).context;
   var showed = false;
   try {
     final PendingReview? pending = await state.pendingReviewForFile(fileId);
@@ -29,22 +31,21 @@ Future<bool> openPendingReviewForFile(
     final detail = state.selectedDetail;
     final file = detail?.files.where((f) => f.id == fileId).firstOrNull;
     if (pending.operation != null) {
-      return await openDocumentLifecycleReview(
-        context, state, pending.id, topicName: topicName, topicAccent: topicAccent,
+      await _showLifecycle(context, state, pending, topicName, topicAccent);
+    } else {
+      await LookalikeReviewDialog.show(
+        context,
+        pending: pending,
+        strings: state.strings,
+        fileName: fileName ?? file?.name,
+        topicName: topicName,
+        topicAccent:
+            topicAccent ??
+            (detail == null ? null : TopicAppearance.accentFor(detail.topic)),
+        onFinish: (decisions) => state.finishPendingReview(fileId, decisions),
+        onDiscard: () => state.discardPendingReview(fileId),
       );
     }
-    await LookalikeReviewDialog.show(
-      context,
-      pending: pending,
-      strings: state.strings,
-      fileName: fileName ?? file?.name,
-      topicName: topicName,
-      topicAccent:
-          topicAccent ??
-          (detail == null ? null : TopicAppearance.accentFor(detail.topic)),
-      onFinish: (decisions) => state.finishPendingReview(fileId, decisions),
-      onDiscard: () => state.discardPendingReview(fileId),
-    );
   } catch (_) {
     if (automationQueue) rethrow;
     return false;
@@ -52,9 +53,9 @@ Future<bool> openPendingReviewForFile(
     state.endPendingReviewDialog(fileId);
   }
 
-  if (showed && context.mounted && !automationQueue) {
+  if (showed && host.mounted && !automationQueue) {
     await _openNextOnScreenPending(
-      context,
+      host,
       state,
       preferOrder: preferOrder,
       skipFileId: fileId,
@@ -76,20 +77,47 @@ Future<bool> openDocumentLifecycleReview(
   try {
     final pending = await state.documentLifecycleReview(reviewId);
     if (!context.mounted || pending == null) return false;
-    await LookalikeReviewDialog.show(
+    return await _showLifecycle(
       context,
-      pending: pending,
-      strings: state.strings,
-      fileName: pending.lifecycle['name'] as String?,
-      topicName: topicName,
-      topicAccent: topicAccent,
-      onFinish: (decisions) => state.finishDocumentLifecycleReview(reviewId, decisions),
-      onDiscard: () => state.discardDocumentLifecycleReview(reviewId),
+      state,
+      pending,
+      topicName,
+      topicAccent,
     );
-    return true;
   } finally {
     state.endPendingReviewDialog(guard);
   }
+}
+
+Future<bool> _showLifecycle(
+  BuildContext context,
+  AppState state,
+  PendingReview pending,
+  String? topicName,
+  Color? topicAccent,
+) async {
+  final host = Navigator.of(context, rootNavigator: true).context;
+  final accepted = await LookalikeReviewDialog.show(
+    context,
+    pending: pending,
+    strings: state.strings,
+    fileName: pending.lifecycle['name'] as String?,
+    topicName: topicName,
+    topicAccent: topicAccent,
+    onFinish: (decisions) =>
+        state.finishDocumentLifecycleReview(pending.id, decisions),
+    onDiscard: () => state.discardDocumentLifecycleReview(pending.id),
+  );
+  if (accepted == true) {
+    try {
+      await state.refreshAfterLifecycleReview(pending);
+    } catch (error, stack) {
+      debugPrint('Review refresh failed: $error\n$stack');
+      if (host.mounted)
+        showAgentMessageSnackBar(host, state.strings['reviewRefreshFailed']);
+    }
+  }
+  return true;
 }
 
 Future<bool> openReviewQueueEntry(
@@ -102,12 +130,21 @@ Future<bool> openReviewQueueEntry(
   final reviewId = entry['review_id'];
   if (reviewId is int) {
     return openDocumentLifecycleReview(
-      context, state, reviewId, topicName: topicName, topicAccent: topicAccent,
+      context,
+      state,
+      reviewId,
+      topicName: topicName,
+      topicAccent: topicAccent,
     );
   }
   return openPendingReviewForFile(
-    context, state, entry['id'] as int, automationQueue: true,
-    fileName: '${entry['name'] ?? ''}', topicName: topicName, topicAccent: topicAccent,
+    context,
+    state,
+    entry['id'] as int,
+    automationQueue: true,
+    fileName: '${entry['name'] ?? ''}',
+    topicName: topicName,
+    topicAccent: topicAccent,
   );
 }
 

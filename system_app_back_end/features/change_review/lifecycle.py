@@ -72,9 +72,11 @@ def finish_lifecycle(review_id, workspace_id, decisions):
         return {"error": "unsupported lifecycle operation"}, 409
     try:
         if kind == "added":
+            from .draft_review import selected_snapshot
+            snapshot = selected_snapshot(row, decisions)
             topic = live_topic(workspace_id, change["destination_topic_id"], lock=True)
             file = file_ops.create_file(topic_id=topic.id, name=change["name"], place_first=True)
-            file_snapshot.apply_snippet_to_file(file, change["snapshot"], append=False)
+            file_snapshot.apply_snippet_to_file(file, snapshot, append=False)
             db.session.delete(row)
         else:
             if (file is None or file.archived_at is not None
@@ -84,7 +86,7 @@ def finish_lifecycle(review_id, workspace_id, decisions):
             live_topic(workspace_id, file.topic_id)
             target = (live_topic(workspace_id, change["destination_topic_id"], lock=True)
                       if kind == "moved" else None)
-            if row.old_agent_text != row.new_agent_text:
+            if kind == "moved" and row.old_agent_text != row.new_agent_text:
                 result = finish_pending(file.id, decisions=decisions)
                 if result.get("error"):
                     return result, 409
