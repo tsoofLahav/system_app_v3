@@ -3,15 +3,22 @@ import 'package:system_app_front_end/features/automations/file_name_pick.dart';
 import 'package:system_app_front_end/features/documents/data/app_file.dart';
 
 void main() {
-  test('unique names keep the first spelling', () {
+  test('different spellings remain separate', () {
     expect(
       uniqueFileNames([
         const AppFile(id: 1, topicId: 1, name: 'Daily'),
         const AppFile(id: 2, topicId: 2, name: 'daily'),
         const AppFile(id: 3, topicId: 1, name: 'Inbox'),
       ]),
-      ['Daily', 'Inbox'],
+      ['Daily', 'daily', 'Inbox'],
     );
+  });
+
+  test('duplicate template names cannot be selected', () {
+    const a = AppFile(id: 1, topicId: 1, name: 'Plan');
+    const b = AppFile(id: 2, topicId: 1, name: 'Plan');
+    const c = AppFile(id: 3, topicId: 1, name: 'Notes');
+    expect(uniqueTemplateFiles([a, b, c]), [c]);
   });
 
   test('step file name prefers stored name over a leftover id', () {

@@ -1,4 +1,5 @@
 from collections import defaultdict
+from features.catalog.file_names import unique_by_name
 from werkzeug.exceptions import BadRequest, Conflict, NotFound
 from infrastructure.persistence.models import (
     db,
@@ -42,6 +43,7 @@ def config(value):
         "task_list_id",
         "section_key",
         "template_slot",
+        "template_name",
         "older_than_days",
         "file_name",
         "name",
@@ -125,7 +127,7 @@ class Guide:
             File.query.filter(
                 File.topic_id.in_([t.id for t in topics]), File.archived_at.is_(None)
             )
-            .with_entities(File.id, File.name, File.topic_id, File.meta)
+            .with_entities(File.id, File.name, File.topic_id)
             .order_by(File.order_index, File.id)
         ):
             files[f.topic_id].append(f)
@@ -162,26 +164,13 @@ class Guide:
                 refs,
             )
 
-            def slot(f):
-                value = (f.meta or {}).get("template_slot")
-                return value.strip() if isinstance(value, str) else None
-
+            template_names = unique_by_name(base)
             differences = []
             exceptions = []
             for x in members:
-                matches = defaultdict(list)
-                for f in files[x.id]:
-                    matches[slot(f)].append(f)
-                extra = [
-                    f
-                    for f in files[x.id]
-                    if not slot(f)
-                    or len(matches[slot(f)]) != 1
-                    or sum(slot(b) == slot(f) for b in base) != 1
-                ]
-                missing = [
-                    b.name for b in base if not slot(b) or len(matches[slot(b)]) != 1
-                ]
+                matched = template_names.keys() & unique_by_name(files[x.id]).keys()
+                extra = [f for f in files[x.id] if f.name not in matched]
+                missing = [b.name for b in base if b.name not in matched]
                 exceptions.extend((x, f) for f in extra)
                 if missing or extra:
                     differences.append(

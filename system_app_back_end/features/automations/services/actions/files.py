@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from infrastructure.persistence.models import File, Topic, TopicType, db
-from features.automations.services.name_match import pick_closest_named
+from features.catalog.file_names import unique_by_name
 from features.automations.services.scope import live_topic_ids, target_topic_id
 from features.automations.services.steps import expand_name_tokens
 from features.documents.services import file_ops
-from features.catalog.clone_topic_skeleton import clone_slot_into_topic
+from features.catalog.clone_topic_skeleton import clone_template_file
 
 
 def _topics_in_scope(resolved: dict) -> list[int]:
@@ -38,34 +38,54 @@ def _template_source_for(topic: Topic) -> Topic | None:
     type_row = db.session.get(TopicType, topic.topic_type_id)
     if type_row is None or not type_row.template_topic_id:
         return None
-    return db.session.get(Topic, type_row.template_topic_id)
+    if type_row.workspace_id != topic.workspace_id:
+        return None
+    return Topic.query.filter_by(id=type_row.template_topic_id, workspace_id=topic.workspace_id,
+                                 is_template=True, archived_at=None, is_system=False).first()
+
+
+def _template_file(topic, name, legacy_slot):
+    source = _template_source_for(topic)
+    if source is None:
+        return None
+    files = File.query.filter_by(topic_id=source.id, archived_at=None).all()
+    if not name and legacy_slot:
+        # Old steps store a template reference. Never consult a target file's metadata.
+        refs = [f for f in files if (f.meta or {}).get("template_slot") == legacy_slot]
+        if len(refs) != 1:
+            return None
+        name = refs[0].name
+    return unique_by_name(files).get(name)
 
 
 def create_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
-    slot = str(params.get("template_slot") or "").strip()
-    if slot:
-        created: list[File] = []
+    slot = params.get("template_slot")
+    name = params.get("template_name")
+    if slot or name:
+        if name and not isinstance(name, str):
+            return {"error": "invalid template name"}
+        created, missing = [], []
         for topic_id in _topics_in_scope(resolved_scope):
-            topic = db.session.get(Topic, int(topic_id))
-            if topic is None or int(topic.workspace_id) != int(workspace_id):
-                continue
-            source = _template_source_for(topic)
+            topic = db.session.get(Topic, topic_id)
+            source = _template_file(topic, name, slot)
             if source is None:
+                missing.append(dict(topic_id=topic.id, topic=topic.name, file_name=name))
                 continue
-            file = clone_slot_into_topic(
-                topic, source=source, template_slot=slot
-            )
-            if file is None:
+            pattern = str(params.get("name") or "").strip()
+            output = expand_name_tokens(pattern, now=now) if pattern else source.name
+            if File.query.filter_by(topic_id=topic_id, name=output, archived_at=None).first():
+                missing.append(dict(topic_id=topic.id, topic=topic.name, file_name=output,
+                                    reason="already_exists"))
                 continue
-            name = str(params.get("name") or "").strip()
-            if name:
-                file.name = expand_name_tokens(name, now=now)
+            file = clone_template_file(topic, source)
+            file.name = output
             created.append(file)
         db.session.flush()
         return {
             "ok": True,
             "file_ids": [f.id for f in created],
-            "summary": f"created {len(created)} file(s)",
+            "summary": f"created {len(created)} file(s)" + _missing_summary(missing),
+            "missing_topics": missing,
         }
 
     topic_id = params.get("topic_id") or target_topic_id(resolved_scope)
@@ -85,8 +105,8 @@ def create_file(*, workspace_id: int, resolved_scope: dict, params: dict, now: d
 
 
 def _probe_name(params: dict, files: list) -> str | None:
-    name = str(params.get("file_name") or "").strip()
-    if name:
+    name = params.get("file_name")
+    if isinstance(name, str) and name.strip():
         return name
     file_id = params.get("file_id")
     if file_id is None:
@@ -97,42 +117,37 @@ def _probe_name(params: dict, files: list) -> str | None:
         return None
     for file in files:
         if int(file.id) == int(file_id):
-            return str(file.name or "").strip() or None
+            return file.name if (file.name or "").strip() else None
     return None
 
 
 def _pick_named_per_topic(files: list, params: dict, resolved: dict):
     probe = _probe_name(params, files)
     slot = str(params.get("template_slot") or "").strip()
-    if not probe and slot:
-        # Legacy configurations saved slot IDs. Resolve the reference name once;
-        # matching targets never depends on their inherited slot metadata.
-        for topic_id in _topics_in_scope(resolved):
-            topic = db.session.get(Topic, topic_id)
-            source = _template_source_for(topic) if topic else None
-            candidates = File.query.filter_by(topic_id=source.id).all() if source else []
-            match = next((f for f in candidates if (f.meta or {}).get("template_slot") == slot), None)
-            if match is not None:
-                probe = match.name
-                break
-        if not probe:
-            match = next((f for f in files if (f.meta or {}).get("template_slot") == slot), None)
-            probe = match.name if match else None
-    if not probe:
+    if not probe and not slot:
         return [], [], {"error": "selected file name could not be resolved"}
     picked, missing = [], []
+    grouped = {}
+    for file in files:
+        grouped.setdefault(file.topic_id, []).append(file)
     for topic_id in _topics_in_scope(resolved):
-        match = pick_closest_named(probe, [f for f in files if f.topic_id == topic_id])
+        topic = db.session.get(Topic, topic_id)
+        name = probe
+        if not name:
+            template = _template_file(topic, None, slot)
+            name = template.name if template else None
+        candidates = grouped.get(topic_id, [])
+        match = unique_by_name(candidates).get(name)
         if match is None:
-            topic = db.session.get(Topic, topic_id)
-            missing.append({"topic_id": topic_id, "topic": topic.name if topic else str(topic_id), "file_name": probe})
+            reason = "ambiguous" if name and any(f.name == name for f in candidates) else "missing"
+            missing.append(dict(topic_id=topic_id, topic=topic.name, file_name=name, reason=reason))
         else:
             picked.append(match)
     return picked, missing, None
 
 
 def _missing_summary(missing):
-    return ("; no matching file in: " + ", ".join(m["topic"] for m in missing)) if missing else ""
+    return ("; skipped: " + ", ".join(m["topic"] for m in missing)) if missing else ""
 
 
 def archive_files(*, workspace_id: int, resolved_scope: dict, params: dict, now: datetime):
@@ -140,12 +155,14 @@ def archive_files(*, workspace_id: int, resolved_scope: dict, params: dict, now:
     if params.get("older_than_days") is not None:
         older_than = now - timedelta(days=int(params["older_than_days"]))
 
-    files = files_in_scope(resolved_scope, older_than=older_than)
+    files = files_in_scope(resolved_scope)
     missing = []
     if any(params.get(k) for k in ("template_slot", "file_name", "file_id", "file_ids")):
         files, missing, error = _pick_named_per_topic(files, params, resolved_scope)
         if error:
             return error
+    if older_than is not None:
+        files = [file for file in files if file.created_at < older_than]
     for file in files:
         file_ops.archive_file(file, when=now)
     db.session.flush()

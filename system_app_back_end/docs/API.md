@@ -292,3 +292,7 @@ GET `/system-guide/production` returns execution `fixed`, `text` and `revision` 
 `upload_image` inserts one finished image into a document. MCP requires file_id and base_revision, plus either a ChatGPT file parameter named image or raw image_base64. Optional caption and after_line set the label and placement. PNG, JPEG, GIF and WebP are limited to 8 MiB and 20 MP. GET /images/ serves uploaded assets across workers. Existing POST /upload-image remains available for manual uploads.
 
 POST /information-boards/:id/windows/from-embed takes embed_id and optional base_revision. An active info embed can share its InformationPiece with one window. Repeating the same link returns that window. Another board or stale revision returns 409. PATCH /information/:id accepts base_revision and returns content_revision. Deleting either reference preserves the other.
+
+### Automation document names
+
+Use template_name for create_file from a template and file_name for archive_files, bring_file and fill_file. Names must match exactly once per topic. Skipped targets appear in missing_topics. Legacy template_slot identifies a template source only. System Guide structure compares exact unique names without writing metadata.

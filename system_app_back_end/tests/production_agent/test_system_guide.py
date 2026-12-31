@@ -328,3 +328,34 @@ def test_chat_preferences_have_independent_revisions(database):
     assert "CHAT_ONLY" in chat and "EXEC_ONLY" not in chat
     assert "EXEC_ONLY" in execution and "CHAT_ONLY" not in execution
     assert "CHAT_ONLY" not in str(agent_instruction_document(1))
+
+
+def test_structure_uses_unique_exact_names_only(database):
+    from features.system_guide.service import Guide
+
+    db.session.add_all([
+        TopicType(id=9, workspace_id=1, name="Projects", template_topic_id=9),
+        Topic(id=9, workspace_id=1, is_template=True, name="Model"),
+        File(id=90, topic_id=9, name="Source"),
+        File(id=91, topic_id=9, name="מעקב ובקרה", meta={"template_slot": "track"}),
+        File(id=94, topic_id=1, name="מעקב ובקרה", document_json="original"),
+    ])
+    db.session.get(Topic, 1).topic_type_id = 9
+    db.session.flush()
+
+    def differences():
+        return Guide(1).docs["structure"][0]["facts"]["differences"]
+
+    assert differences() == []
+    file = db.session.get(File, 94)
+    assert file.meta == {} and file.document_json == "original"
+    file.name = "Other"
+    file.meta = {"template_slot": "track"}
+    assert differences()[0]["missing"] == ["מעקב ובקרה"]
+    assert differences()[0]["unmatched"] == ["Other"]
+    file.name = "מעקב ובקרה"
+    duplicate = File(id=95, topic_id=1, name=file.name)
+    db.session.add(duplicate)
+    assert differences()[0]["unmatched"] == [file.name, file.name]
+    duplicate.topic_id = 9
+    assert differences()[0]["missing"] == [file.name, file.name]

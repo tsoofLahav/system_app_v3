@@ -11,3 +11,5 @@ Start with [__init__.py](__init__.py), [files.py](files.py), [tasks.py](tasks.py
 ## Verification
 
 Fail a later step and check earlier writes are rolled back.
+
+[File actions](files.py) use the [catalog name index](../../../catalog/file_names.py) per topic. Skip missing and ambiguous names. Resolve old slots only against the source template. Verify with tests/automations/test_file_targets.py.

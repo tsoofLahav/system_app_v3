@@ -40,35 +40,13 @@ def clone_topic_skeleton(dest: Topic, source: Topic) -> None:
     db.session.flush()
 
 
-def clone_slot_into_topic(
-    dest: Topic, *, source: Topic, template_slot: str
-) -> File | None:
-    """Empty copy of one template file (matched by slot) into ``dest``."""
-    stamp_template_slots(source)
-    source_files = (
-        File.query.filter(
-            File.topic_id == source.id,
-            File.archived_at.is_(None),
-        )
-        .order_by(File.order_index, File.id)
-        .all()
-    )
-    match = next(
-        (
-            f
-            for f in source_files
-            if str((f.meta or {}).get("template_slot") or "") == template_slot
-        ),
-        None,
-    )
-    if match is None:
-        return None
+def clone_template_file(dest: Topic, match: File) -> File:
+    """Clone an already resolved template document without copying prose."""
     new_file = file_ops.create_file(
         topic_id=dest.id,
         name=match.name,
         document_json=empty_editor_text(),
         order_index=match.order_index,
-        meta={"template_slot": template_slot},
     )
     _clone_empty_embeds(match, new_file)
     db.session.flush()

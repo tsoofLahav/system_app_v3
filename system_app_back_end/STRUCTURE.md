@@ -6,6 +6,7 @@
 
 ## Product units
 
+- [Shared document name lookup](features/catalog/file_names.py)
 - [System Guide](features/system_guide/AREA.md)
 - [Information boards](features/information_boards/AREA.md)
 

@@ -16,7 +16,7 @@ def setup_topics():
     db.session.get(File,10).name = 'Journal'
     replacement = db.session.get(File,20)
     replacement.topic_id = 2
-    replacement.name = 'Daily Journal'
+    replacement.name = 'Journal'
     replacement.meta = {}  # Replacement has no inherited slot metadata.
     db.session.add(File(id=40, topic_id=3, name='Journal', meta={'template_slot':'old-slot'}))
     db.session.flush()
@@ -89,3 +89,36 @@ def test_projection_flush_failure_can_still_finalize_run(database):
     assert run.status == "failed"
     assert "NOT NULL" in run.error
     assert db.session.get(Workspace, 1).home_visit_file_ids == []
+
+
+def test_near_and_duplicate_names_are_skipped_even_with_matching_slot(database):
+    scope = setup_topics()
+    db.session.get(File, 20).name = 'Daily Journal'
+    db.session.get(File, 20).meta = {'template_slot': 'old-slot'}
+    db.session.add(File(id=41, topic_id=1, name='Journal'))
+    result = archive_files(workspace_id=1, resolved_scope=scope,
+                           params={'file_name': 'Journal'}, now=datetime.utcnow())
+    assert result['file_ids'] == []
+    assert {m['topic_id']: m['reason'] for m in result['missing_topics']} == {
+        1: 'ambiguous', 2: 'missing', 4: 'missing',
+    }
+    assert all(db.session.get(File, i).archived_at is None for i in (10, 20, 41))
+
+
+def test_template_creation_by_name_and_legacy_reference(database):
+    from features.automations.services.actions.files import create_file
+    from features.automations.services.steps import validate_steps
+
+    scope = setup_topics()
+    step = {'kind': 'create_file', 'template_name': 'Journal'}
+    assert validate_steps([step]) == [step]
+    for params in (step, {'template_slot': 'old-slot'}):
+        result = create_file(workspace_id=1, resolved_scope=scope, params=params, now=datetime.utcnow())
+        created, = result['file_ids']
+        file = db.session.get(File, created)
+        assert file.name == 'Journal' and file.topic_id == 4
+        file.archived_at = datetime.utcnow()
+        db.session.flush()
+    db.session.add(File(id=99, topic_id=3, name='Journal'))
+    assert not create_file(workspace_id=1, resolved_scope=scope, params=step,
+                           now=datetime.utcnow())['file_ids']

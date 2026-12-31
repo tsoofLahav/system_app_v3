@@ -33,17 +33,17 @@ A **section window** has no steps. The minute cron opens it at the start. Closin
 
 The [input submodule](input/routes.py) owns input fields, answer validation and submission. The runner supplies each AI step with its matching note. Fields are tied to the step order. Submission validates under the automation lock, checks for a duplicate submission ID, and commits the task receipt and queued run together.
 
-A single-topic scope is also the **target**: a step that has to put something somewhere (create a file) uses it. Broader scope leaves the step to carry its own `topic_id`, except `create_file` with `template_slot`, which skeleton-clones that slot into **each** topic in a type scope.
+Creation targets one topic unless a template name selects an empty shell for each topic of a type.
 
 ## Steps
 
 | Kind | What it does |
 |------|----------------|
 | `ai` | Run a prompt, either inline or from a saved `action_id`. Each step has its own `apply_mode`. |
-| `create_file` | Create a file. `{date}` `{weekday}` `{month}` `{year}` in the name move with the calendar. With `template_slot`, copy that empty shell from the type template into every topic in scope. |
+| `create_file` | Use a name pattern or select a unique `template_name`. Skip existing output names when cloning a shell. |
 | `unmark_tasks` | Send done tasks in scope (or one `task_list_id`) back to active. |
-| `archive_files` | Soft-archive files in scope; optional `older_than_days`, `file_name`, or `template_slot`. A chosen file is a **name**, resolved at run with Connect-info resemblance (`name_match.py`). Nothing close enough → step error. |
-| `fill_file` | Append saved snippet content onto matching live files. Target is `file_name` (closest live file in scope) or `template_slot` (that named file in every topic of a type). Payload is `document_json` plus cloned `objects`. A replaced file with a close-enough name still matches; no close name → step error. |
+| `archive_files` | Optionally filter by `file_name` and age. Check uniqueness before age. |
+| `fill_file` | Append the saved document and cloned objects to a unique exact name per topic. |
 | `bring_file` | Project one live file from the scope onto Home (`file_name`). Same file, still owned by its topic. Membership is `workspaces.home_visit_file_ids`. Resolve like `fill_file`. |
 
 Adding a kind is an entry in [`services/steps.py`](services/steps.py) `STEP_SPECS` and a function in [`services/actions/`](services/actions). Validation refuses a bad series when it is saved, not at 2am when it fires. Steps stop at the first error; earlier ones stand.
@@ -80,7 +80,7 @@ A new `daily 08:00` saved at 10:00 is **armed**, not run — "daily at eight" me
 | [`routes/automations.py`](routes/automations.py) | CRUD + run, pending-clears, clear-leftovers, review-status |
 | [`services/section_windows.py`](services/section_windows.py) | Auto-create/backfill windows, leftover clear, complimentary tasks |
 | [`services/steps.py`](services/steps.py) | Step vocabulary and save-time validation |
-| [`services/name_match.py`](services/name_match.py) | File-name resemblance (Dice bigrams, threshold 0.45) — Dart twin `info_pick_rank.dart` |
+| [Exact names](../catalog/file_names.py) | Shared with the structure report. |
 | [`services/scope.py`](services/scope.py) | Kind → `{workspace_id, topic_ids, file_ids}` |
 | [`services/run_automation.py`](services/run_automation.py) | Walk the series, record the run |
 | [`services/actions/`](services/actions) | `ai`, `create_file`, `unmark_tasks`, `archive_files`, `fill_file`, `bring_file` |
@@ -120,7 +120,7 @@ Review walkthrough (2026-09-13): publish the running AutomationRun and opened wi
 Review ownership (2026-09-13): `review_tracking.py` stores exact `(pending id, run_key)` references in AutomationRun.result and topic acknowledgements in event_context. No schema migration. Acknowledged topics leave the companion queue; the task completes only when every run topic is handled and its pending reviews are gone. Explicit dismissal via task status or leftover Dismiss discards owned generations only, including late results from a running job. Unknown legacy ownership is never guessed for deletion. Topic entry still discovers all pending files, so those legacy reviews remain accessible.
 
 ### File targets within topic scopes
-Fixed archive, fill, and bring-file actions resolve the saved reference name independently in every live topic. Exact names take priority; the existing similarity matcher handles close names. Missing matches are skipped and reported in the result. Legacy template slots supply a reference name only; templates are never action targets. Create-file template cloning is unchanged. Explicit empty topic/file scopes are no-ops, including AI steps, and never expand to the workspace.
+Archive, fill and Home projection use one exact name per live topic. Skip missing or duplicate matches and report them in missing_topics. Old template_slot references resolve a source name only in the live type template. See [tests](../../tests/automations/test_file_targets.py).
 
 Schema prerequisite: manually apply [`026_skipped_tasks.sql`](../../migrations/026_skipped_tasks.sql) before deployment. No migration is executed by the app. Individual skip uses `POST /tasks/:id/skip` with the active section-window `automation_id`; the server validates membership and window state and locks that occurrence. Skipped complimentary work discards owned review proposals; late completions cannot turn a skipped task into done.
 

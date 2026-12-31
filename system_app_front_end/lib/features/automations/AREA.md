@@ -20,17 +20,17 @@ An automation is a **scope**, a **trigger**, and an ordered **series of steps**.
 | Enabled | Switch on the **end** of each automations-list row (after edit, run, delete) — off means it never fires automatically |
 | Steps | Horizontal frames. Drag to reorder (run order is the array order). Add from `+`, tap a frame to edit. Delete a step with the small x on the frame — the step editor has no trash. |
 
-A single-topic scope is also the target for a "create a file" step. Broader scope makes that step pick its own topic, except a type-scoped step with a **template slot**, which copies that empty file into every topic of the type.
+Creation uses a single topic or copies the uniquely named template shell to each topic of the type.
 
 ### Step kinds
 
 | Kind | What the user fills in |
 |------|------------------------|
 | Run AI | A saved action, or a prompt written here, plus review / apply directly |
-| Create a file | A template slot when the scope is a typed template, or a name (`{date}` and friends); a topic if scope is not one topic and not a slot |
+| Create a file | Select a unique template name or enter a name pattern for a single topic. |
 | Unmark tasks | Every done task in scope goes back to active |
-| Archive files | Everything in scope, older than N days, one **file name** in a topic, or one template slot. The picker lists existing names; the step stores the name, not an id |
-| Add to a file | Saved snippet (real file editor, including insert of objects) appended onto a chosen **file name** or a template slot. At run the closest live name in scope wins (same resemblance as Connect-info search); nothing close enough errors |
+| Archive files | All scoped files, an age limit or one exact name per topic. |
+| Add to a file | Append a snippet to one exact name per topic. Duplicate and missing names are skipped. |
 | Project to Home | One **file name** from the scope visits Home (same file, still owned by its topic). Resolve like Add to a file |
 
 ## Surfaces
@@ -100,7 +100,7 @@ The 5s open-app tick requests per-file DocumentSync reconciliation alongside sec
 Review walkthrough (2026-09-13): `complimentary_review_queue.dart` owns a single navigator-root queue, protected across topic transitions and file reloads. Every topic gets its name/colour and a file count or explicit no-changes message. File reviews never recursively launch another queue here. Started reviews may finish after window expiry; the leftover modal waits until the entire walkthrough closes. Server `running` drives the same title spinner as input submission. Ready no-change runs stay pressable until acknowledged.
 
 ### Active scope and named targets
-The scope picker offers only topic types with at least one live, non-system, non-template topic. Fixed file actions save a reference name and resolve it separately in each topic; template files may provide reference names but are not execution targets. Legacy slot selections are hydrated to names when possible. Create-file template selection remains separate.
+[File choices](file_name_pick.dart) preserve distinct spellings. [The builder](automation_builder_dialog.dart) stores file_name for targets and template_name for creation. Convert legacy slots only when the template reference and name are unique. Test with test/automations/file_name_pick_test.dart.
 
 ## Remote notifications and refresh
 `push_registration.dart` registers native iOS installations against the active workspace. Registrations serialize across profile switches; enrollment survives restarts to suppress duplicate local notifications during outages. Once enrolled, `section_attention_notifications.dart` reconciles the native badge without creating local banners. Backend APNs and a separate minute cron deliver attention while the app is closed; setup lives in backend `docs/PUSH_NOTIFICATIONS.md`. AppState pauses polling while backgrounded, refreshes immediately on resume, and refreshes metadata every minute alongside the existing five-second file/task tick. View memberships refresh even when the attention signature is unchanged.

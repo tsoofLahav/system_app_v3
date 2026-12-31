@@ -28,6 +28,7 @@ const heLabels = {
   'name': 'שם',
   'older_than_days': 'גיל מינימלי בימים',
   'template_slot': 'מזהה בתבנית',
+  'template_name': 'שם מסמך בתבנית',
   'task_list_id': 'רשימת משימות',
   'file_ids': 'מסמכים',
   'topic_ids': 'נושאים',

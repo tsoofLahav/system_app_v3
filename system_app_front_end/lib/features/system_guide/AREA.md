@@ -9,3 +9,5 @@ Open through AppState.selectGuide. The guide is independent of the Reports archi
 The System review badge includes operation proposals with previous settings, proposed arguments and reason.
 
 ProductionPage and chat settings share AgentPreferencesEditor. GuideStore owns the chat and execution controllers, drafts, saved text and independent base revisions. Compare conflicts per field. Fixed prompts are available read-only on the page.
+
+Structure differences reflect exact unique names. Show template_name for automation creation and label legacy slot references separately.

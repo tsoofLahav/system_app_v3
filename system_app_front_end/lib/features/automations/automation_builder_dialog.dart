@@ -187,7 +187,8 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
       return hasPrompt || step['action_id'] != null;
     }
     if (kind == StepKinds.createFile) {
-      final slot = (step['template_slot'] as String? ?? '').trim();
+      final slot =
+          (step['template_name'] ?? step['template_slot'] ?? '') as String;
       if (slot.isNotEmpty && _scopeKind == AutomationScope.topicType) {
         return true;
       }
@@ -325,20 +326,23 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   }
 
   void _writeFileName(Map<String, dynamic> step, String name) {
-    step['file_name'] = name.trim();
+    step['file_name'] = name;
     step.remove('file_id');
     step.remove('file_ids');
   }
 
   void _hydrateStepFileNames() {
     for (final step in _steps) {
-      if (step['kind'] != StepKinds.createFile &&
-          step['template_slot'] != null) {
-        final source = _templateFiles
+      if (step['template_slot'] != null) {
+        final sources = _templateFiles
             .where((f) => f.templateSlot == step['template_slot'])
-            .firstOrNull;
-        if (source != null) {
-          step['file_name'] = source.name;
+            .toList();
+        if (sources.length == 1 &&
+            uniqueTemplateFiles(_templateFiles).contains(sources.single)) {
+          final key = step['kind'] == StepKinds.createFile
+              ? 'template_name'
+              : 'file_name';
+          step[key] ??= sources.single.name;
           step.remove('template_slot');
         }
       }
@@ -450,12 +454,9 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
   void _addSystemStep(String kind) {
     final step = <String, dynamic>{'kind': kind};
     if (kind == StepKinds.createFile) {
-      final slot = _templateFiles
-          .map((f) => f.templateSlot)
-          .whereType<String>()
-          .firstOrNull;
-      if (_scopeKind == AutomationScope.topicType && slot != null) {
-        step['template_slot'] = slot;
+      final source = uniqueTemplateFiles(_templateFiles).firstOrNull;
+      if (_scopeKind == AutomationScope.topicType && source != null) {
+        step['template_name'] = source.name;
       } else {
         step['name'] = 'Week of {date}';
       }
@@ -495,11 +496,8 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
       'objects': content['objects'] ?? const [],
     };
     if (_scopeKind == AutomationScope.topicType) {
-      final slot = _templateFiles
-          .map((f) => f.templateSlot)
-          .whereType<String>()
-          .firstOrNull;
-      if (slot != null) step['template_slot'] = slot;
+      final source = uniqueTemplateFiles(_templateFiles).firstOrNull;
+      if (source != null) _writeFileName(step, source.name);
     } else if (_scopeKind == AutomationScope.topic) {
       final name = uniqueFileNames(_topicFiles).firstOrNull;
       if (name != null) _writeFileName(step, name);
@@ -565,6 +563,7 @@ class _AutomationBuilderDialogState extends State<_AutomationBuilderDialog> {
     }
     if (kind == StepKinds.createFile) {
       final slot = (step['template_slot'] as String? ?? '').trim();
+      if (step['template_name'] != null) return step['template_name'] as String;
       if (slot.isNotEmpty) return _slotLabel(slot);
       final name = (step['name'] as String? ?? '').trim();
       if (name.isNotEmpty) return name;
@@ -1535,13 +1534,11 @@ class _StepEditDialogState extends State<_StepEditDialog> {
   }
 
   Widget _createFileFields() {
-    final slots = [
-      for (final file in widget.templateFiles)
-        if (file.templateSlot != null) file,
-    ];
+    final slots = uniqueTemplateFiles(widget.templateFiles);
     final useSlot =
         widget.scopeKind == AutomationScope.topicType && slots.isNotEmpty;
-    final slotMode = (_step['template_slot'] as String? ?? '').isNotEmpty;
+    final templateName = _step['template_name'] as String?;
+    final slotMode = templateName != null || _step['template_slot'] != null;
     final needsTopic = widget.scopeKind != AutomationScope.topic && !slotMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1559,9 +1556,11 @@ class _StepEditDialogState extends State<_StepEditDialog> {
                 if (fromSlot) {
                   _step.remove('name');
                   _step.remove('topic_id');
-                  _step['template_slot'] = slots.first.templateSlot;
+                  _step.remove('template_slot');
+                  _step['template_name'] = slots.first.name;
                 } else {
                   _step.remove('template_slot');
+                  _step.remove('template_name');
                   _step['name'] = 'Week of {date}';
                 }
               });
@@ -1573,11 +1572,16 @@ class _StepEditDialogState extends State<_StepEditDialog> {
           AppDialogPickerField(
             label: s['templateSlot'],
             preview: const AppIcon(AppIcons.addFile, size: 16),
-            valueLabel: widget.slotLabel(_step['template_slot'] as String?),
+            valueLabel:
+                templateName ??
+                widget.slotLabel(_step['template_slot'] as String?),
             onTap: () async {
-              final picked = await _pickSlot(_step['template_slot'] as String?);
+              final picked = await _pickSlot(templateName);
               if (picked == null) return;
-              setState(() => _step['template_slot'] = picked);
+              setState(() {
+                _step.remove('template_slot');
+                _step['template_name'] = picked;
+              });
             },
           )
         else ...[
@@ -1727,13 +1731,10 @@ class _StepEditDialogState extends State<_StepEditDialog> {
   }
 
   Future<String?> _pickSlot(String? current) {
-    final files = [
-      for (final file in widget.templateFiles)
-        if (file.templateSlot != null) file,
-    ];
+    final files = uniqueTemplateFiles(widget.templateFiles);
     var initial = 0;
     for (var i = 0; i < files.length; i++) {
-      if (files[i].templateSlot == current) {
+      if (files[i].name == current) {
         initial = i;
         break;
       }
@@ -1745,7 +1746,7 @@ class _StepEditDialogState extends State<_StepEditDialog> {
       items: files,
       initialIndex: initial,
       itemBuilder: (context, file, _) => DialogChoiceText(file.name),
-    ).then((file) => file?.templateSlot);
+    ).then((file) => file?.name);
   }
 }
 

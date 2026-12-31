@@ -45,7 +45,7 @@ def test_apply_mode_is_checked():
 
 
 def test_a_new_file_needs_a_name_or_a_slot():
-    with pytest.raises(StepError, match="name or a template slot"):
+    with pytest.raises(StepError, match="name or a template document name"):
         validate_steps([{"kind": "create_file", "name": "   "}])
     assert validate_steps([{"kind": "create_file", "template_slot": "doc"}]) == [
         {"kind": "create_file", "template_slot": "doc"}

@@ -18,7 +18,7 @@ APPLY_MODES = ("review", "direct_apply", "notify_only")
 # step never accumulates fields nobody reads.
 STEP_SPECS: dict[str, tuple[str, ...]] = {
     "ai": ("action_id", "prompt", "apply_mode", "requires_user_input"),
-    "create_file": ("name", "topic_id", "template_slot"),
+    "create_file": ("name", "topic_id", "template_name", "template_slot"),
     "unmark_tasks": ("task_list_id",),
     "archive_files": ("file_name", "file_ids", "older_than_days", "template_slot"),
     "fill_file": ("file_name", "file_id", "template_slot", "document_json", "objects"),
@@ -46,10 +46,8 @@ def _validate_one(step: dict, *, position: int) -> dict:
     for key in STEP_SPECS[kind]:
         if step.get(key) not in (None, ""):
             value = step[key]
-            if key == "file_name" and isinstance(value, str):
-                value = value.strip()
-                if not value:
-                    continue
+            if key in ("file_name", "template_name"):
+                _require(isinstance(value, str) and value.strip(), f"step {position}: invalid document name")
             kept[key] = value
 
     if kind == "ai":
@@ -65,8 +63,9 @@ def _validate_one(step: dict, *, position: int) -> dict:
     elif kind == "create_file":
         _require(
             bool(str(kept.get("name") or "").strip())
+            or bool(str(kept.get("template_name") or "").strip())
             or bool(str(kept.get("template_slot") or "").strip()),
-            f"step {position}: a file needs a name or a template slot",
+            f"step {position}: a file needs a name or a template document name",
         )
     # archive_files with no extra fields means every live file in scope.
     elif kind == "fill_file":

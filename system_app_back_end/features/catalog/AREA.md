@@ -15,7 +15,7 @@ Owns topic organization, topic types, templates, tag routes and archived-documen
 
 A type is a row in `topic_types`, not a tag. Each type has an English `name` and a Hebrew `name_he`; the app shows the one that matches the UI language. `topics.topic_type_id` is optional (Home stays untyped). A type points at a hidden `is_template` topic (`template_topic_id`), edited from Preferences — not a working topic. Creating a topic of that type copies the template's **files with content**. Changing a topic's type later does not re-apply the template. **Duplicate** (`clone_from_topic_id`) copies that topic in full: live file bodies, object content (tasks, info, tables/graphs, images), in-topic links, tags, icon, and colour. Archived files, views, and automations are not copied. If a type still points at a live topic, listing types clones it into a new hidden template and leaves the original visible.
 
-`files.meta.template_slot` is a stable key (`doc`, `plan`, …) stamped from the file name when the topic is set as the template, so automations can still find “the doc file” after a rename. Copies inherit the same key. Hebrew or empty names fall back to `file-{id}`.
+[Exact name matching](file_names.py) indexes unique nonblank document names for the structure report and automation steps. Legacy template_slot metadata remains readable to resolve old template references.
 
 
 ## Verification
