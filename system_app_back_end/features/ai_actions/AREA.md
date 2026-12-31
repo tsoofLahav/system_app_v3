@@ -174,6 +174,8 @@ The shared catalog publishes board tools to both agent and MCP. A board review h
 
 ## System guide
 
+Guide edits follow the run mode. Direct saves count as applied writes.
+
 The optional purpose field is separate from execution settings. Share its revision with System Guide. Update only when edited and send the observed purpose_revision.
 
 ## Agent workspace tools

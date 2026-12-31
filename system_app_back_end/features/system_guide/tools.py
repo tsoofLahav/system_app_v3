@@ -37,13 +37,14 @@ READ = [
 WRITE = [
     tool(
         "propose_system_guidance_update",
-        "Suggest a change to a manual field including purpose. Always requires human approval.",
+        "Edit a manual field including purpose using the active apply mode. Request review when the user asks for approval before saving.",
         dict(
             entry_key=STRING,
             base_revision={"type": "integer", "minimum": 0},
             text=STRING,
             reason=STRING,
         ),
+        optional={"request_review": {"type": "boolean", "description": "Require prior approval even in direct mode."}},
     )
 ]
 READ_NAMES = {x["name"] for x in READ}
@@ -117,6 +118,9 @@ def invoke(name, args, wid, mode, restricted):
         )
         if mode == "notify_only":
             return dict(proposal, status="preview")
+        if mode == "direct_apply" and args.get("request_review", False) is False:
+            saved = guide.write(key, dict(base_revision=e["revision"], text=args["text"]))
+            return dict(proposal, tool=name, status="applied", applied=True, result=saved)
         review = Review(workspace_id=wid, **proposal)
         db.session.add(review)
         db.session.flush()

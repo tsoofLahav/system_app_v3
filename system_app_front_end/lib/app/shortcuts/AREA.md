@@ -15,3 +15,5 @@ Rebind a command and confirm the new key invokes it once.
 ## Agent chat
 
 The AI consult shortcut invokes the same chat toggle as the speech bubble. Saved-action shortcuts keep their existing slots.
+
+Home work trays stay open during editing. Plain Escape calls TopicPresentationController.leave on the current route and respects pending saves. Verify with home_work_tray_test.dart.

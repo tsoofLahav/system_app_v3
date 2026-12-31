@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:system_app_front_end/app/shortcuts/app_shortcuts.dart';
 import 'package:system_app_front_end/app/sidebar/app_sidebar.dart';
 import 'package:system_app_front_end/features/tasks/tasks/task_save_feedback.dart';
 import 'package:flutter/material.dart';
@@ -90,6 +92,35 @@ AppState setup(_Api api, int count) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('editing keeps Home view open until Escape', (tester) async {
+    final app = setup(_Api(), 2);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppShortcutsScope(
+          state: app,
+          child: const Scaffold(body: TextField(autofocus: true)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await app.openInTray(TopicMode.taskView, 1);
+    await tester.pumpAndSettle();
+    for (final modifier in [
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.metaLeft,
+    ]) {
+      await tester.sendKeyDownEvent(modifier);
+      for (final key in [LogicalKeyboardKey.keyC, LogicalKeyboardKey.keyV]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect(app.presentation.mode, TopicMode.taskView);
+      }
+      await tester.sendKeyUpEvent(modifier);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(app.presentation.mode, TopicMode.normal);
+  });
   testWidgets('sidebar keeps actionable pages visible exactly once', (
     tester,
   ) async {

@@ -84,7 +84,16 @@ Future<void> dispatchShortcutAction(
     ShortcutActionIds.openArrange,
     ShortcutActionIds.browseFiles,
   };
-  if (!trayActions.contains(actionId) &&
+  // Work trays coexist with the editor. Only navigation replaces them.
+  const replacesWorkTray = {
+    ShortcutActionIds.goHome,
+    ShortcutActionIds.openFileLayout,
+    ShortcutActionIds.toggleGridFileLayout,
+    ShortcutActionIds.cycleMainFiles,
+    ShortcutActionIds.cycleMainFilesBack,
+  };
+  if ((!state.presentation.hasWorkTray || replacesWorkTray.contains(actionId)) &&
+      !trayActions.contains(actionId) &&
       state.presentation.mode != TopicMode.normal &&
       !await state.presentation.leave()) {
     return;

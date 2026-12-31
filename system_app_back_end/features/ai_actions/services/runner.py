@@ -203,6 +203,7 @@ def run_agent(
                     isinstance(result, dict)
                     and (
                         result.get("guide_review_id") or result.get("board_review_id")
+                        or result_tool == "propose_system_guidance_update"
                         or result_tool in workspace_tools.WRITES
                         or result_tool in BOARD_WRITES
                         or result_tool in WRITE_TOOL_NAMES

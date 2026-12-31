@@ -273,6 +273,7 @@ Window writes accept ordered, distinct topic_ids excluding Home. Omission preser
 
 - GET /system-guide returns documents indexed by principles, types, structure, actions, views, automations and rules. GET /system-guide/<key> returns one document.
 - PATCH /system-guide/entries/<key> accepts text, base_revision and optional metadata.spans. Use returned keys and revisions. Conflicts return 409.
+- Agent and MCP guidance edits follow apply_mode. request_review=true queues a direct edit for approval. notify_only always previews.
 - GET /system-guide/reviews lists proposals. POST /system-guide/reviews/<id> accepts decision accept or reject. Only the application exposes these decisions.
 - Topic types, AI actions and automations accept optional purpose on creation and require purpose_revision when updating purpose. Omitted fields are unchanged. Hosted services apply 034_system_guide.sql on startup.
 

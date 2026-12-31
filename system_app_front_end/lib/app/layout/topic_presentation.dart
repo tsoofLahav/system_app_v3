@@ -78,6 +78,11 @@ class TopicPresentationController extends ChangeNotifier {
   bool _disposed = false;
   Future<bool> Function()? beforeLeave;
   bool get browsing => mode == TopicMode.browse;
+  bool get hasWorkTray =>
+      mode == TopicMode.taskView ||
+      mode == TopicMode.board ||
+      mode == TopicMode.tasksNow ||
+      mode == TopicMode.windows;
   bool get hasTray => mode != TopicMode.normal && !browsing;
   Future<bool> leave() async {
     if (_busy || _disposed) return false;

@@ -83,7 +83,7 @@ def test_system_guide(database):
         == "preview"
     )
     assert client.get("/system-guide/reviews").json == []
-    result = _invoke(app, 1, "propose_system_guidance_update", args)
+    result = _invoke(app, 1, "propose_system_guidance_update", dict(args, request_review=True))
     assert result["status"] == "pending_review"
     assert (
         client.get("/system-guide/types").json["items"][0]["fields"][0]["text"]
@@ -101,6 +101,13 @@ def test_system_guide(database):
         client.get("/system-guide/types").json["items"][0]["fields"][0]["text"]
         == "second"
     )
+    direct = _invoke(
+        app, 1, "propose_system_guidance_update",
+        dict(args, base_revision=3, text="third"),
+    )
+    assert direct["applied"] and direct["result"]["revision"] == 4
+    assert client.get("/system-guide/types").json["items"][0]["fields"][0]["text"] == "third"
+    assert client.get("/system-guide/reviews").json == []
     p = "/system-guide/entries/principles:workspace:0:mission"
     assert client.patch(p, json=dict(base_revision=0, text="mine")).status_code == 200
     assert (
@@ -146,7 +153,7 @@ def test_purpose_forms_and_review_conflicts(database):
             "propose_system_guidance_update",
             args,
             workspace_id=1,
-            apply_mode="direct_apply",
+            apply_mode="review",
         )
         db.session.commit()
         review = "/system-guide/reviews/" + str(result["guide_review_id"])
@@ -181,7 +188,7 @@ def test_purpose_forms_and_review_conflicts(database):
             assert updated["prompt"] == "private"
 
 
-def test_runner_stages_guidance_in_both_modes(database, monkeypatch):
+def test_runner_respects_guidance_mode(database, monkeypatch):
     from features.ai_actions.services import runner
     from infrastructure.persistence.models import SystemGuideReview
 
@@ -194,7 +201,7 @@ def test_runner_stages_guidance_in_both_modes(database, monkeypatch):
     ]:
         monkeypatch.setattr(runner, name, lambda *a, **kw: "ok")
     monkeypatch.setattr(runner, "create_response", lambda **kw: {})
-    for mode in ["direct_apply", "review"]:
+    for mode in ["review", "direct_apply"]:
         args = dict(
             entry_key="principles:workspace:0:mission",
             base_revision=0,
@@ -219,6 +226,13 @@ def test_runner_stages_guidance_in_both_modes(database, monkeypatch):
         result = runner.run_agent(
             prompt="suggest", workspace_id=1, scope={}, apply_mode=mode
         )
+        if mode == "direct_apply":
+            assert result["applied"] and not result["has_pending_review"]
+            assert not result["guide_review_ids"]
+            assert execute_tool(
+                "get_system_guide", {}, workspace_id=1, apply_mode="notify_only"
+            )["documents"]["principles"][0]["fields"][0]["text"] == "proposed"
+            continue
         assert result["has_pending_review"] and not result["applied"]
         assert (
             db.session.get(SystemGuideReview, result["guide_review_ids"][0]).proposed

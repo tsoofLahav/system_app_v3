@@ -82,7 +82,29 @@ class _AppShortcutsScopeState extends State<AppShortcutsScope> {
       return false;
     }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return false;
-    final actionId =
+    if (event is KeyDownEvent &&
+        const SingleActivator(LogicalKeyboardKey.escape).accepts(
+          event, HardwareKeyboard.instance,
+        ) &&
+        widget.state.presentation.hasWorkTray &&
+        ModalRoute.of(context)?.isCurrent != false) {
+      widget.state.presentation.leave();
+      return true;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    final editingTray = widget.state.presentation.hasWorkTray &&
+        (keyboard.isControlPressed || keyboard.isMetaPressed) &&
+        !keyboard.isAltPressed &&
+        !keyboard.isShiftPressed &&
+        shortcutHasTextFocus();
+    final clipboardAction = editingTray
+        ? {
+            LogicalKeyboardKey.keyC: ShortcutActionIds.textCopy,
+            LogicalKeyboardKey.keyV: ShortcutActionIds.textPaste,
+            LogicalKeyboardKey.keyX: ShortcutActionIds.textCut,
+          }[event.logicalKey]
+        : null;
+    final actionId = clipboardAction ??
         widget.state.shortcutBindings.actionIdMatchingHardware(event);
     if (actionId == null) return false;
     final action = shortcutActionById(actionId);

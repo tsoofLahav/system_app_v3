@@ -11,3 +11,5 @@ Start with [file_layout_board.dart](file_layout_board.dart), [file_drop.dart](fi
 ## Verification
 
 Switch layouts and verify each pane still targets its file.
+
+TopicPresentationController.hasWorkTray identifies task views, boards, linked windows and Tasks Now for keyboard dismissal.
