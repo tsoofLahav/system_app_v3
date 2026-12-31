@@ -72,6 +72,7 @@ void main() {
       expect(action.defaultBinding.alt, isFalse);
     }
 
+    expectCmd(ShortcutActionIds.browseFiles, LogicalKeyboardKey.backquote);
     expectCmd(ShortcutActionIds.openArrange, LogicalKeyboardKey.keyR);
     expectCmd(ShortcutActionIds.toggleGridFileLayout, LogicalKeyboardKey.keyP);
     expectCmd(ShortcutActionIds.addFile, LogicalKeyboardKey.keyF);

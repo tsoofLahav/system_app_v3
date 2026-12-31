@@ -141,7 +141,7 @@ final List<ShortcutAction> kShortcutCatalog = [
     id: ShortcutActionIds.browseFiles,
     category: ShortcutCategory.navigation,
     labelKey: 'browseFiles',
-    defaultBinding: _m(LogicalKeyboardKey.keyS, alt: true),
+    defaultBinding: _m(LogicalKeyboardKey.backquote),
     context: ShortcutContextRequirement.topicMode,
   ),
   ShortcutAction(

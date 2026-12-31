@@ -26,9 +26,10 @@ class ShortcutBindingsStore {
       final overrides = <String, ShortcutBinding>{};
       for (final entry in decoded.entries) {
         if (entry.value is! Map) continue;
-        overrides[entry.key.toString()] = ShortcutBinding.fromJson(
+        final binding = ShortcutBinding.fromJson(
           Map<String, dynamic>.from(entry.value as Map),
         );
+        if (binding.isValid) overrides[entry.key.toString()] = binding;
       }
       return ShortcutBindingsStore(overrides: overrides);
     } catch (_) {

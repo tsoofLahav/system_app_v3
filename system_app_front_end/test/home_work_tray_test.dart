@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:super_editor/super_editor.dart';
+import 'package:system_app_front_end/features/documents/data/app_file.dart';
 import 'package:flutter/services.dart';
 import 'package:system_app_front_end/app/shortcuts/app_shortcuts.dart';
 import 'package:system_app_front_end/app/sidebar/app_sidebar.dart';
@@ -20,6 +23,14 @@ class _Api extends ApiService {
   Map<String, dynamic>? patchBody;
   @override
   Future<dynamic> patch(String path, Map<String, dynamic> data) async {
+    if (path == '/files/77')
+      return {
+        'id': 77,
+        'topic_id': 1,
+        'name': 'Test',
+        ...data,
+        'content_revision': 2,
+      };
     expect(path, '/views/1/memberships');
     patchBody = data;
     return get(path);
@@ -28,6 +39,13 @@ class _Api extends ApiService {
   int running = 0, peak = 0;
   @override
   Future<dynamic> get(String path) async {
+    if (path == '/files/77')
+      return {
+        'id': 77,
+        'topic_id': 1,
+        'name': 'Test',
+        'document_json': '%%system_app_document v4\n\nDestination',
+      };
     if (!path.endsWith('/memberships')) return [];
     final id = int.parse(path.split('/')[2]);
     running++;
@@ -92,6 +110,91 @@ AppState setup(_Api api, int count) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Command V pastes in the Home document under a task view', (
+    tester,
+  ) async {
+    final app = setup(_Api(), 2);
+    SharedPreferences.setMockInitialValues({
+      'shortcut_bindings': '{"browse_files":{"keyId":8589934854,"meta":true}}',
+    });
+    await app.shortcutBindings.restore();
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    const file = AppFile(
+      id: 77,
+      topicId: 1,
+      name: 'Test',
+      documentJson: '%%system_app_document v4\n\nDestination',
+    );
+    app.filesById[77] = file;
+    app.selectedTopic = home.copyWith(fileLayout: 'single');
+    app.selectedDetail = TopicDetail(
+      topic: app.selectedTopic!,
+      files: [
+        file,
+        AppFile(id: 78, topicId: 1, name: 'Next'),
+      ],
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.getData') return {'text': 'pasted'};
+        return null;
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppShortcutsScope(
+          state: app,
+          child: Scaffold(body: TopicView(state: app)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await app.openInTray(TopicMode.taskView, 1);
+    await tester.pumpAndSettle();
+    expect(app.canBrowse, isTrue);
+    final tray = find.byKey(const ValueKey('close-work-tray'));
+    expect(tray, findsOneWidget);
+    final surface = tester.widget<SuperEditor>(find.byType(SuperEditor).first);
+    final node = surface.editor.document.getNodeAt(0)! as ParagraphNode;
+    surface.focusNode!.requestFocus();
+    await tester.pump();
+    surface.editor.execute([
+      ChangeSelectionRequest(
+        DocumentSelection.collapsed(
+          position: DocumentPosition(
+            nodeId: node.id,
+            nodePosition: node.endPosition,
+          ),
+        ),
+        SelectionChangeType.placeCaret,
+        SelectionReason.userInteraction,
+      ),
+    ]);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(tray, findsOneWidget);
+    expect(
+      (surface.editor.document.getNodeAt(0)! as ParagraphNode).text
+          .toPlainText()
+          .trim(),
+      'Destinationpasted',
+    );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backquote);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(app.presentation.browsing, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
   testWidgets('editing keeps Home view open until Escape', (tester) async {
     final app = setup(_Api(), 2);
     await tester.pumpWidget(

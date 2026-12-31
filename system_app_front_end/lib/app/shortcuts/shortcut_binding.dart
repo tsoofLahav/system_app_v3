@@ -25,7 +25,24 @@ class ShortcutBinding {
 
   bool get hasModifier => meta || control || shift || alt;
 
-  bool get isValid => keyId != 0 && (hasModifier || _isFunctionKey(key));
+  // A modifier keydown precedes every chord. Older preferences may have
+  // captured that first event as the entire shortcut.
+  bool get isValid =>
+      keyId != 0 && !_isModifier(key) && (hasModifier || _isFunctionKey(key));
+
+  static bool _isModifier(LogicalKeyboardKey key) =>
+      key == LogicalKeyboardKey.metaLeft ||
+      key == LogicalKeyboardKey.metaRight ||
+      key == LogicalKeyboardKey.meta ||
+      key == LogicalKeyboardKey.controlLeft ||
+      key == LogicalKeyboardKey.controlRight ||
+      key == LogicalKeyboardKey.control ||
+      key == LogicalKeyboardKey.altLeft ||
+      key == LogicalKeyboardKey.altRight ||
+      key == LogicalKeyboardKey.alt ||
+      key == LogicalKeyboardKey.shiftLeft ||
+      key == LogicalKeyboardKey.shiftRight ||
+      key == LogicalKeyboardKey.shift;
 
   static bool _isFunctionKey(LogicalKeyboardKey key) {
     return key == LogicalKeyboardKey.f1 ||
@@ -154,6 +171,11 @@ class ShortcutBinding {
         control == keyboard.isControlPressed &&
         alt == keyboard.isAltPressed;
     if (!modifiersMatch) return false;
+    // On Hebrew layouts the key next to 1 can report a different symbol.
+    if (keyId == LogicalKeyboardKey.backquote.keyId &&
+        event.physicalKey == PhysicalKeyboardKey.backquote) {
+      return shift == keyboard.isShiftPressed;
+    }
     if (key.keyId == keyId && shift == keyboard.isShiftPressed) return true;
     if (!shift) return false;
     if (keyId == LogicalKeyboardKey.equal.keyId) {
@@ -205,7 +227,7 @@ class BindingShortcutActivator extends ShortcutActivator {
 ShortcutBinding? shortcutBindingFromEvent(KeyEvent event) {
   if (event is! KeyDownEvent) return null;
   final logical = event.logicalKey;
-  if (logical == LogicalKeyboardKey.escape) return null;
+  if (logical == LogicalKeyboardKey.escape || ShortcutBinding._isModifier(logical)) return null;
   return ShortcutBinding(
     keyId: logical.keyId,
     meta: HardwareKeyboard.instance.isMetaPressed,

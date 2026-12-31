@@ -73,7 +73,7 @@ A file being "the important one" is a fact about the topic's arrangement, not ab
 
 TopicPresentationController permits one surface at a time. The header and shortcuts open TopicTray over the canvas. Home uses Bring (⌘K), other topics use linked windows. Arrange (⌘R) uses the shared FileTray on desktop and phone. FileLayoutPicker remains separate (⌘⌥R).
 
-Browse (⌘⌥S) uses the current slot dimensions and pages one file at a time. The hero primary remains mounted while the side column pages vertically. A click commits only a visit-local anchor. Escape restores the previous anchor. Navigation, a layout change or saved order clears it. Phone keeps its normal pager.
+Browse (Command + backquote, the ~ key without Shift) uses the current slot dimensions and pages one file at a time. The hero primary remains mounted while the side column pages vertically. A click commits only a visit-local anchor. Escape restores the previous anchor. Navigation, a layout change or saved order clears it. Phone keeps its normal pager.
 
 Arrange shows every file in one horizontal row. Drag, or select with arrows and move with Shift+arrows. Enter saves. Escape cancels. A switch away from a changed draft prompts before leaving. Save or a drop on a document writes the full permutation through the regular order writer or Home visit queue.
 
