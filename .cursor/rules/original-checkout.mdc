@@ -1,0 +1,8 @@
+---
+description: Keep System App edits and builds in the original Xcode checkout
+alwaysApply: true
+---
+
+Use `/Users/tsoof/dev/system_app` on `main` unless the user explicitly requests a separate worktree.
+If the session starts elsewhere, run `cd /Users/tsoof/dev/system_app` and verify `git rev-parse --show-toplevel` before editing.
+Follow [checkout and release checks](../../DEVELOPMENT.md#checkout-and-release-checks) before building.

@@ -6,6 +6,13 @@ Not for the production agent — that one reads its instructions from the databa
 
 ---
 
+## Checkout and release checks
+
+1. Start in `/Users/tsoof/dev/system_app`. Verify the path with `git rev-parse --show-toplevel` and the branch and local changes with `git status -sb`. Set the working directory explicitly for each command if the session opened elsewhere. Use a separate worktree only at the user's explicit request.
+2. Fetch `origin/main` before editing. Fast-forward a clean, behind local `main` with `git merge --ff-only origin/main`. Preserve local work and inspect any divergence. Never reset or discard changes to force a match.
+3. Include frontend changes in the shared history. Before releasing, verify that the intended changes are committed and that `git rev-parse HEAD origin/main` prints the same commit twice after fetching. If a separate worktree was requested, integrate its intended changes into the original checkout before releasing.
+4. Build macOS and iOS from the same verified commit under `/Users/tsoof/dev/system_app/system_app_front_end`. Open `ios/Runner.xcworkspace` there in Xcode. Check for local source changes before each build. Record the commit and distinguish building, installing and launching. For a desktop update, verify the installed copy at `/Users/tsoof/Desktop/Mind System.app` against the build.
+
 ## How we work
 
 A test cycle is slow (deploy, restart, click through the app), so a wrong guess is expensive. Gather only what is relevant, then move in small, decisive steps.

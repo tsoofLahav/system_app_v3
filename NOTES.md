@@ -6,6 +6,10 @@ When the user says “remember this”, add the note here under the matching sec
 
 ---
 
+## Original checkout
+
+- **2027-01-02** — Work directly in `/Users/tsoof/dev/system_app` unless the user explicitly requests a separate worktree. Xcode built from a local main nine commits behind GitHub while two desktop UI changes remained in another checkout. Follow the [checkout and release checks](DEVELOPMENT.md#checkout-and-release-checks).
+
 ## Retired Git snapshots
 
 2026-12-26 — The user retired these backups. Exclude them from routine reports of pending merges or deployments. Preserve them for explicit recovery requests.
